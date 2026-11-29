@@ -146,6 +146,14 @@ function outboxRow(overrides: Partial<Row>): Row {
 
 const PAGES = 'migrennity-user-pages-dev';
 
+// Makes a stored API copy older than the minute in which it is served
+// without a background refresh.
+async function age(sw: { caches: { api: { open: (n: string) => Promise<any> } } }, path: string) {
+  const cache = await sw.caches.api.open('migrennity-user-api');
+  const stored = await cache.match(path);
+  await cache.put(path, new Response(await stored.text(), { headers: { 'Content-Type': 'application/json', 'X-Mc-Stored-At': String(Date.now() - 61_000) } }));
+}
+
 function loadSw(opts: { rows?: Row[]; build?: SwBuild; active?: boolean; caches?: ReturnType<typeof createFakeCaches> } = {}) {
   const rows = new Map((opts.rows ?? []).map(r => [r.id, r]));
   const caches = opts.caches ?? createFakeCaches();
@@ -508,6 +516,7 @@ describe('service worker: caching', () => {
     sw.fetchMock.mockResolvedValue(json(200, { day: 'v1' }));
     const first = await sw.fetchEvent('/api/diary/today');
     await sw.idle();
+    await age(sw, '/api/diary/today');
     let answer!: (r: Response) => void;
     sw.fetchMock.mockReturnValue(new Promise<Response>((resolve) => {
       answer = resolve;
@@ -529,14 +538,42 @@ describe('service worker: caching', () => {
     expect(await offline!.json()).toEqual({ day: 'v2' });
   });
 
+  it('cannot loop when a read changes on every request: a copy fetched in the last minute is not refreshed again', async () => {
+    const sw = loadSw();
+    let n = 0;
+    sw.fetchMock.mockImplementation(async () => json(200, { computedAt: ++n }));
+    await sw.fetchEvent('/api/moh-status');
+    await sw.idle();
+    // A minute later the copy is refreshed once in the background...
+    await age(sw, '/api/moh-status');
+    await sw.fetchEvent('/api/moh-status');
+    await sw.idle();
+
+    expect(sw.windows[0]!.postMessage).toHaveBeenCalledTimes(1);
+
+    // ...and the components fetching it again on DATA_UPDATED get that copy
+    // without another refresh, so nothing tells them to fetch once more.
+    for (let i = 0; i < 5; i++) {
+      const again = await sw.fetchEvent('/api/moh-status');
+      await sw.idle();
+
+      expect(await again!.json()).toEqual({ computedAt: 2 });
+    }
+
+    expect(sw.fetchMock).toHaveBeenCalledTimes(2);
+    expect(sw.windows[0]!.postMessage).toHaveBeenCalledTimes(1);
+  });
+
   it('tells no one when the refreshed copy is the same', async () => {
     const sw = loadSw();
     sw.fetchMock.mockImplementation(async () => json(200, { day: 'same' }));
     await sw.fetchEvent('/api/diary/today');
     await sw.idle();
+    await age(sw, '/api/diary/today');
     await sw.fetchEvent('/api/diary/today');
     await sw.idle();
 
+    expect(sw.fetchMock).toHaveBeenCalledTimes(2);
     expect(sw.windows[0]!.postMessage).not.toHaveBeenCalled();
   });
 
