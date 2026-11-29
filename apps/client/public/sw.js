@@ -18,7 +18,9 @@
 // Written by the build (apps/client/scripts/sw-build.mts): a version that
 // changes with every deploy, and every file of the app to cache on install.
 // The placeholder below is what runs in development and in unit tests.
-const BUILD = /* __SW_BUILD__ */ { id: 'dev', assets: [] };
+// `urgent` comes from apps/client/sw-urgent.json: a build that raises it
+// takes over at once instead of waiting for the user (see install below).
+const BUILD = /* __SW_BUILD__ */ { id: 'dev', assets: [], urgent: 0 };
 const SW_VERSION = BUILD.id;
 const CACHE_NAME = `migrennity-sw-v${SW_VERSION}`;
 // Build assets are content-hashed, so this cache survives SW upgrades.
@@ -29,7 +31,10 @@ const USER_CACHE_PREFIX = 'migrennity-user-';
 const PAGES_CACHE_PREFIX = `${USER_CACHE_PREFIX}pages-`;
 const PAGES_CACHE = `${PAGES_CACHE_PREFIX}${SW_VERSION}`;
 const API_CACHE = `${USER_CACHE_PREFIX}api`;
-const KEEP_CACHES = new Set([CACHE_NAME, NEXT_STATIC_CACHE, PAGES_CACHE, API_CACHE]);
+// Kept across versions and never wiped with the user's data.
+const META_CACHE = 'migrennity-sw-meta';
+const URGENT_LEVEL_KEY = '/__mc/urgent-level';
+const KEEP_CACHES = new Set([CACHE_NAME, NEXT_STATIC_CACHE, PAGES_CACHE, API_CACHE, META_CACHE]);
 
 // Dashboard routes and attack mode, with or without a non-default locale prefix (as-needed).
 const APP_PAGE_RE = /^\/(?:(?:fr|uk)\/)?(?:dashboard|quick\/attack)(?:\/|$)/;
@@ -116,6 +121,9 @@ const STATIC_ASSETS = [
 // The first service worker takes over at once. A new version waits until
 // the user accepts it (SKIP_WAITING from ServiceWorkerRegister) or every
 // window of the app is closed, so a running session never mixes versions.
+// An urgent one (a higher BUILD.urgent than the running version had) takes
+// over at once too, and reloads the open windows on activate: it replaces
+// a version that is doing harm, which must not wait for a tap.
 self.addEventListener('install', (event) => {
   console.log(`[SW] Installing service worker ${SW_VERSION}`);
   event.waitUntil((async () => {
@@ -125,10 +133,35 @@ self.addEventListener('install', (event) => {
     await refreshPages();
     await cacheDashboard();
     if (!self.registration.active) {
+      // First install: nothing to replace or reload.
+      await storeUrgentLevel();
+      await self.skipWaiting();
+    } else if (BUILD.urgent > await storedUrgentLevel()) {
       await self.skipWaiting();
     }
   })());
 });
+
+async function storedUrgentLevel() {
+  // caches.match, unlike caches.open, creates no cache.
+  const stored = await caches.match(URGENT_LEVEL_KEY, { cacheName: META_CACHE });
+  return stored ? Number(await stored.text()) || 0 : 0;
+}
+
+async function storeUrgentLevel() {
+  await (await caches.open(META_CACHE)).put(URGENT_LEVEL_KEY, new Response(String(BUILD.urgent)));
+}
+
+// Reloads the open windows through the worker itself, so it works whatever
+// code the old page runs.
+async function reloadAfterUrgentUpdate() {
+  if (BUILD.urgent <= await storedUrgentLevel()) {
+    return;
+  }
+  await storeUrgentLevel();
+  const windows = await self.clients.matchAll({ type: 'window' });
+  await Promise.all(windows.map(w => w.navigate(w.url).catch(() => null)));
+}
 
 async function precacheBuild() {
   const cache = await caches.open(NEXT_STATIC_CACHE);
@@ -209,7 +242,7 @@ self.addEventListener('activate', (event) => {
       ),
       pruneBuildFiles(),
       self.clients.claim(),
-    ]),
+    ]).then(() => reloadAfterUrgentUpdate()),
   );
 });
 

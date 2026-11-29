@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { injectBuild, precacheManifest, SW_BUILD_MARKER } from './swBuild';
+import { injectBuild, precacheManifest, SW_BUILD_MARKER, urgentLevel } from './swBuild';
+
+describe('urgentLevel', () => {
+  it('reads the level from sw-urgent.json and refuses anything but a whole number', () => {
+    expect(urgentLevel('{ "level": 3 }')).toBe(3);
+    expect(() => urgentLevel('{ "level": "high" }')).toThrow(/sw-urgent.json/);
+    expect(() => urgentLevel('{ "level": -1 }')).toThrow(/sw-urgent.json/);
+  });
+});
 
 describe('precacheManifest', () => {
   const files = [
@@ -42,12 +50,12 @@ describe('injectBuild', () => {
   it('replaces the placeholder build in the service worker source', () => {
     const source = `const A = 1;\nconst BUILD = ${SW_BUILD_MARKER} { id: 'dev', assets: [] };\nconst B = 2;`;
 
-    const out = injectBuild(source, { id: 'abc123def456', assets: ['/assets/a.js'] });
+    const out = injectBuild(source, { id: 'abc123def456', assets: ['/assets/a.js'], urgent: 2 });
 
-    expect(out).toBe('const A = 1;\nconst BUILD = {"id":"abc123def456","assets":["/assets/a.js"]};\nconst B = 2;');
+    expect(out).toBe('const A = 1;\nconst BUILD = {"id":"abc123def456","assets":["/assets/a.js"],"urgent":2};\nconst B = 2;');
   });
 
   it('fails the build when the placeholder is missing', () => {
-    expect(() => injectBuild('const BUILD = {};', { id: 'x', assets: [] })).toThrow(/placeholder/);
+    expect(() => injectBuild('const BUILD = {};', { id: 'x', assets: [], urgent: 0 })).toThrow(/placeholder/);
   });
 });

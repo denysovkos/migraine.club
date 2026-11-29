@@ -10,7 +10,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { injectBuild, precacheManifest } from '../src/libs/offline/swBuild';
+import { injectBuild, precacheManifest, urgentLevel } from '../src/libs/offline/swBuild';
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../dist');
 
@@ -30,7 +30,8 @@ const all = [...files(dist)]
   .filter(name => name !== 'sw.js' && !name.endsWith('.br'))
   .map(name => ({ name, body: readFileSync(path.join(dist, name)) }));
 
-const build = precacheManifest(all, readFileSync(path.join(dist, 'index.html'), 'utf8'));
+const urgent = urgentLevel(readFileSync(path.resolve(dist, '../sw-urgent.json'), 'utf8'));
+const build = precacheManifest(all, readFileSync(path.join(dist, 'index.html'), 'utf8'), urgent);
 const swPath = path.join(dist, 'sw.js');
 writeFileSync(swPath, injectBuild(readFileSync(swPath, 'utf8'), build));
-console.log(`sw.js: build ${build.id}, ${build.assets.length} files to precache`);
+console.log(`sw.js: build ${build.id}, urgent level ${build.urgent}, ${build.assets.length} files to precache`);
