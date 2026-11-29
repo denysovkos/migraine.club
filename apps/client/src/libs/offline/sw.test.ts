@@ -169,7 +169,10 @@ function loadSw(opts: { rows?: Row[]; build?: SwBuild; active?: boolean; caches?
     close() {}
   }
 
-  const windows = [{ postMessage: vi.fn() }, { postMessage: vi.fn() }];
+  const windows = [
+    { url: `${ORIGIN}/dashboard`, postMessage: vi.fn(), navigate: vi.fn(async () => null) },
+    { url: `${ORIGIN}/uk/dashboard/diary`, postMessage: vi.fn(), navigate: vi.fn(async () => null) },
+  ];
   const self: any = {
     location: new URL(`${ORIGIN}/sw.js`),
     addEventListener: (type: string, fn: (event: any) => void) => listeners.set(type, fn),
@@ -711,7 +714,7 @@ describe('service worker: caching', () => {
 });
 
 describe('service worker: install and updates', () => {
-  const build = { id: 'b2', assets: ['/assets/index-B2.js', '/assets/DiaryPage-B2.js', '/assets/index-B2.css'] };
+  const build = { id: 'b2', assets: ['/assets/index-B2.js', '/assets/DiaryPage-B2.js', '/assets/index-B2.css'], urgent: 0 };
 
   it('caches every file of the build when it installs, so the whole app opens offline', async () => {
     const sw = loadSw({ build });
@@ -910,5 +913,59 @@ describe('service worker: how long data stays on the device', () => {
     const offline = await sw.fetchEvent('/api/diary/today');
 
     expect(await offline!.json()).toEqual({ day: 'fresh' });
+  });
+});
+
+describe('service worker: urgent updates', () => {
+  const build = { id: 'b3', assets: ['/assets/index-B3.js'], urgent: 1 };
+
+  async function storedLevel(sw: ReturnType<typeof loadSw>, level: number) {
+    const cache = await sw.caches.api.open('migrennity-sw-meta');
+    await cache.put('/__mc/urgent-level', new Response(String(level)));
+  }
+
+  it('takes over at once, without waiting for the user, when the build raises the urgent level', async () => {
+    const sw = loadSw({ build, active: true });
+    sw.fetchMock.mockResolvedValue(new Response('ok'));
+
+    await (await sw.dispatch('install', {})).pending;
+
+    expect(sw.self.skipWaiting).toHaveBeenCalled();
+  });
+
+  it('waits as usual when the running version already had this urgent level', async () => {
+    const sw = loadSw({ build, active: true });
+    await storedLevel(sw, 1);
+    sw.fetchMock.mockResolvedValue(new Response('ok'));
+
+    await (await sw.dispatch('install', {})).pending;
+
+    expect(sw.self.skipWaiting).not.toHaveBeenCalled();
+  });
+
+  it('reloads every open window once it has taken over, whatever code the page runs, and remembers the level', async () => {
+    const sw = loadSw({ build, active: true });
+    sw.fetchMock.mockResolvedValue(new Response('ok'));
+    await (await sw.dispatch('install', {})).pending;
+
+    await (await sw.dispatch('activate', {})).pending;
+
+    expect(sw.windows[0]!.navigate).toHaveBeenCalledWith(`${ORIGIN}/dashboard`);
+    expect(sw.windows[1]!.navigate).toHaveBeenCalledWith(`${ORIGIN}/uk/dashboard/diary`);
+
+    const level = await (await sw.caches.api.open('migrennity-sw-meta')).match('/__mc/urgent-level');
+
+    expect(await level!.text()).toBe('1');
+  });
+
+  it('does not reload windows on an ordinary update or on the first install', async () => {
+    for (const opts of [{ build: { ...build, urgent: 0 }, active: true }, { build, active: false }]) {
+      const sw = loadSw(opts);
+      sw.fetchMock.mockResolvedValue(new Response('ok'));
+      await (await sw.dispatch('install', {})).pending;
+      await (await sw.dispatch('activate', {})).pending;
+
+      expect(sw.windows[0]!.navigate).not.toHaveBeenCalled();
+    }
   });
 });

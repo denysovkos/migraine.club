@@ -5,7 +5,21 @@
  */
 import { createHash } from 'node:crypto';
 
-export type SwBuild = { id: string; assets: string[] };
+export type SwBuild = { id: string; assets: string[]; urgent: number };
+
+/**
+ * The urgent level of the release, from apps/client/sw-urgent.json. A
+ * release that raises it is taken by every open app at once instead of
+ * waiting for "Update now" (public/sw.js): raise it only to replace a
+ * version that is doing harm.
+ */
+export function urgentLevel(json: string): number {
+  const level = (JSON.parse(json) as { level?: unknown }).level;
+  if (typeof level !== 'number' || !Number.isInteger(level) || level < 0) {
+    throw new Error('sw-urgent.json: "level" must be a whole number of at least 0');
+  }
+  return level;
+}
 
 /** Marks the placeholder in public/sw.js that the build replaces. */
 export const SW_BUILD_MARKER = '/* __SW_BUILD__ */';
@@ -15,7 +29,7 @@ export const SW_BUILD_MARKER = '/* __SW_BUILD__ */';
 const SKIP = /^assets\/react-pdf\./;
 const PRECACHED = /^assets\/.+\.(?:js|css|woff2)$/;
 
-export function precacheManifest(files: { name: string; body: string | Uint8Array }[], shell: string): SwBuild {
+export function precacheManifest(files: { name: string; body: string | Uint8Array }[], shell: string, urgent = 0): SwBuild {
   const picked = files
     .filter(f => PRECACHED.test(f.name) && !SKIP.test(f.name))
     .sort((a, b) => (a.name < b.name ? -1 : 1));
@@ -23,7 +37,7 @@ export function precacheManifest(files: { name: string; body: string | Uint8Arra
   for (const f of [...files].sort((a, b) => (a.name < b.name ? -1 : 1))) {
     hash.update(f.name).update('\0').update(f.body).update('\0');
   }
-  return { id: hash.digest('hex').slice(0, 12), assets: picked.map(f => `/${f.name}`) };
+  return { id: hash.digest('hex').slice(0, 12), assets: picked.map(f => `/${f.name}`), urgent };
 }
 
 const PLACEHOLDER = /\/\* __SW_BUILD__ \*\/ \{[^}]*\}/;
