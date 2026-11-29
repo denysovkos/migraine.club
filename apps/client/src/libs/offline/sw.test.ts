@@ -783,3 +783,58 @@ describe('service worker: install and updates', () => {
     expect(sw.windows[0]!.postMessage).not.toHaveBeenCalled();
   });
 });
+
+describe('service worker: how long data stays on the device', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  async function lastSeen(sw: ReturnType<typeof loadSw>, at: number) {
+    const cache = await sw.caches.api.open('migrennity-user-api');
+    await cache.put('/__mc/session-seen', new Response(String(at)));
+  }
+
+  it('wipes pages and data the account has not confirmed online for 30 days, instead of showing them offline', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockResolvedValue(new Response('<html>dashboard</html>'));
+    await sw.fetchEvent('/dashboard', { mode: 'navigate' });
+    sw.fetchMock.mockResolvedValue(json(200, { day: 'x' }));
+    await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+    await lastSeen(sw, Date.now() - 31 * DAY);
+    // A month later the browser starts the worker afresh.
+    const later = loadSw({ caches: sw.caches });
+    later.fetchMock.mockRejectedValue(new TypeError('offline'));
+
+    const page = await later.fetchEvent('/dashboard', { mode: 'navigate' });
+
+    expect(page!.status).toBe(503);
+    expect(await page!.text()).toContain('You\'re offline');
+    await expect(later.fetchEvent('/api/diary/today')).rejects.toThrow('offline');
+  });
+
+  it('keeps them while the account was confirmed recently', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockResolvedValue(new Response('<html>dashboard</html>'));
+    await sw.fetchEvent('/dashboard', { mode: 'navigate' });
+    await sw.idle();
+    await lastSeen(sw, Date.now() - 29 * DAY);
+    const later = loadSw({ caches: sw.caches });
+    later.fetchMock.mockRejectedValue(new TypeError('offline'));
+
+    const page = await later.fetchEvent('/dashboard', { mode: 'navigate' });
+
+    expect(await page!.text()).toBe('<html>dashboard</html>');
+  });
+
+  it('counts every page or read the server answers as a confirmation', async () => {
+    const sw = loadSw();
+    await lastSeen(sw, Date.now() - 31 * DAY);
+    sw.fetchMock.mockResolvedValue(json(200, { day: 'fresh' }));
+    await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+    sw.fetchMock.mockRejectedValue(new TypeError('offline'));
+
+    const offline = await sw.fetchEvent('/api/diary/today');
+
+    expect(await offline!.json()).toEqual({ day: 'fresh' });
+  });
+});

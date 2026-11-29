@@ -59,6 +59,14 @@ const OFFLINE_API_RE = /^\/api\/(?:diary\/(?:range|day)|programs\/[\w/-]+|intake
 // When the user last wrote anything, kept in the API cache too, because the
 // browser stops an idle service worker and this variable goes with it.
 const LAST_WRITE_KEY = '/__mc/last-write';
+
+// When the server last answered a page or a read for this account. Pages
+// and data the account hasn't confirmed online for 30 days are wiped rather
+// than shown: a lost or handed-on device must not open someone's health
+// records offline indefinitely.
+const SESSION_SEEN_KEY = '/__mc/session-seen';
+const MAX_LOCAL_DATA_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+let sessionSeenAt = 0;
 const STORED_AT = 'X-Mc-Stored-At';
 let lastWriteAt = 0;
 
@@ -252,6 +260,34 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
+async function confirmSession() {
+  const now = Date.now();
+  // At most one write an hour.
+  if (now - sessionSeenAt < 60 * 60 * 1000) {
+    return;
+  }
+  sessionSeenAt = now;
+  const cache = await caches.open(API_CACHE);
+  await cache.put(SESSION_SEEN_KEY, new Response(String(now)));
+}
+
+// Wipes the user's pages and data when the account hasn't been confirmed
+// online for too long. Read once per worker start, then kept in memory.
+async function expireStaleUserData() {
+  if (!sessionSeenAt) {
+    const cache = await caches.open(API_CACHE);
+    const stored = await cache.match(SESSION_SEEN_KEY);
+    if (!stored) {
+      return;
+    }
+    sessionSeenAt = Number(await stored.text()) || 0;
+  }
+  if (sessionSeenAt && Date.now() - sessionSeenAt > MAX_LOCAL_DATA_AGE_MS) {
+    sessionSeenAt = 0;
+    await clearUserData();
+  }
+}
+
 async function noteWrite() {
   lastWriteAt = Date.now();
   const cache = await caches.open(API_CACHE);
@@ -268,6 +304,7 @@ async function lastWrite(cache) {
 
 // Stores a copy marked with when it was fetched, and returns its text.
 async function storeApi(cache, request, response) {
+  await confirmSession();
   const body = await response.clone().text();
   const headers = new Headers(response.headers);
   headers.set(STORED_AT, String(Date.now()));
@@ -276,6 +313,7 @@ async function storeApi(cache, request, response) {
 }
 
 async function localFirstApi(event, request, url) {
+  await expireStaleUserData();
   const cache = await caches.open(API_CACHE);
   const cached = await cache.match(request);
   if (cached && Number(cached.headers.get(STORED_AT)) > await lastWrite(cache)) {
@@ -299,6 +337,7 @@ async function revalidateApi(cache, request, url, cached) {
 }
 
 async function networkFirstApi(request) {
+  await expireStaleUserData();
   const cache = await caches.open(API_CACHE);
   try {
     const response = await fetch(request);
@@ -320,6 +359,7 @@ async function networkFirstApi(request) {
 // opened before goes to the network, and offline falls back to the cached
 // dashboard home or the offline page.
 async function appPage(event, request, url) {
+  await expireStaleUserData();
   const cache = await caches.open(PAGES_CACHE);
   const cached = await cache.match(url.pathname);
   if (cached) {
@@ -331,6 +371,7 @@ async function appPage(event, request, url) {
     // Don't cache redirects (e.g. to sign-in) or errors.
     if (response.ok && !response.redirected && response.type !== 'opaqueredirect') {
       cache.put(url.pathname, response.clone()).catch(() => {});
+      confirmSession().catch(() => {});
     }
     return response;
   } catch {
@@ -361,6 +402,7 @@ async function revalidatePage(cache, url) {
   }
   if (response.ok) {
     await cache.put(url.pathname, response);
+    await confirmSession();
   }
 }
 
