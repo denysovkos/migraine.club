@@ -1,7 +1,10 @@
+import type { SwBuild } from './swBuild';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { injectBuild } from './swBuild';
 
 /**
  * Runs the real public/sw.js inside a VM sandbox with in-memory fakes for
@@ -89,6 +92,7 @@ function createFakeCaches() {
       put: async (req: string | Request, res: Response) => {
         m.set(keyOf(req), res);
       },
+      delete: async (req: string | Request) => m.delete(keyOf(req)),
       addAll: async (urls: string[]) => {
         for (const u of urls) {
           m.set(keyOf(u), new Response(`asset ${u}`));
@@ -140,7 +144,9 @@ function outboxRow(overrides: Partial<Row>): Row {
 // ---------------------------------------------------------------------------
 // Harness
 
-function loadSw(opts: { rows?: Row[] } = {}) {
+const PAGES = 'migrennity-user-pages-dev';
+
+function loadSw(opts: { rows?: Row[]; build?: SwBuild; active?: boolean } = {}) {
   const rows = new Map((opts.rows ?? []).map(r => [r.id, r]));
   const caches = createFakeCaches();
   const listeners = new Map<string, (event: any) => void>();
@@ -155,12 +161,13 @@ function loadSw(opts: { rows?: Row[] } = {}) {
     close() {}
   }
 
+  const windows = [{ postMessage: vi.fn() }, { postMessage: vi.fn() }];
   const self: any = {
     location: new URL(`${ORIGIN}/sw.js`),
     addEventListener: (type: string, fn: (event: any) => void) => listeners.set(type, fn),
     skipWaiting: vi.fn(async () => {}),
-    clients: { claim: vi.fn(async () => {}), matchAll: vi.fn(async () => []) },
-    registration: { showNotification: vi.fn() },
+    clients: { claim: vi.fn(async () => {}), matchAll: vi.fn(async () => windows) },
+    registration: { showNotification: vi.fn(), active: opts.active ? {} : null },
     navigator: {},
   };
 
@@ -181,10 +188,11 @@ function loadSw(opts: { rows?: Row[] } = {}) {
     queueMicrotask,
   };
   vm.createContext(sandbox);
-  vm.runInContext(SW_SOURCE, sandbox);
+  vm.runInContext(opts.build ? injectBuild(SW_SOURCE, opts.build) : SW_SOURCE, sandbox);
 
   async function dispatch(type: string, event: any) {
     let pending: Promise<unknown> | undefined;
+    const background: Promise<unknown>[] = [];
     let responded: Promise<Response> | undefined;
     const fn = listeners.get(type);
     if (!fn) {
@@ -194,19 +202,38 @@ function loadSw(opts: { rows?: Row[] } = {}) {
       ...event,
       waitUntil: (p: Promise<unknown>) => {
         pending = p;
+        background.push(p);
       },
       respondWith: (p: Promise<Response>) => {
         responded = p;
       },
     });
-    return { pending, responded };
+    return { pending, responded, background };
   }
+
+  // Work a handler left running after it answered (event.waitUntil). The
+  // worker may call waitUntil later, after awaiting, so the lists are read
+  // only when a test waits for them.
+  const settled: Promise<unknown>[][] = [];
 
   async function fetchEvent(url: string, init: { method?: string; mode?: string } = {}) {
     const request = new Request(new URL(url, ORIGIN), { method: init.method ?? 'GET' });
     Object.defineProperty(request, 'mode', { value: init.mode ?? 'cors' });
-    const { responded } = await dispatch('fetch', { request });
+    const { responded, background } = await dispatch('fetch', { request });
+    settled.push(background);
     return responded;
+  }
+
+  async function idle() {
+    await responsesSettled();
+    await Promise.allSettled(settled.splice(0).flat());
+  }
+
+  // Lets the handlers reach their waitUntil calls.
+  async function responsesSettled() {
+    for (let i = 0; i < 10; i++) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
   }
 
   async function sync(tag = 'mc-outbox-sync') {
@@ -214,7 +241,7 @@ function loadSw(opts: { rows?: Row[] } = {}) {
     return pending;
   }
 
-  return { rows, caches, fetchMock, broadcasts, dispatch, fetchEvent, sync, self };
+  return { rows, caches, fetchMock, broadcasts, dispatch, fetchEvent, idle, sync, self, windows };
 }
 
 // ---------------------------------------------------------------------------
@@ -404,17 +431,27 @@ describe('service worker: caching', () => {
     expect(sw.fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('caches dashboard pages network-first and serves them offline', async () => {
+  it('opens a visited dashboard page from the cache at once and refreshes it in the background', async () => {
     const sw = loadSw();
     sw.fetchMock.mockResolvedValue(new Response('<html>diary v1</html>'));
+    const first = await sw.fetchEvent('/fr/dashboard/diary', { mode: 'navigate' });
+    await sw.idle();
 
-    await sw.fetchEvent('/fr/dashboard/diary', { mode: 'navigate' });
-    sw.fetchMock.mockResolvedValue(new Response('<html>diary v2</html>'));
-    const fresh = await sw.fetchEvent('/fr/dashboard/diary', { mode: 'navigate' });
+    // The network now never answers: the cached page still comes back.
+    let answer!: (r: Response) => void;
+    sw.fetchMock.mockReturnValue(new Promise<Response>((resolve) => {
+      answer = resolve;
+    }));
+    const cached = await sw.fetchEvent('/fr/dashboard/diary', { mode: 'navigate' });
+
+    expect(await first!.text()).toBe('<html>diary v1</html>');
+    expect(await cached!.text()).toBe('<html>diary v1</html>');
+
+    answer(new Response('<html>diary v2</html>'));
+    await sw.idle();
     sw.fetchMock.mockRejectedValue(new TypeError('offline'));
     const offline = await sw.fetchEvent('/fr/dashboard/diary', { mode: 'navigate' });
 
-    expect(await fresh!.text()).toBe('<html>diary v2</html>');
     expect(await offline!.text()).toBe('<html>diary v2</html>');
   });
 
@@ -462,7 +499,7 @@ describe('service worker: caching', () => {
     await sw.fetchEvent('/dashboard', { mode: 'navigate' });
     await sw.fetchEvent('/dashboard/diary', { mode: 'navigate' });
 
-    expect(sw.caches.stores.get('migrennity-user-pages')?.size ?? 0).toBe(0);
+    expect(sw.caches.stores.get(PAGES)?.size ?? 0).toBe(0);
   });
 
   it('caches the allowlisted read APIs network-first', async () => {
@@ -506,5 +543,132 @@ describe('service worker: caching', () => {
     await pending;
 
     expect([...sw.caches.stores.keys()].sort()).toEqual(['migrennity-next-static', 'unrelated-cache']);
+  });
+});
+
+describe('service worker: install and updates', () => {
+  const build = { id: 'b2', assets: ['/assets/index-B2.js', '/assets/DiaryPage-B2.js', '/assets/index-B2.css'] };
+
+  it('caches every file of the build when it installs, so the whole app opens offline', async () => {
+    const sw = loadSw({ build });
+    sw.fetchMock.mockImplementation(async (input: any) => new Response(`body of ${typeof input === 'string' ? input : input.url}`));
+
+    const { pending } = await sw.dispatch('install', {});
+    await pending;
+
+    const assets = sw.caches.stores.get('migrennity-next-static')!;
+
+    expect([...assets.keys()].sort()).toEqual(build.assets.map(a => `${ORIGIN}${a}`).sort());
+  });
+
+  it('downloads only the files it does not have yet', async () => {
+    const sw = loadSw({ build });
+    const assets = await sw.caches.api.open('migrennity-next-static');
+    await assets.put('/assets/index-B2.css', new Response('kept'));
+    sw.fetchMock.mockImplementation(async () => new Response('new'));
+
+    const { pending } = await sw.dispatch('install', {});
+    await pending;
+
+    expect(sw.fetchMock.mock.calls.map(c => new URL(typeof c[0] === 'string' ? c[0] : c[0].url, ORIGIN).pathname).sort())
+      .toEqual(['/assets/DiaryPage-B2.js', '/assets/index-B2.js']);
+  });
+
+  it('does not install half a build: a file that fails to download fails the install', async () => {
+    const sw = loadSw({ build });
+    sw.fetchMock.mockImplementation(async (input: any) =>
+      String(typeof input === 'string' ? input : input.url).includes('DiaryPage') ? new Response('', { status: 500 }) : new Response('ok'));
+
+    const { pending } = await sw.dispatch('install', {});
+
+    await expect(pending).rejects.toThrow();
+  });
+
+  it('takes over at once on the first install, but waits for the user when it replaces a running version', async () => {
+    const fresh = loadSw({ build });
+    fresh.fetchMock.mockResolvedValue(new Response('ok'));
+    await (await fresh.dispatch('install', {})).pending;
+
+    const update = loadSw({ build, active: true });
+    update.fetchMock.mockResolvedValue(new Response('ok'));
+    await (await update.dispatch('install', {})).pending;
+
+    expect(fresh.self.skipWaiting).toHaveBeenCalled();
+    expect(update.self.skipWaiting).not.toHaveBeenCalled();
+
+    const { pending } = await update.dispatch('message', { data: { type: 'SKIP_WAITING' } });
+    await pending;
+
+    expect(update.self.skipWaiting).toHaveBeenCalled();
+  });
+
+  it('brings the pages the user had opened into the new version, fetched again', async () => {
+    const sw = loadSw({ build, active: true });
+    const old = await sw.caches.api.open('migrennity-user-pages-b1');
+    await old.put('/dashboard', new Response('<html>old shell</html>'));
+    await old.put('/uk/dashboard/diary', new Response('<html>old diary</html>'));
+    sw.fetchMock.mockImplementation(async (input: any) => {
+      const url = String(typeof input === 'string' ? input : input.url);
+      return url.endsWith('.js') || url.endsWith('.css') ? new Response('asset') : new Response(`<html>new ${new URL(url, ORIGIN).pathname}</html>`);
+    });
+
+    await (await sw.dispatch('install', {})).pending;
+
+    const pages = sw.caches.stores.get('migrennity-user-pages-b2')!;
+
+    expect(await pages.get(`${ORIGIN}/dashboard`)!.text()).toBe('<html>new /dashboard</html>');
+    expect(await pages.get(`${ORIGIN}/uk/dashboard/diary`)!.text()).toBe('<html>new /uk/dashboard/diary</html>');
+  });
+
+  it('on activate drops the old version\'s pages and the build files no version uses any more', async () => {
+    const sw = loadSw({ build });
+    await sw.caches.api.open('migrennity-user-pages-b1');
+    await sw.caches.api.open('migrennity-user-pages-b2');
+    const assets = await sw.caches.api.open('migrennity-next-static');
+    await assets.put('/assets/index-B2.js', new Response('new'));
+    await assets.put('/assets/index-B1.js', new Response('old'));
+    await assets.put('/_next/static/chunks/app.js', new Response('next'));
+
+    await (await sw.dispatch('activate', {})).pending;
+
+    expect([...sw.caches.stores.keys()].filter(n => n.startsWith('migrennity-user-pages'))).toEqual(['migrennity-user-pages-b2']);
+    expect([...sw.caches.stores.get('migrennity-next-static')!.keys()]).toEqual([`${ORIGIN}/assets/index-B2.js`]);
+    expect(sw.self.clients.claim).toHaveBeenCalled();
+  });
+
+  it('wipes the user\'s pages and tells the open windows when the background refresh finds the session over', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockResolvedValueOnce(new Response('<html>dashboard</html>'));
+    await sw.fetchEvent('/dashboard', { mode: 'navigate' });
+    await sw.idle();
+    const signIn = new Response('<html>sign in</html>');
+    Object.defineProperty(signIn, 'redirected', { value: true });
+    Object.defineProperty(signIn, 'url', { value: `${ORIGIN}/sign-in?redirect_url=%2Fdashboard` });
+    sw.fetchMock.mockResolvedValueOnce(signIn);
+
+    const cached = await sw.fetchEvent('/dashboard', { mode: 'navigate' });
+    await sw.idle();
+
+    expect(await cached!.text()).toBe('<html>dashboard</html>');
+    expect(sw.caches.stores.has(PAGES)).toBe(false);
+    expect(sw.windows[0]!.postMessage).toHaveBeenCalledWith({ type: 'SESSION_ENDED' });
+    expect(sw.windows[1]!.postMessage).toHaveBeenCalledWith({ type: 'SESSION_ENDED' });
+  });
+
+  it('keeps the cached page when the refresh is only redirected to another locale', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockResolvedValueOnce(new Response('<html>dashboard</html>'));
+    await sw.fetchEvent('/dashboard', { mode: 'navigate' });
+    await sw.idle();
+    const moved = new Response('<html>fr</html>');
+    Object.defineProperty(moved, 'redirected', { value: true });
+    Object.defineProperty(moved, 'url', { value: `${ORIGIN}/fr/dashboard` });
+    sw.fetchMock.mockResolvedValueOnce(moved);
+
+    await sw.fetchEvent('/dashboard', { mode: 'navigate' });
+    await sw.idle();
+
+    expect(await sw.caches.stores.get(PAGES)!.get(`${ORIGIN}/dashboard`)!.text()).toBe('<html>dashboard</html>');
+    expect(sw.windows[0]!.postMessage).not.toHaveBeenCalled();
   });
 });

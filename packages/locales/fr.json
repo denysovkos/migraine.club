@@ -2732,5 +2732,10 @@
     "signin_needed": "Reconnectez-vous pour synchroniser les entrées enregistrées sur cet appareil.",
     "synced_toast": "{count, plural, one {# entrée hors ligne synchronisée} other {# entrées hors ligne synchronisées}}",
     "failed_toast": "Certaines entrées hors ligne n'ont pas pu être synchronisées. Touchez le bandeau en haut pour les voir."
+  },
+  "AppUpdate": {
+    "ready": "Une nouvelle version de l'application est prête.",
+    "reload": "Mettre à jour",
+    "later": "Plus tard"
   }
 }
