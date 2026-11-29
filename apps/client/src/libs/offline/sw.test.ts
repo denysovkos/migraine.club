@@ -631,6 +631,22 @@ describe('service worker: caching', () => {
     await expect(sw.fetchEvent('/api/diary/today')).rejects.toThrow('offline');
   });
 
+  it('wipes the previous user\'s pages and data as soon as sign-in or sign-up opens', async () => {
+    for (const path of ['/sign-in', '/uk/sign-up', '/fr/sign-in/factor-one']) {
+      const sw = loadSw();
+      sw.fetchMock.mockResolvedValue(json(200, { displayName: 'Previous user' }));
+      await sw.fetchEvent('/api/user/profile');
+      await sw.fetchEvent('/dashboard', { mode: 'navigate' });
+      await sw.idle();
+
+      const res = await sw.fetchEvent(path, { mode: 'navigate' });
+      await sw.idle();
+
+      expect(res, 'the page itself goes to the network untouched').toBeUndefined();
+      expect([...sw.caches.stores.keys()].filter(n => n.startsWith('migrennity-user-')), path).toEqual([]);
+    }
+  });
+
   it('wipes cached user data on CLEAR_USER_DATA but keeps build assets', async () => {
     const sw = loadSw();
     sw.fetchMock.mockResolvedValue(new Response('x'));
@@ -681,7 +697,7 @@ describe('service worker: install and updates', () => {
     const { pending } = await sw.dispatch('install', {});
     await pending;
 
-    expect(sw.fetchMock.mock.calls.map(c => new URL(typeof c[0] === 'string' ? c[0] : c[0].url, ORIGIN).pathname).sort())
+    expect(sw.fetchMock.mock.calls.map(c => new URL(typeof c[0] === 'string' ? c[0] : c[0].url, ORIGIN).pathname).filter(p => p.startsWith('/assets/')).sort())
       .toEqual(['/assets/DiaryPage-B2.js', '/assets/index-B2.js']);
   });
 
@@ -693,6 +709,27 @@ describe('service worker: install and updates', () => {
     const { pending } = await sw.dispatch('install', {});
 
     await expect(pending).rejects.toThrow();
+  });
+
+  it('caches the dashboard for a signed-in user on install, so the app opens offline after a single visit', async () => {
+    const signedIn = loadSw({ build });
+    signedIn.fetchMock.mockImplementation(async (input: any) =>
+      String(typeof input === 'string' ? input : input.url).endsWith('/dashboard') ? new Response('<html>shell</html>') : new Response('asset'));
+    await (await signedIn.dispatch('install', {})).pending;
+
+    const signedOut = loadSw({ build });
+    signedOut.fetchMock.mockImplementation(async (input: any) => {
+      if (String(typeof input === 'string' ? input : input.url).endsWith('/dashboard')) {
+        const res = new Response('<html>sign in</html>');
+        Object.defineProperty(res, 'redirected', { value: true });
+        return res;
+      }
+      return new Response('asset');
+    });
+    await (await signedOut.dispatch('install', {})).pending;
+
+    expect(await signedIn.caches.stores.get('migrennity-user-pages-b2')!.get(`${ORIGIN}/dashboard`)!.text()).toBe('<html>shell</html>');
+    expect(signedOut.caches.stores.get('migrennity-user-pages-b2')?.size ?? 0).toBe(0);
   });
 
   it('takes over at once on the first install, but waits for the user when it replaces a running version', async () => {

@@ -33,6 +33,7 @@ const KEEP_CACHES = new Set([CACHE_NAME, NEXT_STATIC_CACHE, PAGES_CACHE, API_CAC
 
 // Dashboard routes and attack mode, with or without a non-default locale prefix (as-needed).
 const APP_PAGE_RE = /^\/(?:(?:fr|uk)\/)?(?:dashboard|quick\/attack)(?:\/|$)/;
+const AUTH_PAGE_RE = /^\/(?:(?:fr|uk)\/)?(?:sign-in|sign-up)(?:\/|$)/;
 
 // Reads the quick-log flows and the dashboard header depend on. They are
 // answered from the device at once and refreshed in the background; when
@@ -118,6 +119,7 @@ self.addEventListener('install', (event) => {
     await app.addAll(STATIC_ASSETS);
     await precacheBuild();
     await refreshPages();
+    await cacheDashboard();
     if (!self.registration.active) {
       await self.skipWaiting();
     }
@@ -162,6 +164,25 @@ async function refreshPages() {
         // Offline or failing: leave it for the next visit.
       }
     }
+  }
+}
+
+// The first page the user opens loads before this worker controls it, so
+// nothing would be cached until a second visit. The dashboard home is
+// fetched here instead, when the server answers it (signed in), and other
+// app pages fall back to it offline.
+async function cacheDashboard() {
+  const cache = await caches.open(PAGES_CACHE);
+  if (await cache.match('/dashboard')) {
+    return;
+  }
+  try {
+    const response = await fetch('/dashboard', { credentials: 'include' });
+    if (response.ok && !response.redirected) {
+      await cache.put('/dashboard', response);
+    }
+  } catch {
+    // Offline or failing: cached on the next visit instead.
   }
 }
 
@@ -211,7 +232,7 @@ self.addEventListener('fetch', (event) => {
   }
   if (request.method !== 'GET') {
     if (url.pathname.startsWith('/api/') && request.method !== 'HEAD' && request.method !== 'OPTIONS') {
-      event.waitUntil(noteWrite());
+      event.waitUntil(noteWrite().catch(() => {}));
     }
     return;
   }
@@ -229,6 +250,15 @@ self.addEventListener('fetch', (event) => {
   // /_next/static/ of the old Next build, still in installed clients' caches).
   if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/_next/static/')) {
     event.respondWith(cacheFirst(request, NEXT_STATIC_CACHE));
+    return;
+  }
+
+  // Whoever opens sign-in or sign-up is not the user whose pages and data
+  // this device holds (or is about to sign in again): wipe them before any
+  // dashboard read could answer from them, whatever the app saw of the
+  // sign-out. The page itself goes to the network as usual.
+  if (request.mode === 'navigate' && AUTH_PAGE_RE.test(url.pathname)) {
+    event.waitUntil(clearUserData());
     return;
   }
 
@@ -289,7 +319,7 @@ async function expireStaleUserData() {
 }
 
 async function noteWrite() {
-  lastWriteAt = Date.now();
+  lastWriteAt = Math.max(Date.now(), lastWriteAt + 1);
   const cache = await caches.open(API_CACHE);
   await cache.put(LAST_WRITE_KEY, new Response(String(lastWriteAt)));
 }
@@ -378,7 +408,7 @@ async function appPage(event, request, url) {
     // Unvisited page: fall back to the dashboard home in the same locale,
     // which carries the quick-log sheet.
     const prefix = url.pathname.match(/^\/(fr|uk)\//)?.[0] ?? '/';
-    const home = await cache.match(`${prefix}dashboard`);
+    const home = await cache.match(`${prefix}dashboard`) ?? await cache.match('/dashboard');
     if (home) {
       return home;
     }
