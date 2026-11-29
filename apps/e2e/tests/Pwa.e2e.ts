@@ -111,7 +111,10 @@ test('a new version is offered, and taken only when the user accepts it', async 
 
   await expect(page.getByRole('heading', { name: greeting })).toBeVisible();
   await expect.poll(scriptOf).toContain('v=next');
-  await expect(prompt).toHaveCount(0);
+  // Not asserted here: that no prompt follows. The reloaded app registers
+  // /sw.js again, which for the browser is another script URL and so
+  // another update, unlike a real deploy, where the URL stays the same.
+  // ServiceWorkerRegister.test.tsx covers the prompt going away.
 });
 
 test('API responses are never stored by the browser\'s own cache', async ({ request }) => {
