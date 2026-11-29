@@ -5,6 +5,7 @@ import { useUser } from '@clerk/nextjs';
 import { usePathname, useRouter } from 'next/navigation';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useDataVersion } from '@/hooks/useDataVersion';
 import { AppConfig } from '@/utils/AppConfig';
 
 type UserProfileContextType = {
@@ -110,6 +111,8 @@ export function UserProfileProvider({
   // user object on every session refresh, and pages change without the
   // profile changing, so neither refetches it.
   const userId = user?.id;
+  // ...or when the service worker has a newer copy of it.
+  const dataVersion = useDataVersion('/api/user/profile');
   useEffect(() => {
     // Only proceed once Clerk has loaded
     if (!isUserLoaded) {
@@ -131,7 +134,7 @@ export function UserProfileProvider({
     return () => {
       cancelled = true;
     };
-  }, [isUserLoaded, isSignedIn, userId, fetchProfile]);
+  }, [isUserLoaded, isSignedIn, userId, fetchProfile, dataVersion]);
 
   // Redirect to the preferred locale, once per session, if it differs.
   useEffect(() => {

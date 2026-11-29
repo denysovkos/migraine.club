@@ -1,8 +1,8 @@
 'use client';
 
 import type { Episode } from '@/types/Episode';
-
 import { useEffect, useMemo, useState } from 'react';
+
 import { HealthDataConsentGuard } from '@/features/consent';
 import { MohGuardrailBanner } from '@/features/dashboard/dailyMoment/components/MohGuardrailBanner';
 import { ProgramSuggestionTile } from '@/features/dashboard/dailyMoment/components/ProgramSuggestionTile';
@@ -19,12 +19,15 @@ import { SolarActivityCard } from '@/features/dashboard/migrennity/SolarActivity
 import { TodayTimeline } from '@/features/dashboard/migrennity/TodayTimeline';
 import { WeatherPainCard } from '@/features/dashboard/migrennity/WeatherPainCard';
 import { PressureOutlookCard } from '@/features/weather/PressureOutlookCard';
+import { useDataVersion } from '@/hooks/useDataVersion';
 
 const DashboardIndexPage = () => {
   const [episodesRefreshToken, setEpisodesRefreshToken] = useState(0);
   const [ongoing, setOngoing] = useState<Episode | null>(null);
   const [loadingOngoing, setLoadingOngoing] = useState(true);
 
+  // Fetched again when the service worker has a newer copy.
+  const dataVersion = useDataVersion('/api/episodes/recent');
   useEffect(() => {
     let cancelled = false;
     setLoadingOngoing(true);
@@ -44,7 +47,7 @@ const DashboardIndexPage = () => {
     return () => {
       cancelled = true;
     };
-  }, [episodesRefreshToken]);
+  }, [episodesRefreshToken, dataVersion]);
 
   const hasOngoing = useMemo(() => !!ongoing, [ongoing]);
   const ongoingId = ongoing ? (ongoing as any).id : null;

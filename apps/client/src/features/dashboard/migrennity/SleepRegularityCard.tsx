@@ -3,10 +3,11 @@
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-
 import { fetchTodayDiary } from '@/features/diary/diaryApi';
+
 import { fetchProgramDetail, fetchProgramSettings, logSleepAdherence } from '@/features/programs/programsApi';
 import { showSnackbar } from '@/features/snackbar';
+import { useDataVersion } from '@/hooks/useDataVersion';
 
 type Selection = 'on_target' | 'off_track' | 'skip' | null;
 
@@ -61,6 +62,8 @@ export function SleepRegularityCard({ onDidLog }: { onDidLog?: () => void } = {}
   const [state, setState] = useState<State | null>(null);
   const [saving, setSaving] = useState(false);
 
+  // Fetched again when the service worker has a newer copy.
+  const dataVersion = useDataVersion('/api/diary/today');
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -97,7 +100,7 @@ export function SleepRegularityCard({ onDidLog }: { onDidLog?: () => void } = {}
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [dataVersion]);
 
   if (!state) {
     return null;

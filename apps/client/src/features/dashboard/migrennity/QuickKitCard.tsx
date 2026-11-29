@@ -4,10 +4,11 @@ import { Plus, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
-
 import { createAcuteDose, fetchMohStatus } from '@/features/quickAdd/acuteMedsApi';
+
 import { TakeMedicationSheet } from '@/features/quickAdd/TakeMedicationSheet';
 import { showSnackbar } from '@/features/snackbar';
+import { useDataVersion } from '@/hooks/useDataVersion';
 
 import { CardHeader } from './CardHeader';
 
@@ -46,6 +47,8 @@ export function QuickKitCard({ refreshToken, onDidLog }: { refreshToken?: number
   const [mohLine, setMohLine] = useState<string | null>(null);
   const [takeOpen, setTakeOpen] = useState(false);
 
+  // Fetched again when the service worker has a newer copy.
+  const dataVersionUserMedications = useDataVersion('/api/user-medications');
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
@@ -63,8 +66,10 @@ export function QuickKitCard({ refreshToken, onDidLog }: { refreshToken?: number
     return () => {
       cancelled = true;
     };
-  }, [refreshToken]);
+  }, [refreshToken, dataVersionUserMedications]);
 
+  // Fetched again when the service worker has a newer copy.
+  const dataVersionMohStatus = useDataVersion('/api/moh-status');
   useEffect(() => {
     let cancelled = false;
     fetchMohStatus()
@@ -89,7 +94,7 @@ export function QuickKitCard({ refreshToken, onDidLog }: { refreshToken?: number
     return () => {
       cancelled = true;
     };
-  }, [refreshToken]);
+  }, [refreshToken, dataVersionMohStatus]);
 
   const hasPinned = useMemo(() => pinned.length > 0, [pinned]);
 

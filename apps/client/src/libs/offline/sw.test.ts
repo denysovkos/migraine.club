@@ -146,9 +146,9 @@ function outboxRow(overrides: Partial<Row>): Row {
 
 const PAGES = 'migrennity-user-pages-dev';
 
-function loadSw(opts: { rows?: Row[]; build?: SwBuild; active?: boolean } = {}) {
+function loadSw(opts: { rows?: Row[]; build?: SwBuild; active?: boolean; caches?: ReturnType<typeof createFakeCaches> } = {}) {
   const rows = new Map((opts.rows ?? []).map(r => [r.id, r]));
-  const caches = createFakeCaches();
+  const caches = opts.caches ?? createFakeCaches();
   const listeners = new Map<string, (event: any) => void>();
   const fetchMock = vi.fn<(input: any, init?: any) => Promise<Response>>();
   const broadcasts: unknown[] = [];
@@ -178,6 +178,7 @@ function loadSw(opts: { rows?: Row[]; build?: SwBuild; active?: boolean } = {}) 
     fetch: fetchMock,
     BroadcastChannel: FakeBroadcastChannel,
     Response,
+    Headers,
     Request,
     URL,
     console: { log: () => {}, error: () => {} },
@@ -502,18 +503,128 @@ describe('service worker: caching', () => {
     expect(sw.caches.stores.get(PAGES)?.size ?? 0).toBe(0);
   });
 
-  it('caches the allowlisted read APIs network-first', async () => {
+  it('answers the forms\' read APIs from the device at once and refreshes them in the background', async () => {
     const sw = loadSw();
-    sw.fetchMock.mockResolvedValue(json(200, { consents: { health_data: true } }));
-    await sw.fetchEvent('/api/user/consent');
+    sw.fetchMock.mockResolvedValue(json(200, { day: 'v1' }));
+    const first = await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+    let answer!: (r: Response) => void;
+    sw.fetchMock.mockReturnValue(new Promise<Response>((resolve) => {
+      answer = resolve;
+    }));
+
+    const local = await sw.fetchEvent('/api/diary/today');
+
+    expect(await first!.json()).toEqual({ day: 'v1' });
+    expect(await local!.json()).toEqual({ day: 'v1' });
+
+    answer(json(200, { day: 'v2' }));
+    await sw.idle();
+
+    expect(sw.windows[0]!.postMessage).toHaveBeenCalledWith({ type: 'DATA_UPDATED', path: '/api/diary/today' });
+
     sw.fetchMock.mockRejectedValue(new TypeError('offline'));
+    const offline = await sw.fetchEvent('/api/diary/today');
 
-    const res = await sw.fetchEvent('/api/user/consent');
-
-    expect(await res!.json()).toEqual({ consents: { health_data: true } });
+    expect(await offline!.json()).toEqual({ day: 'v2' });
   });
 
-  it('propagates the network error for an allowlisted API that was never cached', async () => {
+  it('tells no one when the refreshed copy is the same', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockImplementation(async () => json(200, { day: 'same' }));
+    await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+    await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+
+    expect(sw.windows[0]!.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('after any write asks the server first, so a saved entry never shows the old copy', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockResolvedValueOnce(json(200, { day: 'before' }));
+    await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+
+    expect(await sw.fetchEvent('/api/diary/entry', { method: 'PUT' })).toBeUndefined();
+
+    await sw.idle();
+    sw.fetchMock.mockResolvedValueOnce(json(200, { day: 'after' }));
+    const read = await sw.fetchEvent('/api/diary/today');
+
+    expect(await read!.json()).toEqual({ day: 'after' });
+  });
+
+  it('remembers the write across a restart of the service worker', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockResolvedValueOnce(json(200, { day: 'before' }));
+    await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+    await sw.fetchEvent('/api/episodes', { method: 'POST' });
+    await sw.idle();
+
+    const restarted = loadSw({ caches: sw.caches });
+    restarted.fetchMock.mockResolvedValueOnce(json(200, { day: 'after' }));
+    const read = await restarted.fetchEvent('/api/diary/today');
+
+    expect(await read!.json()).toEqual({ day: 'after' });
+  });
+
+  it('counts the entries it syncs in the background as writes too', async () => {
+    const sw = loadSw({ rows: [outboxRow({ id: 'a' })] });
+    sw.fetchMock.mockResolvedValueOnce(json(200, { day: 'before' }));
+    await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+    sw.fetchMock.mockResolvedValueOnce(json(201));
+    await sw.sync();
+
+    sw.fetchMock.mockResolvedValueOnce(json(200, { day: 'after' }));
+    const read = await sw.fetchEvent('/api/diary/today');
+
+    expect(await read!.json()).toEqual({ day: 'after' });
+  });
+
+  it('still answers from the device after a write when the network is down', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockResolvedValueOnce(json(200, { day: 'before' }));
+    await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+    await sw.fetchEvent('/api/diary/entry', { method: 'PUT' });
+    await sw.idle();
+    sw.fetchMock.mockRejectedValue(new TypeError('offline'));
+
+    const read = await sw.fetchEvent('/api/diary/today');
+
+    expect(await read!.json()).toEqual({ day: 'before' });
+  });
+
+  it('keeps the other dashboard reads network-first, with the last copy offline', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockResolvedValueOnce(json(200, { days: ['v1'] }));
+    await sw.fetchEvent('/api/diary/range?from=2026-11-01&to=2026-11-30');
+    sw.fetchMock.mockResolvedValueOnce(json(200, { days: ['v2'] }));
+    const online = await sw.fetchEvent('/api/diary/range?from=2026-11-01&to=2026-11-30');
+    sw.fetchMock.mockRejectedValue(new TypeError('offline'));
+    const offline = await sw.fetchEvent('/api/diary/range?from=2026-11-01&to=2026-11-30');
+    const otherMonth = sw.fetchEvent('/api/diary/range?from=2026-10-01&to=2026-10-31');
+
+    expect(await online!.json()).toEqual({ days: ['v2'] });
+    expect(await offline!.json()).toEqual({ days: ['v2'] });
+    await expect(otherMonth).rejects.toThrow('offline');
+  });
+
+  it('caches the reads the dashboard home and the diary make, and nothing else', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockImplementation(async () => json(200, {}));
+    for (const path of ['/api/programs/settings', '/api/intake', '/api/episodes/42', '/api/episodes/42/pain-readings', '/api/preventives/7/summary', '/api/weather-pain-index/current', '/api/diary/day?date=2026-11-29']) {
+      expect(await sw.fetchEvent(path), path).toBeDefined();
+    }
+    for (const path of ['/api/user/export', '/api/share', '/api/community/posts', '/api/reports/clinician/preview', '/api/admin/feature-requests']) {
+      expect(await sw.fetchEvent(path), path).toBeUndefined();
+    }
+  });
+
+  it('propagates the network error for a read API that was never cached', async () => {
     const sw = loadSw();
     sw.fetchMock.mockRejectedValue(new TypeError('offline'));
 

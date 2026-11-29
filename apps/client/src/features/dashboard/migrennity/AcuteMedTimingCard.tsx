@@ -2,8 +2,9 @@
 
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
-
 import { fetchProgramDetail, fetchProgramSettings } from '@/features/programs/programsApi';
+
+import { useDataVersion } from '@/hooks/useDataVersion';
 
 import { CardHeader } from './CardHeader';
 
@@ -40,6 +41,8 @@ export function AcuteMedTimingCard({ refreshToken }: { refreshToken?: number }) 
   const t = useTranslations('DashboardHome');
   const [state, setState] = useState<State | null>(null);
 
+  // Fetched again when the service worker has a newer copy.
+  const dataVersion = useDataVersion('/api/episodes/recent');
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -83,7 +86,7 @@ export function AcuteMedTimingCard({ refreshToken }: { refreshToken?: number }) 
     return () => {
       cancelled = true;
     };
-  }, [refreshToken]);
+  }, [refreshToken, dataVersion]);
 
   if (!state) {
     return null;

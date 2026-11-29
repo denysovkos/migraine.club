@@ -6,8 +6,8 @@ import type { EpisodeProtectorFactorKey, EpisodeTriggerFactorKey } from '@/featu
 import { Brain, Check, ChevronLeft, ChevronRight, Circle, CircleAlert, CircleDot, Droplets, Pencil, Pill } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useTranslations } from 'next-intl';
-
 import Link from 'next/link';
+
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
@@ -143,7 +143,9 @@ export function DiaryView() {
     };
   }, []);
 
-  // Load timezone + today, then default month.
+  // Load timezone + today, then default month. Not fetched again when the
+  // service worker has a newer copy: it would move the calendar back to this
+  // month, and the timezone and today's date hardly change.
   useEffect(() => {
     let mounted = true;
     setLoading(true);

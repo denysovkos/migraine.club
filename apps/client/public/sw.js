@@ -34,10 +34,14 @@ const KEEP_CACHES = new Set([CACHE_NAME, NEXT_STATIC_CACHE, PAGES_CACHE, API_CAC
 // Dashboard routes and attack mode, with or without a non-default locale prefix (as-needed).
 const APP_PAGE_RE = /^\/(?:(?:fr|uk)\/)?(?:dashboard|quick\/attack)(?:\/|$)/;
 
-// Read endpoints the quick-log flows depend on. Network-first.
+// Reads the quick-log flows and the dashboard header depend on. They are
+// answered from the device at once and refreshed in the background; when
+// the copy changed, the open windows get DATA_UPDATED with the path, and the
+// components showing it read it again (useDataVersion). After any write the
+// server is asked first, so a saved entry never shows the old copy.
 // consent + profile gate the dashboard itself: without them it would show the
 // consent modal (or nothing) when opened offline.
-const CACHEABLE_API_PATHS = [
+const LOCAL_FIRST_API_PATHS = [
   '/api/user/consent',
   '/api/user/profile',
   '/api/user-medications',
@@ -47,6 +51,16 @@ const CACHEABLE_API_PATHS = [
   '/api/factors/options',
   '/api/moh-status',
 ];
+
+// The other reads of the dashboard home, the diary and an attack's page:
+// network-first, with the last copy when offline.
+const OFFLINE_API_RE = /^\/api\/(?:diary\/(?:range|day)|programs\/[\w/-]+|intake|moderation\/role|preventives\/(?:due|\d+\/summary)|cycle\/settings|space-weather\/kp|weather\/pressure-outlook|weather-pain-index\/current|episodes\/\d+(?:\/pain-readings)?)$/;
+
+// When the user last wrote anything, kept in the API cache too, because the
+// browser stops an idle service worker and this variable goes with it.
+const LAST_WRITE_KEY = '/__mc/last-write';
+const STORED_AT = 'X-Mc-Stored-At';
+let lastWriteAt = 0;
 
 // Offline outbox. Must match src/libs/offline/outboxStore.ts and outbox.ts.
 const OUTBOX_DB = 'mc-offline';
@@ -183,12 +197,14 @@ async function pruneBuildFiles() {
 // the network (the page queues them itself when that fails).
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET') {
-    return;
-  }
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) {
+    return;
+  }
+  if (request.method !== 'GET') {
+    if (url.pathname.startsWith('/api/') && request.method !== 'HEAD' && request.method !== 'OPTIONS') {
+      event.waitUntil(noteWrite());
+    }
     return;
   }
 
@@ -213,8 +229,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (CACHEABLE_API_PATHS.includes(url.pathname)) {
-    event.respondWith(networkFirst(request, API_CACHE));
+  if (LOCAL_FIRST_API_PATHS.includes(url.pathname)) {
+    event.respondWith(localFirstApi(event, request, url));
+    return;
+  }
+  if (OFFLINE_API_RE.test(url.pathname)) {
+    event.respondWith(networkFirstApi(request));
   }
   // Everything else passes through untouched (auth, RSC payloads, other APIs).
 });
@@ -232,12 +252,58 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
-async function networkFirst(request, cacheName) {
-  const cache = await caches.open(cacheName);
+async function noteWrite() {
+  lastWriteAt = Date.now();
+  const cache = await caches.open(API_CACHE);
+  await cache.put(LAST_WRITE_KEY, new Response(String(lastWriteAt)));
+}
+
+async function lastWrite(cache) {
+  if (!lastWriteAt) {
+    const stored = await cache.match(LAST_WRITE_KEY);
+    lastWriteAt = stored ? Number(await stored.text()) || 0 : 0;
+  }
+  return lastWriteAt;
+}
+
+// Stores a copy marked with when it was fetched, and returns its text.
+async function storeApi(cache, request, response) {
+  const body = await response.clone().text();
+  const headers = new Headers(response.headers);
+  headers.set(STORED_AT, String(Date.now()));
+  await cache.put(request, new Response(body, { status: response.status, statusText: response.statusText, headers }));
+  return body;
+}
+
+async function localFirstApi(event, request, url) {
+  const cache = await caches.open(API_CACHE);
+  const cached = await cache.match(request);
+  if (cached && Number(cached.headers.get(STORED_AT)) > await lastWrite(cache)) {
+    event.waitUntil(revalidateApi(cache, request, url, cached.clone()).catch(() => {}));
+    return cached;
+  }
+  return networkFirstApi(request);
+}
+
+async function revalidateApi(cache, request, url, cached) {
+  const before = await cached.text();
+  const response = await fetch(request);
+  if (!response.ok) {
+    return;
+  }
+  const after = await storeApi(cache, request, response);
+  if (after !== before) {
+    const windows = await self.clients.matchAll({ type: 'window' });
+    windows.forEach(w => w.postMessage({ type: 'DATA_UPDATED', path: url.pathname }));
+  }
+}
+
+async function networkFirstApi(request) {
+  const cache = await caches.open(API_CACHE);
   try {
     const response = await fetch(request);
     if (response.ok) {
-      cache.put(request, response.clone()).catch(() => {});
+      await storeApi(cache, request, response).catch(() => {});
     }
     return response;
   } catch (error) {
@@ -374,6 +440,10 @@ function classifyResponse(status, code) {
 async function replayOutbox() {
   const all = await outboxOp('readonly', s => s.getAll());
   const pending = all.filter(i => i.status === 'pending').sort((a, b) => a.createdAt - b.createdAt);
+  if (pending.length > 0) {
+    // Replays don't pass through this worker's own fetch handler.
+    await noteWrite();
+  }
   const blockedUsers = new Set();
   let changed = false;
   let networkDown = false;
