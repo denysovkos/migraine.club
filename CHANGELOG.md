@@ -1,3 +1,9 @@
+## [1.9.1](https://github.com/denysovkos/migraine.club/compare/v1.9.0...v1.9.1) (2026-11-29)
+
+### Bug Fixes
+
+* **pwa:** stop the refresh loop on reads that change with every request ([#27](https://github.com/denysovkos/migraine.club/issues/27)) ([de0f152](https://github.com/denysovkos/migraine.club/commit/de0f152daa1937f8af7a625c990655dad5af5a19))
+
 # [1.9.0](https://github.com/denysovkos/migraine.club/compare/v1.8.0...v1.9.0) (2026-11-24)
 
 ### Features
