@@ -1,3 +1,9 @@
+# [1.10.0](https://github.com/denysovkos/migraine.club/compare/v1.9.1...v1.10.0) (2026-11-29)
+
+### Features
+
+* **pwa:** urgent updates that take over at once, and make this one urgent ([#28](https://github.com/denysovkos/migraine.club/issues/28)) ([ba7f704](https://github.com/denysovkos/migraine.club/commit/ba7f704d81c116f7acf967b396376a8aa919c6a8))
+
 ## [1.9.1](https://github.com/denysovkos/migraine.club/compare/v1.9.0...v1.9.1) (2026-11-29)
 
 ### Bug Fixes
