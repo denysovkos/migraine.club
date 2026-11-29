@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+import { useDataVersion } from './useDataVersion';
+
 type ConsentStatus = {
   hasConsent: boolean;
   isLoading: boolean;
@@ -44,9 +46,11 @@ export function useHealthDataConsent() {
     }
   }, []);
 
+  // Fetched again when the service worker has a newer copy.
+  const dataVersion = useDataVersion('/api/user/consent');
   useEffect(() => {
     fetchConsentStatus();
-  }, [fetchConsentStatus]);
+  }, [fetchConsentStatus, dataVersion]);
 
   const giveConsent = useCallback(async () => {
     try {

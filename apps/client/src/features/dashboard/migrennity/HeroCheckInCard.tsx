@@ -4,10 +4,11 @@ import type { DiaryTodayResponse } from '@/features/diary/diaryApi';
 import { ArrowRight, Brain, Check, CircleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-
 import { useCallback, useEffect, useMemo, useState } from 'react';
+
 import { fetchTodayDiary, upsertDiaryEntry } from '@/features/diary/diaryApi';
 import { showSnackbar } from '@/features/snackbar';
+import { useDataVersion } from '@/hooks/useDataVersion';
 import { isEditableLocalDate } from '@/services/localDate';
 
 import { StreakStrip } from './StreakStrip';
@@ -65,6 +66,8 @@ export function HeroCheckInCard({
   const [saving, setSaving] = useState(false);
   const [streakDays, setStreakDays] = useState<number | null>(null);
 
+  // Fetched again when the service worker has a newer copy.
+  const dataVersion = useDataVersion('/api/diary/today');
   useEffect(() => {
     let cancelled = false;
     fetchTodayDiary()
@@ -81,7 +84,7 @@ export function HeroCheckInCard({
     return () => {
       cancelled = true;
     };
-  }, [refreshToken]);
+  }, [refreshToken, dataVersion]);
 
   const selection: DayType | null = data?.entry?.dayType ?? null;
 

@@ -2,13 +2,16 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-
 import { fetchMohStatus } from '@/features/quickAdd/acuteMedsApi';
+
+import { useDataVersion } from '@/hooks/useDataVersion';
 
 export function MohGuardrailBanner(props: { refreshToken?: number }) {
   const [status, setStatus] = useState<'ok' | 'approaching' | 'exceeded'>('ok');
   const [message, setMessage] = useState<string | null>(null);
 
+  // Fetched again when the service worker has a newer copy.
+  const dataVersion = useDataVersion('/api/moh-status');
   useEffect(() => {
     fetchMohStatus()
       .then((data) => {
@@ -19,7 +22,7 @@ export function MohGuardrailBanner(props: { refreshToken?: number }) {
         setStatus('ok');
         setMessage(null);
       });
-  }, [props.refreshToken]);
+  }, [props.refreshToken, dataVersion]);
 
   if (status === 'ok' || !message) {
     return null;

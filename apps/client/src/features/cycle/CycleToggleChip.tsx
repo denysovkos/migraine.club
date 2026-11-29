@@ -4,13 +4,14 @@ import type { CycleCalendarDay, CycleSettings } from './cycleApi';
 import { Droplets } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-
 import { useEffect, useState } from 'react';
+
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { fetchTodayDiary } from '@/features/diary/diaryApi';
-
 import { showSnackbar } from '@/features/snackbar';
+
+import { useDataVersion } from '@/hooks/useDataVersion';
 import { fetchCycleCalendar, fetchCycleSettings, toggleBleedingDay, updateBleedingFlow } from './cycleApi';
 
 export function CycleToggleChip() {
@@ -42,11 +43,13 @@ export function CycleToggleChip() {
     setDay(current);
   };
 
+  // Fetched again when the service worker has a newer copy.
+  const dataVersion = useDataVersion('/api/diary/today');
   useEffect(() => {
     load().catch(() => {
       setSettings(null);
     });
-  }, []);
+  }, [dataVersion]);
 
   if (!settings?.enabled || !today) {
     return null;

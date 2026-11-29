@@ -15,23 +15,34 @@
  * Writes and auth requests are never cached or intercepted.
  */
 
-const SW_VERSION = '1.3.0';
+// Written by the build (apps/client/scripts/sw-build.mts): a version that
+// changes with every deploy, and every file of the app to cache on install.
+// The placeholder below is what runs in development and in unit tests.
+const BUILD = /* __SW_BUILD__ */ { id: 'dev', assets: [] };
+const SW_VERSION = BUILD.id;
 const CACHE_NAME = `migrennity-sw-v${SW_VERSION}`;
 // Build assets are content-hashed, so this cache survives SW upgrades.
 const NEXT_STATIC_CACHE = 'migrennity-next-static';
-// User data: cleared on sign-out / account switch.
-const PAGES_CACHE = 'migrennity-user-pages';
-const API_CACHE = 'migrennity-user-api';
-const USER_CACHES = [PAGES_CACHE, API_CACHE];
-const KEEP_CACHES = new Set([CACHE_NAME, NEXT_STATIC_CACHE, ...USER_CACHES]);
+// User data: cleared on sign-out / account switch. Pages belong to a build:
+// they name its files, so each version keeps its own copy.
+const USER_CACHE_PREFIX = 'migrennity-user-';
+const PAGES_CACHE_PREFIX = `${USER_CACHE_PREFIX}pages-`;
+const PAGES_CACHE = `${PAGES_CACHE_PREFIX}${SW_VERSION}`;
+const API_CACHE = `${USER_CACHE_PREFIX}api`;
+const KEEP_CACHES = new Set([CACHE_NAME, NEXT_STATIC_CACHE, PAGES_CACHE, API_CACHE]);
 
 // Dashboard routes and attack mode, with or without a non-default locale prefix (as-needed).
 const APP_PAGE_RE = /^\/(?:(?:fr|uk)\/)?(?:dashboard|quick\/attack)(?:\/|$)/;
+const AUTH_PAGE_RE = /^\/(?:(?:fr|uk)\/)?(?:sign-in|sign-up)(?:\/|$)/;
 
-// Read endpoints the quick-log flows depend on. Network-first.
+// Reads the quick-log flows and the dashboard header depend on. They are
+// answered from the device at once and refreshed in the background; when
+// the copy changed, the open windows get DATA_UPDATED with the path, and the
+// components showing it read it again (useDataVersion). After any write the
+// server is asked first, so a saved entry never shows the old copy.
 // consent + profile gate the dashboard itself: without them it would show the
 // consent modal (or nothing) when opened offline.
-const CACHEABLE_API_PATHS = [
+const LOCAL_FIRST_API_PATHS = [
   '/api/user/consent',
   '/api/user/profile',
   '/api/user-medications',
@@ -41,6 +52,24 @@ const CACHEABLE_API_PATHS = [
   '/api/factors/options',
   '/api/moh-status',
 ];
+
+// The other reads of the dashboard home, the diary and an attack's page:
+// network-first, with the last copy when offline.
+const OFFLINE_API_RE = /^\/api\/(?:diary\/(?:range|day)|programs\/[\w/-]+|intake|moderation\/role|preventives\/(?:due|\d+\/summary)|cycle\/settings|space-weather\/kp|weather\/pressure-outlook|weather-pain-index\/current|episodes\/\d+(?:\/pain-readings)?)$/;
+
+// When the user last wrote anything, kept in the API cache too, because the
+// browser stops an idle service worker and this variable goes with it.
+const LAST_WRITE_KEY = '/__mc/last-write';
+
+// When the server last answered a page or a read for this account. Pages
+// and data the account hasn't confirmed online for 30 days are wiped rather
+// than shown: a lost or handed-on device must not open someone's health
+// records offline indefinitely.
+const SESSION_SEEN_KEY = '/__mc/session-seen';
+const MAX_LOCAL_DATA_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+let sessionSeenAt = 0;
+const STORED_AT = 'X-Mc-Stored-At';
+let lastWriteAt = 0;
 
 // Offline outbox. Must match src/libs/offline/outboxStore.ts and outbox.ts.
 const OUTBOX_DB = 'mc-offline';
@@ -75,33 +104,95 @@ const STATIC_ASSETS = [
   '/favicon.ico',
 ];
 
-// Install event - cache static assets
+// Install: cache the icons and every file of this build, and bring the
+// pages the user had opened into this version. A file that fails to download
+// fails the install, so a version is only ever used complete; the browser
+// tries again at the next update check.
+//
+// The first service worker takes over at once. A new version waits until
+// the user accepts it (SKIP_WAITING from ServiceWorkerRegister) or every
+// window of the app is closed, so a running session never mixes versions.
 self.addEventListener('install', (event) => {
-  console.log(`[SW] Installing service worker v${SW_VERSION}`);
-
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => {
-        console.log('[SW] Caching static assets');
-        return cache.addAll(STATIC_ASSETS);
-      })
-      .then(() => {
-        // Skip waiting to activate immediately
-        return self.skipWaiting();
-      })
-      .catch((error) => {
-        console.error('[SW] Failed to cache static assets:', error);
-      }),
-  );
+  console.log(`[SW] Installing service worker ${SW_VERSION}`);
+  event.waitUntil((async () => {
+    const app = await caches.open(CACHE_NAME);
+    await app.addAll(STATIC_ASSETS);
+    await precacheBuild();
+    await refreshPages();
+    await cacheDashboard();
+    if (!self.registration.active) {
+      await self.skipWaiting();
+    }
+  })());
 });
 
-// Activate event - clean up old caches and claim clients
+async function precacheBuild() {
+  const cache = await caches.open(NEXT_STATIC_CACHE);
+  const missing = [];
+  for (const asset of BUILD.assets) {
+    if (!(await cache.match(asset))) {
+      missing.push(asset);
+    }
+  }
+  await Promise.all(missing.map(async (asset) => {
+    const response = await fetch(asset, { credentials: 'same-origin' });
+    if (!response.ok) {
+      throw new Error(`Could not download ${asset}: ${response.status}`);
+    }
+    await cache.put(asset, response);
+  }));
+}
+
+// Pages are fetched again rather than copied: the old copies name the old
+// build's files. A page that can't be fetched now is left out; it is cached
+// again the next time it is opened online.
+async function refreshPages() {
+  const target = await caches.open(PAGES_CACHE);
+  for (const name of await caches.keys()) {
+    if (!name.startsWith(PAGES_CACHE_PREFIX) || name === PAGES_CACHE) {
+      continue;
+    }
+    const old = await caches.open(name);
+    for (const request of await old.keys()) {
+      const path = new URL(request.url).pathname;
+      try {
+        const response = await fetch(path, { credentials: 'include' });
+        if (response.ok && !response.redirected) {
+          await target.put(path, response);
+        }
+      } catch {
+        // Offline or failing: leave it for the next visit.
+      }
+    }
+  }
+}
+
+// The first page the user opens loads before this worker controls it, so
+// nothing would be cached until a second visit. The dashboard home is
+// fetched here instead, when the server answers it (signed in), and other
+// app pages fall back to it offline.
+async function cacheDashboard() {
+  const cache = await caches.open(PAGES_CACHE);
+  if (await cache.match('/dashboard')) {
+    return;
+  }
+  try {
+    const response = await fetch('/dashboard', { credentials: 'include' });
+    if (response.ok && !response.redirected) {
+      await cache.put('/dashboard', response);
+    }
+  } catch {
+    // Offline or failing: cached on the next visit instead.
+  }
+}
+
+// Activate: remove older versions' caches and the build files this version
+// no longer names, then take control of the open windows.
 self.addEventListener('activate', (event) => {
-  console.log(`[SW] Activating service worker v${SW_VERSION}`);
+  console.log(`[SW] Activating service worker ${SW_VERSION}`);
 
   event.waitUntil(
     Promise.all([
-      // Clean up old caches
       caches.keys().then(cacheNames =>
         Promise.all(
           cacheNames
@@ -112,22 +203,37 @@ self.addEventListener('activate', (event) => {
             }),
         ),
       ),
-      // Claim all clients immediately
+      pruneBuildFiles(),
       self.clients.claim(),
     ]),
   );
 });
 
+async function pruneBuildFiles() {
+  if (BUILD.assets.length === 0) {
+    return;
+  }
+  const keep = new Set(BUILD.assets);
+  const cache = await caches.open(NEXT_STATIC_CACHE);
+  for (const request of await cache.keys()) {
+    if (!keep.has(new URL(request.url).pathname)) {
+      await cache.delete(request);
+    }
+  }
+}
+
 // Fetch event. Only GETs are ever answered from cache; writes go straight to
 // the network (the page queues them itself when that fails).
 self.addEventListener('fetch', (event) => {
   const request = event.request;
-  if (request.method !== 'GET') {
-    return;
-  }
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) {
+    return;
+  }
+  if (request.method !== 'GET') {
+    if (url.pathname.startsWith('/api/') && request.method !== 'HEAD' && request.method !== 'OPTIONS') {
+      event.waitUntil(noteWrite().catch(() => {}));
+    }
     return;
   }
 
@@ -147,13 +253,26 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (request.mode === 'navigate' && APP_PAGE_RE.test(url.pathname)) {
-    event.respondWith(networkFirstPage(request, url));
+  // Whoever opens sign-in or sign-up is not the user whose pages and data
+  // this device holds (or is about to sign in again): wipe them before any
+  // dashboard read could answer from them, whatever the app saw of the
+  // sign-out. The page itself goes to the network as usual.
+  if (request.mode === 'navigate' && AUTH_PAGE_RE.test(url.pathname)) {
+    event.waitUntil(clearUserData());
     return;
   }
 
-  if (CACHEABLE_API_PATHS.includes(url.pathname)) {
-    event.respondWith(networkFirst(request, API_CACHE));
+  if (request.mode === 'navigate' && APP_PAGE_RE.test(url.pathname)) {
+    event.respondWith(appPage(event, request, url));
+    return;
+  }
+
+  if (LOCAL_FIRST_API_PATHS.includes(url.pathname)) {
+    event.respondWith(localFirstApi(event, request, url));
+    return;
+  }
+  if (OFFLINE_API_RE.test(url.pathname)) {
+    event.respondWith(networkFirstApi(request));
   }
   // Everything else passes through untouched (auth, RSC payloads, other APIs).
 });
@@ -171,12 +290,89 @@ async function cacheFirst(request, cacheName) {
   return response;
 }
 
-async function networkFirst(request, cacheName) {
-  const cache = await caches.open(cacheName);
+async function confirmSession() {
+  const now = Date.now();
+  // At most one write an hour.
+  if (now - sessionSeenAt < 60 * 60 * 1000) {
+    return;
+  }
+  sessionSeenAt = now;
+  const cache = await caches.open(API_CACHE);
+  await cache.put(SESSION_SEEN_KEY, new Response(String(now)));
+}
+
+// Wipes the user's pages and data when the account hasn't been confirmed
+// online for too long. Read once per worker start, then kept in memory.
+async function expireStaleUserData() {
+  if (!sessionSeenAt) {
+    const cache = await caches.open(API_CACHE);
+    const stored = await cache.match(SESSION_SEEN_KEY);
+    if (!stored) {
+      return;
+    }
+    sessionSeenAt = Number(await stored.text()) || 0;
+  }
+  if (sessionSeenAt && Date.now() - sessionSeenAt > MAX_LOCAL_DATA_AGE_MS) {
+    sessionSeenAt = 0;
+    await clearUserData();
+  }
+}
+
+async function noteWrite() {
+  lastWriteAt = Math.max(Date.now(), lastWriteAt + 1);
+  const cache = await caches.open(API_CACHE);
+  await cache.put(LAST_WRITE_KEY, new Response(String(lastWriteAt)));
+}
+
+async function lastWrite(cache) {
+  if (!lastWriteAt) {
+    const stored = await cache.match(LAST_WRITE_KEY);
+    lastWriteAt = stored ? Number(await stored.text()) || 0 : 0;
+  }
+  return lastWriteAt;
+}
+
+// Stores a copy marked with when it was fetched, and returns its text.
+async function storeApi(cache, request, response) {
+  await confirmSession();
+  const body = await response.clone().text();
+  const headers = new Headers(response.headers);
+  headers.set(STORED_AT, String(Date.now()));
+  await cache.put(request, new Response(body, { status: response.status, statusText: response.statusText, headers }));
+  return body;
+}
+
+async function localFirstApi(event, request, url) {
+  await expireStaleUserData();
+  const cache = await caches.open(API_CACHE);
+  const cached = await cache.match(request);
+  if (cached && Number(cached.headers.get(STORED_AT)) > await lastWrite(cache)) {
+    event.waitUntil(revalidateApi(cache, request, url, cached.clone()).catch(() => {}));
+    return cached;
+  }
+  return networkFirstApi(request);
+}
+
+async function revalidateApi(cache, request, url, cached) {
+  const before = await cached.text();
+  const response = await fetch(request);
+  if (!response.ok) {
+    return;
+  }
+  const after = await storeApi(cache, request, response);
+  if (after !== before) {
+    const windows = await self.clients.matchAll({ type: 'window' });
+    windows.forEach(w => w.postMessage({ type: 'DATA_UPDATED', path: url.pathname }));
+  }
+}
+
+async function networkFirstApi(request) {
+  await expireStaleUserData();
+  const cache = await caches.open(API_CACHE);
   try {
     const response = await fetch(request);
     if (response.ok) {
-      cache.put(request, response.clone()).catch(() => {});
+      await storeApi(cache, request, response).catch(() => {});
     }
     return response;
   } catch (error) {
@@ -188,29 +384,61 @@ async function networkFirst(request, cacheName) {
   }
 }
 
-async function networkFirstPage(request, url) {
+// App pages open from the cache at once, without waiting for the network,
+// and are refreshed in the background for the next visit. A page never
+// opened before goes to the network, and offline falls back to the cached
+// dashboard home or the offline page.
+async function appPage(event, request, url) {
+  await expireStaleUserData();
   const cache = await caches.open(PAGES_CACHE);
+  const cached = await cache.match(url.pathname);
+  if (cached) {
+    event.waitUntil(revalidatePage(cache, url).catch(() => {}));
+    return cached;
+  }
   try {
     const response = await fetch(request);
     // Don't cache redirects (e.g. to sign-in) or errors.
-    if (response.ok && !response.redirected) {
+    if (response.ok && !response.redirected && response.type !== 'opaqueredirect') {
       cache.put(url.pathname, response.clone()).catch(() => {});
+      confirmSession().catch(() => {});
     }
     return response;
   } catch {
-    const cached = await cache.match(url.pathname);
-    if (cached) {
-      return cached;
-    }
     // Unvisited page: fall back to the dashboard home in the same locale,
     // which carries the quick-log sheet.
     const prefix = url.pathname.match(/^\/(fr|uk)\//)?.[0] ?? '/';
-    const home = await cache.match(`${prefix}dashboard`);
+    const home = await cache.match(`${prefix}dashboard`) ?? await cache.match('/dashboard');
     if (home) {
       return home;
     }
     return offlineFallbackPage();
   }
+}
+
+// The refresh follows redirects, unlike the browser's own navigation, so it
+// can see where the server sends the page. Sent to sign-in means the session
+// is over: the user's cached pages go, and the open windows reload, which
+// takes them to sign-in. Any other redirect (a locale) keeps the cached copy.
+async function revalidatePage(cache, url) {
+  const response = await fetch(url.pathname, { credentials: 'include' });
+  if (response.redirected) {
+    if (/^\/(?:(?:fr|uk)\/)?sign-in(?:\/|$)/.test(new URL(response.url).pathname)) {
+      await clearUserData();
+      const windows = await self.clients.matchAll({ type: 'window' });
+      windows.forEach(w => w.postMessage({ type: 'SESSION_ENDED' }));
+    }
+    return;
+  }
+  if (response.ok) {
+    await cache.put(url.pathname, response);
+    await confirmSession();
+  }
+}
+
+async function clearUserData() {
+  const names = await caches.keys();
+  await Promise.all(names.filter(n => n.startsWith(USER_CACHE_PREFIX)).map(n => caches.delete(n)));
 }
 
 function offlineFallbackPage() {
@@ -284,6 +512,10 @@ function classifyResponse(status, code) {
 async function replayOutbox() {
   const all = await outboxOp('readonly', s => s.getAll());
   const pending = all.filter(i => i.status === 'pending').sort((a, b) => a.createdAt - b.createdAt);
+  if (pending.length > 0) {
+    // Replays don't pass through this worker's own fetch handler.
+    await noteWrite();
+  }
   const blockedUsers = new Set();
   let changed = false;
   let networkDown = false;
@@ -529,12 +761,12 @@ self.addEventListener('message', (event) => {
   console.log('[SW] Message received:', event.data);
 
   if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
+    event.waitUntil(self.skipWaiting());
   }
 
   // Sent by the app on sign-out or account switch: drop cached pages and API
   // responses that belong to the previous user.
   if (event.data && event.data.type === 'CLEAR_USER_DATA') {
-    event.waitUntil(Promise.all(USER_CACHES.map(name => caches.delete(name))));
+    event.waitUntil(clearUserData());
   }
 });

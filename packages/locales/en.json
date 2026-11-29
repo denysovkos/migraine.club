@@ -2529,5 +2529,10 @@
     "signin_needed": "Sign in again to sync the entries saved on this device.",
     "synced_toast": "{count, plural, one {# offline entry synced} other {# offline entries synced}}",
     "failed_toast": "Some offline entries couldn't sync. Tap the banner at the top to review them."
+  },
+  "AppUpdate": {
+    "ready": "A new version of the app is ready.",
+    "reload": "Update now",
+    "later": "Later"
   }
 }

@@ -1,5 +1,6 @@
 import { E2E_USER_ID, query } from './_db';
 import { expect, test } from './_fixtures';
+import { nextApiJson } from './_net';
 
 const PRIVACY_PATH = '/en/dashboard/settings/privacy';
 const OTHER_USER_ID = 'e2e_delete_other_user';
@@ -43,11 +44,12 @@ test.describe('account deletion', () => {
   test('confirming deletes the user\'s data, withdraws consents and leaves other users alone', async ({ page }) => {
     await page.goto(PRIVACY_PATH);
     await page.getByRole('button', { name: 'Delete my account' }).click();
-    const response = page.waitForResponse(r => r.url().endsWith('/api/user/delete-account'));
+    const response = nextApiJson(page, r => r.url().endsWith('/api/user/delete-account'));
     await page.getByRole('button', { name: 'Yes, delete everything' }).click();
+    const { status, body } = await response;
 
-    expect((await response).status()).toBe(200);
-    expect(await (await response).json()).toEqual({
+    expect(status).toBe(200);
+    expect(body).toEqual({
       success: true,
       message: 'Account and all associated data have been deleted',
     });

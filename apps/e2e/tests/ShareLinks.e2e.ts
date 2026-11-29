@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
 import { E2E_USER_ID, query } from './_db';
 import { expect, test } from './_fixtures';
+import { nextApiJson } from './_net';
 
 const SHARE_PATH = '/en/dashboard/share';
 const OTHER_USER_ID = 'e2e_share_other_user';
@@ -57,10 +58,10 @@ test.describe('doctor share links', () => {
   test('a revoked link stops working', async ({ page, context }) => {
     const link = await createViaUi(page, 'Revoke me');
     page.once('dialog', dialog => dialog.accept());
-    const revoked = page.waitForResponse(r => r.url().endsWith('/api/share') && r.request().method() === 'DELETE');
+    const revoked = nextApiJson(page, r => r.url().endsWith('/api/share') && r.method() === 'DELETE');
     await card(page, 'Revoke me').locator('button.text-destructive').click();
 
-    expect(await (await revoked).json()).toEqual({ success: true });
+    expect((await revoked).body).toEqual({ success: true });
     await expect(card(page, 'Revoke me').getByText('Revoked')).toBeVisible();
 
     const res = await page.request.get(`/api/share/${link.token}`);
