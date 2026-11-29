@@ -69,6 +69,10 @@ const SESSION_SEEN_KEY = '/__mc/session-seen';
 const MAX_LOCAL_DATA_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 let sessionSeenAt = 0;
 const STORED_AT = 'X-Mc-Stored-At';
+// A copy fetched less than this long ago is served without refreshing it
+// again. Without it, a read whose body changes on every request (a computed
+// status) loops: refreshed, DATA_UPDATED, fetched again, refreshed again.
+const FRESH_MS = 60 * 1000;
 let lastWriteAt = 0;
 
 // Offline outbox. Must match src/libs/offline/outboxStore.ts and outbox.ts.
@@ -346,8 +350,11 @@ async function localFirstApi(event, request, url) {
   await expireStaleUserData();
   const cache = await caches.open(API_CACHE);
   const cached = await cache.match(request);
-  if (cached && Number(cached.headers.get(STORED_AT)) > await lastWrite(cache)) {
-    event.waitUntil(revalidateApi(cache, request, url, cached.clone()).catch(() => {}));
+  const storedAt = cached ? Number(cached.headers.get(STORED_AT)) : 0;
+  if (cached && storedAt > await lastWrite(cache)) {
+    if (Date.now() - storedAt >= FRESH_MS) {
+      event.waitUntil(revalidateApi(cache, request, url, cached.clone()).catch(() => {}));
+    }
     return cached;
   }
   return networkFirstApi(request);

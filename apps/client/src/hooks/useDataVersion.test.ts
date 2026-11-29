@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { useDataVersion } from './useDataVersion';
 
@@ -50,5 +50,30 @@ describe('useDataVersion', () => {
     const { result } = renderHook(() => useDataVersion('/api/diary/today'));
 
     expect(result.current).toBe(0);
+  });
+
+  it('fetches a path again at most once in 10 seconds, so a loop can never become a storm', () => {
+    vi.useFakeTimers();
+    try {
+      const sw = fakeContainer();
+      const { result } = renderHook(() => useDataVersion('/api/moh-status'));
+
+      act(() => {
+        for (let i = 0; i < 20; i++) {
+          sw.post({ type: 'DATA_UPDATED', path: '/api/moh-status' });
+        }
+      });
+
+      expect(result.current).toBe(1);
+
+      act(() => {
+        vi.advanceTimersByTime(10_000);
+        sw.post({ type: 'DATA_UPDATED', path: '/api/moh-status' });
+      });
+
+      expect(result.current).toBe(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
