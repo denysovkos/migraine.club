@@ -15,7 +15,18 @@ Attacks, medication doses and diary entries can be logged without a connection. 
 | Diary day type, notes, sleep, pain-free | Check-in card, diary, notes | `PUT /api/diary/entry` |
 | Triggers and protectors | Attack form, factor logger | `POST /api/factors/log` |
 
-Pages and data the user has opened online before are available offline. A page that was never opened falls back to the dashboard home, which has the quick-log sheet. Reports, insights and other reads stay online-only. Attack mode (`/quick/attack`, the dim three-button screen) is cached the same way as dashboard pages, so it opens offline once it has been visited. It shows its own quiet "saved on this device" status instead of the sync pill.
+The whole app is cached when the service worker installs, so every page opens offline after a single visit. Data the device has fetched before is shown offline. A page that was never opened is served with the dashboard shell and renders from the cached code; its data appears once it has been fetched online. Reports, insights, exports, sharing and community stay online-only. Attack mode (`/quick/attack`, the dim three-button screen) is cached the same way as dashboard pages. It shows its own quiet "saved on this device" status instead of the sync pill.
+
+## The installed app
+
+| What | How |
+| --- | --- |
+| Install | The build writes into `dist/sw.js` the files to cache (every script, style and font except the PDF renderer, about 1 MB with Brotli) and a version derived from the build's content (`scripts/sw-build.mts`). The install downloads only missing files and fails if any file fails, so a version is never used half cached. It also caches the dashboard home for a signed-in user, because the first page loads before the worker controls it. |
+| Opening a page | Dashboard pages and attack mode are served from the cache at once and refreshed in the background. A page never cached goes to the network, and offline falls back to the cached dashboard home or the offline page. |
+| Reading data | Consent, profile, today's diary, recent attacks, medications, quick-add suggestions, factor options and MOH status are served from the device at once and refreshed in the background. When the copy changed, the worker posts `DATA_UPDATED` and the components showing it fetch again (`useDataVersion`). After any write the server is asked first, so a saved entry never shows the old copy. Other reads of the dashboard, diary, programs and an attack's page are network-first, with the last copy offline. |
+| A new version | It installs in the background and waits. The app shows "A new version of the app is ready" with Update now and Later. Accepted, it takes over and the page reloads once. Put off, it starts with the next launch. Only the first install takes over at once. |
+| Start | The installed app opens on `/dashboard` (manifest `start_url`), with shortcuts to attack mode, a new attack and the dashboard. |
+| Size | `scripts/bundle-budget.mts`, the last step of `npm run build`, fails the build past 180 KB for the first load or 1200 KB for the offline cache (Brotli). |
 
 ## How it works
 
@@ -64,11 +75,13 @@ The take-medication sheet now writes the intake and the acute dose in one reques
 
 ## Privacy
 
-The outbox and the SW caches (`migrennity-user-pages`, `migrennity-user-api`) hold the user's health data on the device. They are scoped as follows:
+The outbox and the SW caches (`migrennity-user-pages-<build>`, `migrennity-user-api`) hold the user's health data on the device. They are scoped as follows:
 
 - Offline, Clerk's script can't load, so the last user confirmed online is kept in `localStorage` (`mc-offline-user`) to tag new entries.
 - On a confirmed sign-out or account switch, the app posts `CLEAR_USER_DATA` to the SW. That deletes the cached pages and API responses. Queued entries are kept, tagged with their owner, and only sent for that owner.
-- Only a short allowlist of read endpoints is cached: consent status and profile (which gate the dashboard), medications, quick-add suggestions, today's diary, recent attacks, factor options and MOH status. Writes and auth requests are never cached.
+- Opening sign-in or sign-up wipes them too, whatever the app saw of the sign-out, so the next person to sign in never sees the previous user's data. So does a background page refresh that the server sends to sign-in.
+- Pages and data the account hasn't confirmed online for 30 days are wiped instead of shown, for a lost or handed-on device. A 401 does not wipe them: Clerk's session token lives a minute, and a request can meet an expired one before it is refreshed.
+- Only the reads listed above are cached, never writes, auth, exports, sharing, community or reports. The server sends every API response as `Cache-Control: private, no-store`, so the browser's own HTTP cache and proxies keep none of it.
 
 ## UI
 
@@ -77,18 +90,22 @@ The outbox and the SW caches (`migrennity-user-pages`, `migrennity-user-api`) ho
 ## Operations
 
 - Migration `0040_offline_idempotency` adds `idempotent_request`. Rows can be pruned after about 30 days (`created_at` is indexed), and no job does this yet.
-- Bumping `SW_VERSION` clears the old app cache. Build assets live in `migrennity-next-static`, which survives upgrades because the files are content-hashed.
+- Every deploy is a new service worker: its version is a hash of the build. Build assets live in `migrennity-next-static`, which survives upgrades because the files are content-hashed; on activate, files the new build no longer names are removed.
 
 ## Automated tests
 
 | Layer | File | What it pins down |
 | --- | --- | --- |
 | Outbox | `apps/client/src/libs/offline/outbox.test.ts` | Queue/send decisions, FIFO replay, stop-on-transient, retry cap, per-user isolation, Web Lock, Background Sync registration, subscriber notifications |
-| Service worker | `apps/client/src/libs/offline/sw.test.ts` | Runs the real `apps/client/public/sw.js` in a VM with fake IndexedDB/Cache Storage. Covers Background Sync replay (order, per-user blocking, retry semantics), caching strategies, offline fallbacks, cache wipe on sign-out and on upgrade |
+| Service worker | `apps/client/src/libs/offline/sw.test.ts` | Runs the real `apps/client/public/sw.js` in a VM with fake IndexedDB/Cache Storage. Covers Background Sync replay (order, per-user blocking, retry semantics), install (whole build, all or nothing, dashboard shell), waiting for the user, cache-first pages with background refresh, local-first reads with `DATA_UPDATED` and write tracking, offline fallbacks, wipes on sign-out, sign-in, session end and after 30 days |
+| Build | `apps/client/src/libs/offline/swBuild.test.ts`, `bundleBudget.test.ts` | Files to cache and the build version; the bundle budget |
+| Updates and refresh | `apps/client/src/components/pwa/ServiceWorkerRegister.test.tsx`, `apps/client/src/hooks/useDataVersion.test.ts` | The update prompt, reload only on the user's word or at session end; refetching on `DATA_UPDATED` |
+| No HTTP caching | `apps/server/internal/server/nostore_test.go` | API responses are `private, no-store` |
 | Idempotency | `apps/server/internal/api/episodes/episodes_test.go` | Replay returns the stored response, in-flight 409, release on error or throw, account mismatch, capture-time window |
 | Routes | `apps/server/internal/api/episodes/episodes_test.go`, `apps/server/internal/api/meds/meds_test.go` | Device times honoured and validated, combined intake and acute dose, 400 instead of 500 for bad payloads, `endedAt` bounds |
 | Services | `apps/server/internal/service/episodes/pure_test.go` | A late dose links only to an attack that had started by then, `lastUsedAt` never moves backwards, end-time clamping |
 | Client APIs and UI | `apps/client/src/features/quickAdd/offlineApis.test.ts`, `apps/client/src/features/offline/*.test.tsx`, `TakeMedicationSheet.test.tsx`, `TodayActions.offline.test.tsx`, `apps/client/src/features/diary/diaryApi.offline.test.ts` | Payloads carry device time, queued results surface as "saved on this device", Undo removes queued entries, indicator states, provider user handling, stale cached "today" |
+| Installed app | `apps/e2e/tests/Pwa.e2e.ts` | In Chromium: manifest, the whole build cached on first install and an unvisited page offline, a visited dashboard reopening offline with its data, the update prompt, `no-store` on the API, and sign-in wiping the previous user's data |
 | End to end | `apps/e2e/tests/OfflineLogging.e2e.ts` | In real Chromium against Postgres: offline logging survives reopening the app, syncs in order with original times, dedupes concurrent replays, refuses another account's entries, handles stale reservations, reviews rejected entries, and replays through Background Sync with the app closed |
 
 ## Testing manually
