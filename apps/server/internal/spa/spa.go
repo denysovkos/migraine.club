@@ -49,6 +49,30 @@ type Handler struct {
 	heads  map[string]map[string]string
 	routes []Route
 	config string
+	// pages are per-pattern head hooks (HandlePage); sitemap rewrites
+	// sitemap.xml (SetSitemap). Both are set before serving.
+	pages   map[string]PageHook
+	sitemap func(body string, r *http.Request) string
+}
+
+// PageHook gives a page pattern a head built at request time: it gets the
+// request, the pathname without the locale prefix, the locale and the
+// prerendered head, and returns the head to send and the status. A 404 sends
+// the not-found page instead (an unknown or unpublished blog post).
+type PageHook func(r *http.Request, pathname, locale, head string) (string, int)
+
+// HandlePage installs hook for pattern (as in routes.json).
+func (h *Handler) HandlePage(pattern string, hook PageHook) {
+	if h.pages == nil {
+		h.pages = map[string]PageHook{}
+	}
+	h.pages[pattern] = hook
+}
+
+// SetSitemap rewrites the build's sitemap.xml on every request (the blog adds
+// its live posts).
+func (h *Handler) SetSitemap(fn func(body string, r *http.Request) string) {
+	h.sitemap = fn
 }
 
 // nextVary is the Vary header Next put on what it rendered.
@@ -269,7 +293,7 @@ func (h *Handler) match(pathname string, localized bool) (Route, bool) {
 
 // serveRoute answers a matched page: its redirect, or the shell with the
 // head for the locale.
-func (h *Handler) serveRoute(w http.ResponseWriter, r *http.Request, rt Route, locale string) {
+func (h *Handler) serveRoute(w http.ResponseWriter, r *http.Request, rt Route, pathname, locale string) {
 	switch r.Method {
 	case http.MethodOptions:
 		w.Header().Set("Vary", nextVary)
@@ -293,7 +317,15 @@ func (h *Handler) serveRoute(w http.ResponseWriter, r *http.Request, rt Route, l
 		w.WriteHeader(http.StatusTemporaryRedirect)
 		return
 	}
-	h.page(w, r, http.StatusOK, h.heads[rt.Pattern][locale])
+	head, status := h.heads[rt.Pattern][locale], http.StatusOK
+	if hook, ok := h.pages[rt.Pattern]; ok {
+		head, status = hook(r, pathname, locale, head)
+	}
+	if status == http.StatusNotFound {
+		h.notFound(w, r)
+		return
+	}
+	h.page(w, r, status, head)
 }
 
 // signInPath is getSignInPath (src/libs/AuthGuard.ts).
@@ -364,6 +396,16 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			w.WriteHeader(http.StatusMethodNotAllowed)
 			return
 		}
+		if name == "sitemap.xml" && h.sitemap != nil {
+			// Built per request, so the compression middleware encodes it.
+			w.Header().Set("Cache-Control", "public, max-age=0, must-revalidate")
+			w.Header().Set("Content-Type", contentType(name))
+			w.WriteHeader(http.StatusOK)
+			if r.Method == http.MethodGet {
+				_, _ = w.Write([]byte(h.sitemap(string(body), r)))
+			}
+			return
+		}
 		h.static(w, r, name, body)
 		return
 	}
@@ -374,7 +416,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			h.notFound(w, r)
 			return
 		}
-		h.serveRoute(w, r, rt, DefaultLocale)
+		h.serveRoute(w, r, rt, p, DefaultLocale)
 		return
 	}
 	res, ok := nextIntl(r, requestOrigin(r))
@@ -396,5 +438,5 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.notFound(w, r)
 		return
 	}
-	h.serveRoute(w, r, rt, res.locale)
+	h.serveRoute(w, r, rt, res.internal, res.locale)
 }

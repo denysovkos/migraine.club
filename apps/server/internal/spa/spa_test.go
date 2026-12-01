@@ -229,3 +229,41 @@ func TestPagesStampTheCSPNonce(t *testing.T) {
 	require.Equal(t, `<script nonce="n" type="module"></script><link rel="modulepreload" nonce="n" href="/a.js">`,
 		withNonce(`<script type="module"></script><link rel="modulepreload" href="/a.js">`, "n"))
 }
+
+func TestPageHooks(t *testing.T) {
+	h := newHandler(t)
+	var gotPath, gotLocale string
+	h.HandlePage("/dashboard/episodes/:id", func(_ *http.Request, pathname, locale, head string) (string, int) {
+		gotPath, gotLocale = pathname, locale
+		if strings.HasSuffix(pathname, "/missing") {
+			return head, http.StatusNotFound
+		}
+		return strings.Replace(head, "Épisode", "Épisode 42", 1), http.StatusOK
+	})
+
+	w := get(h, "/fr/dashboard/episodes/42")
+	require.Equal(t, 200, w.Code)
+	require.Contains(t, w.Body.String(), "<title>Épisode 42</title>")
+	require.Equal(t, "/dashboard/episodes/42", gotPath)
+	require.Equal(t, "fr", gotLocale)
+
+	w = get(h, "/dashboard/episodes/missing")
+	require.Equal(t, 404, w.Code)
+	require.Contains(t, w.Body.String(), "404: This page could not be found.")
+
+	require.Contains(t, get(h, "/").Body.String(), "<title>Home</title>", "other patterns are untouched")
+}
+
+func TestSitemapHook(t *testing.T) {
+	h := newHandler(t)
+	h.files["sitemap.xml"] = []byte("<urlset></urlset>")
+	require.Equal(t, "<urlset></urlset>", get(h, "/sitemap.xml").Body.String(), "served as built without a hook")
+
+	h.SetSitemap(func(body string, _ *http.Request) string {
+		return strings.Replace(body, "</urlset>", "<url>x</url></urlset>", 1)
+	})
+	w := get(h, "/sitemap.xml")
+	require.Equal(t, 200, w.Code)
+	require.Equal(t, "<urlset><url>x</url></urlset>", w.Body.String())
+	require.Equal(t, "application/xml", w.Header().Get("Content-Type"))
+}

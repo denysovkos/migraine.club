@@ -19,6 +19,7 @@ import (
 
 	_ "time/tzdata" // users' IANA zones must resolve in a minimal image
 
+	blogapi "github.com/denysovkos/migraine.club/internal/api/blog"
 	"github.com/denysovkos/migraine.club/internal/app"
 	"github.com/denysovkos/migraine.club/internal/auth"
 	"github.com/denysovkos/migraine.club/internal/config"
@@ -26,6 +27,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/logx"
 	"github.com/denysovkos/migraine.club/internal/server"
+	"github.com/denysovkos/migraine.club/internal/service/blog"
 	"github.com/denysovkos/migraine.club/internal/spa"
 	"github.com/denysovkos/migraine.club/migrations"
 )
@@ -121,9 +123,14 @@ func run() error {
 	opts := server.Options{}
 	if dist := os.Getenv("SPA_DIST"); dist != "" {
 		// The client build (apps/client/dist) serves every page.
-		if opts.Fallback, err = spa.New(os.DirFS(dist), spa.Config{EnableInsights: cfg.EnableInsights}); err != nil {
+		pages, err := spa.New(os.DirFS(dist), spa.Config{EnableInsights: cfg.EnableInsights})
+		if err != nil {
 			return err
 		}
+		// The blog's posts are known at runtime, not at build time.
+		pages.HandlePage("/blog/:slug", blogapi.PostPage(deps, blog.Default()))
+		pages.SetSitemap(blogapi.Sitemap(deps, blog.Default()))
+		opts.Fallback = pages
 	}
 
 	srv := &http.Server{

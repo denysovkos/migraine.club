@@ -27,6 +27,8 @@ export default antfu({
     'packages/db/seed/*.json',
     'packages/locales/**',
     '**/.turbo/**',
+    // The Devvit app: its own package, eslint config and CI job.
+    'reddit-app/**',
   ],
 }, jsxA11y.flatConfigs.recommended, {
   plugins: {

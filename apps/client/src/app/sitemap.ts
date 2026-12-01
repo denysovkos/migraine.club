@@ -13,6 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/',
     '/product',
     '/community',
+    '/blog',
     '/help/install-notifications',
     '/mcp',
     '/privacy',

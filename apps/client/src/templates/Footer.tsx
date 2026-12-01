@@ -19,6 +19,7 @@ export const Footer = () => {
         <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-medium">
           <Link href="/product" className="hover:opacity-80">{t('product')}</Link>
           <Link href="/community" className="hover:opacity-80">{t('community')}</Link>
+          <Link href="/blog" className="hover:opacity-80">{t('blog')}</Link>
           <Link href="/install" className="hover:opacity-80">{t('install')}</Link>
           <Link href="/mcp" className="hover:opacity-80">{t('ai_connector')}</Link>
           <Link href="/privacy" className="hover:opacity-80">{t('privacy_policy')}</Link>

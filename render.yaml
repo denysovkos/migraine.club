@@ -29,6 +29,8 @@ services:
         - '**/*.md'
         - apps/e2e/**
         - .github/**
+        # The Devvit app deploys to Reddit, not here.
+        - reddit-app/**
     disk:
       name: data
       mountPath: /var/data
