@@ -1,3 +1,9 @@
+# [1.14.0](https://github.com/denysovkos/migraine.club/compare/v1.13.1...v1.14.0) (2026-12-01)
+
+### Features
+
+* **reddit-app:** app icon ([#40](https://github.com/denysovkos/migraine.club/issues/40)) ([91815d8](https://github.com/denysovkos/migraine.club/commit/91815d817e219d276f4b41ccdf80429b3f7092e6))
+
 ## [1.13.1](https://github.com/denysovkos/migraine.club/compare/v1.13.0...v1.13.1) (2026-12-01)
 
 ### Bug Fixes
