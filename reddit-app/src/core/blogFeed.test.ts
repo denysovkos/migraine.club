@@ -2,72 +2,70 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import {
-  decodeXml,
-  parseRssItems,
-  pickNextPost,
-  redditTitle,
-} from './blogFeed.ts';
+import { parsePostsSetting, pickNextPost, redditTitle } from './blogFeed.ts';
 import type { FeedItem } from './blogFeed.ts';
-
-const FEED = `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0"><channel>
-  <title>Migraine Club Blog</title>
-  <item>
-    <title>Sleep &amp; migraine</title>
-    <link>https://migraine.club/blog/sleep-and-migraine</link>
-    <guid isPermaLink="false">sleep-and-migraine</guid>
-    <pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate>
-  </item>
-  <item>
-    <title><![CDATA[Why a diary beats memory]]></title>
-    <link>https://migraine.club/blog/diary</link>
-    <guid isPermaLink="false">diary</guid>
-    <pubDate>Mon, 30 Nov 2026 00:00:00 GMT</pubDate>
-  </item>
-  <item>
-    <title>No link</title>
-  </item>
-</channel></rss>`;
 
 const day = (d: number) => Date.UTC(2026, 10, d);
 const item = (guid: string, d: number): FeedItem => ({
   guid,
   title: guid,
-  link: `https://migraine.club/blog/${guid}`,
+  link: `https://www.migraine.club/blog/${guid}`,
   publishedAt: day(d),
 });
 
-describe('parseRssItems', () => {
-  it('parses titles, links, guids and dates and skips broken items', () => {
-    const items = parseRssItems(FEED);
-
-    assert.equal(items.length, 2);
-    assert.deepEqual(items[0], {
-      guid: 'sleep-and-migraine',
-      title: 'Sleep & migraine',
-      link: 'https://migraine.club/blog/sleep-and-migraine',
-      publishedAt: Date.UTC(2026, 11, 7),
-    });
-    assert.equal(items[1]?.title, 'Why a diary beats memory');
-  });
-
-  it('falls back to the link when there is no guid', () => {
-    const [only] = parseRssItems(
-      '<item><title>T</title><link>https://x.test/a</link></item>'
+describe('parsePostsSetting', () => {
+  it('parses the posts the workflow writes', () => {
+    const items = parsePostsSetting(
+      JSON.stringify([
+        {
+          slug: 'diary',
+          title: ' Why a diary beats memory ',
+          date: '2026-11-30',
+          url: 'https://www.migraine.club/blog/diary',
+        },
+      ])
     );
 
-    assert.equal(only?.guid, 'https://x.test/a');
-    assert.equal(only?.publishedAt, 0);
+    assert.deepEqual(items, [
+      {
+        guid: 'diary',
+        title: 'Why a diary beats memory',
+        link: 'https://www.migraine.club/blog/diary',
+        publishedAt: day(30),
+      },
+    ]);
   });
-});
 
-describe('decodeXml', () => {
-  it('decodes named and numeric entities', () => {
-    assert.equal(
-      decodeXml('Here&apos;s &#8220;it&#x201D; &amp; more'),
-      "Here's “it” & more"
+  it('drops malformed entries and links to other sites', () => {
+    const good = {
+      slug: 'ok',
+      title: 'OK',
+      date: '2026-11-30',
+      url: 'https://www.migraine.club/blog/ok',
+    };
+    const items = parsePostsSetting(
+      JSON.stringify([
+        good,
+        { ...good, slug: 'Bad Slug' },
+        { ...good, title: ' ' },
+        { ...good, date: '30/11/2026' },
+        { ...good, url: 'https://evil.example/blog/ok' },
+        null,
+        'nope',
+      ])
     );
+
+    assert.deepEqual(
+      items.map((i) => i.guid),
+      ['ok']
+    );
+  });
+
+  it('treats a missing or broken setting as no posts', () => {
+    assert.deepEqual(parsePostsSetting(undefined), []);
+    assert.deepEqual(parsePostsSetting(''), []);
+    assert.deepEqual(parsePostsSetting('{not json'), []);
+    assert.deepEqual(parsePostsSetting('{"slug":"x"}'), []);
   });
 });
 
@@ -82,6 +80,17 @@ describe('pickNextPost', () => {
     );
 
     assert.equal(next?.guid, 'b');
+  });
+
+  it('waits for future-dated posts', () => {
+    assert.equal(
+      pickNextPost(
+        [{ ...item('later', 30), publishedAt: now + 1 }],
+        new Set(),
+        now
+      ),
+      undefined
+    );
   });
 
   it('skips posts older than 14 days and undated posts', () => {

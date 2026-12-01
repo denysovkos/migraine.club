@@ -26,10 +26,11 @@ Served by the Go server (`internal/service/blog`, `internal/api/blog`) and rende
 
 ## Reddit
 
-The Devvit app in `reddit-app/` shares each new post to r/MigraineClub. Reddit runs the app on its own servers. Every hour it reads `https://www.migraine.club/blog/feed.xml` and submits the next unshared post as a link post, from its own app account. So a new post reaches Reddit within about an hour of going live, and nothing needs to run on your machine or on Render.
+The Devvit app in `reddit-app/` shares each new post to r/MigraineClub. Reddit runs it, and it posts as its own app account.
 
-- It posts at most one per run (hourly), oldest first, and only posts from the last 14 days.
-- It remembers shared posts by slug, so **never rename a published file**: the bot would share it again. Fixing typos is fine.
-- To share right away after a deploy, a moderator can use the subreddit menu → **Share new blog post now**.
+- **After a merge:** the **Reddit app deploy** workflow waits until the post is live on www.migraine.club, then hands the app the list of recent posts. Future-dated posts are included, and the app waits for their date.
+- **Timing:** the app shares one post per hourly run, so a post reaches Reddit within about an hour of going live. It only shares posts from the last 14 days.
+- **Never rename a published file.** The app remembers posts by slug, so the new name would be shared again. Fixing typos is fine.
+- **Share right away:** a moderator can use the subreddit menu, **Share new blog post now**.
 
 Keep it evidence-first and avoid treatment advice. Every post page already shows a "not medical advice" disclaimer.

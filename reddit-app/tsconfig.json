@@ -26,6 +26,6 @@
     "outDir": "dist/types",
     "tsBuildInfoFile": "dist/types/tsconfig.tsbuildinfo"
   },
-  "include": ["src/**/*", "vite.config.ts"],
+  "include": ["src/**/*", "scripts/**/*.ts", "vite.config.ts"],
   "exclude": []
 }
