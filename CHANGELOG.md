@@ -1,3 +1,9 @@
+## [1.11.2](https://github.com/denysovkos/migraine.club/compare/v1.11.1...v1.11.2) (2026-12-01)
+
+### Bug Fixes
+
+* **ci:** fail the Reddit app deploy when devvit stops to ask for input ([#32](https://github.com/denysovkos/migraine.club/issues/32)) ([872f834](https://github.com/denysovkos/migraine.club/commit/872f8343ca70dba7978ad7a93d62c99a0376fa5d))
+
 ## [1.11.1](https://github.com/denysovkos/migraine.club/compare/v1.11.0...v1.11.1) (2026-12-01)
 
 ### Bug Fixes
