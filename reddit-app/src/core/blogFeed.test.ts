@@ -80,7 +80,7 @@ describe('parseBundledPosts', () => {
 });
 
 describe('pickNextPost', () => {
-  const now = day(30) + 14 * 60 * 60 * 1000;
+  const now = day(30) + 15 * 60 * 60 * 1000; // 15:00 UTC on Nov 30
 
   it('shares the oldest unshared recent post', () => {
     const next = pickNextPost(
@@ -90,6 +90,29 @@ describe('pickNextPost', () => {
     );
 
     assert.equal(next?.guid, 'b');
+  });
+
+  it('waits until 14:00 UTC on the post date, unless asked to share immediately', () => {
+    const morning = day(30) + 9 * 60 * 60 * 1000;
+
+    assert.equal(
+      pickNextPost([item('today', 30)], new Set(), morning),
+      undefined
+    );
+    assert.equal(
+      pickNextPost([item('today', 30)], new Set(), morning, {
+        immediately: true,
+      })?.guid,
+      'today'
+    );
+    assert.equal(
+      pickNextPost(
+        [item('today', 30)],
+        new Set(),
+        day(30) + 14 * 60 * 60 * 1000
+      )?.guid,
+      'today'
+    );
   });
 
   it('waits for future-dated posts', () => {

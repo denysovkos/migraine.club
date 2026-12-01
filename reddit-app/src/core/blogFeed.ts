@@ -76,21 +76,31 @@ export function parseBundledPosts(data: unknown): FeedItem[] {
 export const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 /**
- * Picks the post to share now: not yet shared, already live (its date has
- * come), published within MAX_AGE_MS, oldest first. One per run, so several
- * new posts go out one an hour.
+ * The hourly run shares a post at 14:00 UTC on its date (09:00 New York,
+ * 15:00 Berlin, 16:00 Kyiv): US morning and European afternoon, when the
+ * subreddit's readers are around. The post is on the site from 00:00 UTC.
+ */
+export const SHARE_HOUR_UTC = 14;
+
+/**
+ * Picks the post to share now: not yet shared, due (its date has come, and
+ * SHARE_HOUR_UTC on that date unless `immediately`, as the moderator menu
+ * asks), published within MAX_AGE_MS, oldest first. One per run, so several
+ * due posts go out one an hour.
  */
 export function pickNextPost(
   items: FeedItem[],
   alreadyShared: Set<string>,
-  now: number
+  now: number,
+  { immediately = false }: { immediately?: boolean } = {}
 ): FeedItem | undefined {
+  const delay = immediately ? 0 : SHARE_HOUR_UTC * 60 * 60 * 1000;
   return [...items]
     .filter((item) => !alreadyShared.has(item.guid))
     .filter(
       (item) =>
         item.publishedAt > 0 &&
-        item.publishedAt <= now &&
+        item.publishedAt + delay <= now &&
         now - item.publishedAt <= MAX_AGE_MS
     )
     .sort(

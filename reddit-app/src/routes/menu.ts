@@ -71,7 +71,8 @@ menu.post('/mop-post', async (c) => {
 
 menu.post('/blog-sync', async (c) => {
   try {
-    const result = await syncBlogToReddit();
+    // A moderator asked: don't wait for the scheduled hour.
+    const result = await syncBlogToReddit({ immediately: true });
     const text =
       result.status === 'shared' ? `Shared: ${result.title}` : result.message;
     return c.json<UiResponse>({ showToast: text }, 200);

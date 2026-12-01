@@ -29,7 +29,7 @@ Served by the Go server (`internal/service/blog`, `internal/api/blog`) and rende
 The Devvit app in `reddit-app/` shares each new post to r/MigraineClub as a **full text post**. Reddit runs it, and it posts as its own app account. Site links like `/product` become `https://www.migraine.club/product`, and the post ends with a link to the original and the not-medical-advice note.
 
 - **After a merge:** the **Reddit app deploy** workflow waits until the post is live on www.migraine.club, then publishes a new app version with the posts bundled in. Future-dated posts are included, and the app waits for their date.
-- **Timing:** the app shares one post per hourly run, so a post reaches Reddit within about an hour. It only shares posts from the last 14 days.
+- **Timing:** the app shares a post at **14:00 UTC on its date** (US morning, European afternoon), one post per hourly run, and only posts from the last 14 days. The publishing schedule and topics are in `docs/blog-calendar.md`.
 - **Formatting:** Reddit renders the same Markdown the site supports (headings, lists, bold, italics, links).
 - **Never rename a published file.** The app remembers posts by slug, so the new name would be shared again. Fixing typos is fine.
 - **Share right away:** a moderator can use the subreddit menu, **Share new blog post now**.

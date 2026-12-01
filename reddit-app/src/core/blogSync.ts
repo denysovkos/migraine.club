@@ -37,14 +37,18 @@ async function acquireLock(): Promise<boolean> {
  * Shares at most one new bundled post to the subreddit the app is installed
  * in, as a text post (or a link post without a body) from the app account.
  */
-export async function syncBlogToReddit(): Promise<SyncResult> {
+export async function syncBlogToReddit({
+  immediately = false,
+}: { immediately?: boolean } = {}): Promise<SyncResult> {
   if (!(await acquireLock())) {
     return { status: 'busy', message: 'Another blog sync is already running.' };
   }
   try {
     const items = POSTS;
     const shared = await redis.hGetAll(SHARED_KEY);
-    const next = pickNextPost(items, new Set(Object.keys(shared)), Date.now());
+    const next = pickNextPost(items, new Set(Object.keys(shared)), Date.now(), {
+      immediately,
+    });
     if (!next) {
       return {
         status: 'idle',
