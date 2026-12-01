@@ -1,14 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 
-import { GoogleTagManager } from '@next/third-parties/google';
 import { NextIntlClientProvider } from 'next-intl';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { Inter } from 'next/font/google';
-import Script from 'next/script';
 import { DevMobileAuditGate } from '@/components/dev/DevMobileAuditGate';
 
 import { ServiceWorkerRegister } from '@/components/pwa';
-import { CookieBanner } from '@/features/consent';
+import { AnalyticsScripts, CookieBanner } from '@/features/consent';
 import { AllLocales } from '@/utils/AppConfig';
 import { getBaseUrl } from '@/utils/Helpers';
 import '@/styles/global.css';
@@ -87,12 +85,6 @@ export default async function RootLayout(props: {
   // which dynamically adds a `style` attribute to the body tag.
   return (
     <html lang={locale} suppressHydrationWarning className={inter.variable}>
-      <GoogleTagManager gtmId="G-0QRPP8GE79" />
-      <Script
-        src="https://migraine.club/umami/script.js"
-        data-website-id="99b0c556-8f7b-4cd7-956c-454ed4dfb871"
-        strategy="afterInteractive"
-      />
       <body className="bg-background font-sans text-foreground antialiased" suppressHydrationWarning>
         <NextIntlClientProvider
           locale={locale}
@@ -102,6 +94,7 @@ export default async function RootLayout(props: {
           <DevMobileAuditGate>
             {props.children}
             <CookieBanner />
+            <AnalyticsScripts />
             <ServiceWorkerRegister />
           </DevMobileAuditGate>
         </NextIntlClientProvider>
