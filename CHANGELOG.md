@@ -1,3 +1,9 @@
+# [1.11.0](https://github.com/denysovkos/migraine.club/compare/v1.10.0...v1.11.0) (2026-12-01)
+
+### Features
+
+* **blog:** weekly blog and sharing to r/MigraineClub ([#29](https://github.com/denysovkos/migraine.club/issues/29)) ([5937c87](https://github.com/denysovkos/migraine.club/commit/5937c87825653035b11196c618add941d4de705c))
+
 # [1.10.0](https://github.com/denysovkos/migraine.club/compare/v1.9.1...v1.10.0) (2026-11-29)
 
 ### Features
