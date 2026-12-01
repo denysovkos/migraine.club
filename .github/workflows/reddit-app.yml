@@ -123,6 +123,10 @@ jobs:
           }
           if [ "${{ inputs.mode }}" = "publish" ]; then
             # Creates and uploads a new version, then files the publish request.
+            # Reddit's review needs the app's source as a zip (reddit-app/ only,
+            # .gitignore respected, so no node_modules, dist or .env). The repo
+            # owner consented to that upload; this is the CLI's switch for it.
+            export DEVVIT_ALLOW_SOURCE_UPLOAD=1
             devvit publish --bump patch
           else
             devvit upload --bump patch
