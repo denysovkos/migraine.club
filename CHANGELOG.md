@@ -1,3 +1,9 @@
+# [1.15.0](https://github.com/denysovkos/migraine.club/compare/v1.14.0...v1.15.0) (2026-12-01)
+
+### Features
+
+* **ci:** rotate the Devvit login automatically ([#41](https://github.com/denysovkos/migraine.club/issues/41)) ([89fbbec](https://github.com/denysovkos/migraine.club/commit/89fbbece2db20c969a2d91f1157984288d7bee85))
+
 # [1.14.0](https://github.com/denysovkos/migraine.club/compare/v1.13.1...v1.14.0) (2026-12-01)
 
 ### Features
