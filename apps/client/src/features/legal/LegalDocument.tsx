@@ -105,14 +105,6 @@ export function LegalDocument(props: {
                   if ('operator' in block) {
                     return (
                       <address key="operator" className="not-italic">
-                        <strong>{OPERATOR.name}</strong>
-                        {OPERATOR.address.map(line => (
-                          <span key={line}>
-                            <br />
-                            {line}
-                          </span>
-                        ))}
-                        <br />
                         <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
                       </address>
                     );

@@ -1,15 +1,14 @@
 /**
- * Who runs migraine.club. GDPR Art. 13(1)(a) requires the controller's
- * identity and contact details in the Privacy Policy, and German law (DDG § 5
- * or MStV § 18) a name and a postal address where the operator can be
- * reached. Names and addresses are not translated, so they live here rather
- * than in the locale files.
+ * How to reach whoever runs migraine.club. The operator is a private person
+ * and chose not to publish a name or postal address, so the legal pages give
+ * only the support email.
  *
- * TODO(owner): replace the two placeholders before publishing.
+ * Known legal risk, accepted by the owner: GDPR Art. 13(1)(a) asks for the
+ * controller's identity and contact details, and MStV § 18(1) for a name and
+ * address on telemedia that are not purely personal or family. A lawyer
+ * should confirm whether the email alone is enough.
  */
 export const OPERATOR = {
-  name: '[OWNER FULL NAME]',
-  address: ['[STREET AND NUMBER]', '[POSTCODE] [CITY]', 'Germany'],
   email: 'support@migraine.club',
 } as const;
 
