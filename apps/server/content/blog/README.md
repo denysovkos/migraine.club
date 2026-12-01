@@ -26,7 +26,7 @@ Served by the Go server (`internal/service/blog`, `internal/api/blog`) and rende
 
 ## Reddit
 
-The Devvit app in `reddit-app/` shares each new post to r/MigraineClub. Reddit runs the app on its own servers. Every hour it reads `https://migraine.club/blog/feed.xml` and submits the next unshared post as a link post, from its own app account. So a new post reaches Reddit within about an hour of going live, and nothing needs to run on your machine or on Render.
+The Devvit app in `reddit-app/` shares each new post to r/MigraineClub. Reddit runs the app on its own servers. Every hour it reads `https://www.migraine.club/blog/feed.xml` and submits the next unshared post as a link post, from its own app account. So a new post reaches Reddit within about an hour of going live, and nothing needs to run on your machine or on Render.
 
 - It posts at most one per run (hourly), oldest first, and only posts from the last 14 days.
 - It remembers shared posts by slug, so **never rename a published file**: the bot would share it again. Fixing typos is fine.

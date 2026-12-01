@@ -5,7 +5,7 @@ A [Devvit](https://developers.reddit.com/) app. Reddit hosts and runs it, so it 
 ## Blog sharing
 
 Every hour (`scheduler.tasks.blog-sync` in `devvit.json`), on Reddit's servers, the app reads
-`https://migraine.club/blog/feed.xml` and shares the next unshared blog post to the subreddit
+`https://www.migraine.club/blog/feed.xml` and shares the next unshared blog post to the subreddit
 it's installed in, as a link post from the app account.
 
 - It posts at most one per run, oldest first, and only posts from the last 14 days.
@@ -34,7 +34,7 @@ One-time setup:
    https://developers.reddit.com/apps/migraineclub.
 
 After that, publishing a blog post is all it takes. Within about an hour of the post going live,
-the app shares it. The app fetches from `migraine.club`, so Reddit reviews that domain on upload.
+the app shares it. The app fetches from `www.migraine.club` (the bare domain redirects there), so Reddit reviews that domain on upload.
 
 ---
 

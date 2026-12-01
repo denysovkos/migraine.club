@@ -2,7 +2,7 @@ import { context, reddit, redis } from '@devvit/web/server';
 import { parseRssItems, pickNextPost, redditTitle } from './blogFeed';
 
 /** Its domain must be listed under `permissions.http.domains` in devvit.json. */
-export const BLOG_FEED_URL = 'https://migraine.club/blog/feed.xml';
+export const BLOG_FEED_URL = 'https://www.migraine.club/blog/feed.xml';
 
 /** Hash: post slug -> Reddit post id. Per installation (per subreddit). */
 const SHARED_KEY = 'blog:shared';
