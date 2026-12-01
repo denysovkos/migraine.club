@@ -7,6 +7,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/auth"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
+	"github.com/denysovkos/migraine.club/internal/service/accountdeletion"
 	"github.com/denysovkos/migraine.club/internal/service/dataexport"
 )
 
@@ -62,22 +63,9 @@ func (h accountHandlers) export(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write(data.JSON())
 }
 
-// deleteStatements is the deletion order of DELETE /api/user/delete-account.
-var deleteStatements = []string{
-	`DELETE FROM community_vote WHERE user_id = $1`,
-	`DELETE FROM community_comment WHERE author_id = $1`,
-	`DELETE FROM community_post WHERE author_id = $1`,
-	`DELETE FROM doctor_share_link WHERE user_id = $1`,
-	`DELETE FROM weather_pain_index_snapshot WHERE user_id = $1`,
-	`DELETE FROM user_weather_settings WHERE user_id = $1`,
-	`DELETE FROM episode WHERE user_id = $1`,
-	`DELETE FROM cycle_bleeding_day WHERE user_id = $1`,
-	`DELETE FROM cycle_settings WHERE user_id = $1`,
-	`UPDATE user_consent SET withdrawn_at = $2 WHERE user_id = $1`,
-	`DELETE FROM "user" WHERE id = $1`,
-}
-
-// deleteAccount is DELETE /api/user/delete-account.
+// deleteAccount is DELETE /api/user/delete-account. It erases every row the
+// user owns (see accountdeletion) and their uploaded documents, then the
+// Clerk user.
 func (h accountHandlers) deleteAccount(w http.ResponseWriter, r *http.Request) {
 	uid := auth.UserID(r.Context())
 	if uid == "" {
@@ -86,21 +74,17 @@ func (h accountHandlers) deleteAccount(w http.ResponseWriter, r *http.Request) {
 	}
 	h.d.Log.Info("Starting account deletion", "userId", uid)
 	ctx := r.Context()
-	for _, sql := range deleteStatements {
-		args := []any{uid}
-		if len(sql) > 6 && sql[:6] == "UPDATE" {
-			args = append(args, jsontime.New(h.d.Clock()))
-		}
-		tag, err := h.d.Pool.Exec(ctx, sql, args...)
-		if err != nil {
-			h.d.Log.Error("Error deleting user account", "error", err)
-			httpx.Error(w, http.StatusInternalServerError, "Failed to delete account. Please try again or contact support.")
-			return
-		}
-		if sql == deleteStatements[6] {
-			h.d.Log.Info("Episodes deleted", "userId", uid, "episodesDeleted", tag.RowsAffected())
-		}
+	storage := ""
+	if h.d.Cfg != nil {
+		storage = h.d.Cfg.FilesStoragePath
 	}
+	res, err := accountdeletion.Delete(ctx, h.d.Pool, h.d.Log, uid, h.d.Clock(), storage)
+	if err != nil {
+		h.d.Log.Error("Error deleting user account", "error", err)
+		httpx.Error(w, http.StatusInternalServerError, "Failed to delete account. Please try again or contact support.")
+		return
+	}
+	h.d.Log.Info("User data deleted", "userId", uid, "episodesDeleted", res.Rows["episode"], "filesDeleted", res.Files)
 	if h.d.Clerk == nil {
 		h.d.Log.Error("Failed to delete Clerk user", "userId", uid, "error", "no Clerk client")
 	} else if err := h.d.Clerk.DeleteUser(ctx, uid); err != nil {
