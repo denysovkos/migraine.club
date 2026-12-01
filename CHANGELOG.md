@@ -1,3 +1,9 @@
+## [1.11.1](https://github.com/denysovkos/migraine.club/compare/v1.11.0...v1.11.1) (2026-12-01)
+
+### Bug Fixes
+
+* **reddit-app:** read the blog feed from www.migraine.club ([#30](https://github.com/denysovkos/migraine.club/issues/30)) ([c926cdc](https://github.com/denysovkos/migraine.club/commit/c926cdc22d64d09c4893ef4e76ea41aa88af4225))
+
 # [1.11.0](https://github.com/denysovkos/migraine.club/compare/v1.10.0...v1.11.0) (2026-12-01)
 
 ### Features
