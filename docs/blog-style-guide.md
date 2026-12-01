@@ -4,9 +4,21 @@ How migraine.club blog posts are written, by a person or by the scheduled **Blog
 
 Every rule here is a requirement unless it says "prefer".
 
+## 0. The absolute rule: never give medical advice
+
+This rule overrides every other rule in this guide, including "be confident".
+
+- **The blog informs. It never advises.** It explains what migraine is, how doctors classify and assess it, and what published research found. It never tells the reader what to do about their health.
+- **Never write:** a dose; "take", "try", "use", "avoid", "start", "stop", "switch", "increase", "reduce" or "cut out" about any medicine, supplement, food, drink, sleep, exercise or other health behaviour; "you should"; "we recommend"; "this will help you"; "this works"; "the best treatment is"; any self-diagnosis ("if you have X, you have Y").
+- **Write instead:** what a named source found, attributed to it. "In a 2019 trial of 600 adults, ... ([link](...)).", "ICHD-3 defines ... as ...", "The NHS lists these symptoms as needing urgent care: ...". The reader draws their own conclusions with their doctor.
+- **Confidence applies to facts, never to advice.** Be confident about what a study or classification says. Never be confident that something will work for the reader.
+- **Any health decision belongs to the reader and their doctor.** Say so plainly where a decision comes up. You may list questions the reader could bring to their doctor, but never a suggested answer.
+- **Urgent symptoms:** where the topic touches them, quote or closely paraphrase the list from a trusted public health source (NHS, NINDS or a guideline), link it, and stop there. Don't add your own list or your own instructions.
+- **When unsure whether a sentence is advice, it is advice.** Rewrite it as a sourced fact, or delete it.
+
 ## 1. Voice: a confident expert who respects the reader
 
-- **Be confident.** State what the evidence shows, plainly, and back it with a link. "Triptans stop a migraine attack in about 2 hours for most people who respond to them" beats "triptans may potentially help some people in some cases".
+- **Be confident about facts.** State what the evidence shows, plainly, attributed to its source and linked. "In the trials pooled by this Cochrane review, ..." beats "some research may possibly suggest that ...". Confidence never turns into advice (section 0).
 - **Confidence means precision, not overstatement.** If the evidence is weak, say so once, clearly, and move on: "Only two small trials tested this, and their results disagree." Never hedge every sentence.
 - **Write to one reader.** Use "you". Use "we" for migraine.club. Assume the reader is smart, tired of vague advice, and lives with migraine or cares for someone who does.
 - **Be warm, never sentimental.** Acknowledge that attacks are hard, then give the reader something useful.
@@ -16,7 +28,7 @@ Every rule here is a requirement unless it says "prefer".
 - **Open with a hook in the first 2 sentences:** a concrete scene, a surprising sourced fact, or the exact question readers ask. Never open with a definition or with "Migraine is a common condition".
 - **Each section answers one question** the reader has. Use the question, or a short claim, as the `##` heading.
 - **Prefer specific over general:** a real number with its source, a named study, a concrete example ("a 3-hour flight across 2 time zones"). Avoid abstract summaries.
-- **Show why it matters to the reader:** what this changes for their next appointment, their diary, their week.
+- **Show why it matters to the reader:** what it helps them understand, notice or ask their doctor about. Never what they should do.
 - **End with one sentence that invites discussion on r/MigraineClub,** usually a question about the reader's own experience. No summary paragraph, no "In conclusion".
 
 ## 3. Sound like a human, not a template
@@ -71,10 +83,11 @@ We use the writing rules of [ASD-STE100 Simplified Technical English](https://ww
 
 ## 6. Medical safety
 
-- **Describe evidence; never prescribe.** No doses, no "take X", no advice to start, stop or change any treatment. Where a decision is involved, say "talk to your doctor", and say what to ask.
-- **Red flags:** when the topic touches them, say plainly which symptoms need urgent care. These include a sudden severe "worst ever" headache, new weakness, confusion or trouble speaking, fever with a stiff neck, and a headache after a head injury. Link a trusted source (NHS or a guideline).
-- **No diagnosis of the reader.** Explain how doctors decide; don't tell the reader what they have.
-- **The site adds the not-medical-advice note** to every post. Don't repeat it.
+Section 0 applies in full. In addition:
+
+- **No diagnosis.** Explain how doctors decide. Never tell the reader what they have, or that they don't have something.
+- **No comparisons that read as choices:** don't rank treatments, products or approaches for the reader ("X is better than Y for you"). Report what a named comparison study found, with its population and limits.
+- **The site adds the not-medical-advice note** to every post. Don't repeat it, and don't rely on it: the text itself must contain no advice.
 
 ## 7. Format
 
@@ -87,10 +100,11 @@ We use the writing rules of [ASD-STE100 Simplified Technical English](https://ww
 
 ## 8. Before you submit: checklist
 
-1. The hook is in the first 2 sentences.
-2. No sentence is over 25 words, and every paragraph has 6 sentences or fewer.
-3. No phrase from the banned list in section 3.
-4. Every factual claim has a verified link to an allowed source, and there are at least 3 sources.
-5. A `## Sources` section is present, and every entry matches its link.
-6. Nothing prescribes, diagnoses or tells the reader to change treatment.
-7. Only the supported Markdown is used, and the post is 700–1,100 words.
+1. **No medical advice anywhere (section 0):** no doses, no "take/try/avoid/start/stop/should/recommend" about health, no self-diagnosis. Every health statement is a sourced fact.
+2. The hook is in the first 2 sentences.
+3. No sentence is over 25 words, and every paragraph has 6 sentences or fewer.
+4. No phrase from the banned list in section 3.
+5. Every factual claim has a verified link to an allowed source, and there are at least 3 sources.
+6. A `## Sources` section is present, and every entry matches its link.
+7. Nothing diagnoses, ranks treatments for the reader, or tells the reader to change anything.
+8. Only the supported Markdown is used, and the post is 700–1,100 words.
