@@ -19,9 +19,10 @@ func xmlEscape(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;", "'", "&apos;").Replace(s)
 }
 
-// RSS renders the RSS 2.0 feed of the English posts live at now. The Reddit
-// app (reddit-app/) shares new items from it: an item's guid is the post slug
-// and must never change once published.
+// RSS renders the RSS 2.0 feed of the English posts live at now, for readers
+// and feed services. An item's guid is the post slug and must never change
+// once published. (The Reddit app gets its posts from the deploy workflow,
+// not from this feed: Reddit didn't allow it to fetch migraine.club.)
 func (s *Store) RSS(siteURL string, now time.Time) string {
 	siteURL = strings.TrimRight(siteURL, "/")
 	posts := s.Published(defaultLocale, now)
