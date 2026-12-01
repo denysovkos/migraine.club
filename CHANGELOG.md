@@ -1,3 +1,9 @@
+# [1.16.0](https://github.com/denysovkos/migraine.club/compare/v1.15.1...v1.16.0) (2026-12-01)
+
+### Features
+
+* **blog:** Migraine or tension-type headache? How doctors tell them apart ([#43](https://github.com/denysovkos/migraine.club/issues/43)) ([670e681](https://github.com/denysovkos/migraine.club/commit/670e681ade51ccad8091b6370db83df44c42d3e0))
+
 ## [1.15.1](https://github.com/denysovkos/migraine.club/compare/v1.15.0...v1.15.1) (2026-12-01)
 
 ### Bug Fixes
