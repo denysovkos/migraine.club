@@ -34,4 +34,4 @@ The Devvit app in `reddit-app/` shares each new post to r/MigraineClub as a **fu
 - **Never rename a published file.** The app remembers posts by slug, so the new name would be shared again. Fixing typos is fine.
 - **Share right away:** a moderator can use the subreddit menu, **Share new blog post now**.
 
-Keep it evidence-first and avoid treatment advice. Every post page already shows a "not medical advice" disclaimer.
+Write posts by `docs/blog-style-guide.md`: confident and readable, ASD-STE100 sentence rules, only peer-reviewed or official sources with verified links, and never treatment advice. Every post page already shows a "not medical advice" disclaimer.

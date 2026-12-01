@@ -12,17 +12,10 @@ A post goes out only once its PR is merged. Merge before its date for it to go o
 
 ## How to write a post
 
+**Follow `docs/blog-style-guide.md`:** voice, clear English (ASD-STE100 rules), trusted and linked sources only, medical safety, format and a pre-submit checklist. In short:
+
 - **File:** `apps/server/content/blog/<slug>.md`, using the slug in the table. Never rename it once it's merged.
 - **Frontmatter:** `title`, `date` (the table date, `YYYY-MM-DD`) and a one-sentence `description`. See `apps/server/content/blog/README.md`.
-- **Length:** 600–1,000 words. Short paragraphs, `##` section headings, lists where they help.
-- **Supported Markdown only:** `##`/`###` headings, paragraphs, `-` and `1.` lists, `**bold**`, `*italic*`, `[links](https://…)`. No images, tables, code blocks or raw HTML. They don't render on the site.
-- **Voice:** plain, warm and direct, written for people living with migraine. Evidence first, no hype, no miracle claims.
-- **Medical safety (required):**
-  - Describe evidence; never prescribe. No doses, no "take X", no advice to start, stop or change any treatment. Say "talk to your doctor" where a decision is involved.
-  - Name sources a reader could check (e.g. ICHD-3, the International Headache Society, national guidelines such as NICE, a named review or trial). Don't invent citations, numbers or study results. If unsure, leave it out.
-  - Point to urgent care for red-flag symptoms where relevant (sudden severe "worst ever" headache, weakness, confusion, fever with stiff neck, headache after a head injury).
-  - The site adds a not-medical-advice note to every post. Don't repeat it.
-- **Links:** at most one natural link to the product (`/product`) and one to [r/MigraineClub](https://www.reddit.com/r/MigraineClub/), usually as a closing question that invites discussion.
 - **Avoid overlap:** read the existing posts first and don't repeat their content.
 
 ## A. Every 3 days (2026-12-04 to 2027-03-01)
