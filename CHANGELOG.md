@@ -1,3 +1,9 @@
+## [1.11.3](https://github.com/denysovkos/migraine.club/compare/v1.11.2...v1.11.3) (2026-12-01)
+
+### Bug Fixes
+
+* **reddit-app:** get blog posts from an app setting, not the website ([#33](https://github.com/denysovkos/migraine.club/issues/33)) ([96415d1](https://github.com/denysovkos/migraine.club/commit/96415d160150b4f0d1635133beac40a5c28908ac))
+
 ## [1.11.2](https://github.com/denysovkos/migraine.club/compare/v1.11.1...v1.11.2) (2026-12-01)
 
 ### Bug Fixes
