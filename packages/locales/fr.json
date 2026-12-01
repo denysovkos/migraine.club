@@ -7,6 +7,7 @@
   "Navbar": {
     "product": "Produit",
     "community": "Communauté",
+    "blog": "Blog",
     "install": "Installer",
     "privacy": "Confidentialité",
     "terms": "Conditions",
@@ -72,6 +73,7 @@
   "Footer": {
     "product": "Produit",
     "community": "Communauté",
+    "blog": "Blog",
     "install": "Installer",
     "terms_of_service": "Conditions",
     "privacy_policy": "Confidentialité",
@@ -2737,5 +2739,20 @@
     "ready": "Une nouvelle version de l'application est prête.",
     "reload": "Mettre à jour",
     "later": "Plus tard"
+  },
+  "BlogPage": {
+    "meta_title": "Blog Migraine Club – notes hebdomadaires sur la vie avec la migraine",
+    "meta_description": "Un nouvel article chaque semaine : des notes fondées sur les preuves sur le suivi, les déclencheurs, les traitements et la vie quotidienne avec la migraine.",
+    "title": "Blog",
+    "subtitle": "Un nouvel article chaque semaine sur le suivi, les déclencheurs, les traitements et la vie quotidienne avec la migraine. Les preuves d'abord, sans battage.",
+    "empty": "Le premier article arrive bientôt. Revenez vite.",
+    "read_more": "Lire l'article",
+    "back": "Tous les articles",
+    "rss": "Flux RSS",
+    "discuss_reddit": "En discuter sur r/MigraineClub",
+    "disclaimer": "Cet article est une information générale, pas un avis médical. Parlez-en à votre médecin avant de modifier votre traitement.",
+    "cta_title": "Suivez ce qui compte pour vous",
+    "cta_body": "Migraine Club vous aide à noter vos crises, repérer des tendances et apporter un résumé clair à votre médecin.",
+    "cta_button": "Commencer gratuitement"
   }
 }

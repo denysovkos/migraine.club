@@ -7,6 +7,7 @@
   "Navbar": {
     "product": "Product",
     "community": "Community",
+    "blog": "Blog",
     "install": "Install",
     "privacy": "Privacy",
     "terms": "Terms",
@@ -72,6 +73,7 @@
   "Footer": {
     "product": "Product",
     "community": "Community",
+    "blog": "Blog",
     "install": "Install",
     "terms_of_service": "Terms",
     "privacy_policy": "Privacy",
@@ -2534,5 +2536,20 @@
     "ready": "A new version of the app is ready.",
     "reload": "Update now",
     "later": "Later"
+  },
+  "BlogPage": {
+    "meta_title": "Migraine Club Blog – weekly notes on living with migraine",
+    "meta_description": "A new post every week: evidence-first notes on migraine tracking, triggers, treatments and everyday life with migraine.",
+    "title": "Blog",
+    "subtitle": "A new post every week on tracking, triggers, treatments and everyday life with migraine. Evidence first, no hype.",
+    "empty": "The first post is on its way. Check back soon.",
+    "read_more": "Read post",
+    "back": "All posts",
+    "rss": "RSS feed",
+    "discuss_reddit": "Discuss on r/MigraineClub",
+    "disclaimer": "This post is general information, not medical advice. Talk to your doctor before changing your treatment.",
+    "cta_title": "Track what matters to you",
+    "cta_body": "Migraine Club helps you log attacks, spot patterns and bring a clear summary to your doctor.",
+    "cta_button": "Start free"
   }
 }

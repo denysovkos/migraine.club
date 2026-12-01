@@ -62,6 +62,10 @@ export const Navbar = () => {
         </li>
 
         <li>
+          <Link href="/blog">{t('blog')}</Link>
+        </li>
+
+        <li>
           <Link href="/install">{t('install')}</Link>
         </li>
 
