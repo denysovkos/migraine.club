@@ -1,3 +1,9 @@
+## [1.11.4](https://github.com/denysovkos/migraine.club/compare/v1.11.3...v1.11.4) (2026-12-01)
+
+### Bug Fixes
+
+* **ci:** build the Reddit app before writing its blogPosts setting ([#34](https://github.com/denysovkos/migraine.club/issues/34)) ([a026ad0](https://github.com/denysovkos/migraine.club/commit/a026ad0251750d46b753a9b8c39c68502b45d7bb))
+
 ## [1.11.3](https://github.com/denysovkos/migraine.club/compare/v1.11.2...v1.11.3) (2026-12-01)
 
 ### Bug Fixes
