@@ -46,7 +46,7 @@
     "redis": true,
     "http": {
       "enable": true,
-      "domains": ["migraine.club"]
+      "domains": ["www.migraine.club", "migraine.club"]
     }
   },
   "scheduler": {
