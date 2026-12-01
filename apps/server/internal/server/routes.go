@@ -4,6 +4,7 @@ import (
 	"github.com/go-chi/chi/v5"
 
 	"github.com/denysovkos/migraine.club/internal/api/alerts"
+	"github.com/denysovkos/migraine.club/internal/api/blog"
 	"github.com/denysovkos/migraine.club/internal/api/community"
 	"github.com/denysovkos/migraine.club/internal/api/cron"
 	"github.com/denysovkos/migraine.club/internal/api/cycle"
@@ -50,4 +51,5 @@ func mountAPI(r chi.Router, d *app.Deps) {
 	pushapi.Mount(r, d)
 	cron.Mount(r, d)
 	mcpapi.Mount(r, d)
+	blog.Mount(r, d)
 }
