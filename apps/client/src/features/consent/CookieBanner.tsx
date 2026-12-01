@@ -11,6 +11,10 @@ import { isAttackModePath } from '@/features/attackMode/attackModeLogic';
 
 const COOKIE_PREFS_KEY = 'migrennity_cookie_prefs';
 
+/** The window event fired when the visitor makes or changes their choice. */
+
+export const COOKIE_CONSENT_EVENT = 'cookieConsentChanged';
+
 export type CookiePreferences = {
   essential: boolean; // Always true
   analytics: boolean;
@@ -39,6 +43,24 @@ export function setCookiePreferences(prefs: CookiePreferences): void {
     return;
   }
   localStorage.setItem(COOKIE_PREFS_KEY, JSON.stringify(prefs));
+}
+
+/**
+ * Forgets the stored choice and reloads, so analytics scripts that already
+ * ran are gone and the banner asks again. Withdrawing consent must be as easy
+ * as giving it (GDPR Art. 7(3)).
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function resetCookiePreferences(): void {
+  if (typeof window === 'undefined') {
+    return;
+  }
+  try {
+    localStorage.removeItem(COOKIE_PREFS_KEY);
+  } catch {
+    // Storage blocked: there is no stored choice to forget.
+  }
+  window.location.reload();
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -76,7 +98,7 @@ export function CookieBanner() {
     });
     setIsVisible(false);
     // Dispatch event so analytics can initialize
-    window.dispatchEvent(new CustomEvent('cookieConsentChanged', { detail: { analytics: true } }));
+    window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: { analytics: true } }));
   };
 
   const handleEssentialOnly = () => {
@@ -86,7 +108,7 @@ export function CookieBanner() {
       timestamp: Date.now(),
     });
     setIsVisible(false);
-    window.dispatchEvent(new CustomEvent('cookieConsentChanged', { detail: { analytics: false } }));
+    window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: { analytics: false } }));
   };
 
   if (!isVisible || deferred) {
