@@ -1,3 +1,9 @@
+## [1.15.1](https://github.com/denysovkos/migraine.club/compare/v1.15.0...v1.15.1) (2026-12-01)
+
+### Bug Fixes
+
+* **ci:** run Release only after CI on a push to this repo's main ([#42](https://github.com/denysovkos/migraine.club/issues/42)) ([3ec2ce9](https://github.com/denysovkos/migraine.club/commit/3ec2ce920ba235f7eb1ae4c4d149b9777b260b4c))
+
 # [1.15.0](https://github.com/denysovkos/migraine.club/compare/v1.14.0...v1.15.0) (2026-12-01)
 
 ### Features
