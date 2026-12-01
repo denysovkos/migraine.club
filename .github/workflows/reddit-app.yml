@@ -12,12 +12,23 @@
 #   right away as an unlisted app) and upgrades the install on every
 #   subreddit in SUBREDDITS. Future-dated posts ship too; the app waits for
 #   their date.
-# - login-check: every Monday, checks that DEVVIT_AUTH_TOKEN still logs in,
-#   so an expired login fails a run (GitHub emails you) before a deploy needs it.
+# - login: every day, uses the saved Devvit login (refreshing it when its
+#   access token has expired) and fails loudly, so GitHub emails you, if it
+#   no longer works.
 #
-# Repository secret (Settings → Secrets and variables → Actions):
-#   DEVVIT_AUTH_TOKEN   the full contents of ~/.devvit/token after running
-#                       `npx devvit login` once as the app owner (denysov_kos)
+# Token rotation: every job restores the login from DEVVIT_AUTH_TOKEN into
+# ~/.devvit/token, lets the CLI refresh it there, and writes a refreshed login
+# back into DEVVIT_AUTH_TOKEN (scripts/devvit-login.sh). Used daily, the login
+# keeps itself current; nobody needs to run `devvit login` again.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   DEVVIT_AUTH_TOKEN     the full contents of ~/.devvit/token after running
+#                         `npx devvit login` once as the app owner (denysov_kos).
+#                         Kept current by this workflow from then on.
+#   DEVVIT_SECRET_WRITER  a fine-grained personal access token limited to this
+#                         repository with "Secrets: Read and write", so the
+#                         workflow can save the refreshed login. GitHub's own
+#                         workflow token can't write secrets.
 #
 # Run it by hand from the Actions tab ("Run workflow") to publish again.
 
@@ -30,7 +41,7 @@ on:
       - 'reddit-app/**'
       - 'apps/server/content/blog/**'
   schedule:
-    - cron: '0 9 * * 1' # Mondays 09:00 UTC: login check only
+    - cron: '30 5 * * *' # daily 05:30 UTC: keep the login fresh (login job only)
   workflow_dispatch:
 
 concurrency:
@@ -46,7 +57,7 @@ env:
   DEVVIT_DISABLE_METRICS: 'true'
 
 jobs:
-  login-check:
+  login:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -64,20 +75,25 @@ jobs:
 
       - run: npm ci
 
-      - name: Check the Devvit login
+      - name: Restore the Devvit login
         env:
           DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+        run: scripts/devvit-login.sh restore
+
+      - name: Check the Devvit login (refreshes it if needed)
         run: |
-          if [ -z "$DEVVIT_AUTH_TOKEN" ]; then
-            echo "::error::Add the DEVVIT_AUTH_TOKEN repository secret (contents of ~/.devvit/token)."
-            exit 1
-          fi
           out=$(npx devvit whoami 2>&1) || true
           echo "$out" | grep -v -i token
           if ! echo "$out" | grep -q "Logged in as"; then
-            echo "::error::DEVVIT_AUTH_TOKEN no longer logs in. Run 'npx devvit login' in reddit-app/, then: gh secret set DEVVIT_AUTH_TOKEN < ~/.devvit/token"
+            echo "::error::The saved Devvit login no longer works. Run 'npx devvit login' in reddit-app/, then: gh secret set DEVVIT_AUTH_TOKEN < ~/.devvit/token"
             exit 1
           fi
+
+      - name: Save the refreshed Devvit login
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.DEVVIT_SECRET_WRITER }}
+        run: scripts/devvit-login.sh save
 
   plan:
     if: github.event_name != 'schedule'
@@ -135,20 +151,26 @@ jobs:
       - name: Wait until live posts are up on www.migraine.club
         run: node scripts/wait-live.ts
 
-      - name: Publish and upgrade the installs
+      - name: Restore the Devvit login
         env:
           DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+        run: scripts/devvit-login.sh restore
+
+      - name: Publish and upgrade the installs
+        env:
           # Reddit's review needs the app's source as a zip (reddit-app/ only,
           # .gitignore respected, so no node_modules, dist or .env). The repo
           # owner consented to that upload; this is the CLI's switch for it.
           DEVVIT_ALLOW_SOURCE_UPLOAD: '1'
         run: |
-          if [ -z "$DEVVIT_AUTH_TOKEN" ]; then
-            echo "::error::Add the DEVVIT_AUTH_TOKEN repository secret (contents of ~/.devvit/token)."
-            exit 1
-          fi
           scripts/devvit-ci.sh publish --bump patch
           # Installs stay on their version until upgraded.
           for sub in $SUBREDDITS; do
             scripts/devvit-ci.sh install "$sub"
           done
+
+      - name: Save the refreshed Devvit login
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.DEVVIT_SECRET_WRITER }}
+        run: scripts/devvit-login.sh save

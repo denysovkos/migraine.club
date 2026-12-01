@@ -18,11 +18,13 @@ Blog posts themselves live in `../apps/server/content/blog/`. See the README the
 Nothing runs on your machine. The **Reddit app deploy** GitHub workflow (`.github/workflows/reddit-app.yml`) does everything:
 
 - **When `reddit-app/` or a post in `apps/server/content/blog/` changes on `main`:** it waits until every post whose date has come is live on www.migraine.club. Then it publishes a new version, with the posts bundled in, and upgrades the install on every subreddit in `SUBREDDITS` (r/MigraineClub and r/migraineclub_dev). Reddit reviews the version in the background, and it's usable right away as an unlisted app.
-- **Every Monday:** it checks that the `DEVVIT_AUTH_TOKEN` login still works.
+- **Every day (05:30 UTC):** it uses the saved login, which refreshes it when needed, and fails loudly if the login no longer works.
 
 All CLI calls go through `scripts/devvit-ci.sh`, which fails the run if the CLI stops at a prompt or prints `Error:`, even when it exits 0.
 
-To renew the login: run `npx devvit login` in this folder, then `gh secret set DEVVIT_AUTH_TOKEN < ~/.devvit/token`.
+**Login rotation:** every job restores the login from the `DEVVIT_AUTH_TOKEN` secret into `~/.devvit/token`, and the CLI refreshes it there when its access token has expired. `scripts/devvit-login.sh save` then writes the refreshed login back into the secret. With the daily run, the login keeps itself current, and nobody needs to run `devvit login` again. Saving needs the `DEVVIT_SECRET_WRITER` secret: a fine-grained personal access token limited to this repository, with **Secrets: Read and write**. Without it, runs still work but warn that the refreshed login wasn't saved.
+
+Only if the login is ever revoked: run `npx devvit login` in this folder, then `gh secret set DEVVIT_AUTH_TOKEN < ~/.devvit/token`.
 
 ---
 
