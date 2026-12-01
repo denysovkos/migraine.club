@@ -23,7 +23,7 @@
       },
       {
         "label": "Share new blog post now",
-        "description": "Check migraine.club/blog and share the next unshared post to this subreddit.",
+        "description": "Share the next unshared migraine.club blog post to this subreddit.",
         "location": "subreddit",
         "forUserType": "moderator",
         "endpoint": "/internal/menu/blog-sync"
@@ -43,17 +43,22 @@
   },
   "permissions": {
     "reddit": true,
-    "redis": true,
-    "http": {
-      "enable": true,
-      "domains": ["www.migraine.club", "migraine.club"]
-    }
+    "redis": true
   },
   "scheduler": {
     "tasks": {
       "blog-sync": {
         "endpoint": "/internal/scheduler/blog-sync",
         "cron": "5 * * * *"
+      }
+    }
+  },
+  "settings": {
+    "global": {
+      "blogPosts": {
+        "type": "string",
+        "label": "Recent blog posts (JSON)",
+        "helpText": "Written automatically by the Reddit app deploy GitHub workflow from apps/server/content/blog. Don't edit by hand."
       }
     }
   },

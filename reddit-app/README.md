@@ -4,37 +4,26 @@ A [Devvit](https://developers.reddit.com/) app. Reddit hosts and runs it, so it 
 
 ## Blog sharing
 
-Every hour (`scheduler.tasks.blog-sync` in `devvit.json`), on Reddit's servers, the app reads
-`https://www.migraine.club/blog/feed.xml` and shares the next unshared blog post to the subreddit
-it's installed in, as a link post from the app account.
+Every hour (`scheduler.tasks.blog-sync` in `devvit.json`), on Reddit's servers, the app shares the next unshared blog post to the subreddit it's installed in, as a link post from the app account.
 
-- It posts at most one per run, oldest first, and only posts from the last 14 days.
-- It tracks shared posts by slug (the RSS `guid`) in the app's Redis (`blog:shared`, per
-  subreddit). Editing a post never reposts it, but renaming its file would.
-- Moderators can share right away from the subreddit menu: **Share new blog post now**.
-- Feed parsing and post selection are in `src/core/blogFeed.ts` (unit tested). Reddit and Redis
-  calls are in `src/core/blogSync.ts`.
+- **Where the posts come from:** Reddit rejected the app's request to fetch from `migraine.club`, so the app never contacts the site. The **Reddit app deploy** workflow writes the recent posts (slug, title, date, URL) into the app's global `blogPosts` setting whenever `apps/server/content/blog/` changes on `main`. It waits until each post's page is live first. Built by `src/tools/postsSetting.ts` and `scripts/posts-setting.ts`.
+- **Which posts get shared:** at most one per run, oldest first. Only posts whose date has come, and only from the last 14 days.
+- **Duplicates:** shared slugs are tracked in the app's Redis (`blog:shared`, per subreddit). Editing a post never reposts it, but renaming its file would.
+- **Share right away:** moderators can use the subreddit menu, **Share new blog post now**.
 
 Blog posts themselves live in `../apps/server/content/blog/`. See the README there.
 
 ## Deploy
 
-Nothing runs on your machine. Reddit hosts the app, and the `Reddit app deploy` GitHub workflow
-(`.github/workflows/reddit-app.yml`) uploads a new version whenever `reddit-app/` changes on `main`.
+Nothing runs on your machine. The **Reddit app deploy** GitHub workflow (`.github/workflows/reddit-app.yml`) does everything:
 
-One-time setup:
+- **When `reddit-app/` changes on `main`:** it publishes a new version and upgrades the install on every subreddit in `SUBREDDITS` (r/MigraineClub and r/migraineclub_dev). Reddit reviews the version in the background, and it's usable right away as an unlisted app.
+- **When posts change:** it refreshes the `blogPosts` setting.
+- **Every Monday:** it checks that the `DEVVIT_AUTH_TOKEN` login still works.
 
-1. Run `npx devvit login` once in this folder, as the app owner. Copy the whole content of
-   `~/.devvit/token` into the GitHub repository secret `DEVVIT_AUTH_TOKEN`. If the token later
-   expires, the workflow fails, and you repeat this step.
-2. In the Actions tab, run **Reddit app deploy** → `upload`. An uploaded version can only be
-   installed on subreddits with fewer than 200 members. For a bigger r/MigraineClub, run it with
-   `publish`, which submits the app for Reddit's review.
-3. As a moderator, install the app on r/MigraineClub from
-   https://developers.reddit.com/apps/migraineclub.
+All CLI calls go through `scripts/devvit-ci.sh`, which fails the run if the CLI stops at a prompt or prints `Error:`, even when it exits 0.
 
-After that, publishing a blog post is all it takes. Within about an hour of the post going live,
-the app shares it. The app fetches from `www.migraine.club` (the bare domain redirects there), so Reddit reviews that domain on upload.
+To renew the login: run `npx devvit login` in this folder, then `gh secret set DEVVIT_AUTH_TOKEN < ~/.devvit/token`.
 
 ---
 

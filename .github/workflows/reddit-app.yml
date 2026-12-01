@@ -1,21 +1,26 @@
-# Deploy the Reddit app (reddit-app/)
+# Deploy the Reddit app (reddit-app/) and keep its list of blog posts current
 #
-# The app runs on Reddit's servers: every hour it reads
-# https://migraine.club/blog/feed.xml and shares any new blog post to the
-# subreddits it's installed in. Publishing a blog post needs nothing from this
-# workflow. It only uploads a new version of the app when its code changes.
+# The app runs on Reddit's servers and shares new blog posts to the
+# subreddits it's installed in, once an hour. Reddit rejected its request to
+# fetch from migraine.club, so it never reads the site: this workflow hands
+# it the posts instead, through the app's global `blogPosts` setting.
+#
+# - publish: when reddit-app/ changes on main, publishes a new version (Reddit
+#   reviews it in the background; it's usable right away as an unlisted app)
+#   and upgrades the install on every subreddit in SUBREDDITS.
+# - posts: when blog posts or the app change on main, waits until every post
+#   whose date has come is live on www.migraine.club, then writes the recent
+#   posts (future-dated ones too; the app waits for their date) into the
+#   `blogPosts` setting.
+# - login-check: every Monday, checks that DEVVIT_AUTH_TOKEN still logs in,
+#   so an expired login fails a run (GitHub emails you) before a deploy needs it.
 #
 # Repository secret (Settings → Secrets and variables → Actions):
 #   DEVVIT_AUTH_TOKEN   the full contents of ~/.devvit/token after running
 #                       `npx devvit login` once as the app owner (denysov_kos)
 #
-# Once a week it also checks that DEVVIT_AUTH_TOKEN still logs in, so the
-# saved login stays in use and an expired or revoked one shows up as a failed
-# run (GitHub emails you) long before a deploy needs it.
-#
-# Run by hand from the Actions tab: "upload" makes a new private version
-# (installable on small subreddits); "publish" also submits it for Reddit's
-# review, which is needed to install on subreddits with 200+ members.
+# Run by hand from the Actions tab: "publish" does both jobs, "sync-posts"
+# only updates the post list.
 
 name: Reddit app deploy
 
@@ -24,15 +29,16 @@ on:
     branches: [main]
     paths:
       - 'reddit-app/**'
+      - 'apps/server/content/blog/**'
   schedule:
     - cron: '0 9 * * 1' # Mondays 09:00 UTC: login check only
   workflow_dispatch:
     inputs:
       mode:
-        description: upload, or upload and submit for review
+        description: publish the app and sync posts, or only sync posts
         type: choice
-        options: [upload, publish]
-        default: upload
+        options: [publish, sync-posts]
+        default: sync-posts
 
 concurrency:
   group: reddit-app-deploy
@@ -40,6 +46,11 @@ concurrency:
 
 permissions:
   contents: read
+
+env:
+  # Where the app is installed and upgraded on publish.
+  SUBREDDITS: MigraineClub migraineclub_dev
+  DEVVIT_DISABLE_METRICS: 'true'
 
 jobs:
   login-check:
@@ -63,7 +74,6 @@ jobs:
       - name: Check the Devvit login
         env:
           DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
-          DEVVIT_DISABLE_METRICS: 'true'
         run: |
           if [ -z "$DEVVIT_AUTH_TOKEN" ]; then
             echo "::error::Add the DEVVIT_AUTH_TOKEN repository secret (contents of ~/.devvit/token)."
@@ -76,8 +86,36 @@ jobs:
             exit 1
           fi
 
-  deploy:
+  plan:
     if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - id: plan
+        env:
+          BEFORE: ${{ github.event.before }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            [ "$MODE" = "publish" ] && publish=true || publish=false
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # The app itself changed (not only blog posts)?
+            git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -q '^reddit-app/' && publish=true || publish=false
+          else
+            publish=true
+          fi
+          echo "publish=$publish" >> "$GITHUB_OUTPUT"
+          echo "Publish the app: $publish"
+
+  publish:
+    needs: plan
+    if: needs.plan.outputs.publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -94,36 +132,57 @@ jobs:
 
       - run: npm ci
 
+      - run: npm run test:types
+
+      - run: npm run lint
+
       - run: npm run test:unit
 
-      - name: Upload / publish
+      - name: Publish and upgrade the installs
         env:
           DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
-          DEVVIT_DISABLE_METRICS: 'true'
+          # Reddit's review needs the app's source as a zip (reddit-app/ only,
+          # .gitignore respected, so no node_modules, dist or .env). The repo
+          # owner consented to that upload; this is the CLI's switch for it.
+          DEVVIT_ALLOW_SOURCE_UPLOAD: '1'
         run: |
           if [ -z "$DEVVIT_AUTH_TOKEN" ]; then
             echo "::error::Add the DEVVIT_AUTH_TOKEN repository secret (contents of ~/.devvit/token)."
             exit 1
           fi
-          npm run test:types
-          npm run lint
-          # The CLI can stop to ask for input (e.g. "press enter to open" when
-          # Reddit refuses a publish) and then exit 0 on CI. Give it no input
-          # and treat a prompt as the failure it is.
-          devvit() {
-            set +e
-            out=$(npx devvit "$@" < /dev/null 2>&1)
-            status=$?
-            set -e
-            echo "$out" | grep -vi token
-            if [ $status -ne 0 ] || echo "$out" | grep -qiE 'press enter|run devvit publish again|must have'; then
-              echo "::error::devvit $1 did not finish. Reddit's reason is in the output above."
-              exit 1
-            fi
-          }
-          if [ "${{ inputs.mode }}" = "publish" ]; then
-            # Creates and uploads a new version, then files the publish request.
-            devvit publish --bump patch
-          else
-            devvit upload --bump patch
-          fi
+          scripts/devvit-ci.sh publish --bump patch
+          # Installs stay on their version until upgraded.
+          for sub in $SUBREDDITS; do
+            scripts/devvit-ci.sh install "$sub"
+          done
+
+  posts:
+    needs: [plan, publish]
+    # After a publish when there is one (the setting must exist in the app).
+    if: always() && needs.plan.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: reddit-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: reddit-app/package-lock.json
+
+      - run: npm ci
+
+      - name: Build the post list (waits for live posts on www.migraine.club)
+        run: node scripts/posts-setting.ts > "$RUNNER_TEMP/blog-posts.json"
+
+      - name: Write it into the app's blogPosts setting
+        env:
+          DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+        run: |
+          cat "$RUNNER_TEMP/blog-posts.json"; echo
+          printf '%s\n' "$(cat "$RUNNER_TEMP/blog-posts.json")" > "$RUNNER_TEMP/stdin.txt"
+          DEVVIT_STDIN_FILE="$RUNNER_TEMP/stdin.txt" scripts/devvit-ci.sh settings set blogPosts

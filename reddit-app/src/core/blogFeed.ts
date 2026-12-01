@@ -1,6 +1,11 @@
 /**
  * Pure helpers for sharing migraine.club blog posts to Reddit.
  * No Devvit imports here, so this file runs under `node --test`.
+ *
+ * Reddit rejected the app's request to fetch from migraine.club, so the app
+ * never reads the site: the "Reddit app deploy" workflow writes the recent
+ * posts into the global `blogPosts` app setting (scripts/posts-setting.mjs),
+ * and the app shares from that list.
  */
 
 export type FeedItem = {
@@ -12,56 +17,55 @@ export type FeedItem = {
   publishedAt: number;
 };
 
-const ENTITIES: Record<string, string> = {
-  amp: '&',
-  lt: '<',
-  gt: '>',
-  quot: '"',
-  apos: "'",
+/** One post as the workflow writes it into the `blogPosts` setting. */
+export type SettingPost = {
+  slug: string;
+  title: string;
+  /** YYYY-MM-DD; the post goes live at 00:00 UTC that day. */
+  date: string;
+  url: string;
 };
 
-export function decodeXml(value: string): string {
-  return value
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, code: string) => {
-      if (code.startsWith('#x') || code.startsWith('#X')) {
-        return String.fromCodePoint(parseInt(code.slice(2), 16));
-      }
-      if (code.startsWith('#')) {
-        return String.fromCodePoint(parseInt(code.slice(1), 10));
-      }
-      return ENTITIES[code.toLowerCase()] ?? whole;
-    })
-    .trim();
-}
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
-function tag(block: string, name: string): string | undefined {
-  const match = new RegExp(
-    `<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`,
-    'i'
-  ).exec(block);
-  return match ? decodeXml(match[1] ?? '') : undefined;
-}
-
-/** Parses the RSS 2.0 items of the blog feed. Items without a title or http(s) link are skipped. */
-export function parseRssItems(xml: string): FeedItem[] {
+/**
+ * Parses the `blogPosts` setting (a JSON array of SettingPost). Entries that
+ * are malformed or don't link to https://www.migraine.club are dropped.
+ */
+export function parsePostsSetting(raw: string | undefined): FeedItem[] {
+  if (!raw) {
+    return [];
+  }
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(data)) {
+    return [];
+  }
   const items: FeedItem[] = [];
-  for (const match of xml.matchAll(/<item(?:\s[^>]*)?>([\s\S]*?)<\/item>/gi)) {
-    const block = match[1] ?? '';
-    const title = tag(block, 'title');
-    const link = tag(block, 'link');
-    if (!title || !link || !/^https?:\/\//.test(link)) {
+  for (const entry of data as Partial<SettingPost>[]) {
+    const { slug, title, date, url } = entry ?? {};
+    if (
+      typeof slug !== 'string' ||
+      !SLUG_RE.test(slug) ||
+      typeof title !== 'string' ||
+      !title.trim() ||
+      typeof date !== 'string' ||
+      !DATE_RE.test(date) ||
+      typeof url !== 'string' ||
+      !url.startsWith('https://www.migraine.club/')
+    ) {
       continue;
     }
-    const guid = tag(block, 'guid') || link;
-    const pubDate = tag(block, 'pubDate');
-    const publishedAt = pubDate ? Date.parse(pubDate) : NaN;
-    items.push({
-      guid,
-      title,
-      link,
-      publishedAt: Number.isNaN(publishedAt) ? 0 : publishedAt,
-    });
+    const publishedAt = Date.parse(`${date}T00:00:00Z`);
+    if (Number.isNaN(publishedAt)) {
+      continue;
+    }
+    items.push({ guid: slug, title: title.trim(), link: url, publishedAt });
   }
   return items;
 }
@@ -70,8 +74,9 @@ export function parseRssItems(xml: string): FeedItem[] {
 export const MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 /**
- * Picks the post to share now: not yet shared, published within MAX_AGE_MS,
- * oldest first. One per run, so several new posts go out one a day.
+ * Picks the post to share now: not yet shared, already live (its date has
+ * come), published within MAX_AGE_MS, oldest first. One per run, so several
+ * new posts go out one an hour.
  */
 export function pickNextPost(
   items: FeedItem[],
@@ -81,7 +86,10 @@ export function pickNextPost(
   return [...items]
     .filter((item) => !alreadyShared.has(item.guid))
     .filter(
-      (item) => item.publishedAt > 0 && now - item.publishedAt <= MAX_AGE_MS
+      (item) =>
+        item.publishedAt > 0 &&
+        item.publishedAt <= now &&
+        now - item.publishedAt <= MAX_AGE_MS
     )
     .sort(
       (a, b) => a.publishedAt - b.publishedAt || a.guid.localeCompare(b.guid)

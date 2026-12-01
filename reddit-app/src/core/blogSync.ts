@@ -1,8 +1,12 @@
-import { context, reddit, redis } from '@devvit/web/server';
-import { parseRssItems, pickNextPost, redditTitle } from './blogFeed';
+import { context, reddit, redis, settings } from '@devvit/web/server';
+import { parsePostsSetting, pickNextPost, redditTitle } from './blogFeed';
 
-/** Its domain must be listed under `permissions.http.domains` in devvit.json. */
-export const BLOG_FEED_URL = 'https://www.migraine.club/blog/feed.xml';
+/**
+ * Global app setting holding the recent blog posts as JSON, written by the
+ * "Reddit app deploy" workflow. Reddit rejected the app's request to fetch
+ * from migraine.club, so the app never contacts the site itself.
+ */
+export const POSTS_SETTING = 'blogPosts';
 
 /** Hash: post slug -> Reddit post id. Per installation (per subreddit). */
 const SHARED_KEY = 'blog:shared';
@@ -29,27 +33,21 @@ async function acquireLock(): Promise<boolean> {
 }
 
 /**
- * Reads the blog feed and shares at most one new post to the subreddit the app
- * is installed in, as a link post from the app account.
+ * Shares at most one new post from the `blogPosts` setting to the subreddit
+ * the app is installed in, as a link post from the app account.
  */
 export async function syncBlogToReddit(): Promise<SyncResult> {
   if (!(await acquireLock())) {
     return { status: 'busy', message: 'Another blog sync is already running.' };
   }
   try {
-    const res = await fetch(BLOG_FEED_URL, {
-      headers: { Accept: 'application/rss+xml, application/xml' },
-    });
-    if (!res.ok) {
-      throw new Error(`Feed request failed: HTTP ${res.status}`);
-    }
-    const items = parseRssItems(await res.text());
+    const items = parsePostsSetting(await settings.get<string>(POSTS_SETTING));
     const shared = await redis.hGetAll(SHARED_KEY);
     const next = pickNextPost(items, new Set(Object.keys(shared)), Date.now());
     if (!next) {
       return {
         status: 'idle',
-        message: `No new blog posts (${items.length} in feed).`,
+        message: `No new blog posts to share (${items.length} known).`,
       };
     }
 

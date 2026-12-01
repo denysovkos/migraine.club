@@ -78,7 +78,7 @@ menu.post('/blog-sync', async (c) => {
   } catch (error) {
     console.error('blog-sync from menu failed:', error);
     return c.json<UiResponse>(
-      { showToast: 'Could not reach the blog feed. Check the app logs.' },
+      { showToast: 'Could not share the blog post. Check the app logs.' },
       200
     );
   }
