@@ -1,0 +1,115 @@
+# Deploy the Reddit app (reddit-app/)
+#
+# The app runs on Reddit's servers: every hour it reads
+# https://migraine.club/blog/feed.xml and shares any new blog post to the
+# subreddits it's installed in. Publishing a blog post needs nothing from this
+# workflow. It only uploads a new version of the app when its code changes.
+#
+# Repository secret (Settings → Secrets and variables → Actions):
+#   DEVVIT_AUTH_TOKEN   the full contents of ~/.devvit/token after running
+#                       `npx devvit login` once as the app owner (denysov_kos)
+#
+# Once a week it also checks that DEVVIT_AUTH_TOKEN still logs in, so the
+# saved login stays in use and an expired or revoked one shows up as a failed
+# run (GitHub emails you) long before a deploy needs it.
+#
+# Run by hand from the Actions tab: "upload" makes a new private version
+# (installable on small subreddits); "publish" also submits it for Reddit's
+# review, which is needed to install on subreddits with 200+ members.
+
+name: Reddit app deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'reddit-app/**'
+  schedule:
+    - cron: '0 9 * * 1' # Mondays 09:00 UTC: login check only
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: upload, or upload and submit for review
+        type: choice
+        options: [upload, publish]
+        default: upload
+
+concurrency:
+  group: reddit-app-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  login-check:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: reddit-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: reddit-app/package-lock.json
+
+      - run: npm ci
+
+      - name: Check the Devvit login
+        env:
+          DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+          DEVVIT_DISABLE_METRICS: 'true'
+        run: |
+          if [ -z "$DEVVIT_AUTH_TOKEN" ]; then
+            echo "::error::Add the DEVVIT_AUTH_TOKEN repository secret (contents of ~/.devvit/token)."
+            exit 1
+          fi
+          out=$(npx devvit whoami 2>&1) || true
+          echo "$out" | grep -v -i token
+          if ! echo "$out" | grep -q "Logged in as"; then
+            echo "::error::DEVVIT_AUTH_TOKEN no longer logs in. Run 'npx devvit login' in reddit-app/, then: gh secret set DEVVIT_AUTH_TOKEN < ~/.devvit/token"
+            exit 1
+          fi
+
+  deploy:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: reddit-app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: reddit-app/package-lock.json
+
+      - run: npm ci
+
+      - run: npm run test:unit
+
+      - name: Upload / publish
+        env:
+          DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
+          DEVVIT_DISABLE_METRICS: 'true'
+        run: |
+          if [ -z "$DEVVIT_AUTH_TOKEN" ]; then
+            echo "::error::Add the DEVVIT_AUTH_TOKEN repository secret (contents of ~/.devvit/token)."
+            exit 1
+          fi
+          npm run test:types
+          npm run lint
+          if [ "${{ inputs.mode }}" = "publish" ]; then
+            # Creates and uploads a new version, then files the publish request.
+            npx devvit publish --bump patch
+          else
+            npx devvit upload --bump patch
+          fi

@@ -9,3 +9,4 @@ apps/client/dist
 .env.*
 .turbo
 **/.turbo
+reddit-app
