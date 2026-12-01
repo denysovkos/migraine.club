@@ -71,3 +71,7 @@ graphify-out/
 
 # Turborepo cache
 .turbo
+
+# Reddit app: posts bundled at build time (npm run generate). Ignored here,
+# not in reddit-app/.gitignore, so the source zip for Reddit's review keeps it.
+reddit-app/src/generated/

@@ -1,17 +1,17 @@
-# Deploy the Reddit app (reddit-app/) and keep its list of blog posts current
+# Deploy the Reddit app (reddit-app/), with the blog posts bundled into it
 #
 # The app runs on Reddit's servers and shares new blog posts to the
-# subreddits it's installed in, once an hour. Reddit rejected its request to
-# fetch from migraine.club, so it never reads the site: this workflow hands
-# it the posts instead, through the app's global `blogPosts` setting.
+# subreddits it's installed in as text posts, once an hour. Reddit rejected
+# its request to fetch from migraine.club and app settings hold at most 250
+# characters, so the posts are bundled into the app at build time
+# (`npm run generate`, from apps/server/content/blog).
 #
-# - publish: when reddit-app/ changes on main, publishes a new version (Reddit
-#   reviews it in the background; it's usable right away as an unlisted app)
-#   and upgrades the install on every subreddit in SUBREDDITS.
-# - posts: when blog posts or the app change on main, waits until every post
-#   whose date has come is live on www.migraine.club, then writes the recent
-#   posts (future-dated ones too; the app waits for their date) into the
-#   `blogPosts` setting.
+# - publish: when reddit-app/ or apps/server/content/blog/ changes on main,
+#   waits until every post whose date has come is live on www.migraine.club,
+#   publishes a new version (Reddit reviews it in the background; it's usable
+#   right away as an unlisted app) and upgrades the install on every
+#   subreddit in SUBREDDITS. Future-dated posts ship too; the app waits for
+#   their date.
 # - login-check: every Monday, checks that DEVVIT_AUTH_TOKEN still logs in,
 #   so an expired login fails a run (GitHub emails you) before a deploy needs it.
 #
@@ -19,8 +19,7 @@
 #   DEVVIT_AUTH_TOKEN   the full contents of ~/.devvit/token after running
 #                       `npx devvit login` once as the app owner (denysov_kos)
 #
-# Run by hand from the Actions tab: "publish" does both jobs, "sync-posts"
-# only updates the post list.
+# Run it by hand from the Actions tab ("Run workflow") to publish again.
 
 name: Reddit app deploy
 
@@ -33,12 +32,6 @@ on:
   schedule:
     - cron: '0 9 * * 1' # Mondays 09:00 UTC: login check only
   workflow_dispatch:
-    inputs:
-      mode:
-        description: publish the app and sync posts, or only sync posts
-        type: choice
-        options: [publish, sync-posts]
-        default: sync-posts
 
 concurrency:
   group: reddit-app-deploy
@@ -100,13 +93,14 @@ jobs:
       - id: plan
         env:
           BEFORE: ${{ github.event.before }}
-          MODE: ${{ inputs.mode }}
         run: |
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            [ "$MODE" = "publish" ] && publish=true || publish=false
+            publish=true
           elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            # The app itself changed (not only blog posts)?
-            git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -q '^reddit-app/' && publish=true || publish=false
+            # The app or its bundled posts changed (README edits don't count).
+            git diff --name-only "$BEFORE" "$GITHUB_SHA" \
+              | grep -E '^reddit-app/|^apps/server/content/blog/.+\.md$' \
+              | grep -qv '/README\.md$' && publish=true || publish=false
           else
             publish=true
           fi
@@ -138,6 +132,9 @@ jobs:
 
       - run: npm run test:unit
 
+      - name: Wait until live posts are up on www.migraine.club
+        run: node scripts/wait-live.ts
+
       - name: Publish and upgrade the installs
         env:
           DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
@@ -155,38 +152,3 @@ jobs:
           for sub in $SUBREDDITS; do
             scripts/devvit-ci.sh install "$sub"
           done
-
-  posts:
-    needs: [plan, publish]
-    # After a publish when there is one (the setting must exist in the app).
-    if: always() && needs.plan.result == 'success' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: reddit-app
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: reddit-app/package-lock.json
-
-      - run: npm ci
-
-      # The Devvit CLI refuses to run until devvit.json's server entry
-      # (dist/server/index.cjs) exists.
-      - run: npm run build
-
-      - name: Build the post list (waits for live posts on www.migraine.club)
-        run: node scripts/posts-setting.ts > "$RUNNER_TEMP/blog-posts.json"
-
-      - name: Write it into the app's blogPosts setting
-        env:
-          DEVVIT_AUTH_TOKEN: ${{ secrets.DEVVIT_AUTH_TOKEN }}
-        run: |
-          cat "$RUNNER_TEMP/blog-posts.json"; echo
-          printf '%s\n' "$(cat "$RUNNER_TEMP/blog-posts.json")" > "$RUNNER_TEMP/stdin.txt"
-          DEVVIT_STDIN_FILE="$RUNNER_TEMP/stdin.txt" scripts/devvit-ci.sh settings set blogPosts

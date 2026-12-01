@@ -4,11 +4,11 @@ A [Devvit](https://developers.reddit.com/) app. Reddit hosts and runs it, so it 
 
 ## Blog sharing
 
-Every hour (`scheduler.tasks.blog-sync` in `devvit.json`), on Reddit's servers, the app shares the next unshared blog post to the subreddit it's installed in, as a link post from the app account.
+Every hour (`scheduler.tasks.blog-sync` in `devvit.json`), on Reddit's servers, the app shares the next unshared blog post to the subreddit it's installed in. It posts the **full text** from the app account, ending with a link to the original and the not-medical-advice note.
 
-- **Where the posts come from:** Reddit rejected the app's request to fetch from `migraine.club`, so the app never contacts the site. The **Reddit app deploy** workflow writes the recent posts (slug, title, date, URL) into the app's global `blogPosts` setting whenever `apps/server/content/blog/` changes on `main`. It waits until each post's page is live first. Built by `src/tools/postsSetting.ts` and `scripts/posts-setting.ts`.
+- **Where the posts come from:** they're **bundled into the app**. Reddit rejected the app's request to fetch from `migraine.club`, and app settings hold at most 250 characters. `npm run generate` (`scripts/generate-posts.ts`, run before every build) writes the recent and upcoming posts from `apps/server/content/blog/` into `src/generated/posts.json`. That file is git-ignored but included in the source zip for Reddit's review. When a post is merged, the **Reddit app deploy** workflow publishes a new version.
 - **Which posts get shared:** at most one per run, oldest first. Only posts whose date has come, and only from the last 14 days.
-- **Duplicates:** shared slugs are tracked in the app's Redis (`blog:shared`, per subreddit). Editing a post never reposts it, but renaming its file would.
+- **Duplicates:** shared slugs are tracked in the app's Redis (`blog:shared:text`, per subreddit). Editing a post never reposts it, but renaming its file would.
 - **Share right away:** moderators can use the subreddit menu, **Share new blog post now**.
 
 Blog posts themselves live in `../apps/server/content/blog/`. See the README there.
@@ -17,8 +17,7 @@ Blog posts themselves live in `../apps/server/content/blog/`. See the README the
 
 Nothing runs on your machine. The **Reddit app deploy** GitHub workflow (`.github/workflows/reddit-app.yml`) does everything:
 
-- **When `reddit-app/` changes on `main`:** it publishes a new version and upgrades the install on every subreddit in `SUBREDDITS` (r/MigraineClub and r/migraineclub_dev). Reddit reviews the version in the background, and it's usable right away as an unlisted app.
-- **When posts change:** it refreshes the `blogPosts` setting.
+- **When `reddit-app/` or a post in `apps/server/content/blog/` changes on `main`:** it waits until every post whose date has come is live on www.migraine.club. Then it publishes a new version, with the posts bundled in, and upgrades the install on every subreddit in `SUBREDDITS` (r/MigraineClub and r/migraineclub_dev). Reddit reviews the version in the background, and it's usable right away as an unlisted app.
 - **Every Monday:** it checks that the `DEVVIT_AUTH_TOKEN` login still works.
 
 All CLI calls go through `scripts/devvit-ci.sh`, which fails the run if the CLI stops at a prompt or prints `Error:`, even when it exits 0.

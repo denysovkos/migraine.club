@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { parsePostsSetting, pickNextPost, redditTitle } from './blogFeed.ts';
+import { parseBundledPosts, pickNextPost, redditTitle } from './blogFeed.ts';
 import type { FeedItem } from './blogFeed.ts';
 
 const day = (d: number) => Date.UTC(2026, 10, d);
@@ -13,18 +13,17 @@ const item = (guid: string, d: number): FeedItem => ({
   publishedAt: day(d),
 });
 
-describe('parsePostsSetting', () => {
-  it('parses the posts the workflow writes', () => {
-    const items = parsePostsSetting(
-      JSON.stringify([
-        {
-          slug: 'diary',
-          title: ' Why a diary beats memory ',
-          date: '2026-11-30',
-          url: 'https://www.migraine.club/blog/diary',
-        },
-      ])
-    );
+describe('parseBundledPosts', () => {
+  it('reads the bundled posts', () => {
+    const items = parseBundledPosts([
+      {
+        slug: 'diary',
+        title: ' Why a diary beats memory ',
+        date: '2026-11-30',
+        url: 'https://www.migraine.club/blog/diary',
+        body: '## Memory\n\nText',
+      },
+    ]);
 
     assert.deepEqual(items, [
       {
@@ -32,8 +31,23 @@ describe('parsePostsSetting', () => {
         title: 'Why a diary beats memory',
         link: 'https://www.migraine.club/blog/diary',
         publishedAt: day(30),
+        body: '## Memory\n\nText',
       },
     ]);
+  });
+
+  it('leaves out an empty body, so the post is shared as a link', () => {
+    const [only] = parseBundledPosts([
+      {
+        slug: 'p',
+        title: 'P',
+        date: '2026-11-30',
+        url: 'https://www.migraine.club/blog/p',
+        body: ' ',
+      },
+    ]);
+
+    assert.equal(only?.body, undefined);
   });
 
   it('drops malformed entries and links to other sites', () => {
@@ -43,17 +57,15 @@ describe('parsePostsSetting', () => {
       date: '2026-11-30',
       url: 'https://www.migraine.club/blog/ok',
     };
-    const items = parsePostsSetting(
-      JSON.stringify([
-        good,
-        { ...good, slug: 'Bad Slug' },
-        { ...good, title: ' ' },
-        { ...good, date: '30/11/2026' },
-        { ...good, url: 'https://evil.example/blog/ok' },
-        null,
-        'nope',
-      ])
-    );
+    const items = parseBundledPosts([
+      good,
+      { ...good, slug: 'Bad Slug' },
+      { ...good, title: ' ' },
+      { ...good, date: '30/11/2026' },
+      { ...good, url: 'https://evil.example/blog/ok' },
+      null,
+      'nope',
+    ]);
 
     assert.deepEqual(
       items.map((i) => i.guid),
@@ -61,11 +73,9 @@ describe('parsePostsSetting', () => {
     );
   });
 
-  it('treats a missing or broken setting as no posts', () => {
-    assert.deepEqual(parsePostsSetting(undefined), []);
-    assert.deepEqual(parsePostsSetting(''), []);
-    assert.deepEqual(parsePostsSetting('{not json'), []);
-    assert.deepEqual(parsePostsSetting('{"slug":"x"}'), []);
+  it('treats anything but an array as no posts', () => {
+    assert.deepEqual(parseBundledPosts(undefined), []);
+    assert.deepEqual(parseBundledPosts({ slug: 'x' }), []);
   });
 });
 

@@ -38,8 +38,8 @@
     "onAppInstall": "/internal/triggers/on-app-install"
   },
   "scripts": {
-    "build": "vite build",
-    "dev": "vite build --watch"
+    "build": "npm run generate && vite build",
+    "dev": "npm run generate && vite build --watch"
   },
   "permissions": {
     "reddit": true,
@@ -50,15 +50,6 @@
       "blog-sync": {
         "endpoint": "/internal/scheduler/blog-sync",
         "cron": "5 * * * *"
-      }
-    }
-  },
-  "settings": {
-    "global": {
-      "blogPosts": {
-        "type": "string",
-        "label": "Recent blog posts (JSON)",
-        "helpText": "Written automatically by the Reddit app deploy GitHub workflow from apps/server/content/blog. Don't edit by hand."
       }
     }
   },
