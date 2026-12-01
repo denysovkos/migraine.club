@@ -1,3 +1,9 @@
+# [1.13.0](https://github.com/denysovkos/migraine.club/compare/v1.12.0...v1.13.0) (2026-12-01)
+
+### Features
+
+* **blog:** publishing calendar, and share posts to Reddit at 14:00 UTC ([#36](https://github.com/denysovkos/migraine.club/issues/36)) ([10d18cd](https://github.com/denysovkos/migraine.club/commit/10d18cdbba19b96a2cb6cf9ca90284f2ed66f2c4))
+
 # [1.12.0](https://github.com/denysovkos/migraine.club/compare/v1.11.4...v1.12.0) (2026-12-01)
 
 ### Features
