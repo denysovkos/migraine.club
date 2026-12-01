@@ -4,6 +4,12 @@
 
 * **account:** delete every user-owned row and uploaded file on account deletion ([#38](https://github.com/denysovkos/migraine.club/issues/38)) ([1f271bb](https://github.com/denysovkos/migraine.club/commit/1f271bb5043475b9427abd2b9f63dfea39e40a18))
 
+## [1.13.1](https://github.com/denysovkos/migraine.club/compare/v1.13.0...v1.13.1) (2026-12-01)
+
+### Bug Fixes
+
+* **account:** delete every user-owned row and uploaded file on account deletion ([#38](https://github.com/denysovkos/migraine.club/issues/38)) ([1f271bb](https://github.com/denysovkos/migraine.club/commit/1f271bb5043475b9427abd2b9f63dfea39e40a18))
+
 # [1.13.0](https://github.com/denysovkos/migraine.club/compare/v1.12.0...v1.13.0) (2026-12-01)
 
 ### Features
