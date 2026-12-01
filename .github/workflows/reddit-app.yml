@@ -107,9 +107,23 @@ jobs:
           fi
           npm run test:types
           npm run lint
+          # The CLI can stop to ask for input (e.g. "press enter to open" when
+          # Reddit refuses a publish) and then exit 0 on CI. Give it no input
+          # and treat a prompt as the failure it is.
+          devvit() {
+            set +e
+            out=$(npx devvit "$@" < /dev/null 2>&1)
+            status=$?
+            set -e
+            echo "$out" | grep -vi token
+            if [ $status -ne 0 ] || echo "$out" | grep -qiE 'press enter|run devvit publish again|must have'; then
+              echo "::error::devvit $1 did not finish. Reddit's reason is in the output above."
+              exit 1
+            fi
+          }
           if [ "${{ inputs.mode }}" = "publish" ]; then
             # Creates and uploads a new version, then files the publish request.
-            npx devvit publish --bump patch
+            devvit publish --bump patch
           else
-            npx devvit upload --bump patch
+            devvit upload --bump patch
           fi
