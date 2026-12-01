@@ -80,6 +80,11 @@ func TestDeleteAccount(t *testing.T) {
 		e.Exec(`INSERT INTO user_consent (user_id, consent_type, version) VALUES ($1, 'terms', '1.0')`, u)
 		e.Exec(`INSERT INTO community_post (author_id, title, body) VALUES ($1, 't', 'b')`, u)
 		e.Exec(`INSERT INTO user_weather_settings (user_id, lat, lon, timezone) VALUES ($1, 1, 2, 'UTC')`, u)
+		// Tables the old statement list left behind.
+		e.Exec(`INSERT INTO daily_diary_entry (user_id, local_date, timezone, day_type) VALUES ($1, current_date, 'UTC', 'headache')`, u)
+		e.Exec(`INSERT INTO factor (user_id, type, display_name) VALUES ($1, 'trigger', 'wine')`, u)
+		e.Exec(`INSERT INTO user_medications (user_id) VALUES ($1)`, u)
+		e.Exec(`INSERT INTO insights_cache (user_id, window_days, method_version, payload_json) VALUES ($1, 30, 'v1', '{}')`, u)
 	}
 
 	res := e.Do(apitest.Request{Method: "DELETE", Path: "/api/user/delete-account", User: "u1"})
@@ -92,6 +97,10 @@ func TestDeleteAccount(t *testing.T) {
 		`SELECT count(*) FROM episode WHERE user_id = $1`,
 		`SELECT count(*) FROM community_post WHERE author_id = $1`,
 		`SELECT count(*) FROM user_weather_settings WHERE user_id = $1`,
+		`SELECT count(*) FROM daily_diary_entry WHERE user_id = $1`,
+		`SELECT count(*) FROM factor WHERE user_id = $1`,
+		`SELECT count(*) FROM user_medications WHERE user_id = $1`,
+		`SELECT count(*) FROM insights_cache WHERE user_id = $1`,
 		`SELECT count(*) FROM user_consent WHERE user_id = $1 AND withdrawn_at IS NULL`,
 	} {
 		require.Equal(t, 0, e.Count(sql, "u1"), sql)

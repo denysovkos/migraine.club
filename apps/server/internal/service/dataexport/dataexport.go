@@ -31,7 +31,9 @@ type Spec struct {
 }
 
 // Tables is EXPORT_TABLES, in the same order. When adding a user-scoped
-// table to the schema, add it here too.
+// table to the schema, add it here too: account deletion
+// (internal/service/accountdeletion) erases exactly these tables plus its
+// NotExported list, and its tests fail on a user_id table in neither.
 var Tables = []Spec{
 	{"user", "id", []string{"stripeCustomerId", "stripeSubscriptionId", "stripeSubscriptionPriceId"}},
 	{"user_consent", "user_id", nil},
