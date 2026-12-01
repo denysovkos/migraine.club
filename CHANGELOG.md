@@ -1,3 +1,9 @@
+# [1.12.0](https://github.com/denysovkos/migraine.club/compare/v1.11.4...v1.12.0) (2026-12-01)
+
+### Features
+
+* **reddit-app:** share blog posts as full text posts ([#35](https://github.com/denysovkos/migraine.club/issues/35)) ([dfbe97c](https://github.com/denysovkos/migraine.club/commit/dfbe97c8868d2124e4f5475884eb806bedf99cff))
+
 ## [1.11.4](https://github.com/denysovkos/migraine.club/compare/v1.11.3...v1.11.4) (2026-12-01)
 
 ### Bug Fixes
