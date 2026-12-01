@@ -1,15 +1,16 @@
-import { context, reddit, redis, settings } from '@devvit/web/server';
-import { parsePostsSetting, pickNextPost, redditTitle } from './blogFeed';
+import { context, reddit, redis } from '@devvit/web/server';
+import bundledPosts from '../generated/posts.json';
+import { parseBundledPosts, pickNextPost, redditTitle } from './blogFeed';
+
+/** Posts bundled at build time (npm run generate), validated once. */
+const POSTS = parseBundledPosts(bundledPosts);
 
 /**
- * Global app setting holding the recent blog posts as JSON, written by the
- * "Reddit app deploy" workflow. Reddit rejected the app's request to fetch
- * from migraine.club, so the app never contacts the site itself.
+ * Hash: post slug -> Reddit post id. Per installation (per subreddit).
+ * "text" since posts became text posts: the posts shared earlier as links are
+ * shared once more, as text.
  */
-export const POSTS_SETTING = 'blogPosts';
-
-/** Hash: post slug -> Reddit post id. Per installation (per subreddit). */
-const SHARED_KEY = 'blog:shared';
+const SHARED_KEY = 'blog:shared:text';
 /** Hash with a single "at" field: a short-lived lock so cron and the menu never double-post. */
 const LOCK_KEY = 'blog:lock';
 const LOCK_TTL_MS = 5 * 60 * 1000;
@@ -33,15 +34,15 @@ async function acquireLock(): Promise<boolean> {
 }
 
 /**
- * Shares at most one new post from the `blogPosts` setting to the subreddit
- * the app is installed in, as a link post from the app account.
+ * Shares at most one new bundled post to the subreddit the app is installed
+ * in, as a text post (or a link post without a body) from the app account.
  */
 export async function syncBlogToReddit(): Promise<SyncResult> {
   if (!(await acquireLock())) {
     return { status: 'busy', message: 'Another blog sync is already running.' };
   }
   try {
-    const items = parsePostsSetting(await settings.get<string>(POSTS_SETTING));
+    const items = POSTS;
     const shared = await redis.hGetAll(SHARED_KEY);
     const next = pickNextPost(items, new Set(Object.keys(shared)), Date.now());
     if (!next) {
@@ -51,11 +52,18 @@ export async function syncBlogToReddit(): Promise<SyncResult> {
       };
     }
 
-    const post = await reddit.submitPost({
-      subredditName: context.subredditName,
-      title: redditTitle(next.title),
-      url: next.link,
-    });
+    const title = redditTitle(next.title);
+    const post = next.body
+      ? await reddit.submitPost({
+          subredditName: context.subredditName,
+          title,
+          text: next.body,
+        })
+      : await reddit.submitPost({
+          subredditName: context.subredditName,
+          title,
+          url: next.link,
+        });
     await redis.hSet(SHARED_KEY, { [next.guid]: post.id });
     console.log(
       `Shared blog post "${next.guid}" to r/${context.subredditName} as ${post.id}`

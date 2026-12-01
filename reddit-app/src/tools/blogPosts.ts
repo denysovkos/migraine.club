@@ -1,12 +1,13 @@
 /**
- * Builds the `blogPosts` app setting from apps/server/content/blog (run by
- * the "Reddit app deploy" workflow through scripts/posts-setting.ts). Not part
- * of the app bundle: nothing in src/routes imports it.
+ * Builds the posts bundled into the app from apps/server/content/blog
+ * (scripts/generate-posts.ts writes them to src/generated/posts.json before
+ * every build; scripts/wait-live.ts checks the live ones are up). Not part of
+ * the app bundle: nothing in src/routes imports it.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { SettingPost } from '../core/blogFeed.ts';
+import type { BundledPost } from '../core/blogFeed.ts';
 
 export const SITE_URL = 'https://www.migraine.club';
 
@@ -14,8 +15,10 @@ const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Keep a margin over the app's 14-day window so nothing falls off early. */
 const KEEP_DAYS = 21;
 
-function frontmatter(raw: string): Record<string, string> {
-  const match = /^---\n([\s\S]*?)\n---/.exec(raw.replace(/\r\n/g, '\n'));
+function parse(raw: string): { data: Record<string, string>; body: string } {
+  const match = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(
+    raw.replace(/\r\n/g, '\n')
+  );
   const data: Record<string, string> = {};
   for (const line of (match?.[1] ?? '').split('\n')) {
     const idx = line.indexOf(':');
@@ -32,32 +35,43 @@ function frontmatter(raw: string): Record<string, string> {
     }
     data[line.slice(0, idx).trim()] = value;
   }
-  return data;
+  return { data, body: (match?.[2] ?? '').trim() };
+}
+
+/**
+ * The post as a Reddit text post: site links made absolute, plus where it
+ * was first published and the site's not-medical-advice note.
+ */
+export function redditBody(markdown: string, url: string): string {
+  const body = markdown.replace(/\]\(\/(?!\/)/g, `](${SITE_URL}/`);
+  return `${body}\n\n---\n\n*Originally published on [migraine.club](${url}). This is general information, not medical advice. Talk to your doctor before changing your treatment.*`;
 }
 
 /**
  * The English posts dated within the last KEEP_DAYS days or later (future
  * posts included: the app waits for their date), oldest first.
  */
-export function buildPostsSetting(
+export function buildPosts(
   files: { name: string; content: string }[],
   now: Date
-): SettingPost[] {
+): BundledPost[] {
   const cutoff = now.getTime() - KEEP_DAYS * 24 * 60 * 60 * 1000;
-  const posts: SettingPost[] = [];
+  const posts: BundledPost[] = [];
   for (const { name, content } of files) {
     const slug = name.replace(/\.md$/, '');
     if (!name.endsWith('.md') || name === 'README.md' || !SLUG_RE.test(slug)) {
       continue; // README, translations (slug.fr.md) and anything else
     }
-    const { title, date } = frontmatter(content);
+    const { data, body } = parse(content);
+    const { title, date } = data;
     if (!title || !date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       throw new Error(`${name}: frontmatter needs title and date (YYYY-MM-DD)`);
     }
     if (Date.parse(`${date}T00:00:00Z`) < cutoff) {
       continue;
     }
-    posts.push({ slug, title, date, url: `${SITE_URL}/blog/${slug}` });
+    const url = `${SITE_URL}/blog/${slug}`;
+    posts.push({ slug, title, date, url, body: redditBody(body, url) });
   }
   return posts.sort(
     (a, b) => a.date.localeCompare(b.date) || a.slug.localeCompare(b.slug)
@@ -73,7 +87,7 @@ export function readPostFiles(
 }
 
 /** Posts whose date has come, so their page must be live before the app may share them. */
-export function livePosts(posts: SettingPost[], now: Date): SettingPost[] {
+export function livePosts(posts: BundledPost[], now: Date): BundledPost[] {
   return posts.filter(
     (p) => Date.parse(`${p.date}T00:00:00Z`) <= now.getTime()
   );

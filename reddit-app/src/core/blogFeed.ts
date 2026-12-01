@@ -2,10 +2,11 @@
  * Pure helpers for sharing migraine.club blog posts to Reddit.
  * No Devvit imports here, so this file runs under `node --test`.
  *
- * Reddit rejected the app's request to fetch from migraine.club, so the app
- * never reads the site: the "Reddit app deploy" workflow writes the recent
- * posts into the global `blogPosts` app setting (scripts/posts-setting.mjs),
- * and the app shares from that list.
+ * Reddit rejected the app's request to fetch from migraine.club, and app
+ * settings hold at most 250 characters, so the posts are bundled into the app:
+ * `npm run generate` (scripts/generate-posts.ts) writes the recent posts from
+ * apps/server/content/blog into src/generated/posts.json before every build,
+ * and the "Reddit app deploy" workflow publishes a new version when they change.
  */
 
 export type FeedItem = {
@@ -15,40 +16,35 @@ export type FeedItem = {
   link: string;
   /** Milliseconds since epoch; 0 if missing. */
   publishedAt: number;
+  /** Reddit Markdown for a text post; absent → the post is shared as a link. */
+  body?: string;
 };
 
-/** One post as the workflow writes it into the `blogPosts` setting. */
-export type SettingPost = {
+/** One post as `npm run generate` bundles it into the app. */
+export type BundledPost = {
   slug: string;
   title: string;
   /** YYYY-MM-DD; the post goes live at 00:00 UTC that day. */
   date: string;
   url: string;
+  /** The full post as Reddit Markdown (src/tools/blogPosts.ts builds it). */
+  body?: string;
 };
 
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * Parses the `blogPosts` setting (a JSON array of SettingPost). Entries that
- * are malformed or don't link to https://www.migraine.club are dropped.
+ * Validates the bundled posts (a JSON array of BundledPost). Entries that are
+ * malformed or don't link to https://www.migraine.club are dropped.
  */
-export function parsePostsSetting(raw: string | undefined): FeedItem[] {
-  if (!raw) {
-    return [];
-  }
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return [];
-  }
+export function parseBundledPosts(data: unknown): FeedItem[] {
   if (!Array.isArray(data)) {
     return [];
   }
   const items: FeedItem[] = [];
-  for (const entry of data as Partial<SettingPost>[]) {
-    const { slug, title, date, url } = entry ?? {};
+  for (const entry of data as Partial<BundledPost>[]) {
+    const { slug, title, date, url, body } = entry ?? {};
     if (
       typeof slug !== 'string' ||
       !SLUG_RE.test(slug) ||
@@ -65,7 +61,13 @@ export function parsePostsSetting(raw: string | undefined): FeedItem[] {
     if (Number.isNaN(publishedAt)) {
       continue;
     }
-    items.push({ guid: slug, title: title.trim(), link: url, publishedAt });
+    items.push({
+      guid: slug,
+      title: title.trim(),
+      link: url,
+      publishedAt,
+      ...(typeof body === 'string' && body.trim() ? { body } : {}),
+    });
   }
   return items;
 }

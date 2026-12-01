@@ -5,14 +5,15 @@
   "license": "BSD-3-Clause",
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "generate": "node scripts/generate-posts.ts",
+    "build": "npm run generate && vite build",
     "deploy": "npm run test:types && npm run lint && devvit upload",
     "dev": "devvit playtest",
     "launch": "npm run deploy && devvit publish",
-    "lint": "eslint 'src/**/*.{ts,tsx}' 'scripts/**/*.ts'",
+    "lint": "npm run generate && eslint 'src/**/*.{ts,tsx}' 'scripts/**/*.ts'",
     "login": "devvit login",
     "prettier": "prettier --write .",
-    "test:types": "tsc --build",
+    "test:types": "npm run generate && tsc --build",
     "test:unit": "node --experimental-strip-types --no-warnings=ExperimentalWarning --test \"src/**/*.test.ts\""
   },
   "engines": {

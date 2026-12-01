@@ -2,16 +2,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { buildPostsSetting, livePosts } from './postsSetting.ts';
+import { buildPosts, livePosts, redditBody } from './blogPosts.ts';
 
 const post = (title: string, date: string) =>
   `---\ntitle: ${title}\ndate: ${date}\ndescription: About ${title}\n---\n\nBody\n`;
 
+const footer = (url: string) =>
+  `\n\n---\n\n*Originally published on [migraine.club](${url}). This is general information, not medical advice. Talk to your doctor before changing your treatment.*`;
+
 const now = new Date('2026-12-01T14:00:00Z');
 
-describe('buildPostsSetting', () => {
+describe('buildPosts', () => {
   it('keeps recent and future English posts, oldest first, with www URLs', () => {
-    const posts = buildPostsSetting(
+    const posts = buildPosts(
       [
         { name: 'README.md', content: '# Blog content' },
         { name: 'next-week.md', content: post('Next week', '2026-12-07') },
@@ -28,12 +31,14 @@ describe('buildPostsSetting', () => {
         title: 'Diary: why',
         date: '2026-11-30',
         url: 'https://www.migraine.club/blog/diary',
+        body: `Body${footer('https://www.migraine.club/blog/diary')}`,
       },
       {
         slug: 'next-week',
         title: 'Next week',
         date: '2026-12-07',
         url: 'https://www.migraine.club/blog/next-week',
+        body: `Body${footer('https://www.migraine.club/blog/next-week')}`,
       },
     ]);
     assert.deepEqual(
@@ -45,11 +50,28 @@ describe('buildPostsSetting', () => {
   it('fails on a post without a usable date', () => {
     assert.throws(
       () =>
-        buildPostsSetting(
-          [{ name: 'x.md', content: post('X', '30/11/2026') }],
-          now
-        ),
+        buildPosts([{ name: 'x.md', content: post('X', '30/11/2026') }], now),
       /x\.md: frontmatter needs title and date/
+    );
+  });
+});
+
+describe('redditBody', () => {
+  it('makes site links absolute and leaves other links alone', () => {
+    const body = redditBody(
+      'See [our diary](/product), [r/MigraineClub](https://www.reddit.com/r/MigraineClub/) and [cdn](//cdn.test/x).',
+      'https://www.migraine.club/blog/p'
+    );
+
+    assert.ok(
+      body.startsWith(
+        'See [our diary](https://www.migraine.club/product), [r/MigraineClub](https://www.reddit.com/r/MigraineClub/) and [cdn](//cdn.test/x).'
+      )
+    );
+    assert.ok(
+      body.endsWith(
+        '*Originally published on [migraine.club](https://www.migraine.club/blog/p). This is general information, not medical advice. Talk to your doctor before changing your treatment.*'
+      )
     );
   });
 });
