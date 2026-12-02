@@ -1,6 +1,6 @@
 /* eslint-disable no-restricted-globals, no-console, no-undef */
 /**
- * Migrennity Service Worker
+ * Migraine Club service worker
  * Handles push notifications and basic caching for PWA functionality.
  *
  * Offline support (see docs/OFFLINE_LOGGING.md):
@@ -641,7 +641,7 @@ self.addEventListener('push', (event) => {
   console.log('[SW] Push received');
 
   let data = {
-    title: 'Migrennity',
+    title: 'Migraine Club',
     body: 'You have a new notification',
     icon: '/android-chrome-192x192.png',
     badge: '/android-icon-72x72.png',

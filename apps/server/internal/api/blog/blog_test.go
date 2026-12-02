@@ -98,12 +98,22 @@ func TestPostPageAndSitemapHooks(t *testing.T) {
 	require.Equal(t, 200, status)
 	require.Contains(t, head, "<title>Live – Migraine Club</title>")
 	require.Contains(t, head, `<link rel="canonical" href="https://migraine.club/uk/blog/live"/>`)
+	require.Contains(t, head, `<meta name="robots" content="noindex, follow"/>`, "the English text under /uk is not indexed")
 	for _, path := range []string{"/blog/later", "/blog/nope"} {
 		_, status = hook(r, path, "en", "")
 		require.Equal(t, 404, status, path)
 	}
 
+	body := blogapi.PostBody(d, store)(r, "/blog/live", "uk")
+	require.Contains(t, body, "<h1>Live</h1>")
+	require.Contains(t, body, "<p>Body</p>")
+	require.Empty(t, blogapi.PostBody(d, store)(r, "/blog/later", "en"), "a future post has no body")
+	index := blogapi.IndexBody(d, store)(r, "/blog", "fr")
+	require.Contains(t, index, `<a href="/fr/blog/live">Live</a>`)
+	require.NotContains(t, index, "Later")
+
 	out := blogapi.Sitemap(d, store)("<urlset>\n</urlset>\n", r)
-	require.Contains(t, out, "<loc>https://migraine.club/fr/blog/live</loc>")
+	require.Contains(t, out, "<loc>https://migraine.club/blog/live</loc>")
+	require.NotContains(t, out, "/fr/blog/live", "untranslated locales stay out of the sitemap")
 	require.NotContains(t, out, "later")
 }

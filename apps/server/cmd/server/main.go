@@ -129,6 +129,8 @@ func run() error {
 		}
 		// The blog's posts are known at runtime, not at build time.
 		pages.HandlePage("/blog/:slug", blogapi.PostPage(deps, blog.Default()))
+		pages.HandleBody("/blog/:slug", blogapi.PostBody(deps, blog.Default()))
+		pages.HandleBody("/blog", blogapi.IndexBody(deps, blog.Default()))
 		pages.SetSitemap(blogapi.Sitemap(deps, blog.Default()))
 		opts.Fallback = pages
 	}

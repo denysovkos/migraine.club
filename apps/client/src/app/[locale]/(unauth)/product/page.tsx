@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Fraunces } from 'next/font/google';
@@ -7,7 +8,7 @@ import { StickyCtaBar } from '@/components/StickyCtaBar';
 import { buttonVariants } from '@/components/ui/buttonVariants';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
-import { getAbsoluteUrl, getPageAlternates } from '@/utils/seo';
+import { marketingMetadata } from '@/utils/seo';
 import '../marketing.css';
 
 const fraunces = Fraunces({
@@ -17,31 +18,18 @@ const fraunces = Fraunces({
   axes: ['WONK'],
 });
 
-export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({
-    locale: (await props.params).locale,
-    namespace: 'ProductPage',
-  });
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = (await props.params).locale;
+  const t = await getTranslations({ locale, namespace: 'ProductPage' });
 
-  const ogImage = getAbsoluteUrl('/og-migraine-club.svg');
-
-  return {
+  return marketingMetadata({
+    locale,
+    pathname: '/product',
+    page: 'product',
     title: t('meta_title'),
     description: t('meta_description'),
-    alternates: getPageAlternates((await props.params).locale, '/product'),
-    openGraph: {
-      title: t('meta_title'),
-      description: t('meta_description'),
-      url: getPageAlternates((await props.params).locale, '/product').canonical,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: t('meta_og_alt') }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('meta_title'),
-      description: t('meta_description'),
-      images: [ogImage],
-    },
-  };
+    imageAlt: t('meta_og_alt'),
+  });
 }
 
 const ProductPage = async (props: { params: Promise<{ locale: string }> }) => {
@@ -73,7 +61,7 @@ async function ProductContent() {
     '@graph': [
       {
         '@type': 'SoftwareApplication',
-        'name': 'Migrennity',
+        'name': 'Migraine Club',
         'applicationCategory': 'HealthApplication',
         'operatingSystem': 'iOS, Android, Web',
         'description': t('schema_app_description'),
@@ -792,7 +780,7 @@ function DashboardScreen() {
     <div className="space-y-3 text-foreground">
       <div className="pb-1 pt-0.5 text-[11px] font-semibold">Migraine Club</div>
       <div className="text-[22px] font-bold leading-tight">Dashboard</div>
-      <div className="text-[12px] text-muted-foreground">Welcome back, Maya</div>
+      <div className="text-[12px] text-muted-foreground">Welcome back</div>
 
       <div className="rounded-2xl border border-border bg-card p-3 shadow-sm">
         <div className="flex items-start justify-between gap-2">

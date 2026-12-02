@@ -5,29 +5,20 @@ import { AiConnectorGuide } from '@/features/help/AiConnectorGuide';
 import { Section } from '@/features/landing/Section';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
-import { getAbsoluteUrl, getPageAlternates } from '@/utils/seo';
+import { getAbsoluteUrl, marketingMetadata } from '@/utils/seo';
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const locale = (await props.params).locale;
   const t = await getTranslations({ locale, namespace: 'HelpAiConnector' });
-  const alternates = getPageAlternates(locale, '/mcp');
 
-  return {
+  return marketingMetadata({
+    locale,
+    pathname: '/mcp',
+    page: 'mcp',
     title: t('meta_title'),
     description: t('meta_description'),
-    keywords: ['MCP', 'Model Context Protocol', 'Claude', 'MCP server', 'AI connector', 'migraine tracker'],
-    alternates,
-    openGraph: {
-      title: t('meta_title'),
-      description: t('meta_description'),
-      url: alternates.canonical,
-      type: 'article',
-    },
-    twitter: {
-      title: t('meta_title'),
-      description: t('meta_description'),
-    },
-  };
+    imageAlt: t('meta_og_alt'),
+  });
 }
 
 export default async function McpPage(props: { params: Promise<{ locale: string }> }) {

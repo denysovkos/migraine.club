@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"html"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 )
@@ -46,13 +47,14 @@ func (s *Store) RSS(siteURL string, now time.Time) string {
 	return b.String()
 }
 
-// WithSitemapEntries adds a <url> per live post and locale to a sitemap.xml
+// WithSitemapEntries adds a <url> per live post and written locale to a sitemap.xml
 // (the client build's, which lists the static pages) before </urlset>.
 func (s *Store) WithSitemapEntries(sitemap, siteURL string, now time.Time) string {
 	siteURL = strings.TrimRight(siteURL, "/")
 	var b strings.Builder
-	for _, locale := range Locales {
-		for _, p := range s.Published(defaultLocale, now) {
+	for _, p := range s.Published(defaultLocale, now) {
+		// Untranslated locales are noindex (PostHead), so they stay out.
+		for _, locale := range s.Locales(p.Slug) {
 			fmt.Fprintf(&b, "<url>\n<loc>%s</loc>\n<lastmod>%s</lastmod>\n<changefreq>monthly</changefreq>\n<priority>0.7</priority>\n</url>\n",
 				xmlEscape(siteURL+LocalizedPath(locale, p.Slug)), p.Date)
 		}
@@ -94,7 +96,8 @@ func replaceOrAppend(head string, re *regexp.Regexp, tag string) string {
 // since the build cannot know the posts) into the post's own: title,
 // description, canonical and language links, Open Graph and Twitter tags,
 // and BlogPosting JSON-LD (the server stamps its CSP nonce on the script).
-func PostHead(base string, p Post, locale, siteURL string) string {
+// locales are the locales the post is written in (Store.Locales).
+func PostHead(base string, p Post, locale, siteURL string, locales []string) string {
 	siteURL = strings.TrimRight(siteURL, "/")
 	attr := html.EscapeString
 	url := siteURL + LocalizedPath(locale, p.Slug)
@@ -103,14 +106,17 @@ func PostHead(base string, p Post, locale, siteURL string) string {
 	head := replaceOrAppend(base, titleTag, "<title>"+attr(title)+"</title>")
 	head = replaceOrAppend(head, descriptionTag, `<meta name="description" content="`+attr(p.Description)+`"/>`)
 	head = replaceOrAppend(head, canonicalTag, `<link rel="canonical" href="`+attr(url)+`"/>`)
-	head = alternateTag.ReplaceAllStringFunc(head, func(tag string) string {
-		lang := alternateTag.FindStringSubmatch(tag)[1]
-		target := defaultLocale
-		if isLocale(lang) {
-			target = lang
+	// Language links only between the locales the post is written in; a
+	// locale that shows the English text is noindex and joins no cluster.
+	head = alternateTag.ReplaceAllLiteralString(head, "")
+	if slices.Contains(locales, locale) {
+		for _, l := range locales {
+			head += `<link rel="alternate" hrefLang="` + l + `" href="` + attr(siteURL+LocalizedPath(l, p.Slug)) + `"/>`
 		}
-		return `<link rel="alternate" hrefLang="` + lang + `" href="` + attr(siteURL+LocalizedPath(target, p.Slug)) + `"/>`
-	})
+		head += `<link rel="alternate" hrefLang="x-default" href="` + attr(siteURL+LocalizedPath(defaultLocale, p.Slug)) + `"/>`
+	} else {
+		head += `<meta name="robots" content="noindex, follow"/>`
+	}
 	head = replaceOrAppend(head, ogTitleTag, `<meta property="og:title" content="`+attr(p.Title)+`"/>`)
 	head = replaceOrAppend(head, ogDescriptionTag, `<meta property="og:description" content="`+attr(p.Description)+`"/>`)
 	head = replaceOrAppend(head, ogURLTag, `<meta property="og:url" content="`+attr(url)+`"/>`)

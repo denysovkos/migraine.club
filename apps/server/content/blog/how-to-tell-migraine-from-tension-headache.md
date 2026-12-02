@@ -52,7 +52,7 @@ ICHD-3 uses the same cut-off of 15 days a month in its definition of chronic mig
 
 ## Can a person have both?
 
-Yes. The ICHD-3 entry on [frequent episodic tension-type headache](https://ichd-3.org/2-tension-type-headache/2-2-frequent-episodic-tension-type-headache/) says it often coexists with migraine without aura. The entry says both disorders need to be identified, preferably with a diagnostic headache diary, because the treatments of each differ considerably.
+Yes. The ICHD-3 entry on [frequent episodic tension-type headache](https://ichd-3.org/2-tension-type-headache/2-2-frequent-episodic-tension-type-headache/) says it often coexists with migraine without aura. The entry says both disorders need to be identified, preferably with a diagnostic headache diary, because the treatments of each differ considerably. Our earlier post explains [why a headache diary beats memory](/blog/why-a-headache-diary-beats-memory), and [Migraine Club](/product) is a free diary built for exactly this.
 
 That is why the details of each attack matter to a doctor. A single label for every headache can hide a second disorder. The same entry also links telling the headache types apart to medication overuse headache. That is a headache caused by frequent use of acute medicine.
 

@@ -711,7 +711,7 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
           <View style={styles.brandRow}>
             <View style={styles.brandLockup}>
               <LogoMark />
-              <Text style={styles.brandName}>Migrennity</Text>
+              <Text style={styles.brandName}>Migraine Club</Text>
             </View>
             <View style={styles.visitPill}>
               <Text style={styles.visitPillText}>Appointment prep</Text>

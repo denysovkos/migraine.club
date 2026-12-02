@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'Migrennity',
+    title: 'Migraine Club',
   },
   icons: [
     {
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: 'website',
-    siteName: 'Migrennity',
+    siteName: 'Migraine Club',
   },
   twitter: {
     card: 'summary_large_image',

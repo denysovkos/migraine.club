@@ -19,7 +19,7 @@ test.describe('clinician report PDF', () => {
     await page.getByRole('button', { name: 'Download PDF' }).click();
     const download = await downloadPromise;
 
-    expect(download.suggestedFilename()).toMatch(/^Migrennity_Clinician_Report_\d{4}-\d{2}-\d{2}_last90\.pdf$/);
+    expect(download.suggestedFilename()).toMatch(/^Migraine_Club_Clinician_Report_\d{4}-\d{2}-\d{2}_last90\.pdf$/);
 
     const chunks: Buffer[] = [];
     for await (const chunk of (await download.createReadStream())!) {

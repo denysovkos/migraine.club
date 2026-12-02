@@ -96,7 +96,34 @@ func PostPage(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, lo
 		if !ok {
 			return head, http.StatusNotFound
 		}
-		return blog.PostHead(head, p, locale, SiteURL(d.Cfg.AppURL, r)), http.StatusOK
+		return blog.PostHead(head, p, locale, SiteURL(d.Cfg.AppURL, r), store.Locales(slug)), http.StatusOK
+	}
+}
+
+// PostBody is the SPA body hook of /blog/:slug: the post's text as plain
+// HTML for crawlers that do not run scripts (empty for an unknown slug,
+// which PostPage already answers with a 404).
+func PostBody(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, locale string) string {
+	return func(r *http.Request, pathname, locale string) string {
+		p, ok := store.Get(strings.TrimPrefix(pathname, "/blog/"), locale, d.Clock())
+		if !ok {
+			return ""
+		}
+		return blog.PostBodyHTML(p, locale)
+	}
+}
+
+// indexHeadings are the blog index headings (BlogPage in packages/locales).
+var indexHeadings = map[string]string{"en": "Migraine Club blog", "fr": "Blog Migraine Club", "uk": "Блог Migraine Club"}
+
+// IndexBody is the SPA body hook of /blog: the live posts as links.
+func IndexBody(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, locale string) string {
+	return func(r *http.Request, pathname, locale string) string {
+		heading, ok := indexHeadings[locale]
+		if !ok {
+			heading = indexHeadings["en"]
+		}
+		return blog.IndexBodyHTML(store.Published(locale, d.Clock()), locale, heading)
 	}
 }
 

@@ -267,3 +267,76 @@ func TestSitemapHook(t *testing.T) {
 	require.Equal(t, "<urlset><url>x</url></urlset>", w.Body.String())
 	require.Equal(t, "application/xml", w.Header().Get("Content-Type"))
 }
+
+func TestMarketingPageCaching(t *testing.T) {
+	h := newHandler(t)
+	const private = "private, no-cache, no-store, max-age=0, must-revalidate"
+
+	prefixed := get(h, "/fr", "Cookie", "NEXT_LOCALE=fr")
+	require.Equal(t, 200, prefixed.Code)
+	require.Empty(t, prefixed.Header().Get("Set-Cookie"))
+	require.Equal(t, "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400", prefixed.Header().Get("Cache-Control"),
+		"a locale-prefixed marketing page is the same for every visitor")
+
+	unprefixed := get(h, "/", "Cookie", "NEXT_LOCALE=en")
+	require.Equal(t, 200, unprefixed.Code)
+	require.Equal(t, "public, max-age=0, must-revalidate", unprefixed.Header().Get("Cache-Control"),
+		"an unprefixed page redirects by cookie and Accept-Language, so no shared cache may reuse it")
+	require.Contains(t, unprefixed.Header().Get("Vary"), "Cookie")
+	require.Contains(t, unprefixed.Header().Get("Vary"), "Accept-Language")
+
+	setsCookie := get(h, "/")
+	require.NotEmpty(t, setsCookie.Header().Get("Set-Cookie"))
+	require.Equal(t, private, setsCookie.Header().Get("Cache-Control"), "a response that sets a cookie is never public")
+
+	signedIn := httptest.NewRequest(http.MethodGet, "/fr", nil)
+	signedIn.Header.Set("Cookie", "NEXT_LOCALE=fr")
+	signedIn = signedIn.WithContext(auth.WithUserID(signedIn.Context(), "u1"))
+	sw := httptest.NewRecorder()
+	h.ServeHTTP(sw, signedIn)
+	require.Equal(t, private, sw.Header().Get("Cache-Control"), "nothing requested with a session is shared")
+
+	require.Equal(t, private, get(h, "/fr/dashboard/episodes/12", "Cookie", "NEXT_LOCALE=fr").Header().Get("Cache-Control"))
+	require.Equal(t, private, get(h, "/uk/sign-in", "Cookie", "NEXT_LOCALE=uk").Header().Get("Cache-Control"))
+	require.Equal(t, private, get(h, "/fr/no-such-page", "Cookie", "NEXT_LOCALE=fr").Header().Get("Cache-Control"))
+	require.Equal(t, private, get(h, "/share/abc").Header().Get("Cache-Control"))
+}
+
+func TestPagesDeclareTheirLanguage(t *testing.T) {
+	h := newHandler(t)
+	require.Contains(t, get(h, "/uk", "Cookie", "NEXT_LOCALE=uk").Body.String(), `<html lang="uk">`)
+	require.Contains(t, get(h, "/fr/dashboard/episodes/1", "Cookie", "NEXT_LOCALE=fr").Body.String(), `<html lang="fr">`)
+	require.Contains(t, get(h, "/", "Cookie", "NEXT_LOCALE=en").Body.String(), `<html lang="en">`)
+	require.Contains(t, get(h, "/no-such-page").Body.String(), `<html lang="en">`)
+}
+
+func TestPrerenderedBodies(t *testing.T) {
+	dist := fstest.MapFS{
+		"index.html":  {Data: []byte("<!doctype html><html><head><!--app-head--></head><body></body></html>")},
+		"heads.json":  {Data: []byte(`{"/": {"en": "<title>Home</title>", "fr": "<title>Accueil</title>"}, "/blog/:slug": {"en": "<title>Post</title>"}, "/dashboard": {"en": "<title>D</title>"}}`)},
+		"routes.json": {Data: []byte(`[{"pattern":"/","localized":true},{"pattern":"/blog/:slug","localized":true},{"pattern":"/dashboard","localized":true,"requiresUser":true}]`)},
+		"bodies.json": {Data: []byte(`{"/": {"en": "<main><h1>Diary</h1><script type=\"application/ld+json\">{}</script></main>", "fr": "<main><h1>Journal</h1></main>"}}`)},
+	}
+	h, err := New(dist, Config{})
+	require.NoError(t, err)
+	h.HandleBody("/blog/:slug", func(r *http.Request, pathname, locale string) string {
+		return "<article><h1>" + strings.TrimPrefix(pathname, "/blog/") + "</h1></article>"
+	})
+
+	en := get(h, "/", "Cookie", "NEXT_LOCALE=en").Body.String()
+	require.Contains(t, en, `<body data-prerendered=""><main><h1>Diary</h1>`)
+	fr := get(h, "/fr", "Cookie", "NEXT_LOCALE=fr").Body.String()
+	require.Contains(t, fr, `<body data-prerendered=""><main><h1>Journal</h1></main></body>`)
+
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	r.Header.Set("Cookie", "NEXT_LOCALE=en")
+	r = r.WithContext(cspnonce.With(r.Context(), "n0nce"))
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	require.Contains(t, w.Body.String(), `<script nonce="n0nce" type="application/ld+json">`, "body scripts carry the nonce too")
+
+	require.Contains(t, get(h, "/blog/hello", "Cookie", "NEXT_LOCALE=en").Body.String(), "<body><article><h1>hello</h1></article></body>", "a hook's body is not marked for hydration")
+	require.Contains(t, get(h, "/dashboard", "Cookie", "NEXT_LOCALE=en").Body.String(), "<body></body>", "pages without a prerendered body stay empty")
+	require.Contains(t, get(h, "/no-such-page").Body.String(), "<body></body>")
+	require.Equal(t, 404, get(h, "/bodies.json").Code, "the build's bodies are not a public file")
+}

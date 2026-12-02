@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { CheckCircle, MessageCircle, ShieldCheck, Stethoscope, UserCheck, Users } from 'lucide-react';
 
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -7,7 +8,7 @@ import { buttonVariants } from '@/components/ui/buttonVariants';
 
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
-import { getAbsoluteUrl, getPageAlternates } from '@/utils/seo';
+import { marketingMetadata } from '@/utils/seo';
 import '../marketing.css';
 
 const fraunces = Fraunces({
@@ -17,31 +18,18 @@ const fraunces = Fraunces({
   axes: ['WONK'],
 });
 
-export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({
-    locale: (await props.params).locale,
-    namespace: 'CommunityPage',
-  });
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = (await props.params).locale;
+  const t = await getTranslations({ locale, namespace: 'CommunityPage' });
 
-  const ogImage = getAbsoluteUrl('/og-migraine-club.svg');
-
-  return {
+  return marketingMetadata({
+    locale,
+    pathname: '/community',
+    page: 'community',
     title: t('meta_title'),
     description: t('meta_description'),
-    alternates: getPageAlternates((await props.params).locale, '/community'),
-    openGraph: {
-      title: t('meta_title'),
-      description: t('meta_description'),
-      url: getPageAlternates((await props.params).locale, '/community').canonical,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: t('meta_og_alt') }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('meta_title'),
-      description: t('meta_description'),
-      images: [ogImage],
-    },
-  };
+    imageAlt: t('meta_og_alt'),
+  });
 }
 
 const CommunityPage = async (props: { params: Promise<{ locale: string }> }) => {
@@ -269,35 +257,8 @@ async function CommunityContent() {
       {/* ── DOCTORS ───────────────────────────────────────────── */}
       <section className="border-t border-border bg-background">
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-24">
-          <div className="md:grid md:grid-cols-2 md:items-center md:gap-16">
-            {/* Visual: verified doctor answer */}
-            <div className="shadow-soft space-y-4 rounded-2xl border border-border bg-card p-5">
-              <div className="flex items-center gap-2 border-b border-border pb-3 text-xs text-muted-foreground">
-                <Stethoscope className="size-3.5 text-primary" />
-                <span className="font-medium">Clinician answer</span>
-              </div>
-              <div className="flex gap-3">
-                <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                  <Stethoscope className="size-4 text-primary" />
-                </div>
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-foreground">Dr. Sarah K.</span>
-                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                      Verified Neurologist
-                    </span>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    "Barometric pressure changes are a well-documented trigger for some patients. Tracking it systematically alongside attack logs — exactly what Migrennity helps with — can give your neurologist something concrete to work with."
-                  </p>
-                  <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] text-amber-700">
-                    General education only — not individual medical advice.
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-10 space-y-5 md:mt-0">
+          <div className="max-w-2xl">
+            <div className="space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
                 <UserCheck className="size-3.5 text-primary" />
                 Verified credentials

@@ -1,6 +1,6 @@
 import type { Metadata } from './metadata';
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { startTransition, StrictMode } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { applyMetadata } from './metadata';
@@ -26,8 +26,43 @@ router.subscribe((state) => {
 });
 
 // React renders straight into <body>, like the Next document did.
-createRoot(document.body).render(
+//
+// Marketing pages arrive with React's own prerendered HTML in <body>
+// (scripts/prerender-bodies.mts), marked data-prerendered by the server:
+// the client hydrates it. Other pages are empty, or carry plain HTML for
+// crawlers (blog posts), which the client renders over.
+//
+// Either way the first render waits until the route loaders have finished
+// (their data holds the pages' elements, so it cannot be serialized into the
+// HTML), and runs as a transition: the server's HTML stays on screen until
+// the client tree is ready, and the pages' nested async components may
+// suspend, as they do in react-router's own updates.
+const app = (
   <StrictMode>
     <RouterProvider router={router} />
-  </StrictMode>,
+  </StrictMode>
 );
+const prerendered = document.body.hasAttribute('data-prerendered');
+const mount = () => startTransition(() => {
+  if (prerendered) {
+    hydrateRoot(document.body, app, {
+      // A mismatch makes React render the page from scratch, as without
+      // prerendering; report it so it can be fixed.
+      onRecoverableError: (error) => {
+        console.warn('[hydration]', error);
+      },
+    });
+  } else {
+    createRoot(document.body).render(app);
+  }
+});
+if (router.state.initialized) {
+  mount();
+} else {
+  const unsubscribe = router.subscribe((state) => {
+    if (state.initialized) {
+      unsubscribe();
+      mount();
+    }
+  });
+}

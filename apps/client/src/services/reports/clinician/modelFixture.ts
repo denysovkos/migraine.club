@@ -4,7 +4,7 @@ import { clinicianReportConfigSchema } from '@/services/reports/clinician/config
 
 /** A filled-in report model for rendering tests. */
 export const reportModelFixture: ClinicianReportModel = {
-  title: 'Migrennity Clinician Report',
+  title: 'Migraine Club Clinician Report',
   generatedAtIso: '2026-04-05T12:00:00.000Z',
   timezone: 'America/New_York',
   config: clinicianReportConfigSchema.parse({
