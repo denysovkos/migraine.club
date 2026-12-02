@@ -7,7 +7,7 @@ import { BlogPostView } from '@/features/blog/BlogViews';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
 import { AppConfig } from '@/utils/AppConfig';
-import { getPageAlternates } from '@/utils/seo';
+import { getPageAlternates, marketingMetadata } from '@/utils/seo';
 import '../../marketing.css';
 
 type Params = { params: Promise<{ locale: string; slug?: string }> };
@@ -23,7 +23,17 @@ export async function generateMetadata(props: Params) {
   const t = await getTranslations({ locale, namespace: 'BlogPage' });
   const post = slug ? await fetchBlogPost(slug, locale).catch(() => null) : null;
   if (!post) {
-    return { title: t('meta_title'), description: t('meta_description') };
+    // The base head of every post: the blog's social image, Twitter card and
+    // RSS link. The server replaces the post-specific tags and the
+    // language links (internal/service/blog PostHead).
+    return marketingMetadata({
+      locale,
+      pathname: '/blog',
+      page: 'blog',
+      title: t('meta_title'),
+      description: t('meta_description'),
+      imageAlt: t('meta_og_alt'),
+    });
   }
   return {
     title: `${post.title} – ${AppConfig.name}`,

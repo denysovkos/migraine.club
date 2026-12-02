@@ -223,6 +223,19 @@ func (s *Store) Get(slug, locale string, now time.Time) (Post, bool) {
 	return Post{}, false
 }
 
+// Locales are the locales a post is written in: English, then its
+// translations in Locales order. Only these are indexable: the other locales
+// show the English text under their own URL.
+func (s *Store) Locales(slug string) []string {
+	out := []string{defaultLocale}
+	for _, l := range Locales {
+		if _, ok := s.translations[slug][l]; ok && l != defaultLocale {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
 // LocalizedPath is the post's path in locale (localePrefix 'as-needed').
 func LocalizedPath(locale, slug string) string {
 	if locale == defaultLocale {

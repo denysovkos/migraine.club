@@ -94,7 +94,7 @@ export function ReportBuilder() {
         : config.rangePreset;
       downloadBlob({
         blob,
-        filename: `Migrennity_Clinician_Report_${now}_${rangeSuffix}.pdf`,
+        filename: `Migraine_Club_Clinician_Report_${now}_${rangeSuffix}.pdf`,
       });
       trackEvent('report_pdf_downloaded', { template: config.template });
     } catch (e) {
@@ -113,13 +113,13 @@ export function ReportBuilder() {
       return;
     }
     try {
-      const file = new File([pdfBlob], 'Migrennity_Clinician_Report.pdf', { type: 'application/pdf' });
+      const file = new File([pdfBlob], 'Migraine_Club_Clinician_Report.pdf', { type: 'application/pdf' });
       const canShare = (navigator as Navigator & { canShare?: (data: ShareData) => boolean }).canShare?.({ files: [file] });
       if (!canShare) {
         return;
       }
       await navigator.share({
-        title: 'Migrennity Clinician Report',
+        title: 'Migraine Club Clinician Report',
         files: [file],
       });
       trackEvent('report_shared');
@@ -143,7 +143,7 @@ export function ReportBuilder() {
     }
     downloadBlob({
       blob: new Blob([previewHtml], { type: 'text/html' }),
-      filename: 'Migrennity_Clinician_Report.html',
+      filename: 'Migraine_Club_Clinician_Report.html',
     });
   };
 

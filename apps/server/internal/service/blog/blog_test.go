@@ -117,9 +117,8 @@ func TestWithSitemapEntries(t *testing.T) {
 	s := store(t, fstest.MapFS{"p.md": post("P", "2026-11-30"), "f.md": post("F", "2027-01-01")})
 	base := "<?xml version=\"1.0\"?>\n<urlset>\n<url><loc>https://migraine.club</loc></url>\n</urlset>\n"
 	out := s.WithSitemapEntries(base, "https://migraine.club", now)
-	for _, loc := range []string{"https://migraine.club/blog/p", "https://migraine.club/fr/blog/p", "https://migraine.club/uk/blog/p"} {
-		require.Contains(t, out, "<loc>"+loc+"</loc>")
-	}
+	require.Contains(t, out, "<loc>https://migraine.club/blog/p</loc>")
+	require.NotContains(t, out, "/fr/blog/p<", "an untranslated post is listed in English only")
 	require.NotContains(t, out, "/blog/f<")
 	require.True(t, strings.HasSuffix(out, "</urlset>\n"))
 	require.Equal(t, base, store(t, fstest.MapFS{}).WithSitemapEntries(base, "https://x.test", now))
@@ -131,7 +130,7 @@ func TestPostHead(t *testing.T) {
 		`<link rel="alternate" hrefLang="en" href="x"/><link rel="alternate" hrefLang="fr" href="x"/><link rel="alternate" hrefLang="x-default" href="x"/>` +
 		`<meta property="og:title" content="generic"/><meta property="og:url" content="x"/>`
 	p := Post{Slug: "diary", Title: `Diary "vs" <memory>`, Date: "2026-11-30", Description: "Why & how"}
-	head := PostHead(base, p, "fr", "https://migraine.club")
+	head := PostHead(base, p, "fr", "https://migraine.club", []string{"en", "fr"})
 
 	require.Contains(t, head, `<title>Diary &#34;vs&#34; &lt;memory&gt; – Migraine Club</title>`)
 	require.Contains(t, head, `<meta name="description" content="Why &amp; how"/>`)
@@ -150,4 +149,53 @@ func TestPostHead(t *testing.T) {
 	require.NoError(t, json.Unmarshal([]byte(ld[1]), &data))
 	require.Equal(t, "BlogPosting", data["@type"])
 	require.Equal(t, `Diary "vs" <memory>`, data["headline"])
+}
+
+func translatedStore(t *testing.T) *Store {
+	t.Helper()
+	return store(t, fstest.MapFS{
+		"both.md":    post("Both", "2026-11-30"),
+		"both.fr.md": {Data: []byte("---\ntitle: Les deux\ndescription: À propos\n---\n\nCorps.\n")},
+		"solo.md":    post("Solo", "2026-11-29"),
+	})
+}
+
+func TestLocales(t *testing.T) {
+	s := translatedStore(t)
+	require.Equal(t, []string{"en", "fr"}, s.Locales("both"))
+	require.Equal(t, []string{"en"}, s.Locales("solo"))
+}
+
+func TestSitemapListsOnlyTranslatedLocales(t *testing.T) {
+	base := "<urlset>\n</urlset>\n"
+	out := translatedStore(t).WithSitemapEntries(base, "https://migraine.club", now)
+	require.Contains(t, out, "<loc>https://migraine.club/blog/both</loc>")
+	require.Contains(t, out, "<loc>https://migraine.club/fr/blog/both</loc>")
+	require.Contains(t, out, "<loc>https://migraine.club/blog/solo</loc>")
+	require.NotContains(t, out, "/uk/blog/both<")
+	require.NotContains(t, out, "/fr/blog/solo<")
+	require.NotContains(t, out, "/uk/blog/solo<")
+}
+
+func TestPostHeadAlternatesOnlyIndexableLocales(t *testing.T) {
+	base := `<title>Blog</title><link rel="alternate" hrefLang="en" href="x"/><link rel="alternate" hrefLang="fr" href="x"/>` +
+		`<link rel="alternate" hrefLang="uk" href="x"/><link rel="alternate" hrefLang="x-default" href="x"/>` +
+		`<link rel="alternate" type="application/rss+xml" href="https://migraine.club/blog/feed.xml"/>`
+	p := Post{Slug: "both", Title: "Both", Date: "2026-11-30", Description: "d"}
+
+	en := PostHead(base, p, "en", "https://migraine.club", []string{"en", "fr"})
+	require.Contains(t, en, `<link rel="alternate" hrefLang="en" href="https://migraine.club/blog/both"/>`)
+	require.Contains(t, en, `<link rel="alternate" hrefLang="fr" href="https://migraine.club/fr/blog/both"/>`)
+	require.Contains(t, en, `<link rel="alternate" hrefLang="x-default" href="https://migraine.club/blog/both"/>`)
+	require.NotContains(t, en, `hrefLang="uk"`)
+	require.NotContains(t, en, "noindex")
+	require.Contains(t, en, `type="application/rss+xml"`, "the feed link is not a language link")
+
+	fr := PostHead(base, p, "fr", "https://migraine.club", []string{"en", "fr"})
+	require.Contains(t, fr, `<link rel="alternate" hrefLang="en" href="https://migraine.club/blog/both"/>`, "reciprocal")
+	require.NotContains(t, fr, "noindex")
+
+	uk := PostHead(base, p, "uk", "https://migraine.club", []string{"en", "fr"})
+	require.Contains(t, uk, `<meta name="robots" content="noindex, follow"/>`)
+	require.NotContains(t, uk, `hrefLang=`, "an untranslated page joins no language cluster")
 }

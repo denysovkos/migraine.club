@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "vite build && tsx scripts/prerender.mts && tsx scripts/sw-build.mts && tsx scripts/compress.mts && tsx scripts/bundle-budget.mts",
+    "build": "vite build && tsx scripts/prerender.mts && tsx scripts/prerender-bodies.mts && tsx scripts/sw-build.mts && tsx scripts/compress.mts && tsx scripts/bundle-budget.mts",
     "lint": "eslint .",
     "check-types": "tsc --noEmit --pretty",
     "test": "vitest run",
     "i18n:scan": "node scripts/scan-i18n.mjs",
-    "clean": "rimraf dist coverage"
+    "clean": "rimraf dist coverage",
+    "og-images": "tsx scripts/og-images.mts",
+    "sitemap:lastmod": "tsx scripts/sitemap-lastmod.mts"
   },
   "dependencies": {
     "@clerk/localizations": "^4.24.8",
@@ -48,6 +50,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@t3-oss/env-nextjs": "^0.13.11",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",

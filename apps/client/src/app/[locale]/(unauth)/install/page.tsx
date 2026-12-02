@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Fraunces } from 'next/font/google';
@@ -6,7 +7,7 @@ import { buttonVariants } from '@/components/ui/buttonVariants';
 
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
-import { getAbsoluteUrl, getPageAlternates } from '@/utils/seo';
+import { marketingMetadata } from '@/utils/seo';
 import '../marketing.css';
 
 const fraunces = Fraunces({
@@ -16,31 +17,18 @@ const fraunces = Fraunces({
   axes: ['WONK'],
 });
 
-export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
-  const t = await getTranslations({
-    locale: (await props.params).locale,
-    namespace: 'InstallPage',
-  });
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = (await props.params).locale;
+  const t = await getTranslations({ locale, namespace: 'InstallPage' });
 
-  const ogImage = getAbsoluteUrl('/og-migraine-club.svg');
-
-  return {
+  return marketingMetadata({
+    locale,
+    pathname: '/install',
+    page: 'install',
     title: t('meta_title'),
     description: t('meta_description'),
-    alternates: getPageAlternates((await props.params).locale, '/install'),
-    openGraph: {
-      title: t('meta_title'),
-      description: t('meta_description'),
-      url: getPageAlternates((await props.params).locale, '/install').canonical,
-      images: [{ url: ogImage, width: 1200, height: 630, alt: t('meta_og_alt') }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('meta_title'),
-      description: t('meta_description'),
-      images: [ogImage],
-    },
-  };
+    imageAlt: t('meta_og_alt'),
+  });
 }
 
 const InstallPage = async (props: { params: Promise<{ locale: string }> }) => {

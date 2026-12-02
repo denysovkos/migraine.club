@@ -21,12 +21,12 @@ When we try to remember pain, we tend to remember the worst attacks and the most
 
 The best diary is the one you'll still be filling in three months from now. You don't need to record everything:
 
-1. Log every day, including headache-free days. "No headache today" is data.
+1. Log every day, including headache-free days. "No headache today" is data. A diary on your phone's home screen makes this a few seconds a day: here is [how to install Migraine Club on iPhone, Android or desktop](/install).
 2. For a headache day, note when it started, how bad it was, and what you took.
 3. Add anything unusual. You can spot patterns later.
 
 ## What to bring to your appointment
 
-A one-page summary beats a phone full of notes: headache days and medication days per month, how long attacks last, and anything that changed since the last visit. That's exactly what [Migraine Club](/product) produces from your diary. It's free, and you choose what to share.
+A one-page summary beats a phone full of notes: headache days and medication days per month, how long attacks last, and anything that changed since the last visit. That's exactly what [the Migraine Club diary and doctor report](/product) produce from your diary. It's free, and you choose what to share. If you use an AI assistant, you can also [connect Claude to your diary](/mcp) and ask questions about your own records in plain language.
 
 Have a tracking habit that works for you? Tell us on [r/MigraineClub](https://www.reddit.com/r/MigraineClub/).

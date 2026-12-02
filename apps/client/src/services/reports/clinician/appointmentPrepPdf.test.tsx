@@ -48,7 +48,7 @@ describe('AppointmentPrepPdfDocument', () => {
     const extractedText = extractElementText(documentTree);
 
     expect(rendered.startsWith('%PDF-')).toBe(true);
-    expect(extractedText).toContain('Migrennity');
+    expect(extractedText).toContain('Migraine Club');
     expect(extractedText).toContain('Next Appointment Prep');
     expect(extractedText).not.toContain('Warm-clinical visit summary');
     expect(extractedText).toMatch(/Why I'm here/);

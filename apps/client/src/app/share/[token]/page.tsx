@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { ShareReportView } from '@/features/share/ShareReportView';
 
 export const metadata: Metadata = {
-  title: 'Migraine Report - Migrennity',
+  title: 'Migraine Report – Migraine Club',
   description: 'Secure telemedicine migraine report',
   // Prevent indexing of shared reports
   robots: {

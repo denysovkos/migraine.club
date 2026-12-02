@@ -8,7 +8,7 @@ import { StickyCtaBar } from '@/components/StickyCtaBar';
 import { buttonVariants } from '@/components/ui/buttonVariants';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
-import { getAbsoluteUrl, getPageAlternates } from '@/utils/seo';
+import { getAbsoluteUrl, marketingMetadata } from '@/utils/seo';
 import './marketing.css';
 
 const fraunces = Fraunces({
@@ -23,39 +23,17 @@ type GenerateMetadataProps = {
 };
 
 export async function generateMetadata({ params }: GenerateMetadataProps): Promise<Metadata> {
-  const { locale } = await params;
+  const locale = (await params).locale;
+  const t = await getTranslations({ locale, namespace: 'Index' });
 
-  const t = await getTranslations({
+  return marketingMetadata({
     locale,
-    namespace: 'Index',
-  });
-
-  const ogImage = getAbsoluteUrl('/og-migraine-club.svg');
-
-  return {
+    pathname: '/',
+    page: 'home',
     title: t('meta_title'),
     description: t('meta_description'),
-    alternates: getPageAlternates(locale, '/'),
-    openGraph: {
-      title: t('meta_title'),
-      description: t('meta_description'),
-      url: getPageAlternates(locale, '/').canonical,
-      images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: t('meta_og_alt'),
-        },
-      ],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('meta_title'),
-      description: t('meta_description'),
-      images: [ogImage],
-    },
-  };
+    imageAlt: t('meta_og_alt'),
+  });
 }
 
 const IndexPage = async (props: { params: Promise<{ locale: string }> }) => {
@@ -79,7 +57,7 @@ async function HomeContent() {
     { question: 'What if I miss days?', answer: 'Missing days stay missing — they aren\'t counted as headache-free. Coverage % is shown next to every metric so you (and your doctor) know what window the numbers actually describe.' },
     { question: 'Can my doctor see this?', answer: 'Tokenized share links with expiry windows, or a clean PDF you can print. No clinic portal integration required. They just open the link.' },
     { question: 'Is it free?', answer: 'Core tracking is free forever. Validated questionnaires (HIT-6/MIDAS/MSQ-21), weather context, and exports are free. Clinician PDF export and advanced sharing may move to paid later — current users grandfather in.' },
-    { question: 'Is this medical advice?', answer: 'No. Migrennity is not a medical device and provides no diagnosis, treatment advice, or predictions. We summarise what you enter against validated definitions. Decisions stay between you and your clinician.' },
+    { question: 'Is this medical advice?', answer: 'No. Migraine Club is not a medical device and provides no diagnosis, treatment advice, or predictions. We summarise what you enter against validated definitions. Decisions stay between you and your clinician.' },
   ];
 
   // One object with @graph rather than a top-level array: equally valid JSON-LD,
@@ -100,7 +78,7 @@ async function HomeContent() {
       },
       {
         '@type': 'SoftwareApplication',
-        'name': 'Migrennity',
+        'name': 'Migraine Club',
         'applicationCategory': 'HealthApplication',
         'operatingSystem': 'iOS, Android, Web',
         'description': t('schema_app_description'),
@@ -225,7 +203,7 @@ async function HomeContent() {
               </ul>
             </div>
             <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6">
-              <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary">Migrennity</div>
+              <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary">Migraine Club</div>
               <ul className="space-y-2.5 text-[15px] text-foreground">
                 {[
                   'One tap. Pain level + start time. That\'s it.',
@@ -427,43 +405,6 @@ async function HomeContent() {
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ──────────────────────────────────────── */}
-      <section className="bg-slate-900 text-slate-100">
-        <div className="mx-auto max-w-5xl px-5 py-20 md:grid md:grid-cols-2 md:gap-16 md:py-28">
-          <figure>
-            <p className="font-display text-2xl leading-snug text-white md:text-3xl">
-              <span className="font-display mr-1 align-top text-5xl leading-none text-primary">"</span>
-              I cried in a Target parking lot the first time I exported a doctor summary.
-              Eighteen years of "I think it's worse, maybe?" and finally I had numbers.
-              We changed my preventive at the next appointment.
-            </p>
-            <figcaption className="mt-6 flex items-center gap-3 text-sm">
-              <div className="flex size-10 items-center justify-center rounded-full bg-primary/30 font-semibold text-white">M</div>
-              <div>
-                <div className="font-semibold text-white">Maya, 34</div>
-                <div className="text-slate-400">Chronic migraine since age 16</div>
-              </div>
-            </figcaption>
-          </figure>
-
-          <figure className="mt-12 md:mt-0">
-            <p className="font-display text-2xl leading-snug text-white md:text-3xl">
-              <span className="font-display mr-1 align-top text-5xl leading-none text-primary">"</span>
-              The MIDAS and HIT-6 progression and the medication-day count
-              save me real clinic time. I get a complete picture in 90 seconds
-              instead of asking the same questions three different ways.
-            </p>
-            <figcaption className="mt-6 flex items-center gap-3 text-sm">
-              <div className="flex size-10 items-center justify-center rounded-full bg-violet-500/30 font-semibold text-white">P</div>
-              <div>
-                <div className="font-semibold text-white">Dr. R. Patel</div>
-                <div className="text-slate-400">Headache specialist · UCLH</div>
-              </div>
-            </figcaption>
-          </figure>
-        </div>
-      </section>
-
       {/* ── PRIVACY ───────────────────────────────────────────── */}
       <section id="privacy" className="border-t border-border bg-card">
         <div className="mx-auto max-w-5xl px-5 py-20 md:grid md:grid-cols-[1.1fr_1fr] md:items-start md:gap-16 md:py-28">
@@ -623,7 +564,7 @@ function DashboardScreen() {
         <span className="text-[11px] font-semibold">Migraine Club</span>
       </div>
       <div className="text-[22px] font-bold leading-tight">Dashboard</div>
-      <div className="text-[12px] text-muted-foreground">Welcome back, Maya</div>
+      <div className="text-[12px] text-muted-foreground">Welcome back</div>
 
       {/* Today card */}
       <div className="shadow-soft rounded-2xl border border-border bg-card p-3">

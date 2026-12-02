@@ -2,48 +2,30 @@ import type { MetadataRoute } from 'next';
 
 import { AllLocales } from '@/utils/AppConfig';
 import { getBaseUrl } from '@/utils/Helpers';
-import { getLocalizedPathname } from '@/utils/seo';
+import { getLanguageAlternates, getLocalizedPathname } from '@/utils/seo';
 
+import lastModified from './sitemap-lastmod.json';
+import { SITEMAP_PAGES } from './sitemapPages';
+
+/**
+ * The static pages of every locale, with hreflang alternates. lastmod comes
+ * from git history (sitemap-lastmod.json), never from the build time; the Go
+ * server adds the live blog posts (internal/service/blog).
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getBaseUrl();
-  const now = new Date();
+  const dates = lastModified as Record<string, string>;
 
-  // Public, indexable routes only (exclude auth/dashboard/admin/api/share token pages)
-  const publicPathnames = [
-    '/',
-    '/product',
-    '/community',
-    '/blog',
-    '/help/install-notifications',
-    '/mcp',
-    '/privacy',
-    '/terms',
-  ] as const;
-
-  const entries: MetadataRoute.Sitemap = [];
-
-  for (const locale of AllLocales) {
-    for (const pathname of publicPathnames) {
+  return AllLocales.flatMap(locale =>
+    SITEMAP_PAGES.map(({ pathname, priority }) => {
       const localized = getLocalizedPathname(locale, pathname);
-      const url = `${baseUrl}${localized === '/' ? '' : localized}`;
-
-      const priority
-        = pathname === '/'
-          ? 1.0
-          : pathname === '/product'
-            ? 0.9
-            : pathname === '/community' || pathname === '/mcp'
-              ? 0.8
-              : 0.6;
-
-      entries.push({
-        url,
-        lastModified: now,
-        changeFrequency: 'weekly',
+      return {
+        url: `${baseUrl}${localized === '/' ? '' : localized}`,
+        ...(dates[pathname] ? { lastModified: dates[pathname] } : {}),
+        changeFrequency: 'weekly' as const,
         priority,
-      });
-    }
-  }
-
-  return entries;
+        alternates: { languages: getLanguageAlternates(pathname) },
+      };
+    }),
+  );
 }

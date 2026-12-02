@@ -11,7 +11,7 @@ import (
 func TestTranslator(t *testing.T) {
 	tr, err := i18n.New("", "Push")
 	require.NoError(t, err)
-	require.Equal(t, "Migrennity test", tr("test.title"))
+	require.Equal(t, "Migraine Club test", tr("test.title"))
 	require.Equal(t, "High Weather Pain Index (7.5/10).", tr("dailyRisk.wpiPart", "score", 7.5))
 	require.Equal(t, "on ", tr("pressureDrop.onDay", "weekday", nil))
 	require.Equal(t, "Push.missing.key", tr("missing.key"))

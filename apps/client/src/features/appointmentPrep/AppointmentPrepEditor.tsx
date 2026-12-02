@@ -165,7 +165,7 @@ export function AppointmentPrepEditor({ prepId }: { prepId: string }) {
       const blob = await exportAppointmentPrepPdf(prepId);
       downloadBlob({
         blob,
-        filename: `Migrennity_Appointment_Prep_${draft.appointmentDate}.pdf`,
+        filename: `Migraine_Club_Appointment_Prep_${draft.appointmentDate}.pdf`,
       });
       showSnackbar({ message: t('pdf_ready') });
     } catch {

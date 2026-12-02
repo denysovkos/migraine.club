@@ -493,7 +493,7 @@ func (s *Service) Build(ctx context.Context, uid string, c Config) (*Model, erro
 		rows = append(rows, row)
 	}
 
-	m := &Model{Title: "Migrennity Clinician Report", GeneratedAtISO: jsontime.Format(now), Timezone: zone, Config: c.Raw}
+	m := &Model{Title: "Migraine Club Clinician Report", GeneratedAtISO: jsontime.Format(now), Timezone: zone, Config: c.Raw}
 	m.Range.From, m.Range.To, m.Range.Label = from, to, from+" to "+to
 	m.Identity.Name = nil
 	if n := SanitizeText(displayName, 80); n != "" {

@@ -72,7 +72,10 @@ test.describe('blog', () => {
 
     const sitemap = await (await request.get('/sitemap.xml')).text();
 
-    expect(sitemap).toMatch(new RegExp(`<loc>[^<]+/uk/blog/${SLUG}</loc>`));
+    expect(sitemap).toMatch(new RegExp(`<loc>[^<]+/blog/${SLUG}</loc>`));
+    // The post has no Ukrainian translation: /uk/blog/{slug} shows the English
+    // text, is noindex and stays out of the sitemap.
+    expect(sitemap).not.toMatch(new RegExp(`<loc>[^<]+/uk/blog/${SLUG}</loc>`));
     expect(sitemap).toMatch(/<loc>[^<]+\/blog<\/loc>/);
   });
 });

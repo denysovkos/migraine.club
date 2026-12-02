@@ -1,8 +1,8 @@
 {
   "Index": {
-    "meta_title": "Migraine Club – Evidence-first migraine diary, insights, and community",
-    "meta_description": "Track migraine and headache days in seconds, get conservative insights you can trust, and generate doctor-ready summaries. Privacy-first. Built on validated measures.",
-    "meta_og_alt": "Migraine Club – Migrennity evidence-first migraine tracking"
+    "meta_title": "Migraine Diary App for Doctor-Ready Tracking | Migraine Club",
+    "meta_description": "Log migraine and headache days in seconds, count medication days and bring a clear summary to your doctor. Free, private and ad-free.",
+    "meta_og_alt": "Migraine Club migraine diary app: daily log and doctor summary"
   },
   "Navbar": {
     "product": "Product",
@@ -35,25 +35,25 @@
     "science_text": "We use established definitions and validated patient-reported outcome measures. We avoid black-box promises and link sources wherever we make claims.",
     "faq_title": "FAQ",
     "faq_q1_question": "Is this medical advice?",
-    "faq_q1_answer": "No. Migrennity is not a medical device and does not provide diagnosis, treatment advice, or predictions.",
-    "faq_q2_question": "Is Migrennity free?",
+    "faq_q1_answer": "No. Migraine Club is not a medical device and does not provide diagnosis, treatment advice, or predictions.",
+    "faq_q2_question": "Is Migraine Club free?",
     "faq_q2_answer": "Core tracking is free. Optional premium features may be introduced later, but a generous free tier will remain.",
     "faq_q3_question": "Can I share with my doctor?",
     "faq_q3_answer": "Yes. Share a secure link or bring a clean summary to appointments.",
     "faq_q4_question": "How is this different from other trackers?",
     "faq_q4_answer": "Evidence-first, conservative insights, validated outcomes, and privacy-first design. No hype.",
     "schema_org_description": "Evidence-first migraine tracking and community.",
-    "schema_app_description": "Migrennity is an evidence-first migraine diary with conservative insights and doctor-ready sharing."
+    "schema_app_description": "Migraine Club is an evidence-first migraine diary with conservative insights and doctor-ready sharing."
   },
   "InstallPage": {
-    "meta_title": "Install Migrennity – Add Migraine Club to your home screen",
-    "meta_description": "Step-by-step PWA installation guide for iPhone (Safari), Android (Chrome), and desktop.",
-    "meta_og_alt": "Install Migrennity on your device",
-    "hero_title": "Install Migrennity in under a minute.",
+    "meta_title": "Install the Migraine Diary App on iPhone, Android or Desktop",
+    "meta_description": "Add Migraine Club to your home screen in under a minute. Step-by-step guide for iPhone (Safari), Android (Chrome) and desktop browsers.",
+    "meta_og_alt": "Install Migraine Club on your phone or computer",
+    "hero_title": "Install Migraine Club in under a minute.",
     "hero_subtitle": "Add Migraine Club to your home screen for a fast, offline-friendly experience.",
     "hero_cta": "Start free",
     "ios_title": "iPhone (Safari)",
-    "ios_subtitle": "Use Safari to add Migrennity to your home screen.",
+    "ios_subtitle": "Use Safari to add Migraine Club to your home screen.",
     "ios_step1": "Open migraine.club in Safari.",
     "ios_step2": "Tap the Share icon, then \"Add to Home Screen.\"",
     "ios_step3": "Name the app and tap Add.",
@@ -84,9 +84,9 @@
     "ai_connector": "AI connector"
   },
   "ProductPage": {
-    "meta_title": "Migrennity Product – Doctor-ready migraine diary with evidence-first insights",
-    "meta_description": "Features: fast attack logging, daily diary incl. headache-free days, meds & preventives tracking, validated outcomes, questionnaires (HIT-6/MIDAS/MSQ), weather context, and secure sharing.",
-    "meta_og_alt": "Migrennity product overview",
+    "meta_title": "Migraine Tracker Features and Doctor Reports | Migraine Club",
+    "meta_description": "Fast attack logging, a daily diary that counts headache-free days, medication-day tracking, weather context and a PDF summary for your doctor.",
+    "meta_og_alt": "Migraine Club features: attack log, diary, medication days and PDF report",
     "hero_title": "A complete migraine toolkit in one place. No fluff.",
     "hero_subtitle": "Fast logging, conservative insights, and doctor-ready sharing built on validated measures. No diagnosis. No treatment advice. No predictions.",
     "hero_primary_cta": "Start free",
@@ -151,7 +151,7 @@
     "compare_title": "Ethical comparison",
     "compare_col1": "Typical tracker",
     "compare_col2": "Forum",
-    "compare_col3": "Migrennity",
+    "compare_col3": "Migraine Club",
     "compare_row1_col1": "Diary + reports",
     "compare_row1_col2": "Peer support",
     "compare_row1_col3": "Diary + reports + community",
@@ -168,7 +168,7 @@
     "compare_row5_col2": "Ad-supported",
     "compare_row5_col3": "Free core tracking, optional premium later",
     "faq_title": "FAQ",
-    "faq_q1_question": "Is Migrennity medical advice?",
+    "faq_q1_question": "Is Migraine Club medical advice?",
     "faq_q1_answer": "No. We summarize what you enter. No diagnosis, no treatment advice, no predictions.",
     "faq_q2_question": "Is it free?",
     "faq_q2_answer": "Core tracking is free. Optional premium features may be introduced later.",
@@ -180,12 +180,12 @@
     "cta_text": "Fast logging and conservative insights in one trusted place.",
     "cta_primary": "Start free",
     "cta_secondary": "Install the PWA",
-    "schema_app_description": "Migrennity is a doctor-ready migraine diary with evidence-first, conservative insights."
+    "schema_app_description": "Migraine Club is a doctor-ready migraine diary with evidence-first, conservative insights."
   },
   "CommunityPage": {
-    "meta_title": "Migraine Club Community – Supportive, moderated migraine community",
-    "meta_description": "A calm, supportive migraine community with anonymous posting options, moderation, and verified doctors for Q&A.",
-    "meta_og_alt": "Migraine Club community overview",
+    "meta_title": "Migraine Support Community, Calm and Moderated",
+    "meta_description": "A calm, moderated community for people with migraine. Post anonymously, compare notes with people who get it and read answers from verified doctors.",
+    "meta_og_alt": "Migraine Club community: moderated migraine support",
     "hero_title": "A calm community for hard days.",
     "hero_subtitle": "Support when you want it, privacy when you need it. Moderated discussions, anonymous posting, and clear boundaries.",
     "hero_primary_cta": "Join the community",
@@ -219,10 +219,10 @@
     "cta_secondary": "Start tracking"
   },
   "HelpInstallNotifications": {
-    "meta_title": "Install & Notifications - Migrennity",
-    "meta_description": "Install Migrennity for faster access and more reliable notifications, plus step-by-step setup tips for iPhone/iPad, Android, and desktop.",
+    "meta_title": "Install & Notifications - Migraine Club",
+    "meta_description": "Install Migraine Club for faster access and more reliable notifications, plus step-by-step setup tips for iPhone/iPad, Android, and desktop.",
     "title": "Install & Notifications",
-    "intro": "Migrennity works in the browser, but installing it makes it faster to open and lets notifications work more reliably. On iPhone and iPad this is also required for notifications.",
+    "intro": "Migraine Club works in the browser, but installing it makes it faster to open and lets notifications work more reliably. On iPhone and iPad this is also required for notifications.",
     "tabs": {
       "ios": {
         "label": "iPhone / iPad",
@@ -230,17 +230,17 @@
         "sections": {
           "install": {
             "title": "Install",
-            "p1": "Open Migrennity in Safari. Tap Share, scroll, tap “Add to Home Screen”, then tap “Add”. Close Safari and open Migrennity from the new Home Screen icon. This part matters.",
+            "p1": "Open Migraine Club in Safari. Tap Share, scroll, tap “Add to Home Screen”, then tap “Add”. Close Safari and open Migraine Club from the new Home Screen icon. This part matters.",
             "p2": "If missing: If you don’t see “Add to Home Screen”, you’re probably not in Safari. Copy the link, open Safari, paste it there, and try again."
           },
           "notifications": {
             "title": "Turn on notifications",
-            "p1": "Notifications work only for the Home Screen version, not for a normal Safari tab. First install, then open Migrennity from the Home Screen icon, then go to Settings in Migrennity and tap “Enable notifications”.",
+            "p1": "Notifications work only for the Home Screen version, not for a normal Safari tab. First install, then open Migraine Club from the Home Screen icon, then go to Settings in Migraine Club and tap “Enable notifications”.",
             "p2": "Note: If iOS never shows the permission popup, update iOS, reinstall to Home Screen, and try again from the Home Screen app."
           },
           "troubleshooting": {
             "title": "Troubleshooting",
-            "p1": "The most common issue is opening Migrennity in Safari instead of from the Home Screen icon. Remove from Home Screen, install again, then enable notifications again."
+            "p1": "The most common issue is opening Migraine Club in Safari instead of from the Home Screen icon. Remove from Home Screen, install again, then enable notifications again."
           }
         }
       },
@@ -250,11 +250,11 @@
         "sections": {
           "install": {
             "title": "Install",
-            "p1": "Open Migrennity in Chrome. If you see an “Install” suggestion, accept it. If not, open the menu and choose “Install app” or “Add to Home screen”."
+            "p1": "Open Migraine Club in Chrome. If you see an “Install” suggestion, accept it. If not, open the menu and choose “Install app” or “Add to Home screen”."
           },
           "notifications": {
             "title": "Turn on notifications",
-            "p1": "When asked, choose “Allow”. If you blocked it earlier, re-enable it in the site settings for Migrennity."
+            "p1": "When asked, choose “Allow”. If you blocked it earlier, re-enable it in the site settings for Migraine Club."
           },
           "troubleshooting": {
             "title": "Troubleshooting",
@@ -272,7 +272,7 @@
           },
           "notifications": {
             "title": "Turn on notifications",
-            "p1": "When asked, choose “Allow”. If you blocked it earlier, open the site settings for Migrennity and switch notifications back on."
+            "p1": "When asked, choose “Allow”. If you blocked it earlier, open the site settings for Migraine Club and switch notifications back on."
           },
           "troubleshooting": {
             "title": "Troubleshooting",
@@ -282,7 +282,7 @@
       }
     },
     "microcopy": {
-      "iosTooltip": "On iPhone/iPad, notifications work only after you add Migrennity to Home Screen and open it from that icon.",
+      "iosTooltip": "On iPhone/iPad, notifications work only after you add Migraine Club to Home Screen and open it from that icon.",
       "installTile": "Install = faster open + better notifications.",
       "notificationsTile": "Turn on alerts and reminders (you can change this anytime)."
     }
@@ -304,7 +304,7 @@
       "body": "It looks like an attack has been open for about 48 hours. If it’s finished, you can close it so your diary stays accurate."
     },
     "test": {
-      "title": "Migrennity test",
+      "title": "Migraine Club test",
       "body": "Push notifications are working! You’ll receive alerts when enabled."
     },
     "pressureDrop": {
@@ -424,11 +424,11 @@
     "refresh": "Refresh",
     "refresh_started": "Refreshing insights…",
     "refresh_error": "Unable to refresh right now.",
-    "disclaimer": "These insights are associations in your data, not causes. They may be coincidence, and Migrennity cannot determine cause and effect or give medical advice.",
+    "disclaimer": "These insights are associations in your data, not causes. They may be coincidence, and Migraine Club cannot determine cause and effect or give medical advice.",
     "disabled_title": "Insights are not enabled",
     "disabled_body": "This feature is currently turned off.",
     "consent_title": "Consent required",
-    "consent_body": "To generate insights, you need to allow Migrennity to process your health diary data.",
+    "consent_body": "To generate insights, you need to allow Migraine Club to process your health diary data.",
     "loading": "Loading insights…",
     "error": "Something went wrong.",
     "readiness_title": "Data readiness",
@@ -544,7 +544,7 @@
     "nav_title": "Admin",
     "title": "Admin",
     "description": "Moderation and manual doctor verification tools",
-    "meta_title": "Admin - Migrennity",
+    "meta_title": "Admin - Migraine Club",
     "meta_description": "Administrative tools for moderation and doctor verification",
     "forbidden": "You do not have access to admin tools.",
     "tools": {
@@ -1152,7 +1152,7 @@
     "my_shared_empty": "You haven't shared any episodes yet.",
     "guidelines_link": "Community guidelines & safety",
     "guidelines_title": "Community Guidelines",
-    "guidelines_intro": "Migrennity's community is a safe space for migraine sufferers to connect.",
+    "guidelines_intro": "Migraine Club's community is a safe space for migraine sufferers to connect.",
     "guideline_respect": "Treat everyone with respect and empathy.",
     "guideline_no_harassment": "No harassment, hate speech, or personal attacks.",
     "guideline_not_medical": "This is not a replacement for professional medical advice.",
@@ -1264,10 +1264,10 @@
   },
   "Legal": {
     "terms_meta_title": "Terms of Use – Migraine Club",
-    "terms_meta_description": "The Terms of Use for migraine.club (Migrennity): a free, open-source, non-commercial migraine diary run by one person. Not medical advice. Use at your own risk.",
+    "terms_meta_description": "The Terms of Use for Migraine Club (migraine.club): a free, open-source, non-commercial migraine diary run by one person. Not medical advice. Use at your own risk.",
     "terms_meta_og_alt": "Migraine Club terms of use",
     "privacy_meta_title": "Privacy Policy – Migraine Club",
-    "privacy_meta_description": "How migraine.club (Migrennity) handles your personal and health data under the GDPR: what we collect, why, who processes it, how long we keep it and your rights.",
+    "privacy_meta_description": "How Migraine Club (migraine.club) handles your personal and health data under the GDPR: what we collect, why, who processes it, how long we keep it and your rights.",
     "privacy_meta_og_alt": "Migraine Club privacy policy",
     "last_updated": "Last updated",
     "terms_last_updated": "1 December 2026",
@@ -1276,7 +1276,7 @@
     "translation_notice": "This page is written in English. The French and Ukrainian versions are courtesy translations; if they differ, the English version applies.",
     "privacy_title": "Privacy Policy",
     "privacy_summary_title": "The short version",
-    "privacy_summary_p1": "migraine.club (the app is called Migrennity) is a free, open-source migraine diary. It is run by one private person in Germany as a non-commercial community project and paid for out of their own pocket. There is no company behind it.",
+    "privacy_summary_p1": "Migraine Club (migraine.club) is a free, open-source migraine diary. It is run by one private person in Germany as a non-commercial community project and paid for out of their own pocket. There is no company behind it.",
     "privacy_summary_p2": "We use what you enter, including health data, only to run the app for you. <b>We never sell your data, never use it for advertising and never share it</b> except with the service providers listed below that keep the app running.",
     "privacy_summary_p3": "Health data is processed only with your explicit consent. You can download all your data and delete your account at any time in the app.",
     "privacy_summary_p4": "It is a small service run on a best-effort basis, and no system is perfectly secure. Do not enter anything you could not accept being lost or exposed, and keep your own export of anything important.",
@@ -1375,7 +1375,7 @@
     "privacy_contact_p1": "Questions about your privacy, or a request about your data? Email <email>support@migraine.club</email>.",
     "terms_title": "Terms of Use",
     "terms_about_title": "Who runs this, and what it is",
-    "terms_about_p1": "migraine.club, with its app Migrennity, is a <b>free, non-commercial community project run by one private individual in Germany</b> (“the operator”, “we”). It is not a company and does not make money. The operator pays for the servers, database and other services out of their own pocket.",
+    "terms_about_p1": "Migraine Club (migraine.club) is a <b>free, non-commercial community project run by one private individual in Germany</b> (“the operator”, “we”). It is not a company and does not make money. The operator pays for the servers, database and other services out of their own pocket.",
     "terms_about_p2": "The source code is open source, published in the <repo>public repository</repo> under the <license>MIT License</license>. The license covers the code. These Terms cover your use of the hosted service at migraine.club.",
     "terms_about_p3": "These Terms are an agreement between you and the operator, whom you can reach at:",
     "terms_about_p4": "By creating an account or using the service, you accept these Terms and the <privacy>Privacy Policy</privacy>. If you do not agree, please do not use the service.",
@@ -1443,7 +1443,7 @@
   },
   "CookieBanner": {
     "title": "We value your privacy",
-    "description": "Migrennity uses cookies to keep you logged in and remember your preferences. We only use optional analytics cookies if you choose to allow them.",
+    "description": "Migraine Club uses cookies to keep you logged in and remember your preferences. We only use optional analytics cookies if you choose to allow them.",
     "essential_label": "Essential",
     "essential_description": "Required for login, security, and basic functionality.",
     "analytics_label": "Analytics",
@@ -1457,8 +1457,8 @@
   "HealthDataConsent": {
     "title": "Health Data Processing Consent",
     "subtitle": "We need your explicit permission",
-    "description": "Migrennity helps you track migraine and headache episodes. To do this, we need to process health-related data, which is considered \"special category\" data under GDPR and similar laws.",
-    "terms_privacy_required": "To use Migrennity, you must accept our Terms of Use and Privacy Policy, and consent to health data processing.",
+    "description": "Migraine Club helps you track migraine and headache episodes. To do this, we need to process health-related data, which is considered \"special category\" data under GDPR and similar laws.",
+    "terms_privacy_required": "To use Migraine Club, you must accept our Terms of Use and Privacy Policy, and consent to health data processing.",
     "what_we_store_title": "What we store",
     "what_we_store_item1": "Migraine/headache episode details (timing, intensity, duration)",
     "what_we_store_item2": "Symptoms, triggers, and pain characteristics",
@@ -1468,7 +1468,7 @@
     "withdraw_text": "You can withdraw this consent at any time. Currently, withdrawing consent means deleting your account and all associated data. We're working on more granular controls.",
     "consent_checkbox_label_prefix": "I accept the",
     "consent_checkbox_label_and": "and the",
-    "consent_checkbox_label_suffix": ", and consent to Migrennity processing my health-related data (migraine/headache episodes, triggers, medications, symptoms, etc.).",
+    "consent_checkbox_label_suffix": ", and consent to Migraine Club processing my health-related data (migraine/headache episodes, triggers, medications, symptoms, etc.).",
     "terms_of_use_link": "Terms of Use",
     "privacy_policy_link": "Privacy Policy",
     "submit_button": "I consent, let me start tracking",
@@ -1477,7 +1477,7 @@
   "PrivacySettings": {
     "loading": "Loading...",
     "consent_status_title": "Your Consents",
-    "consent_status_description": "Overview of the permissions you've granted to Migrennity",
+    "consent_status_description": "Overview of the permissions you've granted to Migraine Club",
     "health_data_consent": "Health Data Processing",
     "health_data_consent_description": "Permission to store and process your migraine episode data",
     "terms_acceptance": "Terms of Use & Privacy Policy",
@@ -1497,7 +1497,7 @@
     "view_privacy_policy": "Privacy Policy",
     "view_terms": "Terms of Use",
     "data_export_title": "Export Your Data",
-    "data_export_description": "Download a copy of all your Migrennity data",
+    "data_export_description": "Download a copy of all your Migraine Club data",
     "export_json_button": "Download JSON",
     "export_csv_button": "Download CSV (ZIP)",
     "exporting": "Preparing export…",
@@ -1554,75 +1554,75 @@
     "medications": {
       "title": "Medications",
       "description": "Manage your medication library, defaults, and pins",
-      "meta_title": "Medications - Migrennity",
+      "meta_title": "Medications - Migraine Club",
       "meta_description": "Manage your medication library, defaults, and pinned items"
     },
     "profile": {
       "title": "Profile",
       "description": "Customize your display name and preferred language",
-      "meta_title": "Profile Settings - Migrennity",
-      "meta_description": "Manage your Migrennity profile, display name, and language preferences"
+      "meta_title": "Profile Settings - Migraine Club",
+      "meta_description": "Manage your Migraine Club profile, display name, and language preferences"
     },
     "account": {
       "title": "Account settings",
       "description": "Manage your profile, email, password, and security settings",
-      "meta_title": "Account Settings - Migrennity",
-      "meta_description": "Manage your Migrennity account settings, profile, and security"
+      "meta_title": "Account Settings - Migraine Club",
+      "meta_description": "Manage your Migraine Club account settings, profile, and security"
     },
     "location": {
       "title": "Location & Weather",
       "description": "Configure your location for personalized weather-based migraine predictions",
-      "meta_title": "Location Settings - Migrennity",
+      "meta_title": "Location Settings - Migraine Club",
       "meta_description": "Set up your location for weather-based migraine predictions and alerts"
     },
     "notifications": {
       "title": "Notifications",
       "description": "Manage push notification preferences for this device",
-      "meta_title": "Notification Settings - Migrennity",
+      "meta_title": "Notification Settings - Migraine Club",
       "meta_description": "Enable or disable push notifications for migraine alerts and updates"
     },
     "modules": {
       "title": "Modules",
       "description": "Enable or disable optional tracking modules",
-      "meta_title": "Modules - Migrennity",
-      "meta_description": "Manage optional modules in Migrennity"
+      "meta_title": "Modules - Migraine Club",
+      "meta_description": "Manage optional modules in Migraine Club"
     },
     "cycle": {
       "title": "Cycle & hormones",
       "description": "Optional cycle tracking for migraine context",
-      "meta_title": "Cycle & Hormones - Migrennity",
+      "meta_title": "Cycle & Hormones - Migraine Club",
       "meta_description": "Manage optional menstrual cycle and hormone settings"
     },
     "programs": {
       "title": "Programs",
       "description": "Manage your active programs and notifications.",
-      "meta_title": "Programs - Migrennity",
+      "meta_title": "Programs - Migraine Club",
       "meta_description": "Manage program enrollments and notification preferences"
     },
     "privacy": {
       "title": "Data & Privacy",
       "description": "Manage your consents, export data, or delete your account",
-      "meta_title": "Privacy Settings - Migrennity",
-      "meta_description": "Manage your data, consents, and privacy settings in Migrennity"
+      "meta_title": "Privacy Settings - Migraine Club",
+      "meta_description": "Manage your data, consents, and privacy settings in Migraine Club"
     },
     "doctor_verification": {
       "title": "Doctor verification",
       "description": "Apply to be marked as a verified doctor in the community",
-      "meta_title": "Doctor Verification - Migrennity",
+      "meta_title": "Doctor Verification - Migraine Club",
       "meta_description": "Apply for manual doctor verification and manage your verification status"
     },
     "help_faq": {
       "title": "Help and FAQ",
       "description": "Find quick answers and request new features.",
-      "meta_title": "Help and FAQ - Migrennity",
+      "meta_title": "Help and FAQ - Migraine Club",
       "meta_description": "Top questions and feature requests in your settings.",
       "faq": {
         "q1": {
           "question": "Is this medical advice?",
-          "answer": "No. Migrennity is not a medical device and does not provide diagnosis, treatment advice, or predictions."
+          "answer": "No. Migraine Club is not a medical device and does not provide diagnosis, treatment advice, or predictions."
         },
         "q2": {
-          "question": "Is Migrennity free?",
+          "question": "Is Migraine Club free?",
           "answer": "Core tracking is free. Optional premium features may be introduced later, but a generous free tier will remain."
         },
         "q3": {
@@ -2152,7 +2152,7 @@
   },
   "DoctorVerification": {
     "important_title": "Important",
-    "disclaimer_1": "Migrennity is not a medical device.",
+    "disclaimer_1": "Migraine Club is not a medical device.",
     "disclaimer_2": "Community interactions do not replace professional medical advice.",
     "disclaimer_3": "Doctors cannot access patient data without explicit sharing.",
     "status_verified_badge": "Verified doctor",
@@ -2261,10 +2261,10 @@
     "status_denied": "Notifications blocked",
     "status_denied_detail": "You have blocked notifications for this site. To enable them, go to your browser settings and allow notifications for this website.",
     "status_ios_hint": "Add to Home Screen required",
-    "status_ios_hint_detail": "Push notifications on iOS only work when Migrennity is installed as an app on your home screen.",
+    "status_ios_hint_detail": "Push notifications on iOS only work when Migraine Club is installed as an app on your home screen.",
     "ios_step_1": "Tap the Share button in Safari",
     "ios_step_2": "Scroll down and tap \"Add to Home Screen\"",
-    "ios_step_3": "Open Migrennity from your home screen and return here",
+    "ios_step_3": "Open Migraine Club from your home screen and return here",
     "status_enabled": "Push notifications enabled",
     "status_enabled_detail": "You will receive notifications on this device when enabled features trigger alerts.",
     "status_disabled": "Push notifications disabled",
@@ -2499,8 +2499,8 @@
     "self_reported_baseline": "Before tracking, you told us: {band}. Self-reported, not measured."
   },
   "HelpAiConnector": {
-    "meta_title": "MCP server for Claude — connect your migraine data | Migraine.Club",
-    "meta_description": "Connect Claude or any MCP-compatible AI assistant to your Migraine.Club account. Ask about your migraine history in plain language and log attacks by chatting. Setup takes a minute.",
+    "meta_title": "Migraine MCP Server: Connect Claude to Your Diary",
+    "meta_description": "Connect Claude or any MCP-compatible assistant to your Migraine Club diary. Ask about your history in plain language and log attacks by chat.",
     "title": "Connect your AI assistant",
     "intro": "You can connect Claude, or any other assistant that supports MCP connectors, to your Migraine.Club account. Once connected, you can ask about your own migraine history in plain language and log an attack while it is happening, without opening the app.",
     "what_title": "What the assistant can do",
@@ -2542,7 +2542,8 @@
     "trouble_stale_title": "It says it is not authorised",
     "trouble_stale_body": "Remove the connector and add it again. That issues a fresh sign-in and usually clears it.",
     "disclaimer": "Migraine.Club is not a medical device and does not provide medical advice. An AI assistant can make mistakes, including when reading or recording your health records — always check anything important in the app, and talk to your clinician about treatment decisions.",
-    "eyebrow": "MCP connector"
+    "eyebrow": "MCP connector",
+    "meta_og_alt": "Connect Claude to your Migraine Club migraine diary with MCP"
   },
   "OfflineSync": {
     "saved_offline": "Saved on this device. It will sync when you're back online.",
@@ -2588,6 +2589,7 @@
     "disclaimer": "This post is general information, not medical advice. Talk to your doctor before changing your treatment.",
     "cta_title": "Track what matters to you",
     "cta_body": "Migraine Club helps you log attacks, spot patterns and bring a clear summary to your doctor.",
-    "cta_button": "Start free"
+    "cta_button": "Start free",
+    "meta_og_alt": "Migraine Club blog: weekly notes on living with migraine"
   }
 }

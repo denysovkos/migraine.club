@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { fetchBlogPosts } from '@/features/blog/blogApi';
@@ -5,28 +6,21 @@ import { blogDisplayFont } from '@/features/blog/blogFont';
 import { BlogList } from '@/features/blog/BlogViews';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
-import { getAbsoluteUrl, getPageAlternates } from '@/utils/seo';
+import { marketingMetadata } from '@/utils/seo';
 import '../marketing.css';
 
-export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
-  const { locale } = await props.params;
+export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  const locale = (await props.params).locale;
   const t = await getTranslations({ locale, namespace: 'BlogPage' });
-  const alternates = getPageAlternates(locale, '/blog');
 
-  return {
+  return marketingMetadata({
+    locale,
+    pathname: '/blog',
+    page: 'blog',
     title: t('meta_title'),
     description: t('meta_description'),
-    alternates: {
-      ...alternates,
-      types: { 'application/rss+xml': getAbsoluteUrl('/blog/feed.xml') },
-    },
-    openGraph: {
-      title: t('meta_title'),
-      description: t('meta_description'),
-      url: alternates.canonical,
-      images: [{ url: getAbsoluteUrl('/og-migraine-club.svg'), width: 1200, height: 630 }],
-    },
-  };
+    imageAlt: t('meta_og_alt'),
+  });
 }
 
 export default async function BlogIndexPage(props: { params: Promise<{ locale: string }> }) {

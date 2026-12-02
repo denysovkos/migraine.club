@@ -47,12 +47,30 @@ type Handler struct {
 	brotli map[string][]byte
 	shell  string
 	heads  map[string]map[string]string
+	// bodies are the build's prerendered <body> HTML of the marketing pages
+	// (apps/client/scripts/prerender-bodies.mts), by pattern and locale.
+	bodies map[string]map[string]string
 	routes []Route
 	config string
 	// pages are per-pattern head hooks (HandlePage); sitemap rewrites
 	// sitemap.xml (SetSitemap). Both are set before serving.
 	pages   map[string]PageHook
 	sitemap func(body string, r *http.Request) string
+	// bodyHooks render the <body> of pages the build cannot (BodyHook).
+	bodyHooks map[string]BodyHook
+}
+
+// BodyHook renders a page's <body> HTML at request time for crawlers that
+// do not run scripts (the blog, whose posts the build cannot see). The
+// client renders over it.
+type BodyHook func(r *http.Request, pathname, locale string) string
+
+// HandleBody installs hook for pattern (as in routes.json).
+func (h *Handler) HandleBody(pattern string, hook BodyHook) {
+	if h.bodyHooks == nil {
+		h.bodyHooks = map[string]BodyHook{}
+	}
+	h.bodyHooks[pattern] = hook
 }
 
 // PageHook gives a page pattern a head built at request time: it gets the
@@ -78,6 +96,39 @@ func (h *Handler) SetSitemap(fn func(body string, r *http.Request) string) {
 // nextVary is the Vary header Next put on what it rendered.
 const nextVary = "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch"
 
+// publicPages are the marketing page patterns (routes.json) that are the
+// same for every signed-out visitor: no auth redirect, no user data.
+var publicPages = map[string]bool{
+	"/": true, "/product": true, "/community": true, "/mcp": true, "/install": true,
+	"/blog": true, "/blog/:slug": true, "/help/install-notifications": true,
+	"/privacy": true, "/terms": true,
+}
+
+// Cache-Control of the pages. Health data and anything behind sign-in stay
+// out of every cache (privatePage). A locale-prefixed marketing page (/fr/…)
+// can sit in a shared cache for an hour (sharedPage). An unprefixed one
+// (/product) may redirect a visitor by locale cookie or Accept-Language, so a
+// shared cache must check with the server every time (revalidatedPage, with
+// Vary: Cookie, Accept-Language; Cloudflare ignores Vary on HTML).
+const (
+	privatePage     = "private, no-cache, no-store, max-age=0, must-revalidate"
+	sharedPage      = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400"
+	revalidatedPage = "public, max-age=0, must-revalidate"
+)
+
+// pageCacheControl picks the Cache-Control of a page response, and whether
+// it varies by the locale cookie and Accept-Language.
+func pageCacheControl(w http.ResponseWriter, r *http.Request, rt Route, status int) (value string, varyLocale bool) {
+	if status != http.StatusOK || !publicPages[rt.Pattern] || rt.Redirect != "" || rt.SignedInRedirect != "" || rt.RequiresUser ||
+		auth.UserID(r.Context()) != "" || w.Header().Get("Set-Cookie") != "" {
+		return privatePage, false
+	}
+	if locale, _ := pathnameMatch(r.URL.Path); locale != "" {
+		return sharedPage, false
+	}
+	return revalidatedPage, true
+}
+
 // notFoundHead is the head Next sent with its built-in 404 page.
 const notFoundHead = `<meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>404: This page could not be found.</title>`
 
@@ -97,6 +148,12 @@ func New(dist fs.FS, cfg Config) (*Handler, error) {
 			return nil, err
 		}
 		if err := json.Unmarshal(b, dst); err != nil {
+			return nil, err
+		}
+	}
+	// Optional: a build without prerendered bodies serves empty ones.
+	if b, err := fs.ReadFile(dist, "bodies.json"); err == nil {
+		if err := json.Unmarshal(b, &h.bodies); err != nil {
 			return nil, err
 		}
 	}
@@ -139,7 +196,7 @@ func loadFiles(dist fs.FS) (files, gzipped, brotli map[string][]byte, err error)
 		if err != nil || d.IsDir() {
 			return err
 		}
-		if name == "index.html" || name == "heads.json" || name == "routes.json" {
+		if name == "index.html" || name == "heads.json" || name == "routes.json" || name == "bodies.json" {
 			return nil
 		}
 		b, err := fs.ReadFile(dist, name)
@@ -325,7 +382,14 @@ func (h *Handler) serveRoute(w http.ResponseWriter, r *http.Request, rt Route, p
 		h.notFound(w, r)
 		return
 	}
-	h.page(w, r, status, head)
+	// The build's bodies are React's own markup and can be hydrated; a hook's
+	// body is plain HTML the client renders over.
+	body, hydratable := h.bodies[rt.Pattern][locale], true
+	if hook, ok := h.bodyHooks[rt.Pattern]; ok {
+		body, hydratable = hook(r, pathname, locale), false
+	}
+	cacheControl, varyLocale := pageCacheControl(w, r, rt, status)
+	h.render(w, r, status, locale, head, body, hydratable, cacheControl, varyLocale)
 }
 
 // signInPath is getSignInPath (src/libs/AuthGuard.ts).
@@ -337,11 +401,32 @@ func signInPath(locale string) string {
 }
 
 func (h *Handler) page(w http.ResponseWriter, r *http.Request, status int, head string) {
-	w.Header().Set("Vary", nextVary)
+	h.render(w, r, status, DefaultLocale, head, "", false, privatePage, false)
+}
+
+// render writes the shell with head, and the page's language on <html> (the
+// client sets it too, but crawlers that do not run scripts read this one).
+// body is the page's prerendered HTML, if any; hydratable marks it as React's
+// markup for the client to hydrate.
+func (h *Handler) render(w http.ResponseWriter, r *http.Request, status int, locale, head, body string, hydratable bool, cacheControl string, varyLocale bool) {
+	vary := nextVary
+	if varyLocale {
+		vary += ", Cookie, Accept-Language"
+	}
+	w.Header().Set("Vary", vary)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	w.Header().Set("Cache-Control", "private, no-cache, no-store, max-age=0, must-revalidate")
+	w.Header().Set("Cache-Control", cacheControl)
 	w.WriteHeader(status)
 	html := strings.Replace(h.shell, "<!--app-head-->", head+`<script>window.__APP_CONFIG__=`+h.config+`</script>`, 1)
+	html = strings.Replace(html, "<html>", `<html lang="`+locale+`">`, 1)
+	switch {
+	case body != "" && hydratable:
+		// data-prerendered tells the client to hydrate this HTML instead of
+		// rendering over it (apps/client/spa/main.tsx).
+		html = strings.Replace(html, "<body></body>", `<body data-prerendered="">`+body+"</body>", 1)
+	case body != "":
+		html = strings.Replace(html, "<body></body>", "<body>"+body+"</body>", 1)
+	}
 	_, _ = w.Write([]byte(withNonce(html, cspnonce.From(r.Context()))))
 }
 
