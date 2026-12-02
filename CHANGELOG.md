@@ -1,3 +1,9 @@
+# [1.17.0](https://github.com/denysovkos/migraine.club/compare/v1.16.0...v1.17.0) (2026-12-02)
+
+### Features
+
+* **seo:** prerender marketing pages and apply the 2026-12-01 SEO audit ([#44](https://github.com/denysovkos/migraine.club/issues/44)) ([e18ddaa](https://github.com/denysovkos/migraine.club/commit/e18ddaa989b5d9848ae2b64c60557fb065b58378))
+
 # [1.16.0](https://github.com/denysovkos/migraine.club/compare/v1.15.1...v1.16.0) (2026-12-01)
 
 ### Features
