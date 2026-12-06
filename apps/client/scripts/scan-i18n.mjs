@@ -20,7 +20,7 @@ import ts from 'typescript';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(ROOT, 'src');
-const LOCALES_DIR = path.join(SRC, 'locales');
+const LOCALES_DIR = path.resolve(ROOT, '../../packages/locales');
 
 async function loadLocale(name) {
   const raw = await fs.readFile(path.join(LOCALES_DIR, `${name}.json`), 'utf8');
