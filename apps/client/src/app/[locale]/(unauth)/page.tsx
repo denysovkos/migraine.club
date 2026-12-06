@@ -106,11 +106,11 @@ async function HomeContent() {
             <h1 className="font-display text-[48px] leading-[1.04] text-foreground sm:text-[64px] md:text-[84px] lg:text-[96px]">
               A migraine diary you can actually
               {' '}
-              <span className="text-[#af751b]">finish</span>
+              <span className="text-[var(--mk-highlight)]">finish</span>
               .
             </h1>
 
-            <p className="max-w-[40ch] text-lg leading-relaxed text-[#4a4741] md:text-xl">
+            <p className="max-w-[40ch] text-lg leading-relaxed text-[var(--mk-stone)] md:text-xl">
               Tap once when an attack starts. Add the rest when you can see again.
               We turn it into a clean summary your neurologist will actually read.
             </p>
@@ -125,14 +125,14 @@ async function HomeContent() {
               </Link>
             </div>
 
-            <p className="text-sm text-[#838280]">
+            <p className="text-sm text-[var(--mk-ash)]">
               Twenty seconds today. A different conversation in three months.
             </p>
           </div>
 
           {/* Phone on a warm gold stage */}
           <div className="relative mt-14 flex justify-center md:mt-0 md:justify-end">
-            <div aria-hidden="true" className="absolute inset-x-4 bottom-[-24px] top-12 rounded-[40px] bg-[#ddbe78]/60 md:inset-x-0" />
+            <div aria-hidden="true" className="absolute inset-x-4 bottom-[-24px] top-12 rounded-[40px] bg-[var(--mk-sage)] md:inset-x-0" />
             <div className="relative">
               <PhoneMockup>
                 <DashboardScreen />
@@ -144,9 +144,9 @@ async function HomeContent() {
         {/* Trust strip */}
         <div className="mx-auto max-w-6xl border-t border-border px-5 py-8">
           <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-[15px] md:justify-between">
-            <span className="mk-eyebrow text-[#838280]">Built on validated measures</span>
+            <span className="mk-eyebrow text-[var(--mk-ash)]">Built on validated measures</span>
             {['HIT-6', 'MIDAS', 'MSQ-21', 'ICHD-3', 'AMF guidance'].map(m => (
-              <span key={m} className="font-display text-xl text-[#4a4741] md:text-2xl">{m}</span>
+              <span key={m} className="font-display text-xl text-[var(--mk-stone)] md:text-2xl">{m}</span>
             ))}
           </div>
         </div>
@@ -160,7 +160,7 @@ async function HomeContent() {
             <h2 className="font-display mt-5 text-4xl leading-[1.1] text-foreground md:text-[64px]">
               Most migraine apps ask for eight things up front.
             </h2>
-            <p className="font-display mt-8 max-w-2xl text-xl font-light leading-snug text-[#4a4741] md:text-2xl">
+            <p className="font-display mt-8 max-w-2xl text-xl font-light leading-snug text-[var(--mk-stone)] md:text-2xl">
               By the time you've logged trigger checkboxes, intensity sliders, aura, location, and meds,
               you haven't taken your rizatriptan. The app for the moment becomes the obstacle to it.
             </p>
@@ -168,8 +168,8 @@ async function HomeContent() {
 
           <div className="mt-16 grid gap-5 md:grid-cols-2">
             <div className="rounded-3xl border border-border p-8">
-              <div className="mk-eyebrow mb-6 text-[#838280]">Other diaries</div>
-              <ul className="divide-y divide-border text-[17px] text-[#838280]">
+              <div className="mk-eyebrow mb-6 text-[var(--mk-ash)]">Other diaries</div>
+              <ul className="divide-y divide-border text-[17px] text-[var(--mk-ash)]">
                 {[
                   'Eight fields before you can log',
                   'Black-box "your trigger is chocolate"',
@@ -183,7 +183,7 @@ async function HomeContent() {
                 ))}
               </ul>
             </div>
-            <div className="mk-float rounded-3xl bg-card p-8">
+            <div className="mk-float rounded-3xl bg-[var(--mk-surface)] p-8">
               <div className="mk-eyebrow mb-6">Migraine Club</div>
               <ul className="divide-y divide-border text-[17px] text-foreground">
                 {[
@@ -193,7 +193,7 @@ async function HomeContent() {
                   'HIPAA-ready infrastructure. We never sell data.',
                 ].map(t => (
                   <li key={t} className="flex gap-3 py-3">
-                    <span aria-hidden="true" className="text-[#5c6f5d]">✓</span>
+                    <span aria-hidden="true" className="text-[var(--mk-action)]">✓</span>
                     {t}
                   </li>
                 ))}
@@ -208,13 +208,13 @@ async function HomeContent() {
         <div className="mx-auto max-w-7xl space-y-5">
 
           {/* Block 1: Diary, on a sage stage */}
-          <div className="grid items-center gap-12 overflow-hidden rounded-[40px] bg-[#ced4b8] px-6 py-16 md:grid-cols-2 md:gap-16 md:px-16 md:py-20">
+          <div className="grid items-center gap-12 overflow-hidden rounded-[40px] bg-[var(--mk-sage)] px-6 py-16 md:grid-cols-2 md:gap-16 md:px-16 md:py-20">
             <div className="order-2 space-y-6 md:order-1">
-              <div className="mk-eyebrow text-[#224228]">Daily diary</div>
-              <h3 className="font-display text-4xl leading-[1.1] text-[#224228] md:text-5xl">
+              <div className="mk-eyebrow text-[var(--mk-sage-ink)]">Daily diary</div>
+              <h3 className="font-display text-4xl leading-[1.1] text-[var(--mk-sage-ink)] md:text-5xl">
                 Headache-free days are data too.
               </h3>
-              <p className="text-lg leading-relaxed text-[#224228]/80">
+              <p className="text-lg leading-relaxed text-[var(--mk-sage-ink)]/80">
                 A blank day in most apps means "didn't bother." In ours, you mark it explicitly.
                 That's how outcome metrics like Monthly Migraine Days actually become trustworthy.
               </p>
@@ -233,7 +233,7 @@ async function HomeContent() {
           </div>
 
           {/* Block 2: Attacks, on white */}
-          <div className="grid items-center gap-12 overflow-hidden rounded-[40px] bg-card px-6 py-16 md:grid-cols-2 md:gap-16 md:px-16 md:py-20">
+          <div className="grid items-center gap-12 overflow-hidden rounded-[40px] bg-[var(--mk-surface)] px-6 py-16 md:grid-cols-2 md:gap-16 md:px-16 md:py-20">
             <div className="flex justify-center">
               <PhoneMockup>
                 <AttacksScreen />
@@ -244,14 +244,14 @@ async function HomeContent() {
               <h3 className="font-display text-4xl leading-[1.1] md:text-5xl">
                 Tap once. Add the rest when you can see again.
               </h3>
-              <p className="text-lg leading-relaxed text-[#4a4741]">
+              <p className="text-lg leading-relaxed text-[var(--mk-stone)]">
                 The first tap captures pain level and start time. The follow-ups —
                 symptoms, triggers, what you took, how it helped — wait until you have the energy.
                 Most apps treat that as missing data. We treat it as a real life with a real attack.
               </p>
               <div className="flex flex-wrap gap-2">
                 {['Pain 1–4 scale', 'Symptom presets', 'Acute med + response', 'Voice notes', 'Weather context'].map(t => (
-                  <span key={t} className="inline-flex items-center rounded-full border border-[#cccac7] px-3.5 py-1.5 text-sm text-[#4a4741]">
+                  <span key={t} className="inline-flex items-center rounded-full border border-[var(--mk-hairline-strong)] px-3.5 py-1.5 text-sm text-[var(--mk-stone)]">
                     {t}
                   </span>
                 ))}
@@ -260,13 +260,13 @@ async function HomeContent() {
           </div>
 
           {/* Block 3: Outcomes, on a gold stage */}
-          <div className="grid items-center gap-12 overflow-hidden rounded-[40px] bg-[#ddbe78] px-6 py-16 md:grid-cols-2 md:gap-16 md:px-16 md:py-20">
+          <div className="grid items-center gap-12 overflow-hidden rounded-[40px] bg-[var(--mk-mist)] px-6 py-16 md:grid-cols-2 md:gap-16 md:px-16 md:py-20">
             <div className="order-2 space-y-6 md:order-1">
-              <div className="mk-eyebrow text-[#39221e]">Outcomes</div>
-              <h3 className="font-display text-4xl leading-[1.1] text-[#39221e] md:text-5xl">
+              <div className="mk-eyebrow text-[var(--mk-mist-ink)]">Outcomes</div>
+              <h3 className="font-display text-4xl leading-[1.1] text-[var(--mk-mist-ink)] md:text-5xl">
                 A summary your neurologist will actually read.
               </h3>
-              <p className="text-lg leading-relaxed text-[#39221e]/80">
+              <p className="text-lg leading-relaxed text-[var(--mk-mist-ink)]/80">
                 Monthly Migraine Days. Monthly Headache Days. Acute Medication Days.
                 The metrics from the AMF guidance, with the coverage % shown so confidence is honest.
                 Plus HIT-6, MIDAS, and MSQ-21 with full history.
@@ -277,10 +277,10 @@ async function HomeContent() {
                   { label: 'HIT-6', value: '52', sub: 'moderate' },
                   { label: 'Acute', value: '3', sub: 'days/mo' },
                 ].map(m => (
-                  <div key={m.label} className="flex size-28 flex-col items-center justify-center rounded-full bg-[#f7f1e8] text-center">
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#838280]">{m.label}</div>
-                    <div className="text-3xl tabular-nums text-[#4a4741]">{m.value}</div>
-                    <div className="text-[11px] text-[#838280]">{m.sub}</div>
+                  <div key={m.label} className="flex size-28 flex-col items-center justify-center rounded-full bg-[var(--mk-surface)] text-center">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--mk-ash)]">{m.label}</div>
+                    <div className="text-3xl tabular-nums text-[var(--mk-stone)]">{m.value}</div>
+                    <div className="text-[11px] text-[var(--mk-ash)]">{m.sub}</div>
                   </div>
                 ))}
               </div>
@@ -295,32 +295,32 @@ async function HomeContent() {
       </section>
 
       {/* ── HONEST INSIGHTS (ink world) ───────────────────────── */}
-      <section id="science" className="mt-24 bg-[#19191c] text-white md:mt-36">
+      <section id="science" className="mt-24 bg-[var(--mk-band)] text-[var(--mk-band-ink)] md:mt-36">
         <div className="mx-auto max-w-6xl px-5 py-24 md:py-32">
           <div className="max-w-3xl">
-            <div className="mk-eyebrow text-[#a8a5a0]">Honest insights</div>
+            <div className="mk-eyebrow text-[var(--mk-band-mute)]">Honest insights</div>
             <h2 className="font-display mt-5 text-4xl leading-[1.1] md:text-[64px]">
               Four labels. No black box.
             </h2>
-            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#a8a5a0]">
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--mk-band-mute)]">
               Every factor we track gets one of four answers. We don't manufacture a verdict
               when the data isn't there yet — and we tell you so.
             </p>
           </div>
 
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <InsightLabel swatch="bg-[#6b443d]" label="Trigger" desc="Reliably appears before your attacks. We show coverage and confidence next to every label." />
-            <InsightLabel swatch="bg-[#5c6f5d]" label="Protector" desc="Linked to fewer or shorter attacks. Useful for what to keep doing on purpose." />
-            <InsightLabel swatch="bg-[#cccac7]" label="No association" desc="We checked. There's enough data. It isn't doing anything. Stop blaming chocolate." />
-            <InsightLabel swatch="bg-[#ddaa61]" label="Insufficient data" desc="The honest one. We don't know yet. Ten more days will tell us — or won't." />
+            <InsightLabel swatch="bg-[var(--mk-sw-trigger)]" label="Trigger" desc="Reliably appears before your attacks. We show coverage and confidence next to every label." />
+            <InsightLabel swatch="bg-[var(--mk-sw-protector)]" label="Protector" desc="Linked to fewer or shorter attacks. Useful for what to keep doing on purpose." />
+            <InsightLabel swatch="bg-[var(--mk-sw-none)]" label="No association" desc="We checked. There's enough data. It isn't doing anything. Stop blaming chocolate." />
+            <InsightLabel swatch="bg-[var(--mk-sw-insufficient)]" label="Insufficient data" desc="The honest one. We don't know yet. Ten more days will tell us — or won't." />
           </div>
 
-          <div className="mt-10 rounded-3xl border border-white/10 p-6 md:p-8">
-            <div className="mk-eyebrow text-[#a8a5a0]">Worked example · last 90 days</div>
+          <div className="mt-10 rounded-3xl border border-[var(--mk-band-line)] p-6 md:p-8">
+            <div className="mk-eyebrow text-[var(--mk-band-mute)]">Worked example · last 90 days</div>
             <div className="mt-6 grid gap-6 sm:grid-cols-3">
-              <WorkedExample swatch="bg-[#6b443d]" factor="Sleep &lt; 6h" result="Trigger · 84% confidence · 21/24 days" />
-              <WorkedExample swatch="bg-[#cccac7]" factor="Chocolate" result="No association · 72 days observed" />
-              <WorkedExample swatch="bg-[#ddaa61]" factor="Caffeine timing" result="Insufficient data · 11 days needed" />
+              <WorkedExample swatch="bg-[var(--mk-sw-trigger)]" factor="Sleep &lt; 6h" result="Trigger · 84% confidence · 21/24 days" />
+              <WorkedExample swatch="bg-[var(--mk-sw-none)]" factor="Chocolate" result="No association · 72 days observed" />
+              <WorkedExample swatch="bg-[var(--mk-sw-insufficient)]" factor="Caffeine timing" result="Insufficient data · 11 days needed" />
             </div>
           </div>
         </div>
@@ -353,18 +353,18 @@ async function HomeContent() {
 
       {/* ── PRIVACY (clay band) ───────────────────────────────── */}
       <section id="privacy" className="px-3 md:px-5">
-        <div className="mx-auto max-w-7xl rounded-[40px] bg-[#6b443d] px-6 py-16 text-white md:grid md:grid-cols-[1.1fr_1fr] md:items-start md:gap-16 md:px-16 md:py-24">
+        <div className="mx-auto max-w-7xl rounded-[40px] bg-[var(--mk-deep)] px-6 py-16 text-[var(--mk-deep-ink)] md:grid md:grid-cols-[1.1fr_1fr] md:items-start md:gap-16 md:px-16 md:py-24">
           <div>
-            <div className="mk-eyebrow text-[#ddbe78]">Privacy</div>
+            <div className="mk-eyebrow text-[var(--mk-deep-accent)]">Privacy</div>
             <h2 className="font-display mt-5 text-4xl leading-[1.1] md:text-[56px]">
               Health data isn't data we get to play with.
             </h2>
-            <p className="mt-6 text-lg leading-relaxed text-white/75">
+            <p className="mt-6 text-lg leading-relaxed text-[var(--mk-deep-mute)]">
               We charge for the product, not for you. No advertising. No "anonymised data partner" programme.
               Your symptom log is not part of a research dataset unless you opt in, project by project.
             </p>
           </div>
-          <ul className="mt-12 divide-y divide-white/15 border-y border-white/15 md:mt-2">
+          <ul className="mt-12 divide-y divide-[var(--mk-deep-line)] border-y border-[var(--mk-deep-line)] md:mt-2">
             {[
               {
                 n: '1',
@@ -383,12 +383,12 @@ async function HomeContent() {
               },
             ].map(item => (
               <li key={item.n} className="flex gap-5 py-6">
-                <span className="font-display text-3xl leading-none text-[#ddbe78]">
+                <span className="font-display text-3xl leading-none text-[var(--mk-deep-accent)]">
                   {item.n}
                 </span>
                 <div>
                   <div className="text-[17px] font-semibold">{item.title}</div>
-                  <div className="mt-1 text-[15px] leading-relaxed text-white/70">{item.text}</div>
+                  <div className="mt-1 text-[15px] leading-relaxed text-[var(--mk-deep-mute)]">{item.text}</div>
                 </div>
               </li>
             ))}
@@ -408,11 +408,11 @@ async function HomeContent() {
               <details key={item.question} className="group py-6">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg text-foreground">
                   {item.question}
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#4a4741] text-[#4a4741] transition-transform group-open:rotate-180">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[var(--mk-stone)] text-[var(--mk-stone)] transition-transform group-open:rotate-180">
                     <ChevronDownIcon className="size-4" />
                   </span>
                 </summary>
-                <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-[#4a4741]">
+                <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-[var(--mk-stone)]">
                   {item.answer}
                 </p>
               </details>
@@ -427,11 +427,11 @@ async function HomeContent() {
           <h2 className="font-display text-5xl leading-[1.05] text-foreground md:text-[88px]">
             Twenty seconds today.
             <br />
-            <span className="text-[#af751b]">A different conversation</span>
+            <span className="text-[var(--mk-highlight)]">A different conversation</span>
             {' '}
             in three months.
           </h2>
-          <p className="mx-auto mt-8 max-w-xl text-lg text-[#4a4741]">
+          <p className="mx-auto mt-8 max-w-xl text-lg text-[var(--mk-stone)]">
             Free forever for tracking. PWA — install on iOS, Android, or desktop. Works offline.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
@@ -443,7 +443,7 @@ async function HomeContent() {
               Install the PWA
             </Link>
           </div>
-          <p className="mt-8 text-sm text-[#838280]">
+          <p className="mt-8 text-sm text-[var(--mk-ash)]">
             No credit card. No medical advice. We never sell health data.
           </p>
         </div>
@@ -467,7 +467,7 @@ function PhoneMockup({ children }: { children: React.ReactNode }) {
         width: 280,
         aspectRatio: '9/19.5',
         borderRadius: 44,
-        background: '#1c1b1a',
+        background: 'var(--mk-phone)',
         padding: 10,
         boxShadow: '0 30px 60px -15px rgba(57,34,30,.35), 0 12px 24px -8px rgba(57,34,30,.15)',
       }}
@@ -511,7 +511,7 @@ function DashboardScreen() {
       <div className="text-[12px] text-muted-foreground">Welcome back</div>
 
       {/* Today card */}
-      <div className="shadow-soft rounded-2xl border border-border bg-card p-3">
+      <div className="shadow-soft rounded-2xl border border-border bg-[var(--mk-surface)] p-3">
         <div className="flex items-start justify-between gap-2">
           <div>
             <div className="text-[13px] font-semibold">How's today going?</div>
@@ -523,7 +523,7 @@ function DashboardScreen() {
           </span>
         </div>
         <div className="mt-3 grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 text-[11px] font-medium">
-          <button className="shadow-xs rounded-md bg-card py-1.5 text-foreground">No pain</button>
+          <button className="shadow-xs rounded-md bg-[var(--mk-surface)] py-1.5 text-foreground">No pain</button>
           <button className="rounded-md py-1.5 text-muted-foreground">Headache</button>
           <button className="rounded-md py-1.5 text-muted-foreground">Migraine</button>
         </div>
@@ -532,13 +532,13 @@ function DashboardScreen() {
       {/* For today */}
       <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">For today</div>
       <div className="space-y-1.5">
-        <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-2.5">
+        <div className="flex items-center gap-2 rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
           <div className="flex size-7 items-center justify-center rounded-lg bg-violet-100">
             <span className="text-[10px]">⚡</span>
           </div>
           <span className="text-[12px] font-medium">Start attack</span>
         </div>
-        <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-2.5">
+        <div className="flex items-center gap-2 rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
           <div className="flex size-7 items-center justify-center rounded-lg bg-green-100">
             <span className="text-[10px]">💊</span>
           </div>
@@ -547,7 +547,7 @@ function DashboardScreen() {
       </div>
 
       {/* Preventives */}
-      <div className="rounded-xl border border-border bg-card p-2.5">
+      <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
         <div className="flex items-center justify-between">
           <div>
             <div className="text-[12px] font-semibold">Preventives due</div>
@@ -562,7 +562,7 @@ function DashboardScreen() {
                 <div className="text-[10px] font-semibold leading-tight">{med}</div>
                 <div className="text-[9px] text-muted-foreground">Daily</div>
               </div>
-              <span className="rounded border border-border bg-card px-1.5 py-1 text-[9px] font-semibold">Log</span>
+              <span className="rounded border border-border bg-[var(--mk-surface)] px-1.5 py-1 text-[9px] font-semibold">Log</span>
             </div>
           ))}
         </div>
@@ -614,7 +614,7 @@ function DiaryScreen() {
     free: 'bg-green-100 text-green-700',
     mig: 'bg-red-100 text-red-700',
     head: 'bg-amber-100 text-amber-700',
-    miss: 'border border-border text-muted-foreground/50 bg-card',
+    miss: 'border border-border text-muted-foreground/50 bg-[var(--mk-surface)]',
     pad: 'bg-transparent',
   };
 
@@ -623,7 +623,7 @@ function DiaryScreen() {
       <div className="pb-2 pt-0.5 text-[20px] font-bold leading-tight">Diary</div>
       <div className="mb-2 text-[10px] text-muted-foreground">Daily check-in. Explicit headache-free days.</div>
 
-      <div className="rounded-xl border border-border bg-card p-2.5">
+      <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
         <div className="flex items-center justify-between text-[11px] font-semibold">
           <button className="flex size-6 items-center justify-center rounded-md border border-border text-muted-foreground">‹</button>
           <div className="text-center">
@@ -655,7 +655,7 @@ function DiaryScreen() {
         </div>
       </div>
 
-      <div className="mt-2 rounded-xl border border-border bg-card p-2.5">
+      <div className="mt-2 rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
         <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-700">Streak</div>
         <div className="mt-1 flex items-baseline gap-1.5">
           <span className="text-[24px] font-bold tabular-nums text-foreground">3</span>
@@ -690,7 +690,7 @@ function AttacksScreen() {
         <button className="rounded-lg bg-primary px-2.5 py-1.5 text-[10px] font-semibold text-white">Log attack</button>
       </div>
 
-      <div className="divide-y divide-border rounded-xl border border-border bg-card">
+      <div className="divide-y divide-border rounded-xl border border-border bg-[var(--mk-surface)]">
         {rows.map((row, i) => (
           <div key={i} className={`flex items-center gap-2 p-2.5 ${row.highlight ? 'bg-muted/30' : ''}`}>
             <div className="w-9 shrink-0">
@@ -731,12 +731,12 @@ function OutcomesScreen() {
 
       <div className="mb-2 flex gap-1">
         <button className="rounded-lg bg-primary px-2 py-1 text-[9px] font-semibold text-white">Current</button>
-        <button className="rounded-lg border border-border bg-card px-2 py-1 text-[9px] font-medium text-muted-foreground">60d</button>
-        <button className="rounded-lg border border-border bg-card px-2 py-1 text-[9px] font-medium text-muted-foreground">90d</button>
+        <button className="rounded-lg border border-border bg-[var(--mk-surface)] px-2 py-1 text-[9px] font-medium text-muted-foreground">60d</button>
+        <button className="rounded-lg border border-border bg-[var(--mk-surface)] px-2 py-1 text-[9px] font-medium text-muted-foreground">90d</button>
       </div>
 
       {/* Heatmap */}
-      <div className="rounded-xl border border-border bg-card p-2.5">
+      <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
           <div className="text-[10px] font-semibold">12-week trend</div>
           <div className="text-[9px] text-muted-foreground">MMD</div>
@@ -755,7 +755,7 @@ function OutcomesScreen() {
 
       {/* Score cards */}
       <div className="mt-2 grid grid-cols-2 gap-2">
-        <div className="rounded-xl border border-border bg-card p-2.5">
+        <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
           <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">HIT-6</div>
           <div className="mt-0.5 flex items-baseline gap-1">
             <span className="text-[20px] font-bold tabular-nums">52</span>
@@ -765,7 +765,7 @@ function OutcomesScreen() {
             <span className="block h-full w-[55%] rounded-full bg-amber-500" />
           </div>
         </div>
-        <div className="rounded-xl border border-border bg-card p-2.5">
+        <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
           <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">MIDAS</div>
           <div className="mt-0.5 flex items-baseline gap-1">
             <span className="text-[20px] font-bold tabular-nums">11</span>
@@ -787,25 +787,25 @@ function OutcomesScreen() {
 /* ── Small helper components ────────────────────────────────── */
 function DiaryTypeRow({ color, label, desc }: { color: 'good' | 'warn' | 'bad' | 'missing'; label: string; desc: string }) {
   const iconMap = {
-    good: <span className="text-[10px] text-white">✓</span>,
-    warn: <span className="text-[11px] font-bold text-white">!</span>,
-    bad: <span className="inline-block size-2 rounded-full bg-white" />,
+    good: <span className="text-[10px] text-[var(--mk-canvas)]">✓</span>,
+    warn: <span className="text-[11px] font-bold text-[var(--mk-canvas)]">!</span>,
+    bad: <span className="inline-block size-2 rounded-full bg-[var(--mk-canvas)]" />,
     missing: null,
   };
   const bgMap = {
-    good: 'bg-[#5c6f5d]',
-    warn: 'bg-[#af751b]',
-    bad: 'bg-[#6b443d]',
-    missing: 'border border-[#224228]/30 bg-white/40',
+    good: 'bg-[var(--mk-sw-protector)]',
+    warn: 'bg-[var(--mk-sw-insufficient)]',
+    bad: 'bg-[var(--mk-sw-trigger)]',
+    missing: 'border border-[var(--mk-sage-ink)]/30 bg-[var(--mk-surface)]/40',
   };
   return (
-    <li className="flex items-start gap-3 text-base text-[#224228]">
+    <li className="flex items-start gap-3 text-base text-[var(--mk-sage-ink)]">
       <span className={`mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full ${bgMap[color]}`}>
         {iconMap[color]}
       </span>
       <span>
         <span className="font-semibold">{label}</span>
-        <span className="text-[#224228]/70">
+        <span className="text-[var(--mk-sage-ink)]/70">
           {' '}
           ·
           {desc}
@@ -817,12 +817,12 @@ function DiaryTypeRow({ color, label, desc }: { color: 'good' | 'warn' | 'bad' |
 
 function InsightLabel({ swatch, label, desc }: { swatch: string; label: string; desc: string }) {
   return (
-    <div className="rounded-3xl bg-[#f7f1e8] p-6 text-[#1c1b1a]">
+    <div className="rounded-3xl bg-[var(--mk-band-card)] p-6 text-[var(--mk-band-ink)]">
       <div className="flex items-center gap-2.5">
         <span aria-hidden="true" className={`size-3 rounded-full ${swatch}`} />
-        <div className="mk-eyebrow text-[#1c1b1a]">{label}</div>
+        <div className="mk-eyebrow text-[var(--mk-band-ink)]">{label}</div>
       </div>
-      <p className="mt-4 text-[15px] leading-relaxed text-[#4a4741]">{desc}</p>
+      <p className="mt-4 text-[15px] leading-relaxed text-[var(--mk-band-mute)]">{desc}</p>
     </div>
   );
 }
@@ -832,8 +832,8 @@ function WorkedExample({ swatch, factor, result }: { swatch: string; factor: str
     <div className="flex items-start gap-3">
       <span aria-hidden="true" className={`mt-2 size-2.5 shrink-0 rounded-full ${swatch}`} />
       <div>
-        <div className="text-[17px] text-white" dangerouslySetInnerHTML={{ __html: factor }} />
-        <div className="mt-1 text-sm text-[#a8a5a0]">{result}</div>
+        <div className="text-[17px] text-[var(--mk-band-ink)]" dangerouslySetInnerHTML={{ __html: factor }} />
+        <div className="mt-1 text-sm text-[var(--mk-band-mute)]">{result}</div>
       </div>
     </div>
   );
@@ -841,9 +841,9 @@ function WorkedExample({ swatch, factor, result }: { swatch: string; factor: str
 
 function BadDayCard({ quote, text }: { quote: string; text: string }) {
   return (
-    <div className="flex flex-col rounded-3xl border border-border bg-card p-8">
+    <div className="flex flex-col rounded-3xl border border-border bg-[var(--mk-surface)] p-8">
       <p className="font-display text-[28px] font-light leading-[1.15] text-foreground">{quote}</p>
-      <p className="mt-auto pt-8 text-[15px] leading-relaxed text-[#4a4741]">{text}</p>
+      <p className="mt-auto pt-8 text-[15px] leading-relaxed text-[var(--mk-stone)]">{text}</p>
     </div>
   );
 }

@@ -16,7 +16,7 @@ export const Navbar = () => {
   return (
     <Section className="px-3 py-5">
       <CenteredMenu
-        logo={<span className="text-[#4a4741]"><Logo /></span>}
+        logo={<span className="text-[var(--mk-stone)]"><Logo /></span>}
         rightMenu={(
           <>
             <li data-fade>
