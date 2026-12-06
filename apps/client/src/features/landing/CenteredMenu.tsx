@@ -13,7 +13,7 @@ export const CenteredMenu = (props: {
 }) => {
   const { showMenu, handleToggleMenu } = useMenu();
 
-  const navClass = cn('max-lg:w-full max-lg:bg-secondary max-lg:p-5', {
+  const navClass = cn('max-lg:w-full max-lg:bg-muted max-lg:p-5', {
     'max-lg:hidden': !showMenu,
   });
 
@@ -26,7 +26,7 @@ export const CenteredMenu = (props: {
       </div>
 
       <nav className={cn('rounded-t max-lg:mt-2', navClass)}>
-        <ul className="flex gap-x-6 gap-y-1 text-lg font-medium max-lg:flex-col [&_a:hover]:opacity-100 [&_a]:opacity-60 max-lg:[&_a]:inline-block max-lg:[&_a]:w-full">
+        <ul className="flex gap-x-8 gap-y-1 text-[15px] text-[#4a4741] max-lg:flex-col max-lg:text-lg [&_a:hover]:opacity-100 [&_a]:opacity-75 max-lg:[&_a]:inline-block max-lg:[&_a]:w-full">
           {props.children}
         </ul>
       </nav>
@@ -37,7 +37,7 @@ export const CenteredMenu = (props: {
           navClass,
         )}
       >
-        <ul className="flex flex-row items-center gap-x-1.5 text-lg font-medium [&_li[data-fade]:hover]:opacity-100 [&_li[data-fade]]:opacity-60">
+        <ul className="flex flex-row items-center gap-x-2 text-[15px] text-[#4a4741] [&_li[data-fade]:hover]:opacity-100 [&_li[data-fade]]:opacity-60">
           {props.rightMenu}
         </ul>
       </div>

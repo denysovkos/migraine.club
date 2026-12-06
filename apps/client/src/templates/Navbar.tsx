@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
-import { buttonVariants } from '@/components/ui/buttonVariants';
 import { CenteredMenu } from '@/features/landing/CenteredMenu';
 import { Section } from '@/features/landing/Section';
 
@@ -15,9 +14,9 @@ export const Navbar = () => {
   const t = useTranslations('Navbar');
 
   return (
-    <Section className="px-3 py-6">
+    <Section className="px-3 py-5">
       <CenteredMenu
-        logo={<Logo />}
+        logo={<span className="text-[#4a4741]"><Logo /></span>}
         rightMenu={(
           <>
             <li data-fade>
@@ -38,14 +37,14 @@ export const Navbar = () => {
             </Show>
             <Show when="signed-in">
               <li>
-                <Link className={buttonVariants({ size: 'sm' })} href="/dashboard">
+                <Link className="mk-pill mk-pill-stone mk-pill-sm" href="/dashboard">
                   {t('open_app')}
                 </Link>
               </li>
             </Show>
             <Show when="signed-out">
               <li>
-                <Link className={buttonVariants({ size: 'sm' })} href="/sign-in">
+                <Link className="mk-pill mk-pill-stone mk-pill-sm" href="/sign-in">
                   {t('open_app')}
                 </Link>
               </li>

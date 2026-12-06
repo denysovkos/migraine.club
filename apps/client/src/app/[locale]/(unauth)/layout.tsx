@@ -5,6 +5,7 @@ import { use } from 'react';
 
 import { clerkLocalization } from '@/libs/clerkLocalization';
 import { AppConfig } from '@/utils/AppConfig';
+import './marketing.css';
 
 export default function UnauthLayout(props: {
   children: React.ReactNode;
@@ -39,7 +40,7 @@ export default function UnauthLayout(props: {
       signUpFallbackRedirectUrl={dashboardUrl}
       afterSignOutUrl={afterSignOutUrl}
     >
-      {children}
+      <div className="mk min-h-screen">{children}</div>
     </ClerkProvider>
   );
 }

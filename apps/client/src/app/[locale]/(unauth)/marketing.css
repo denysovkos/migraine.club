@@ -1,15 +1,141 @@
-/* Marketing-only CSS utilities
-   Scoped to (unauth)/ pages only — never touches global.css or tailwind.config.ts.
-   Loaded by page.tsx and product/page.tsx via next/font + direct import. */
+/* Marketing-only theme and utilities.
+   Scoped to (unauth)/ pages through the `.mk` wrapper in layout.tsx: it
+   re-points the shadcn tokens at the DESIGN.md palette (warm-paper canvas,
+   ink text, stone neutrals, one action blue), so the app shell keeps its own
+   theme. Never touches global.css or tailwind.config.mjs. */
 
-/* Display font — Fraunces serif via CSS variable set by next/font/google */
+.mk {
+  /* DESIGN.md colors, raw */
+  --mk-canvas: #f7f1e8;
+  --mk-canvas-deep: #efe6d8;
+  --mk-surface: #ffffff;
+  --mk-ink: #1c1b1a;
+  --mk-stone: #4a4741;
+  --mk-ash: #838280;
+  --mk-mute: #a8a5a0;
+  --mk-hairline: #e1dcd3;
+  --mk-primary: #2a72de;
+  --mk-clay: #6b443d;
+  --mk-espresso: #39221e;
+  --mk-gold: #af751b;
+  --mk-gold-soft: #ddaa61;
+  --mk-gold-pale: #ddbe78;
+  --mk-forest: #224228;
+  --mk-olive: #5c6f5d;
+  --mk-sage: #849671;
+  --mk-sage-pale: #ced4b8;
+  --mk-band: #19191c;
+
+  /* shadcn tokens (HSL triplets) */
+  --background: 36 52% 94%; /* canvas */
+  --foreground: 30 4% 11%; /* ink */
+  --card: 0 0% 100%;
+  --card-foreground: 30 4% 11%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 30 4% 11%;
+  --primary: 216 73% 52%; /* action blue */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 40 6% 27%; /* stone */
+  --secondary-foreground: 0 0% 100%;
+  --muted: 36 38% 89%; /* canvas-deep */
+  --muted-foreground: 40 4% 36%;
+  --accent: 40 6% 27%;
+  --accent-foreground: 0 0% 100%;
+  --border: 38 21% 86%; /* hairline */
+  --input: 38 21% 86%;
+  --ring: 216 73% 52%;
+  --radius: 1.5rem;
+
+  background-color: var(--mk-canvas);
+  color: var(--mk-ink);
+}
+
+/* Display font: Fraunces (the free stand-in for Editorial New), thin. */
 .font-display {
   font-family: var(--font-fraunces, Georgia, 'Times New Roman', serif);
 }
 
-/* Soft ambient shadow — used on badge pills and cards */
+.mk :is(h1, h2, h3).font-display {
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  font-variation-settings: 'SOFT' 0, 'WONK' 0;
+}
+
+/* Overline: small, bold, tracked, ink (never the action blue). */
+.mk-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mk-stone);
+}
+
+/* Pills: primary is the one blue moment, the rest are warm neutrals. */
+.mk-pill {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0 1.75rem;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    border-color 150ms;
+}
+.mk-pill:focus-visible {
+  outline: 2px solid var(--mk-primary);
+  outline-offset: 3px;
+}
+.mk-pill-primary {
+  background: var(--mk-primary);
+  color: #fff;
+}
+.mk-pill-primary:hover {
+  background: #1f62c6;
+}
+.mk-pill-stone {
+  background: var(--mk-stone);
+  color: #fff;
+}
+.mk-pill-stone:hover {
+  background: var(--mk-ink);
+}
+.mk-pill-outline {
+  border: 1px solid var(--mk-stone);
+  color: var(--mk-stone);
+}
+.mk-pill-outline:hover {
+  background: var(--mk-stone);
+  color: #fff;
+}
+.mk-pill-cream {
+  background: var(--mk-canvas);
+  color: var(--mk-stone);
+}
+.mk-pill-cream:hover {
+  background: #fff;
+}
+.mk-pill-sm {
+  min-height: 40px;
+  padding: 0 1.25rem;
+  font-size: 14px;
+}
+
+/* Soft, warm, low-opacity elevation. */
 .shadow-soft {
   box-shadow:
-    0 1px 3px 0 rgb(0 0 0 / 0.06),
-    0 1px 2px -1px rgb(0 0 0 / 0.04);
+    0 1px 3px 0 rgb(57 34 30 / 0.06),
+    0 1px 2px -1px rgb(57 34 30 / 0.04);
+}
+.mk-float {
+  box-shadow:
+    0 24px 60px -24px rgb(57 34 30 / 0.28),
+    0 8px 20px -12px rgb(57 34 30 / 0.12);
 }

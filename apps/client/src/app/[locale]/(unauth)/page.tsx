@@ -5,7 +5,6 @@ import { Fraunces } from 'next/font/google';
 import Link from 'next/link';
 import { StickyCtaBar } from '@/components/StickyCtaBar';
 
-import { buttonVariants } from '@/components/ui/buttonVariants';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
 import { getAbsoluteUrl, marketingMetadata } from '@/utils/seo';
@@ -98,121 +97,103 @@ async function HomeContent() {
   return (
     <main className={`pb-24 md:pb-0 ${fraunces.variable}`}>
 
-      {/* ── HERO ──────────────────────────────────────────────── */}
+      {/* ── HERO (cream world) ────────────────────────────────── */}
       <section className="relative overflow-hidden">
-        {/* Soft glow blobs */}
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-40 size-[640px] rounded-full bg-primary/10 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-40 size-[520px] rounded-full bg-violet-500/10 blur-3xl" />
+        <div className="relative mx-auto max-w-6xl px-5 pb-16 pt-10 md:grid md:grid-cols-[1.25fr_1fr] md:items-center md:gap-12 md:pb-24 md:pt-16">
+          <div className="space-y-8">
+            <div className="mk-eyebrow">Evidence-first · Privacy-first · Made for bad days</div>
 
-        <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-14 md:grid md:grid-cols-[1.1fr_1fr] md:items-center md:gap-16 md:py-20">
-          {/* Copy */}
-          <div className="space-y-6">
-            <div className="shadow-soft inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
-              <span className="size-1.5 rounded-full bg-emerald-500" />
-              Evidence-first · Privacy-first · Made for bad days
-            </div>
-
-            <h1 className="font-display text-[44px] font-semibold leading-[1.02] tracking-tight text-foreground sm:text-[52px] md:text-[60px]">
-              A migraine diary
-              <br />
-              you can actually
+            <h1 className="font-display text-[48px] leading-[1.04] text-foreground sm:text-[64px] md:text-[84px] lg:text-[96px]">
+              A migraine diary you can actually
               {' '}
-              <em
-                className="not-italic"
-                style={{ background: 'linear-gradient(180deg, transparent 60%, hsl(239 84% 67% / 0.18) 60%)' }}
-              >
-                finish
-              </em>
+              <span className="text-[#af751b]">finish</span>
               .
             </h1>
 
-            <p className="max-w-[44ch] text-lg leading-relaxed text-muted-foreground">
+            <p className="max-w-[40ch] text-lg leading-relaxed text-[#4a4741] md:text-xl">
               Tap once when an attack starts. Add the rest when you can see again.
               We turn it into a clean summary your neurologist will actually read.
             </p>
 
             <div className="flex flex-wrap gap-3">
-              <Link
-                href="/sign-up"
-                className={buttonVariants({ size: 'lg' })}
-              >
+              <Link href="/sign-up" className="mk-pill mk-pill-primary">
                 Start free
-                <ArrowRightIcon className="ml-2 size-4" />
+                <ArrowRightIcon className="size-4" />
               </Link>
-              <Link
-                href="/install"
-                className={buttonVariants({ size: 'lg', variant: 'outline' })}
-              >
+              <Link href="/install" className="mk-pill mk-pill-outline">
                 See the app
               </Link>
             </div>
 
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-[#838280]">
               Twenty seconds today. A different conversation in three months.
             </p>
           </div>
 
-          {/* Phone mockup — Dashboard */}
-          <div className="mt-10 flex justify-center md:mt-0 md:justify-end">
-            <PhoneMockup>
-              <DashboardScreen />
-            </PhoneMockup>
+          {/* Phone on a warm gold stage */}
+          <div className="relative mt-14 flex justify-center md:mt-0 md:justify-end">
+            <div aria-hidden="true" className="absolute inset-x-4 bottom-[-24px] top-12 rounded-[40px] bg-[#ddbe78]/60 md:inset-x-0" />
+            <div className="relative">
+              <PhoneMockup>
+                <DashboardScreen />
+              </PhoneMockup>
+            </div>
           </div>
         </div>
 
         {/* Trust strip */}
-        <div className="relative mx-auto max-w-6xl px-5 pb-12">
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
-            <span className="font-semibold uppercase tracking-wider text-muted-foreground/60">Built on validated measures</span>
+        <div className="mx-auto max-w-6xl border-t border-border px-5 py-8">
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-[15px] md:justify-between">
+            <span className="mk-eyebrow text-[#838280]">Built on validated measures</span>
             {['HIT-6', 'MIDAS', 'MSQ-21', 'ICHD-3', 'AMF guidance'].map(m => (
-              <span key={m} className="font-medium text-foreground/70">{m}</span>
+              <span key={m} className="font-display text-xl text-[#4a4741] md:text-2xl">{m}</span>
             ))}
           </div>
         </div>
       </section>
 
       {/* ── PROBLEM ───────────────────────────────────────────── */}
-      <section id="why" className="border-t border-border bg-card">
-        <div className="mx-auto max-w-5xl px-5 py-20 md:py-28">
-          <div className="max-w-2xl">
-            <div className="text-xs font-semibold uppercase tracking-wider text-primary">The honest part</div>
-            <h2 className="font-display mt-3 text-3xl font-semibold leading-tight text-foreground md:text-5xl">
+      <section id="why">
+        <div className="mx-auto max-w-6xl px-5 py-24 md:py-36">
+          <div className="max-w-3xl">
+            <div className="mk-eyebrow">The honest part</div>
+            <h2 className="font-display mt-5 text-4xl leading-[1.1] text-foreground md:text-[64px]">
               Most migraine apps ask for eight things up front.
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+            <p className="font-display mt-8 max-w-2xl text-xl font-light leading-snug text-[#4a4741] md:text-2xl">
               By the time you've logged trigger checkboxes, intensity sliders, aura, location, and meds,
               you haven't taken your rizatriptan. The app for the moment becomes the obstacle to it.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-4 md:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-muted/50 p-6">
-              <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Other diaries</div>
-              <ul className="space-y-2.5 text-[15px] text-foreground/80">
+          <div className="mt-16 grid gap-5 md:grid-cols-2">
+            <div className="rounded-3xl border border-border p-8">
+              <div className="mk-eyebrow mb-6 text-[#838280]">Other diaries</div>
+              <ul className="divide-y divide-border text-[17px] text-[#838280]">
                 {[
                   'Eight fields before you can log',
                   'Black-box "your trigger is chocolate"',
                   'Charts the doctor never reads',
                   'Data sold to advertisers',
                 ].map(t => (
-                  <li key={t} className="flex gap-2.5">
-                    <span className="text-muted-foreground">—</span>
+                  <li key={t} className="flex gap-3 py-3">
+                    <span aria-hidden="true">—</span>
                     {t}
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="rounded-2xl border border-primary/20 bg-primary/5 p-6">
-              <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary">Migraine Club</div>
-              <ul className="space-y-2.5 text-[15px] text-foreground">
+            <div className="mk-float rounded-3xl bg-card p-8">
+              <div className="mk-eyebrow mb-6">Migraine Club</div>
+              <ul className="divide-y divide-border text-[17px] text-foreground">
                 {[
                   'One tap. Pain level + start time. That\'s it.',
                   'Conservative insights with confidence labels',
                   'A doctor-ready summary with ICHD-3 thresholds',
                   'HIPAA-ready infrastructure. We never sell data.',
                 ].map(t => (
-                  <li key={t} className="flex gap-2.5">
-                    <span className="text-primary">✓</span>
+                  <li key={t} className="flex gap-3 py-3">
+                    <span aria-hidden="true" className="text-[#5c6f5d]">✓</span>
                     {t}
                   </li>
                 ))}
@@ -223,21 +204,21 @@ async function HomeContent() {
       </section>
 
       {/* ── PRODUCT TOUR ──────────────────────────────────────── */}
-      <section id="product" className="border-t border-border bg-background">
-        <div className="mx-auto max-w-6xl space-y-24 px-5 py-20 md:space-y-32 md:py-28">
+      <section id="product" className="px-3 md:px-5">
+        <div className="mx-auto max-w-7xl space-y-5">
 
-          {/* Block 1: Diary */}
-          <div className="grid items-center gap-12 md:grid-cols-2 md:gap-20">
-            <div className="order-2 space-y-5 md:order-1">
-              <div className="text-xs font-semibold uppercase tracking-wider text-primary">Daily diary</div>
-              <h3 className="font-display text-3xl font-semibold leading-tight md:text-4xl">
+          {/* Block 1: Diary, on a sage stage */}
+          <div className="grid items-center gap-12 overflow-hidden rounded-[40px] bg-[#ced4b8] px-6 py-16 md:grid-cols-2 md:gap-16 md:px-16 md:py-20">
+            <div className="order-2 space-y-6 md:order-1">
+              <div className="mk-eyebrow text-[#224228]">Daily diary</div>
+              <h3 className="font-display text-4xl leading-[1.1] text-[#224228] md:text-5xl">
                 Headache-free days are data too.
               </h3>
-              <p className="text-[17px] leading-relaxed text-muted-foreground">
+              <p className="text-lg leading-relaxed text-[#224228]/80">
                 A blank day in most apps means "didn't bother." In ours, you mark it explicitly.
                 That's how outcome metrics like Monthly Migraine Days actually become trustworthy.
               </p>
-              <ul className="space-y-3 text-[15px]">
+              <ul className="space-y-3">
                 <DiaryTypeRow color="good" label="Headache-free" desc="explicit, not assumed" />
                 <DiaryTypeRow color="warn" label="Headache" desc="mild discomfort separated from migraine" />
                 <DiaryTypeRow color="bad" label="Migraine" desc="with symptoms, triggers, response" />
@@ -251,26 +232,26 @@ async function HomeContent() {
             </div>
           </div>
 
-          {/* Block 2: Attacks */}
-          <div className="grid items-center gap-12 md:grid-cols-2 md:gap-20">
+          {/* Block 2: Attacks, on white */}
+          <div className="grid items-center gap-12 overflow-hidden rounded-[40px] bg-card px-6 py-16 md:grid-cols-2 md:gap-16 md:px-16 md:py-20">
             <div className="flex justify-center">
               <PhoneMockup>
                 <AttacksScreen />
               </PhoneMockup>
             </div>
-            <div className="space-y-5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-primary">Attack log</div>
-              <h3 className="font-display text-3xl font-semibold leading-tight md:text-4xl">
+            <div className="space-y-6">
+              <div className="mk-eyebrow">Attack log</div>
+              <h3 className="font-display text-4xl leading-[1.1] md:text-5xl">
                 Tap once. Add the rest when you can see again.
               </h3>
-              <p className="text-[17px] leading-relaxed text-muted-foreground">
+              <p className="text-lg leading-relaxed text-[#4a4741]">
                 The first tap captures pain level and start time. The follow-ups —
                 symptoms, triggers, what you took, how it helped — wait until you have the energy.
                 Most apps treat that as missing data. We treat it as a real life with a real attack.
               </p>
               <div className="flex flex-wrap gap-2">
                 {['Pain 1–4 scale', 'Symptom presets', 'Acute med + response', 'Voice notes', 'Weather context'].map(t => (
-                  <span key={t} className="inline-flex items-center rounded-full bg-muted px-2.5 py-1.5 text-xs font-medium text-foreground/80">
+                  <span key={t} className="inline-flex items-center rounded-full border border-[#cccac7] px-3.5 py-1.5 text-sm text-[#4a4741]">
                     {t}
                   </span>
                 ))}
@@ -278,28 +259,28 @@ async function HomeContent() {
             </div>
           </div>
 
-          {/* Block 3: Outcomes */}
-          <div className="grid items-center gap-12 md:grid-cols-2 md:gap-20">
-            <div className="order-2 space-y-5 md:order-1">
-              <div className="text-xs font-semibold uppercase tracking-wider text-primary">Outcomes</div>
-              <h3 className="font-display text-3xl font-semibold leading-tight md:text-4xl">
+          {/* Block 3: Outcomes, on a gold stage */}
+          <div className="grid items-center gap-12 overflow-hidden rounded-[40px] bg-[#ddbe78] px-6 py-16 md:grid-cols-2 md:gap-16 md:px-16 md:py-20">
+            <div className="order-2 space-y-6 md:order-1">
+              <div className="mk-eyebrow text-[#39221e]">Outcomes</div>
+              <h3 className="font-display text-4xl leading-[1.1] text-[#39221e] md:text-5xl">
                 A summary your neurologist will actually read.
               </h3>
-              <p className="text-[17px] leading-relaxed text-muted-foreground">
+              <p className="text-lg leading-relaxed text-[#39221e]/80">
                 Monthly Migraine Days. Monthly Headache Days. Acute Medication Days.
                 The metrics from the AMF guidance, with the coverage % shown so confidence is honest.
                 Plus HIT-6, MIDAS, and MSQ-21 with full history.
               </p>
-              <div className="grid max-w-sm grid-cols-3 gap-3">
+              <div className="flex flex-wrap gap-4">
                 {[
-                  { label: 'MMD', value: '0–2', sub: 'last 30d', subColor: '' },
-                  { label: 'HIT-6', value: '52', sub: 'moderate', subColor: 'text-amber-700' },
-                  { label: 'Acute', value: '3', sub: 'days/mo', subColor: '' },
+                  { label: 'MMD', value: '0–2', sub: 'last 30d' },
+                  { label: 'HIT-6', value: '52', sub: 'moderate' },
+                  { label: 'Acute', value: '3', sub: 'days/mo' },
                 ].map(m => (
-                  <div key={m.label} className="shadow-soft rounded-xl border border-border bg-card p-3">
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{m.label}</div>
-                    <div className="mt-1 text-2xl font-bold tabular-nums text-foreground">{m.value}</div>
-                    <div className={`text-[10px] ${m.subColor || 'text-muted-foreground'}`}>{m.sub}</div>
+                  <div key={m.label} className="flex size-28 flex-col items-center justify-center rounded-full bg-[#f7f1e8] text-center">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#838280]">{m.label}</div>
+                    <div className="text-3xl tabular-nums text-[#4a4741]">{m.value}</div>
+                    <div className="text-[11px] text-[#838280]">{m.sub}</div>
                   </div>
                 ))}
               </div>
@@ -313,82 +294,47 @@ async function HomeContent() {
         </div>
       </section>
 
-      {/* ── HONEST INSIGHTS ───────────────────────────────────── */}
-      <section id="science" className="border-t border-border bg-card">
-        <div className="mx-auto max-w-5xl px-5 py-20 md:py-28">
-          <div className="max-w-2xl">
-            <div className="text-xs font-semibold uppercase tracking-wider text-primary">Honest insights</div>
-            <h2 className="font-display mt-3 text-3xl font-semibold leading-tight text-foreground md:text-5xl">
+      {/* ── HONEST INSIGHTS (ink world) ───────────────────────── */}
+      <section id="science" className="mt-24 bg-[#19191c] text-white md:mt-36">
+        <div className="mx-auto max-w-6xl px-5 py-24 md:py-32">
+          <div className="max-w-3xl">
+            <div className="mk-eyebrow text-[#a8a5a0]">Honest insights</div>
+            <h2 className="font-display mt-5 text-4xl leading-[1.1] md:text-[64px]">
               Four labels. No black box.
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[#a8a5a0]">
               Every factor we track gets one of four answers. We don't manufacture a verdict
               when the data isn't there yet — and we tell you so.
             </p>
           </div>
 
-          <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <InsightLabel
-              color="bg-red-50 border-red-100"
-              labelClass="text-red-700"
-              label="Trigger"
-              desc="Reliably appears before your attacks. We show coverage and confidence next to every label."
-            />
-            <InsightLabel
-              color="bg-green-50 border-green-100"
-              labelClass="text-green-700"
-              label="Protector"
-              desc="Linked to fewer or shorter attacks. Useful for what to keep doing on purpose."
-            />
-            <InsightLabel
-              color="bg-slate-100 border-slate-200"
-              labelClass="text-slate-600"
-              label="No association"
-              desc="We checked. There's enough data. It isn't doing anything. Stop blaming chocolate."
-            />
-            <InsightLabel
-              color="bg-amber-50 border-amber-100"
-              labelClass="text-amber-700"
-              label="Insufficient data"
-              desc="The honest one. We don't know yet. Ten more days will tell us — or won't."
-            />
+          <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <InsightLabel swatch="bg-[#6b443d]" label="Trigger" desc="Reliably appears before your attacks. We show coverage and confidence next to every label." />
+            <InsightLabel swatch="bg-[#5c6f5d]" label="Protector" desc="Linked to fewer or shorter attacks. Useful for what to keep doing on purpose." />
+            <InsightLabel swatch="bg-[#cccac7]" label="No association" desc="We checked. There's enough data. It isn't doing anything. Stop blaming chocolate." />
+            <InsightLabel swatch="bg-[#ddaa61]" label="Insufficient data" desc="The honest one. We don't know yet. Ten more days will tell us — or won't." />
           </div>
 
-          <div className="mt-12 rounded-2xl border border-border bg-background p-6 md:p-8">
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Worked example · last 90 days</div>
-            <div className="mt-4 grid gap-4 sm:grid-cols-3">
-              <WorkedExample
-                icon={<span className="text-xs font-bold text-red-700">↑</span>}
-                iconBg="bg-red-100"
-                factor="Sleep &lt; 6h"
-                result="Trigger · 84% confidence · 21/24 days"
-              />
-              <WorkedExample
-                icon={<span className="text-xs font-bold text-slate-500">·</span>}
-                iconBg="bg-slate-200"
-                factor="Chocolate"
-                result="No association · 72 days observed"
-              />
-              <WorkedExample
-                icon={<span className="text-xs font-bold text-amber-700">?</span>}
-                iconBg="bg-amber-100"
-                factor="Caffeine timing"
-                result="Insufficient data · 11 days needed"
-              />
+          <div className="mt-10 rounded-3xl border border-white/10 p-6 md:p-8">
+            <div className="mk-eyebrow text-[#a8a5a0]">Worked example · last 90 days</div>
+            <div className="mt-6 grid gap-6 sm:grid-cols-3">
+              <WorkedExample swatch="bg-[#6b443d]" factor="Sleep &lt; 6h" result="Trigger · 84% confidence · 21/24 days" />
+              <WorkedExample swatch="bg-[#cccac7]" factor="Chocolate" result="No association · 72 days observed" />
+              <WorkedExample swatch="bg-[#ddaa61]" factor="Caffeine timing" result="Insufficient data · 11 days needed" />
             </div>
           </div>
         </div>
       </section>
 
       {/* ── BUILT FOR BAD DAYS ────────────────────────────────── */}
-      <section className="border-t border-border bg-background">
-        <div className="mx-auto max-w-5xl px-5 py-20 md:py-28">
-          <div className="text-xs font-semibold uppercase tracking-wider text-primary">Built for bad days</div>
-          <h2 className="font-display mt-3 max-w-2xl text-3xl font-semibold leading-tight text-foreground md:text-5xl">
+      <section>
+        <div className="mx-auto max-w-6xl px-5 py-24 md:py-36">
+          <div className="mk-eyebrow">Built for bad days</div>
+          <h2 className="font-display mt-5 max-w-3xl text-4xl leading-[1.1] text-foreground md:text-[64px]">
             Designed for the moment, not the spreadsheet.
           </h2>
 
-          <div className="mt-12 grid gap-4 md:grid-cols-3">
+          <div className="mt-16 grid gap-5 md:grid-cols-3">
             <BadDayCard
               quote={`"It's 2 a.m. and the room is moving."`}
               text="Dim mode pulls everything down to a sleeping-room palette in one tap. Big buttons. Less white. No notification sounds."
@@ -405,20 +351,20 @@ async function HomeContent() {
         </div>
       </section>
 
-      {/* ── PRIVACY ───────────────────────────────────────────── */}
-      <section id="privacy" className="border-t border-border bg-card">
-        <div className="mx-auto max-w-5xl px-5 py-20 md:grid md:grid-cols-[1.1fr_1fr] md:items-start md:gap-16 md:py-28">
+      {/* ── PRIVACY (clay band) ───────────────────────────────── */}
+      <section id="privacy" className="px-3 md:px-5">
+        <div className="mx-auto max-w-7xl rounded-[40px] bg-[#6b443d] px-6 py-16 text-white md:grid md:grid-cols-[1.1fr_1fr] md:items-start md:gap-16 md:px-16 md:py-24">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-primary">Privacy</div>
-            <h2 className="font-display mt-3 text-3xl font-semibold leading-tight text-foreground md:text-5xl">
+            <div className="mk-eyebrow text-[#ddbe78]">Privacy</div>
+            <h2 className="font-display mt-5 text-4xl leading-[1.1] md:text-[56px]">
               Health data isn't data we get to play with.
             </h2>
-            <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-6 text-lg leading-relaxed text-white/75">
               We charge for the product, not for you. No advertising. No "anonymised data partner" programme.
               Your symptom log is not part of a research dataset unless you opt in, project by project.
             </p>
           </div>
-          <ul className="mt-10 space-y-4 text-[15px] md:mt-0">
+          <ul className="mt-12 divide-y divide-white/15 border-y border-white/15 md:mt-2">
             {[
               {
                 n: '1',
@@ -436,13 +382,13 @@ async function HomeContent() {
                 text: 'Take all your data. Take none of it. Up to you. We don\'t make either path harder.',
               },
             ].map(item => (
-              <li key={item.n} className="flex gap-3">
-                <span className="mt-1 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+              <li key={item.n} className="flex gap-5 py-6">
+                <span className="font-display text-3xl leading-none text-[#ddbe78]">
                   {item.n}
                 </span>
                 <div>
-                  <div className="font-semibold text-foreground">{item.title}</div>
-                  <div className="mt-0.5 text-muted-foreground">{item.text}</div>
+                  <div className="text-[17px] font-semibold">{item.title}</div>
+                  <div className="mt-1 text-[15px] leading-relaxed text-white/70">{item.text}</div>
                 </div>
               </li>
             ))}
@@ -451,20 +397,22 @@ async function HomeContent() {
       </section>
 
       {/* ── FAQ ───────────────────────────────────────────────── */}
-      <section id="faq" className="border-t border-border bg-background">
-        <div className="mx-auto max-w-3xl px-5 py-20 md:py-28">
-          <h2 className="font-display text-3xl font-semibold text-foreground md:text-5xl">
+      <section id="faq">
+        <div className="mx-auto max-w-6xl px-5 py-24 md:grid md:grid-cols-[1fr_1.6fr] md:gap-16 md:py-36">
+          <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-[56px]">
             Questions you'd actually ask.
           </h2>
 
-          <div className="mt-10 divide-y divide-border border-y border-border">
+          <div className="mt-10 divide-y divide-border border-y border-border md:mt-0">
             {faqItems.map(item => (
-              <details key={item.question} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between text-[17px] font-semibold text-foreground">
+              <details key={item.question} className="group py-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg text-foreground">
                   {item.question}
-                  <ChevronDownIcon className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-[#4a4741] text-[#4a4741] transition-transform group-open:rotate-180">
+                    <ChevronDownIcon className="size-4" />
+                  </span>
                 </summary>
-                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+                <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-[#4a4741]">
                   {item.answer}
                 </p>
               </details>
@@ -474,32 +422,28 @@ async function HomeContent() {
       </section>
 
       {/* ── FINAL CTA ─────────────────────────────────────────── */}
-      <section id="start" className="border-t border-border bg-gradient-to-b from-primary/5 to-background">
-        <div className="mx-auto max-w-3xl px-5 py-24 text-center md:py-32">
-          <h2 className="font-display text-4xl font-semibold leading-[1.05] text-foreground md:text-6xl">
+      <section id="start" className="border-t border-border">
+        <div className="mx-auto max-w-5xl px-5 py-24 text-center md:py-36">
+          <h2 className="font-display text-5xl leading-[1.05] text-foreground md:text-[88px]">
             Twenty seconds today.
             <br />
-            <span
-              style={{ background: 'linear-gradient(180deg, transparent 65%, hsl(239 84% 67% / 0.18) 65%)' }}
-            >
-              A different conversation
-            </span>
+            <span className="text-[#af751b]">A different conversation</span>
             {' '}
             in three months.
           </h2>
-          <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
+          <p className="mx-auto mt-8 max-w-xl text-lg text-[#4a4741]">
             Free forever for tracking. PWA — install on iOS, Android, or desktop. Works offline.
           </p>
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/sign-up" className={buttonVariants({ size: 'lg' })}>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/sign-up" className="mk-pill mk-pill-primary">
               Start free
-              <ArrowRightIcon className="ml-2 size-4" />
+              <ArrowRightIcon className="size-4" />
             </Link>
-            <Link href="/install" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+            <Link href="/install" className="mk-pill mk-pill-outline">
               Install the PWA
             </Link>
           </div>
-          <p className="mt-6 text-sm text-muted-foreground">
+          <p className="mt-8 text-sm text-[#838280]">
             No credit card. No medical advice. We never sell health data.
           </p>
         </div>
@@ -523,9 +467,9 @@ function PhoneMockup({ children }: { children: React.ReactNode }) {
         width: 280,
         aspectRatio: '9/19.5',
         borderRadius: 44,
-        background: '#0f172a',
+        background: '#1c1b1a',
         padding: 10,
-        boxShadow: '0 30px 60px -15px rgba(15,23,42,.25), 0 12px 24px -8px rgba(15,23,42,.12)',
+        boxShadow: '0 30px 60px -15px rgba(57,34,30,.35), 0 12px 24px -8px rgba(57,34,30,.15)',
       }}
     >
       {/* Dynamic island */}
@@ -843,25 +787,25 @@ function OutcomesScreen() {
 /* ── Small helper components ────────────────────────────────── */
 function DiaryTypeRow({ color, label, desc }: { color: 'good' | 'warn' | 'bad' | 'missing'; label: string; desc: string }) {
   const iconMap = {
-    good: <span className="text-[10px] text-green-700">✓</span>,
-    warn: <span className="text-[11px] font-bold text-amber-700">!</span>,
-    bad: <span className="inline-block size-2 rounded-full bg-red-600" />,
+    good: <span className="text-[10px] text-white">✓</span>,
+    warn: <span className="text-[11px] font-bold text-white">!</span>,
+    bad: <span className="inline-block size-2 rounded-full bg-white" />,
     missing: null,
   };
   const bgMap = {
-    good: 'bg-green-100',
-    warn: 'bg-amber-100',
-    bad: 'bg-red-100',
-    missing: 'border border-border bg-card',
+    good: 'bg-[#5c6f5d]',
+    warn: 'bg-[#af751b]',
+    bad: 'bg-[#6b443d]',
+    missing: 'border border-[#224228]/30 bg-white/40',
   };
   return (
-    <li className="flex items-start gap-3 text-[15px]">
-      <span className={`mt-1 inline-flex size-5 shrink-0 items-center justify-center rounded ${bgMap[color]}`}>
+    <li className="flex items-start gap-3 text-base text-[#224228]">
+      <span className={`mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full ${bgMap[color]}`}>
         {iconMap[color]}
       </span>
       <span>
-        <span className="font-semibold text-foreground">{label}</span>
-        <span className="text-muted-foreground">
+        <span className="font-semibold">{label}</span>
+        <span className="text-[#224228]/70">
           {' '}
           ·
           {desc}
@@ -871,24 +815,25 @@ function DiaryTypeRow({ color, label, desc }: { color: 'good' | 'warn' | 'bad' |
   );
 }
 
-function InsightLabel({ color, labelClass, label, desc }: { color: string; labelClass: string; label: string; desc: string }) {
+function InsightLabel({ swatch, label, desc }: { swatch: string; label: string; desc: string }) {
   return (
-    <div className={`rounded-2xl border p-5 ${color}`}>
-      <div className={`text-xs font-semibold uppercase tracking-wider ${labelClass}`}>{label}</div>
-      <p className="mt-2 text-sm leading-relaxed text-foreground/80">{desc}</p>
+    <div className="rounded-3xl bg-[#f7f1e8] p-6 text-[#1c1b1a]">
+      <div className="flex items-center gap-2.5">
+        <span aria-hidden="true" className={`size-3 rounded-full ${swatch}`} />
+        <div className="mk-eyebrow text-[#1c1b1a]">{label}</div>
+      </div>
+      <p className="mt-4 text-[15px] leading-relaxed text-[#4a4741]">{desc}</p>
     </div>
   );
 }
 
-function WorkedExample({ icon, iconBg, factor, result }: { icon: React.ReactNode; iconBg: string; factor: string; result: string }) {
+function WorkedExample({ swatch, factor, result }: { swatch: string; factor: string; result: string }) {
   return (
     <div className="flex items-start gap-3">
-      <span className={`mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded ${iconBg}`}>
-        {icon}
-      </span>
+      <span aria-hidden="true" className={`mt-2 size-2.5 shrink-0 rounded-full ${swatch}`} />
       <div>
-        <div className="font-semibold text-foreground" dangerouslySetInnerHTML={{ __html: factor }} />
-        <div className="mt-0.5 text-sm text-muted-foreground">{result}</div>
+        <div className="text-[17px] text-white" dangerouslySetInnerHTML={{ __html: factor }} />
+        <div className="mt-1 text-sm text-[#a8a5a0]">{result}</div>
       </div>
     </div>
   );
@@ -896,9 +841,9 @@ function WorkedExample({ icon, iconBg, factor, result }: { icon: React.ReactNode
 
 function BadDayCard({ quote, text }: { quote: string; text: string }) {
   return (
-    <div className="shadow-soft rounded-2xl border border-border bg-card p-6">
-      <p className="font-display text-2xl leading-tight text-foreground">{quote}</p>
-      <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">{text}</p>
+    <div className="flex flex-col rounded-3xl border border-border bg-card p-8">
+      <p className="font-display text-[28px] font-light leading-[1.15] text-foreground">{quote}</p>
+      <p className="mt-auto pt-8 text-[15px] leading-relaxed text-[#4a4741]">{text}</p>
     </div>
   );
 }
