@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 
 import { AdminHub } from '@/features/admin/AdminHub';
-import { DashboardSection } from '@/features/dashboard/DashboardSection';
+import { TitleBar } from '@/features/dashboard/TitleBar';
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }) {
   const t = await getTranslations({
@@ -22,8 +22,9 @@ export default async function AdminPage(props: { params: Promise<{ locale: strin
   });
 
   return (
-    <DashboardSection title={t('title')} description={t('description')}>
+    <div className="mx-auto max-w-2xl">
+      <TitleBar title={t('title')} description={t('description')} />
       <AdminHub />
-    </DashboardSection>
+    </div>
   );
 }
