@@ -37,42 +37,33 @@ export default async function AccountSettingsCatchAllPage(props: {
         routing="path"
         path={getI18nPath('/dashboard/settings/account', (await props.params).locale)}
         appearance={{
+          // Colours and the CSS layer come from clerkAppearance on
+          // ClerkProvider. Here the profile drops its own card chrome and
+          // fills the section, which already is the card. Clerk's navigation
+          // stays: it is the only way to the Security tab.
           elements: {
-            rootBox: 'w-full',
-            cardBox: 'w-full flex shadow-none border-0',
-            card: 'shadow-none border-0 bg-transparent w-full',
-            navbar: 'hidden',
-            navbarMobileMenuRow: 'hidden',
-            scrollBox: 'rounded-lg',
+            rootBox: 'w-full min-w-0',
+            cardBox: 'w-full max-w-full min-w-0 rounded-none border-0 bg-transparent shadow-none',
+            navbar: 'border-0 border-r border-border bg-transparent pl-0',
+            navbarMobileMenuRow: 'border-0 border-b border-border bg-transparent px-0',
+            navbarMobileMenuButton: 'text-foreground',
+            headerTitle: 'text-foreground',
+            scrollBox: 'w-full rounded-none border-0 bg-transparent shadow-none',
             pageScrollBox: 'p-0',
             page: 'gap-4',
-            profileSection: 'gap-4',
+            profileSection: 'gap-4 border-border',
             profileSectionTitle: 'border-b-0 pb-0',
             profileSectionTitleText: 'text-base font-medium text-foreground',
-            profileSectionContent: 'gap-3',
+            profileSectionContent: 'gap-3 min-w-0',
             profileSectionPrimaryButton: 'text-primary hover:bg-primary/10',
-            formButtonPrimary:
-              'bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm',
-            formFieldInput:
-              'rounded-md border-input bg-background text-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2',
+            formButtonPrimary: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90',
+            formFieldInput: 'rounded-md border-input bg-background text-foreground',
             formFieldLabel: 'text-sm font-medium text-foreground',
             userPreviewMainIdentifier: 'text-foreground font-medium',
             userPreviewSecondaryIdentifier: 'text-muted-foreground',
             accordionTriggerButton: 'text-foreground hover:bg-muted',
             accordionContent: 'border-t border-border',
-            badge: 'bg-primary/10 text-primary border-0',
-            avatarBox: 'rounded-full',
-            userButtonPopoverCard: 'shadow-lg border border-border',
-          },
-          variables: {
-            colorPrimary: 'hsl(234, 100%, 71%)',
-            colorBackground: 'transparent',
-            colorForeground: 'hsl(215, 28%, 17%)',
-            colorMutedForeground: 'hsl(215, 16%, 47%)',
-            colorInput: 'hsl(0, 0%, 100%)',
-            colorInputForeground: 'hsl(215, 28%, 17%)',
-            borderRadius: '0.75rem',
-            fontFamily: 'Inter, system-ui, sans-serif',
+            badge: 'border-0 bg-primary/10 text-primary',
           },
         }}
       />
