@@ -4,7 +4,6 @@ import { CheckCircle, MessageCircle, ShieldCheck, Stethoscope, UserCheck, Users 
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Fraunces } from 'next/font/google';
 import Link from 'next/link';
-import { buttonVariants } from '@/components/ui/buttonVariants';
 
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
@@ -51,12 +50,10 @@ async function CommunityContent() {
 
       {/* ── HERO ──────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-40 size-[540px] rounded-full bg-primary/10 blur-3xl" />
-        <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-60 size-[400px] rounded-full bg-emerald-500/10 blur-3xl" />
 
         <div className="relative mx-auto max-w-5xl px-5 pb-16 pt-14 text-center md:pb-20 md:pt-24">
-          <div className="shadow-soft inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
+          <div className="shadow-soft inline-flex items-center gap-2 rounded-full border border-border bg-[var(--mk-surface)] px-3 py-1.5 text-xs font-medium text-muted-foreground">
+            <span className="size-1.5 rounded-full bg-[var(--mk-action)]" />
             Free to join · Anonymous by default
           </div>
 
@@ -69,21 +66,21 @@ async function CommunityContent() {
           </p>
 
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/sign-up" className={buttonVariants({ size: 'lg' })}>
+            <Link href="/sign-up" className="mk-pill mk-pill-primary">
               {t('hero_primary_cta')}
             </Link>
-            <Link href="/sign-up" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+            <Link href="/sign-up" className="mk-pill mk-pill-outline">
               {t('hero_secondary_cta')}
             </Link>
           </div>
 
           {/* Community preview card */}
-          <div className="shadow-soft mx-auto mt-14 max-w-md overflow-hidden rounded-2xl border border-border bg-card text-left">
+          <div className="shadow-soft mx-auto mt-14 max-w-md overflow-hidden rounded-2xl border border-border bg-[var(--mk-surface)] text-left">
             <div className="flex items-center gap-2 border-b border-border bg-muted/30 px-4 py-3">
               <div className="flex gap-1.5">
-                <div className="size-2.5 rounded-full bg-red-400/60" />
-                <div className="size-2.5 rounded-full bg-amber-400/60" />
-                <div className="size-2.5 rounded-full bg-emerald-400/60" />
+                <div className="size-2.5 rounded-full bg-[var(--mk-sw-trigger)]" />
+                <div className="size-2.5 rounded-full bg-[var(--mk-sw-insufficient)]" />
+                <div className="size-2.5 rounded-full bg-[var(--mk-sw-protector)]" />
               </div>
               <span className="ml-1 text-xs text-muted-foreground">Community · Pinned</span>
             </div>
@@ -126,13 +123,13 @@ async function CommunityContent() {
       </section>
 
       {/* ── WHY IT'S DIFFERENT ────────────────────────────────── */}
-      <section className="border-t border-border bg-card">
+      <section className="border-t border-border bg-[var(--mk-surface)]">
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-20">
           <div className="grid gap-6 md:grid-cols-3">
             {[
               {
-                icon: <MessageCircle className="size-5 text-emerald-600" />,
-                bg: 'bg-emerald-50',
+                icon: <MessageCircle className="size-5 text-[var(--mk-action)]" />,
+                bg: 'bg-[var(--mk-sage)]',
                 label: 'Calm pace',
                 desc: 'No likes, no notifications by default. Engage when you have capacity — not because an algorithm pushed something at you.',
               },
@@ -143,8 +140,8 @@ async function CommunityContent() {
                 desc: 'Moderated discussions, zero tolerance for harassment, and easy reporting. Medical advice is clearly separated from lived experience.',
               },
               {
-                icon: <Stethoscope className="size-5 text-violet-600" />,
-                bg: 'bg-violet-50',
+                icon: <Stethoscope className="size-5 text-[var(--mk-mist-ink)]" />,
+                bg: 'bg-[var(--mk-mist)]',
                 label: 'Expert-backed',
                 desc: 'Verified clinicians answer questions and flag misinformation. A badge you can trust, not just a username.',
               },
@@ -174,12 +171,12 @@ async function CommunityContent() {
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
             {[
-              { title: t('safety_item1_title'), text: t('safety_item1_text'), color: 'text-emerald-600', bg: 'bg-emerald-50' },
-              { title: t('safety_item2_title'), text: t('safety_item2_text'), color: 'text-red-600', bg: 'bg-red-50' },
-              { title: t('safety_item3_title'), text: t('safety_item3_text'), color: 'text-amber-600', bg: 'bg-amber-50' },
+              { title: t('safety_item1_title'), text: t('safety_item1_text'), color: 'text-[var(--mk-action)]', bg: 'bg-[var(--mk-sage)]' },
+              { title: t('safety_item2_title'), text: t('safety_item2_text'), color: 'text-[var(--mk-rose-ink)]', bg: 'bg-[var(--mk-rose)]' },
+              { title: t('safety_item3_title'), text: t('safety_item3_text'), color: 'text-[var(--mk-sand-ink)]', bg: 'bg-[var(--mk-sand)]' },
               { title: t('safety_item4_title'), text: t('safety_item4_text'), color: 'text-primary', bg: 'bg-primary/10' },
             ].map(item => (
-              <div key={item.title} className="flex gap-4 rounded-2xl border border-border bg-card p-5">
+              <div key={item.title} className="flex gap-4 rounded-2xl border border-border bg-[var(--mk-surface)] p-5">
                 <div className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full ${item.bg}`}>
                   <ShieldCheck className={`size-4 ${item.color}`} />
                 </div>
@@ -194,7 +191,7 @@ async function CommunityContent() {
       </section>
 
       {/* ── ANONYMOUS ─────────────────────────────────────────── */}
-      <section className="border-t border-border bg-card">
+      <section className="border-t border-border bg-[var(--mk-surface)]">
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-24">
           <div className="md:grid md:grid-cols-2 md:items-center md:gap-16">
             <div className="space-y-5">
@@ -202,7 +199,7 @@ async function CommunityContent() {
                 <ShieldCheck className="size-3.5 text-primary" />
                 Privacy by default
               </div>
-              <h2 className="font-display text-3xl font-semibold text-foreground md:text-4xl">
+              <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
                 {t('anonymous_title')}
               </h2>
               <p className="text-base leading-relaxed text-muted-foreground">
@@ -216,7 +213,7 @@ async function CommunityContent() {
                   'You control what you share and with whom',
                 ].map(item => (
                   <li key={item} className="flex items-start gap-2.5 text-sm">
-                    <CheckCircle className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                    <CheckCircle className="mt-0.5 size-4 shrink-0 text-[var(--mk-action)]" />
                     <span className="text-foreground/80">{item}</span>
                   </li>
                 ))}
@@ -259,18 +256,18 @@ async function CommunityContent() {
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-24">
           <div className="max-w-2xl">
             <div className="space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              <div className="inline-flex items-center gap-2 rounded-full border border-border bg-[var(--mk-surface)] px-3 py-1.5 text-xs font-medium text-muted-foreground">
                 <UserCheck className="size-3.5 text-primary" />
                 Verified credentials
               </div>
-              <h2 className="font-display text-3xl font-semibold text-foreground md:text-4xl">
+              <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
                 {t('doctors_title')}
               </h2>
               <p className="text-base leading-relaxed text-muted-foreground">
                 {t('doctors_text')}
               </p>
-              <div className="inline-flex items-center gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-                <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-amber-300 bg-amber-100 text-xs font-bold">
+              <div className="inline-flex items-center gap-3 rounded-xl border border-[var(--mk-sand-line)] bg-[var(--mk-sand)] px-4 py-3 text-sm text-[var(--mk-sand-ink)]">
+                <div className="flex size-6 shrink-0 items-center justify-center rounded-full border border-[var(--mk-sand-line)] bg-[var(--mk-sand)] text-xs font-bold">
                   !
                 </div>
                 <span className="font-medium">{t('doctors_note')}</span>
@@ -281,9 +278,9 @@ async function CommunityContent() {
       </section>
 
       {/* ── FEATURES ──────────────────────────────────────────── */}
-      <section className="border-t border-border bg-card">
+      <section className="border-t border-border bg-[var(--mk-surface)]">
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-24">
-          <h2 className="font-display text-3xl font-semibold text-foreground md:text-4xl">
+          <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
             {t('features_title')}
           </h2>
 
@@ -295,7 +292,7 @@ async function CommunityContent() {
               { icon: <Users className="size-4 text-foreground/60" />, title: t('features_item4_title'), text: t('features_item4_text') },
             ].map(item => (
               <div key={item.title} className="flex gap-4 rounded-2xl border border-border bg-background p-5">
-                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card">
+                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-[var(--mk-surface)]">
                   {item.icon}
                 </div>
                 <div>
@@ -309,7 +306,7 @@ async function CommunityContent() {
       </section>
 
       {/* ── CTA ───────────────────────────────────────────────── */}
-      <section className="border-t border-border bg-gradient-to-b from-primary/5 to-background">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-3xl px-5 py-24 text-center md:py-32">
           <h2 className="font-display text-4xl font-semibold leading-[1.05] text-foreground md:text-5xl">
             {t('cta_title')}
@@ -318,10 +315,10 @@ async function CommunityContent() {
             {t('cta_text')}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/sign-up" className={buttonVariants({ size: 'lg' })}>
+            <Link href="/sign-up" className="mk-pill mk-pill-primary">
               {t('cta_primary')}
             </Link>
-            <Link href="/sign-up" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+            <Link href="/sign-up" className="mk-pill mk-pill-outline">
               {t('cta_secondary')}
             </Link>
           </div>

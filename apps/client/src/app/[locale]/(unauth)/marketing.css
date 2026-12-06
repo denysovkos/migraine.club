@@ -1,15 +1,280 @@
-/* Marketing-only CSS utilities
-   Scoped to (unauth)/ pages only — never touches global.css or tailwind.config.ts.
-   Loaded by page.tsx and product/page.tsx via next/font + direct import. */
+/* Marketing-only theme and utilities.
+   Scoped to (unauth)/ pages through the `.mk` wrapper in layout.tsx, so the
+   app shell keeps its own theme. Typography, spacing and shapes follow
+   DESIGN.md; the palette is replaced for photophobia (see below). */
 
-/* Display font — Fraunces serif via CSS variable set by next/font/google */
+/* Palette: calm, low-glare, built for people who may be mid-attack.
+   - No pure white or pure black surfaces; text contrast stays AA (about
+     11:1 for body) without the harsh 21:1 of black on white.
+   - The action colour is a muted green, not blue: blue and red light drive
+     migraine photophobia hardest, green least (Burstein et al., Brain 2016).
+   - Accents are desaturated sage, mist and stone; no saturated red, orange
+     or gold. Data swatches are dusty, so a "trigger" label never alarms.
+   - A soft dark variant follows the OS setting, for night and attack use. */
+.mk {
+  --mk-canvas: #eeede6;
+  --mk-surface: #f6f5f0;
+  --mk-ink: #2b302c;
+  --mk-stone: #4b524d;
+  --mk-ash: #636a65;
+  --mk-hairline: #d9d9cf;
+  --mk-hairline-strong: #c3c6bc;
+  --mk-action: #3e6a57;
+  --mk-action-hover: #335a49;
+  --mk-action-ink: #f6f5f0;
+  --mk-highlight: #4f7a66;
+  --mk-sage: #d9e0d3;
+  --mk-sage-ink: #2d3f34;
+  --mk-mist: #dde2e2;
+  --mk-mist-ink: #2f3b3c;
+  --mk-band: #2a2f2c;
+  --mk-band-ink: #dcdfd8;
+  --mk-band-mute: #a3aba5;
+  --mk-band-line: #3d433f;
+  --mk-band-card: #343a36;
+  --mk-deep: #33443b;
+  --mk-deep-ink: #e2e6de;
+  --mk-deep-mute: #b4beb6;
+  --mk-deep-accent: #a9c4b3;
+  --mk-deep-line: #4a5b51;
+  --mk-sw-trigger: #b08b82;
+  --mk-sw-protector: #83a08b;
+  --mk-sw-none: #a4a9a4;
+  --mk-sw-insufficient: #c9bb93;
+  --mk-phone: #2b302c;
+  --mk-rose: #ecdfdb;
+  --mk-rose-ink: #7a4f47;
+  --mk-rose-line: #dcc6c0;
+  --mk-sand: #ece4cf;
+  --mk-sand-ink: #6a5a2e;
+  --mk-sand-line: #d8cca9;
+  --background: 53 19% 92%;
+  --foreground: 132 5% 18%;
+  --card: 50 25% 95%;
+  --card-foreground: 132 5% 18%;
+  --popover: 50 25% 95%;
+  --popover-foreground: 132 5% 18%;
+  --primary: 154 26% 33%;
+  --primary-foreground: 50 25% 95%;
+  --secondary: 137 4% 31%;
+  --secondary-foreground: 53 19% 92%;
+  --muted: 92 17% 85%;
+  --muted-foreground: 137 4% 31%;
+  --accent: 154 26% 33%;
+  --accent-foreground: 50 25% 95%;
+  --border: 60 12% 83%;
+  --input: 60 12% 83%;
+  --ring: 154 26% 33%;
+  --radius: 0.75rem;
+
+  background-color: var(--mk-canvas);
+  color: var(--mk-ink);
+}
+
+@media (prefers-color-scheme: dark) {
+  .mk {
+    --mk-canvas: #1c201e;
+    --mk-surface: #232825;
+    --mk-ink: #d6dad3;
+    --mk-stone: #b2b9b3;
+    --mk-ash: #8c948e;
+    --mk-hairline: #333a36;
+    --mk-hairline-strong: #434b46;
+    --mk-action: #7fa892;
+    --mk-action-hover: #8db39f;
+    --mk-action-ink: #16201b;
+    --mk-highlight: #93b8a4;
+    --mk-sage: #26302a;
+    --mk-sage-ink: #c9d5cc;
+    --mk-mist: #252c2d;
+    --mk-mist-ink: #c9d2d2;
+    --mk-band: #161917;
+    --mk-band-ink: #cfd3cc;
+    --mk-band-mute: #8a928c;
+    --mk-band-line: #2c312e;
+    --mk-band-card: #212623;
+    --mk-deep: #202b25;
+    --mk-deep-ink: #d3dad3;
+    --mk-deep-mute: #a3ada5;
+    --mk-deep-accent: #93b8a4;
+    --mk-deep-line: #34423a;
+    --mk-sw-trigger: #9c7d75;
+    --mk-sw-protector: #77937f;
+    --mk-sw-none: #7f857f;
+    --mk-sw-insufficient: #a99d7c;
+    --mk-phone: #0f1210;
+    --mk-rose: #2e2523;
+    --mk-rose-ink: #d2b3ab;
+    --mk-rose-line: #4a3934;
+    --mk-sand: #2c2a21;
+    --mk-sand-ink: #d2c49c;
+    --mk-sand-line: #4a4532;
+    --background: 150 7% 12%;
+    --foreground: 94 9% 84%;
+    --card: 144 7% 15%;
+    --card-foreground: 94 9% 84%;
+    --popover: 144 7% 15%;
+    --popover-foreground: 94 9% 84%;
+    --primary: 148 19% 58%;
+    --primary-foreground: 150 19% 11%;
+    --secondary: 129 5% 71%;
+    --secondary-foreground: 150 7% 12%;
+    --muted: 144 12% 17%;
+    --muted-foreground: 129 5% 71%;
+    --accent: 148 19% 58%;
+    --accent-foreground: 150 19% 11%;
+    --border: 146 6% 21%;
+    --input: 146 6% 21%;
+    --ring: 148 19% 58%;
+  }
+}
+
+/* Display font: Fraunces (the free stand-in for Editorial New), thin. */
 .font-display {
   font-family: var(--font-fraunces, Georgia, 'Times New Roman', serif);
 }
 
-/* Soft ambient shadow — used on badge pills and cards */
+.mk :is(h1, h2, h3).font-display {
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  font-variation-settings:
+    'SOFT' 0,
+    'WONK' 0;
+}
+
+/* Component classes sit in the components layer so Tailwind utilities
+   (e.g. a text colour on one eyebrow) still override them. */
+@layer components {
+  /* Overline: small, bold, tracked, ink (never the action blue). */
+  .mk-eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mk-stone);
+  }
+
+  /* Pills: primary is the one blue moment, the rest are warm neutrals. */
+  .mk-pill {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 9999px;
+    padding: 0 1.75rem;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color 150ms,
+      color 150ms,
+      border-color 150ms;
+  }
+  .mk-pill:focus-visible {
+    outline: 2px solid var(--mk-action);
+    outline-offset: 3px;
+  }
+  .mk-pill-primary {
+    background: var(--mk-action);
+    color: var(--mk-action-ink);
+  }
+  .mk-pill-primary:hover {
+    background: var(--mk-action-hover);
+  }
+  .mk-pill-stone {
+    background: var(--mk-stone);
+    color: var(--mk-canvas);
+  }
+  .mk-pill-stone:hover {
+    background: var(--mk-ink);
+  }
+  .mk-pill-outline {
+    border: 1px solid var(--mk-stone);
+    color: var(--mk-stone);
+  }
+  .mk-pill-outline:hover {
+    background: var(--mk-stone);
+    color: var(--mk-canvas);
+  }
+  .mk-pill-sm {
+    min-height: 40px;
+    padding: 0 1.25rem;
+    font-size: 14px;
+  }
+}
+
+/* Soft, warm, low-opacity elevation. */
 .shadow-soft {
   box-shadow:
-    0 1px 3px 0 rgb(0 0 0 / 0.06),
-    0 1px 2px -1px rgb(0 0 0 / 0.04);
+    0 1px 3px 0 rgb(20 28 24 / 0.06),
+    0 1px 2px -1px rgb(20 28 24 / 0.04);
+}
+.mk-float {
+  box-shadow:
+    0 24px 60px -24px rgb(20 28 24 / 0.18),
+    0 8px 20px -12px rgb(20 28 24 / 0.08);
+}
+
+/* Long-form text (the legal pages). The Tailwind typography plugin is not
+   installed, so `prose` had no styles; these give it a calm reading rhythm,
+   on marketing pages only. */
+@layer components {
+  .mk .prose {
+    max-width: 68ch;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--mk-stone);
+  }
+  .mk .prose h1 {
+    font-family: var(--font-fraunces, Georgia, 'Times New Roman', serif);
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--mk-ink);
+    margin-bottom: 1rem;
+  }
+  .mk .prose h2 {
+    font-family: var(--font-fraunces, Georgia, 'Times New Roman', serif);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--mk-ink);
+    margin: 3rem 0 0.75rem;
+  }
+  .mk .prose section[class*='rounded'] {
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+  }
+  .mk .prose section[class*='rounded'] h2 {
+    margin-top: 0;
+  }
+  .mk .prose p,
+  .mk .prose ul,
+  .mk .prose address {
+    margin: 0 0 1rem;
+  }
+  .mk .prose ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .mk .prose li {
+    margin: 0.35rem 0;
+  }
+  .mk .prose li::marker {
+    color: var(--mk-sw-protector);
+  }
+  .mk .prose strong {
+    font-weight: 600;
+    color: var(--mk-ink);
+  }
+  .mk .prose a {
+    color: var(--mk-action);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
 }

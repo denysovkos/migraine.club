@@ -1,10 +1,15 @@
 'use client';
 
 import { ClerkProvider } from '@clerk/nextjs';
+import { Fraunces } from 'next/font/google';
 import { use } from 'react';
 
 import { clerkLocalization } from '@/libs/clerkLocalization';
 import { AppConfig } from '@/utils/AppConfig';
+import './marketing.css';
+
+// Sets --font-fraunces for every marketing page (nav, footer and long-form text included).
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' });
 
 export default function UnauthLayout(props: {
   children: React.ReactNode;
@@ -39,7 +44,7 @@ export default function UnauthLayout(props: {
       signUpFallbackRedirectUrl={dashboardUrl}
       afterSignOutUrl={afterSignOutUrl}
     >
-      {children}
+      <div className={`mk min-h-screen ${fraunces.variable}`}>{children}</div>
     </ClerkProvider>
   );
 }
