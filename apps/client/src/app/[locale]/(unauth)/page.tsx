@@ -512,15 +512,17 @@ function DashboardScreen() {
 
       {/* Today card */}
       <div className="shadow-soft rounded-2xl border border-border bg-[var(--mk-surface)] p-3">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="text-[13px] font-semibold">How's today going?</div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">Fri, May 8</div>
-            <div className="mt-1 text-[11px] font-medium text-green-700">Headache-free for 3 days</div>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-md bg-green-100 px-2 py-1 text-[11px] font-medium text-green-700">
-            ✓ No pain
+        <div className="text-[13px] font-semibold">How's today going?</div>
+        <div className="mt-1.5 flex items-center gap-2 whitespace-nowrap text-[11px]">
+          <span className="text-muted-foreground">Fri, May 8</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-[var(--mk-sage)] px-2 py-0.5 font-medium text-[var(--mk-sage-ink)]">
+            <span aria-hidden="true">✓</span>
+            No pain
           </span>
+        </div>
+        <div className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap text-[11px] text-[var(--mk-action)]">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--mk-action)]" />
+          Headache-free for 3 days
         </div>
         <div className="mt-3 grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 text-[11px] font-medium">
           <button className="shadow-xs rounded-md bg-[var(--mk-surface)] py-1.5 text-foreground">No pain</button>
@@ -533,13 +535,13 @@ function DashboardScreen() {
       <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">For today</div>
       <div className="space-y-1.5">
         <div className="flex items-center gap-2 rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
-          <div className="flex size-7 items-center justify-center rounded-lg bg-violet-100">
+          <div className="flex size-7 items-center justify-center rounded-lg bg-[var(--mk-mist)]">
             <span className="text-[10px]">⚡</span>
           </div>
           <span className="text-[12px] font-medium">Start attack</span>
         </div>
         <div className="flex items-center gap-2 rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
-          <div className="flex size-7 items-center justify-center rounded-lg bg-green-100">
+          <div className="flex size-7 items-center justify-center rounded-lg bg-[var(--mk-sage)]">
             <span className="text-[10px]">💊</span>
           </div>
           <span className="text-[12px] font-medium">Take medication</span>
