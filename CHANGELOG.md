@@ -1,3 +1,9 @@
+# [1.20.0](https://github.com/denysovkos/migraine.club/compare/v1.19.0...v1.20.0) (2026-12-06)
+
+### Features
+
+* **app:** calm palette, grouped settings, one Programs page, admin hub ([#48](https://github.com/denysovkos/migraine.club/issues/48)) ([b50e2aa](https://github.com/denysovkos/migraine.club/commit/b50e2aaf4e0833cbd323d505858edf48f7fe92bf))
+
 # [1.19.0](https://github.com/denysovkos/migraine.club/compare/v1.18.0...v1.19.0) (2026-12-06)
 
 ### Features
