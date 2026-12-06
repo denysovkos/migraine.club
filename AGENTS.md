@@ -20,6 +20,8 @@ These instructions apply to the entire repository unless a deeper `AGENTS.md` ov
 - Match the existing TypeScript, React, and Tailwind patterns already used in nearby files.
 - Do not change environment-variable names or auth/billing behavior unless the task explicitly requires it.
 
+- UI work follows `DESIGN.md` in the repo root (Oura-inspired design analysis): its colors, typography, spacing and components, mapped onto Tailwind and shadcn/ui. Use free fallbacks for unlicensed fonts.
+
 ## Repository Map
 - `apps/server`: the Go server (`cmd/server`; `internal/api` handlers, `internal/service` domain logic, `internal/db` queries, `internal/mcp`, `internal/spa`; `migrations`; `content/programs`).
 - `apps/client/spa`: the SPA runtime: entry, router built from `src/app`, shims for the `next/*` modules the pages import.

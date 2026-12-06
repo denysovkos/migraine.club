@@ -17,3 +17,7 @@ No change is done until it is covered by tests and they pass. This applies to ev
 - Before reporting work as done, run and report the results of `npm run lint`, `npm run check-types`, `npm test` (Turborepo runs these for every package, the Go server included) and `npm run test:e2e` (needs `DATABASE_URL` pointing at a Postgres you can wipe, and a build made with `E2E_MOCK_AUTH=true npm run build`).
 - CI (`.github/workflows/CI.yml`) runs all of these, including e2e on Chromium and Firefox against a production build (the Go server serving the frontend build) and a Docker image build. A red pipeline blocks merge.
 - Never skip, disable, delete or loosen a test to get green. If a test is wrong, fix it and say why in the commit message.
+
+## Design system
+
+`DESIGN.md` in the repo root is the visual reference for UI work: a design analysis inspired by Oura (from VoltAgent/awesome-design-md). Follow its colors, typography, spacing and component guidance when building or restyling UI, mapped onto the existing Tailwind and shadcn/ui setup. Use free fallbacks for fonts the project doesn't license (Editorial New, for example).
