@@ -10,6 +10,7 @@
     "test": "vitest run",
     "i18n:scan": "node scripts/scan-i18n.mjs",
     "clean": "rimraf dist coverage",
+    "brand-icons": "tsx scripts/brand-icons.mts",
     "og-images": "tsx scripts/og-images.mts",
     "sitemap:lastmod": "tsx scripts/sitemap-lastmod.mts"
   },
