@@ -66,7 +66,8 @@ func TestLocaleRouting(t *testing.T) {
 		{"/fr", "Cookie", "NEXT_LOCALE=uk", 200, "", "NEXT_LOCALE=fr; Path=/; SameSite=Lax"},
 		{"/en/terms?x=1", "", "", 307, "/terms?x=1", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
 		{"/FR/dashboard/episodes/new", "", "", 307, "/fr/dashboard/episodes/new", "NEXT_LOCALE=fr; Path=/; SameSite=Lax"},
-		{"/de/dashboard", "", "", 404, "", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
+		{"/ja/dashboard", "", "", 404, "", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
+		{"/", "Accept-Language", "pt-BR,pt;q=0.9", 307, "/pt", ""},
 	}
 	for _, c := range cases {
 		t.Run(c.target+" "+c.value, func(t *testing.T) {
@@ -89,7 +90,7 @@ func TestPages(t *testing.T) {
 	require.Equal(t, 200, w.Code)
 	body := w.Body.String()
 	require.Contains(t, body, `<head><title>Épisode</title><script>window.__APP_CONFIG__={"enableInsights":true}</script><script type="module"`)
-	require.Equal(t, `<http://example.com/dashboard/episodes/12>; rel="alternate"; hreflang="en", <http://example.com/fr/dashboard/episodes/12>; rel="alternate"; hreflang="fr", <http://example.com/uk/dashboard/episodes/12>; rel="alternate"; hreflang="uk", <http://example.com/dashboard/episodes/12>; rel="alternate"; hreflang="x-default"`, w.Header().Get("Link"))
+	require.Equal(t, `<http://example.com/dashboard/episodes/12>; rel="alternate"; hreflang="en", <http://example.com/de/dashboard/episodes/12>; rel="alternate"; hreflang="de", <http://example.com/es/dashboard/episodes/12>; rel="alternate"; hreflang="es", <http://example.com/fr/dashboard/episodes/12>; rel="alternate"; hreflang="fr", <http://example.com/it/dashboard/episodes/12>; rel="alternate"; hreflang="it", <http://example.com/pl/dashboard/episodes/12>; rel="alternate"; hreflang="pl", <http://example.com/pt/dashboard/episodes/12>; rel="alternate"; hreflang="pt", <http://example.com/uk/dashboard/episodes/12>; rel="alternate"; hreflang="uk", <http://example.com/dashboard/episodes/12>; rel="alternate"; hreflang="x-default"`, w.Header().Get("Link"))
 	require.Equal(t, "private, no-cache, no-store, max-age=0, must-revalidate", w.Header().Get("Cache-Control"))
 
 	require.Contains(t, get(h, "/dashboard/episodes/new").Body.String(), "<title>New</title>", "static segments win over dynamic ones")
@@ -193,19 +194,21 @@ func TestStaticFiles(t *testing.T) {
 
 func TestAcceptLanguageMatchesNextIntl(t *testing.T) {
 	// Negotiator + @formatjs/intl-localematcher as next-intl ran them
-	// (en, fr, uk; default en); "" is next-intl's undefined.
+	// (en, de, es, fr, it, pl, pt, uk; default en); "" is next-intl's undefined.
 	for header, want := range map[string]string{
-		"*": "", "": "", "en": "en", "uk-UA,uk;q=0.9": "uk", "fr-CA": "fr", "de": "en", "en_US": "",
-		"de, *;q=0.5": "", "x": "", "zh-Hant-TW": "en", "uk;q=0, fr": "fr", "EN-us": "en",
-		"en-US-u-ca-gregory": "en", "i-klingon": "", "fr;q=0.5, *": "", "de-DE, uk": "uk", "es-419": "en",
+		"*": "", "": "", "en": "en", "uk-UA,uk;q=0.9": "uk", "fr-CA": "fr", "ja": "en", "en_US": "",
+		"ja, *;q=0.5": "", "x": "", "zh-Hant-TW": "en", "uk;q=0, fr": "fr", "EN-us": "en",
+		"en-US-u-ca-gregory": "en", "i-klingon": "", "fr;q=0.5, *": "", "ja-JP, uk": "uk", "ko-KR": "en",
+		"de": "de", "de-DE, uk": "de", "es-419": "es", "it-IT": "it", "pl": "pl", "pt-BR": "pt", "pt-PT": "pt",
 	} {
 		require.Equal(t, want, acceptLanguageLocale(header), header)
 	}
 }
 
 func TestAcceptLanguage(t *testing.T) {
-	require.Equal(t, "fr", acceptLanguageLocale("de;q=0.9, fr-CA;q=0.8, en;q=0.5"))
-	require.Equal(t, "en", acceptLanguageLocale("de"))
+	require.Equal(t, "fr", acceptLanguageLocale("ja;q=0.9, fr-CA;q=0.8, en;q=0.5"))
+	require.Equal(t, "en", acceptLanguageLocale("ja"))
+	require.Equal(t, "de", acceptLanguageLocale("de-AT;q=0.9, en;q=0.5"))
 	require.Equal(t, "uk", acceptLanguageLocale("en;q=0, uk"))
 	require.Empty(t, acceptLanguageLocale(""), "no header: undefined, so the cookie gets set")
 }

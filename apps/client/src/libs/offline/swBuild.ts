@@ -5,6 +5,8 @@
  */
 import { createHash } from 'node:crypto';
 
+import { AllLocales } from '../../utils/AppConfig';
+
 export type SwBuild = { id: string; assets: string[]; urgent: number };
 
 /**
@@ -27,11 +29,24 @@ export const SW_BUILD_MARKER = '/* __SW_BUILD__ */';
 // The PDF renderer (about 1.2 MB) only serves the clinician report, which
 // needs a connection anyway: it is cached the first time it is used.
 const SKIP = /^assets\/react-pdf\./;
+
+// Each language brings a messages chunk (de-<hash>.js) and Clerk's strings
+// (de-DE-<hash>.js), about 55 KB together. A device uses one language, so
+// only English goes into the install cache; the page's own language is
+// cached on first use, and ServiceWorkerRegister warms it right after the
+// first install (warmAssetCache).
+const OTHER_LOCALES = new RegExp(
+  `^assets\\/(?:${AllLocales.filter(l => l !== 'en').join('|')})(?:-[A-Z]{2})?-[\\w-]{8}\\.js$`,
+);
+
+export function isOtherLocaleChunk(name: string): boolean {
+  return OTHER_LOCALES.test(name);
+}
 const PRECACHED = /^assets\/.+\.(?:js|css|woff2)$/;
 
 export function precacheManifest(files: { name: string; body: string | Uint8Array }[], shell: string, urgent = 0): SwBuild {
   const picked = files
-    .filter(f => PRECACHED.test(f.name) && !SKIP.test(f.name))
+    .filter(f => PRECACHED.test(f.name) && !SKIP.test(f.name) && !isOtherLocaleChunk(f.name))
     .sort((a, b) => (a.name < b.name ? -1 : 1));
   const hash = createHash('sha256').update(shell);
   for (const f of [...files].sort((a, b) => (a.name < b.name ? -1 : 1))) {

@@ -15,9 +15,34 @@ export const AppConfig = {
       flag: '🇬🇧',
     },
     {
+      id: 'de',
+      name: 'Deutsch',
+      flag: '🇩🇪',
+    },
+    {
+      id: 'es',
+      name: 'Español',
+      flag: '🇪🇸',
+    },
+    {
       id: 'fr',
       name: 'Français',
       flag: '🇫🇷',
+    },
+    {
+      id: 'it',
+      name: 'Italiano',
+      flag: '🇮🇹',
+    },
+    {
+      id: 'pl',
+      name: 'Polski',
+      flag: '🇵🇱',
+    },
+    {
+      id: 'pt',
+      name: 'Português (Brasil)',
+      flag: '🇧🇷',
     },
     {
       id: 'uk',

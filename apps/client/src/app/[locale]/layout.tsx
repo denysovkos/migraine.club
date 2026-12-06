@@ -32,6 +32,11 @@ export const metadata: Metadata = {
     },
     {
       rel: 'icon',
+      type: 'image/svg+xml',
+      url: '/favicon.svg',
+    },
+    {
+      rel: 'icon',
       type: 'image/png',
       sizes: '32x32',
       url: '/favicon-32x32.png',
@@ -58,7 +63,11 @@ export const metadata: Metadata = {
 
 // Next.js requires themeColor to be exported via viewport/generateViewport (not metadata).
 export const viewport: Viewport = {
-  themeColor: '#1e1b4b',
+  // The page background (--mc-bg / --mk-canvas), so the browser bar blends in.
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#eeede6' },
+    { media: '(prefers-color-scheme: dark)', color: '#1c201e' },
+  ],
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',

@@ -20,6 +20,8 @@ import { createElement, Fragment } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
+import { AllLocales } from '../src/utils/AppConfig';
+
 const here = path.dirname(fileURLToPath(import.meta.url));
 const client = path.resolve(here, '..');
 const appDir = path.join(client, 'src/app');
@@ -36,7 +38,7 @@ const elements = require('next/dist/lib/metadata/metadata-elements.js');
 const primitives = require('next/dist/lib/metadata/metadata-resolution-primitives.js');
 const resolve = require('next/dist/lib/metadata/resolve-metadata.js');
 
-const LOCALES = ['en', 'fr', 'uk'];
+const LOCALES = AllLocales;
 const DEFAULT_LOCALE = 'en';
 
 /** Page files with the directories from the app root down to them. */

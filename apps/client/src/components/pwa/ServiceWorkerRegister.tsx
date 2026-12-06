@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { warmAssetCache } from '@/libs/offline/warmAssetCache';
 
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
 
@@ -41,10 +42,18 @@ export function ServiceWorkerRegister() {
       }
     };
 
+    // The page started without a worker: once the first one takes over,
+    // hand it the files this page already loaded (warmAssetCache).
+    let firstInstall = !container.controller;
     const onControllerChange = () => {
       if (acceptedRef.current) {
         acceptedRef.current = false;
         window.location.reload();
+        return;
+      }
+      if (firstInstall && container.controller) {
+        firstInstall = false;
+        warmAssetCache().catch(() => {});
       }
     };
     const onMessage = (event: MessageEvent) => {

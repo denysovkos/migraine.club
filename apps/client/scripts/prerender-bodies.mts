@@ -22,13 +22,15 @@ import { fileURLToPath } from 'node:url';
 
 import { createServer } from 'vite';
 
+import { AllLocales } from '../src/utils/AppConfig';
+
 // The production builds of React and react-router, as the browser gets.
 (process.env as Record<string, string>).NODE_ENV = 'production';
 
 const client = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.join(client, 'dist');
 
-const LOCALES = ['en', 'fr', 'uk'];
+const LOCALES = AllLocales;
 const DEFAULT_LOCALE = 'en';
 
 /** The marketing pages rendered at build time (route patterns, routes.json). */

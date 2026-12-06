@@ -1,3 +1,6 @@
+/* Clerk's styles sit in the `clerk` layer (libs/clerkAppearance.ts), before
+   Tailwind's utilities, so classes passed to Clerk components win. */
+@layer theme, base, clerk, components, utilities;
 @import 'tailwindcss';
 @import './calm-families.css';
 @config '../../tailwind.config.mjs';

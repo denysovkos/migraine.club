@@ -32,6 +32,7 @@ import { useState } from 'react';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useThemeMode } from '@/features/theme';
 import { useUserRole } from '@/hooks/useModeration';
+import { LogoMark } from '@/templates/LogoMark';
 import { AppConfig } from '@/utils/AppConfig';
 
 import { ActionSheet } from './ActionSheet';
@@ -116,24 +117,10 @@ export function DashboardChrome({ menu, children }: { menu: MenuItem[]; children
           <Link
             href="/dashboard"
             aria-label={t('home_aria', { name: AppConfig.name })}
-            className="flex size-9 shrink-0 items-center justify-center rounded-[10px]"
+            className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-[10px]"
             style={{ background: 'var(--mc-brand)', color: 'var(--mc-brand-fg)' }}
           >
-            <svg
-              className="size-[20px]"
-              xmlns="http://www.w3.org/2000/svg"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden
-            >
-              <circle cx="12" cy="8" r="4.5" />
-              <path d="M7 21a5 5 0 0 1 10 0" />
-              <path d="M12.5 4.5 10.5 8h2L11 11.5" />
-            </svg>
+            <LogoMark ring={false} className="size-full" accent="var(--mc-brand-soft)" />
           </Link>
           <div className="mc-lbl text-[15px] font-bold leading-tight" style={{ color: 'var(--mc-fg)' }}>
             {AppConfig.name}

@@ -19,6 +19,9 @@ func TestTranslator(t *testing.T) {
 	uk, err := i18n.New("uk", "Push")
 	require.NoError(t, err)
 	require.NotEqual(t, tr("test.title"), uk("test.body"))
-	_, err = i18n.New("de", "Push")
+	de, err := i18n.New("de", "Push")
+	require.NoError(t, err)
+	require.Equal(t, "am Montag", de("pressureDrop.onDay", "weekday", "Montag"))
+	_, err = i18n.New("xx", "Push")
 	require.Error(t, err)
 }

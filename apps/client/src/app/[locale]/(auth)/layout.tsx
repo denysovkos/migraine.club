@@ -4,6 +4,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { use } from 'react';
 
 import { UserProfileProvider } from '@/features/auth/UserProfileProvider';
+import { clerkAppearance } from '@/libs/clerkAppearance';
 import { clerkLocalization } from '@/libs/clerkLocalization';
 import { AppConfig } from '@/utils/AppConfig';
 
@@ -13,15 +14,11 @@ export default function AuthLayout(props: {
 }) {
   const params = use(props.params);
   const { children } = props;
-  let clerkLocale = clerkLocalization('en');
+  const clerkLocale = clerkLocalization(params.locale);
   let signInUrl = '/sign-in';
   let signUpUrl = '/sign-up';
   let dashboardUrl = '/dashboard';
   let afterSignOutUrl = '/';
-
-  if (params.locale === 'fr' || params.locale === 'uk') {
-    clerkLocale = clerkLocalization(params.locale);
-  }
 
   if (params.locale !== AppConfig.defaultLocale) {
     signInUrl = `/${params.locale}${signInUrl}`;
@@ -34,6 +31,7 @@ export default function AuthLayout(props: {
     <ClerkProvider
       publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
       localization={clerkLocale}
+      appearance={clerkAppearance}
       signInUrl={signInUrl}
       signUpUrl={signUpUrl}
       signInFallbackRedirectUrl={dashboardUrl}

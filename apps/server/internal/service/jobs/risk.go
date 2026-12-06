@@ -298,11 +298,28 @@ func (d RiskDeps) DailyRisk(ctx context.Context, now time.Time, deadline *cronjo
 		"failed", failed, "alreadyProcessed", already, "truncated", truncated, "remaining", remaining), nil
 }
 
-// weekdays are Luxon's standalone weekday names (cccc), Monday first.
+// weekdays are the weekday names the pressure alert puts into Push.pressureDrop.onDay, Monday first.
+// Most languages use the standalone name (Luxon's cccc) and add any preposition in onDay.
+// Polish and Portuguese pick the preposition by the weekday ("we wtorek", "no sábado"),
+// so their names already carry it and their onDay is just "{weekday}".
 var weekdays = map[string][7]string{
 	"en": {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"},
+	"de": {"Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"},
+	"es": {"lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"},
 	"fr": {"lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"},
+	"it": {"lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica"},
+	"pl": {"w poniedziałek", "we wtorek", "w środę", "w czwartek", "w piątek", "w sobotę", "w niedzielę"},
+	"pt": {"na segunda-feira", "na terça-feira", "na quarta-feira", "na quinta-feira", "na sexta-feira", "no sábado", "no domingo"},
 	"uk": {"понеділок", "вівторок", "середа", "четвер", "пʼятниця", "субота", "неділя"},
+}
+
+// weekdayName is the weekdays entry for lang, falling back to English for a language it lacks.
+func weekdayName(lang string, day time.Weekday) string {
+	names, ok := weekdays[lang]
+	if !ok {
+		names = weekdays["en"]
+	}
+	return names[(int(day)+6)%7]
 }
 
 func (d RiskDeps) pressureUser(ctx context.Context, u q.PressureThresholdUsersRow, now time.Time) string {
@@ -347,8 +364,7 @@ func (d RiskDeps) pressureUser(ctx context.Context, u q.PressureThresholdUsersRo
 		day := t("pressureDrop.tomorrow")
 		if drop.Date != todayT.AddDate(0, 0, 1).Format(localdate.Layout) {
 			dt, _ := time.Parse(localdate.Layout, drop.Date)
-			names := weekdays[u.PreferredLanguage]
-			day = t("pressureDrop.onDay", "weekday", names[(int(dt.Weekday())+6)%7])
+			day = t("pressureDrop.onDay", "weekday", weekdayName(u.PreferredLanguage, dt.Weekday()))
 		}
 		_, err = d.Push.SendToUser(ctx, u.UserID, push.Payload{Title: t("pressureDrop.title"),
 			Body: t("pressureDrop.body", "drop", jsx.ToFixed(dropHpa, 1), "day", day),

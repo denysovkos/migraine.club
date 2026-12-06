@@ -4,7 +4,7 @@ package locales
 
 import "embed"
 
-// FS holds en.json, fr.json and uk.json.
+// FS holds every locale file: en.json (the source) and its translations.
 //
 //go:embed *.json
 var FS embed.FS

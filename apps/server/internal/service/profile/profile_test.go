@@ -22,8 +22,13 @@ func TestDisplayNameFromSeedMatchesTypeScript(t *testing.T) {
 
 func TestDetectPreferredLanguage(t *testing.T) {
 	require.Equal(t, "uk", DetectPreferredLanguage("uk-UA", ""))
-	require.Equal(t, "fr", DetectPreferredLanguage("de", "de-DE,fr;q=0.8,en;q=0.5"))
-	require.Equal(t, "en", DetectPreferredLanguage("", "de-DE,es"))
+	require.Equal(t, "fr", DetectPreferredLanguage("ja", "ja-JP,fr;q=0.8,en;q=0.5"))
+	require.Equal(t, "en", DetectPreferredLanguage("", "ja-JP,ko"))
+	require.Equal(t, "de", DetectPreferredLanguage("de", "fr"))
+	require.Equal(t, "es", DetectPreferredLanguage("", "es-419,en;q=0.5"))
+	require.Equal(t, "it", DetectPreferredLanguage("it-IT", ""))
+	require.Equal(t, "pl", DetectPreferredLanguage("", "pl-PL"))
+	require.Equal(t, "pt", DetectPreferredLanguage("pt-BR", ""))
 	require.Equal(t, "en", DetectPreferredLanguage("", ""))
 	require.Equal(t, "fr", DetectPreferredLanguage("FR-ca", ""))
 }

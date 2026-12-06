@@ -93,7 +93,7 @@ func mustLoad() []Definition {
 		for _, c := range fm.Citations {
 			d.Citations = append(d.Citations, compact(c))
 		}
-		for _, loc := range []string{"fr", "uk"} {
+		for _, loc := range []string{"de", "es", "fr", "it", "pl", "pt", "uk"} {
 			if b, err := programcontent.FS.ReadFile(slug + "." + loc + ".md"); err == nil {
 				d.bodies[loc] = jsx.Trim(string(b))
 			}

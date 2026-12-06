@@ -81,12 +81,25 @@ func TestInvalidContent(t *testing.T) {
 		"needs title, date and description": {"x.md": {Data: []byte("---\ntitle: X\n---\nBody")}},
 		"YYYY-MM-DD":                        {"x.md": post("X", "30/11/2026")},
 		"lowercase-kebab-case":              {"Bad_Name.md": post("X", "2026-11-30")},
-		"unknown locale":                    {"x.md": post("X", "2026-11-30"), "x.de.md": post("X", "2026-11-30")},
+		"unknown locale":                    {"x.md": post("X", "2026-11-30"), "x.xx.md": post("X", "2026-11-30")},
 		"no English post":                   {"x.fr.md": post("X", "2026-11-30")},
 	} {
 		_, err := New(files)
 		require.ErrorContains(t, err, name)
 	}
+}
+
+func TestEveryAppLocaleIsAccepted(t *testing.T) {
+	files := fstest.MapFS{"x.md": post("X", "2026-11-30")}
+	for _, l := range Locales[1:] {
+		files["x."+l+".md"] = post("X "+l, "2026-11-30")
+	}
+	s, err := New(files)
+	require.NoError(t, err)
+	now := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	p, ok := s.Get("x", "pl", now)
+	require.True(t, ok)
+	require.Equal(t, "X pl", p.Title)
 }
 
 func TestLocalizedPath(t *testing.T) {

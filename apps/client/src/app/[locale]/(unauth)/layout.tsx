@@ -4,6 +4,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { Fraunces } from 'next/font/google';
 import { use } from 'react';
 
+import { clerkAppearance } from '@/libs/clerkAppearance';
 import { clerkLocalization } from '@/libs/clerkLocalization';
 import { AppConfig } from '@/utils/AppConfig';
 import './marketing.css';
@@ -17,15 +18,11 @@ export default function UnauthLayout(props: {
 }) {
   const params = use(props.params);
   const { children } = props;
-  let clerkLocale = clerkLocalization('en');
+  const clerkLocale = clerkLocalization(params.locale);
   let signInUrl = '/sign-in';
   let signUpUrl = '/sign-up';
   let dashboardUrl = '/dashboard';
   let afterSignOutUrl = '/';
-
-  if (params.locale === 'fr') {
-    clerkLocale = clerkLocalization('fr');
-  }
 
   if (params.locale !== AppConfig.defaultLocale) {
     signInUrl = `/${params.locale}${signInUrl}`;
@@ -38,6 +35,7 @@ export default function UnauthLayout(props: {
     <ClerkProvider
       publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}
       localization={clerkLocale}
+      appearance={clerkAppearance}
       signInUrl={signInUrl}
       signUpUrl={signUpUrl}
       signInFallbackRedirectUrl={dashboardUrl}

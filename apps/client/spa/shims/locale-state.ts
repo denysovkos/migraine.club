@@ -5,7 +5,7 @@ import type { AbstractIntlMessages } from 'use-intl';
 
 import { loadClerkLocalization } from '@/libs/clerkLocalization';
 
-export const LOCALES = ['en', 'fr', 'uk'] as const;
+export const LOCALES = ['en', 'de', 'es', 'fr', 'it', 'pl', 'pt', 'uk'] as const;
 export const DEFAULT_LOCALE = 'en';
 
 let current: { locale: string; messages: AbstractIntlMessages } = { locale: DEFAULT_LOCALE, messages: {} };
@@ -13,7 +13,12 @@ const cache = new Map<string, AbstractIntlMessages>();
 
 const loaders: Record<string, () => Promise<{ default: AbstractIntlMessages }>> = {
   en: () => import('@migraine/locales/en.json'),
+  de: () => import('@migraine/locales/de.json'),
+  es: () => import('@migraine/locales/es.json'),
   fr: () => import('@migraine/locales/fr.json'),
+  it: () => import('@migraine/locales/it.json'),
+  pl: () => import('@migraine/locales/pl.json'),
+  pt: () => import('@migraine/locales/pt.json'),
   uk: () => import('@migraine/locales/uk.json'),
 };
 

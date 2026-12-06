@@ -114,7 +114,16 @@ func PostBody(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, lo
 }
 
 // indexHeadings are the blog index headings (BlogPage in packages/locales).
-var indexHeadings = map[string]string{"en": "Migraine Club blog", "fr": "Blog Migraine Club", "uk": "Блог Migraine Club"}
+var indexHeadings = map[string]string{
+	"en": "Migraine Club blog",
+	"de": "Migraine Club Blog",
+	"es": "Blog de Migraine Club",
+	"fr": "Blog Migraine Club",
+	"it": "Blog di Migraine Club",
+	"pl": "Blog Migraine Club",
+	"pt": "Blog do Migraine Club",
+	"uk": "Блог Migraine Club",
+}
 
 // IndexBody is the SPA body hook of /blog: the live posts as links.
 func IndexBody(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, locale string) string {

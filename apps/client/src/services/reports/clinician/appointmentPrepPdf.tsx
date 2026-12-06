@@ -11,6 +11,7 @@ import {
 } from '@react-pdf/renderer';
 
 import { DateTime } from 'luxon';
+import { BRAND, MARK_HEAD, MARK_RING, MARK_STROKE, MARK_WAVES } from '@/utils/brandMark';
 
 const styles = StyleSheet.create({
   page: {
@@ -393,24 +394,12 @@ function formatGeneratedAt(generatedAtIso: string) {
 
 function LogoMark() {
   return (
-    <Svg width={24} height={24} viewBox="0 0 24 24" fill="none">
-      <Circle cx={12} cy={8} r={4.5} stroke="#1F2937" strokeWidth={2} />
-      <Path
-        d="M7 21a5 5 0 0 1 10 0"
-        stroke="#1F2937"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
-      <Path
-        d="M12.5 4.5 10.5 8h2L11 11.5"
-        stroke="#1F2937"
-        strokeWidth={2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        fill="none"
-      />
+    <Svg width={24} height={24} viewBox="0 0 32 32" fill="none">
+      <Circle {...MARK_RING} stroke={BRAND.ink} strokeWidth={MARK_STROKE.ring} />
+      <Path d={MARK_HEAD} stroke={BRAND.ink} strokeWidth={MARK_STROKE.head} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      {MARK_WAVES.map(d => (
+        <Path key={d} d={d} stroke={BRAND.action} strokeWidth={MARK_STROKE.waves} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      ))}
     </Svg>
   );
 }

@@ -10,7 +10,7 @@ import (
 
 // Locales of src/utils/AppConfig.ts (localePrefix 'as-needed').
 var (
-	Locales       = []string{"en", "fr", "uk"}
+	Locales       = []string{"en", "de", "es", "fr", "it", "pl", "pt", "uk"}
 	DefaultLocale = "en"
 )
 
