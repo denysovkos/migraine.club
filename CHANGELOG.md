@@ -1,3 +1,9 @@
+# [1.19.0](https://github.com/denysovkos/migraine.club/compare/v1.18.0...v1.19.0) (2026-12-06)
+
+### Features
+
+* **marketing:** calm, photophobia-aware redesign of the marketing site ([#47](https://github.com/denysovkos/migraine.club/issues/47)) ([3de3cc9](https://github.com/denysovkos/migraine.club/commit/3de3cc91a3e457200e2d6ca0ac2afeee4324d497))
+
 # [1.18.0](https://github.com/denysovkos/migraine.club/compare/v1.17.0...v1.18.0) (2026-12-06)
 
 ### Features
