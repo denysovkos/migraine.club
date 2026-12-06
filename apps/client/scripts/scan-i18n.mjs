@@ -174,12 +174,12 @@ function analyseFile(file, text) {
 }
 
 async function main() {
-  const en = flatten(await loadLocale('en'));
-  const fr = flatten(await loadLocale('fr'));
-  const uk = flatten(await loadLocale('uk'));
+  const names = (await fs.readdir(LOCALES_DIR)).filter(f => f.endsWith('.json') && f !== 'package.json').map(f => f.slice(0, -5)).sort();
+  const sets = Object.fromEntries(await Promise.all(names.map(async n => [n, flatten(await loadLocale(n))])));
+  const en = sets.en;
 
   const files = await walk(SRC);
-  const missing = { en: new Map(), fr: new Map(), uk: new Map() };
+  const missing = Object.fromEntries(names.map(n => [n, new Map()]));
   const tplMissing = new Map();
 
   for (const file of files) {
@@ -194,7 +194,7 @@ async function main() {
 
     for (const { ns, key } of analysed.usages) {
       const full = `${ns}.${key}`;
-      for (const [loc, set] of [['en', en], ['fr', fr], ['uk', uk]]) {
+      for (const [loc, set] of Object.entries(sets)) {
         if (!set.has(full)) {
           if (!missing[loc].has(ns)) {
             missing[loc].set(ns, new Set());
@@ -230,14 +230,10 @@ async function main() {
   };
 
   let bad = false;
-  if (report('en.json', missing.en)) {
-    bad = true;
-  }
-  if (report('fr.json', missing.fr)) {
-    bad = true;
-  }
-  if (report('uk.json', missing.uk)) {
-    bad = true;
+  for (const name of names) {
+    if (report(`${name}.json`, missing[name])) {
+      bad = true;
+    }
   }
 
   if (tplMissing.size > 0) {

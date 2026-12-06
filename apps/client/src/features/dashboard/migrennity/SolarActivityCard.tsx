@@ -1,7 +1,8 @@
 'use client';
 
+import type { Locale } from 'date-fns';
 import { format } from 'date-fns';
-import { enUS, fr, uk } from 'date-fns/locale';
+import { de, enUS, es, fr, it, pl, ptBR, uk } from 'date-fns/locale';
 import { Sun } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
@@ -29,14 +30,10 @@ type KpAggregateDto = {
   spread: number | null;
 };
 
+const dateLocales: Record<string, Locale> = { de, es, fr, it, pl, pt: ptBR, uk };
+
 function dateLocale(locale: string) {
-  if (locale === 'fr') {
-    return fr;
-  }
-  if (locale === 'uk') {
-    return uk;
-  }
-  return enUS;
+  return dateLocales[locale] ?? enUS;
 }
 
 function formatTime(iso: string, locale: string): string {

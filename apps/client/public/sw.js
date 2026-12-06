@@ -36,9 +36,15 @@ const META_CACHE = 'migrennity-sw-meta';
 const URGENT_LEVEL_KEY = '/__mc/urgent-level';
 const KEEP_CACHES = new Set([CACHE_NAME, NEXT_STATIC_CACHE, PAGES_CACHE, API_CACHE, META_CACHE]);
 
-// Dashboard routes and attack mode, with or without a non-default locale prefix (as-needed).
-const APP_PAGE_RE = /^\/(?:(?:fr|uk)\/)?(?:dashboard|quick\/attack)(?:\/|$)/;
-const AUTH_PAGE_RE = /^\/(?:(?:fr|uk)\/)?(?:sign-in|sign-up)(?:\/|$)/;
+// The app's locales other than English (AppConfig; sw.test.ts keeps them in
+// step), which prefix a path as-needed: /de/dashboard.
+const LOCALE_PREFIX = '(?:de|es|fr|it|pl|pt|uk)';
+// Dashboard routes and attack mode, with or without a locale prefix.
+const APP_PAGE_RE = new RegExp(`^/(?:${LOCALE_PREFIX}/)?(?:dashboard|quick/attack)(?:/|$)`);
+const AUTH_PAGE_RE = new RegExp(`^/(?:${LOCALE_PREFIX}/)?(?:sign-in|sign-up)(?:/|$)`);
+const SIGN_IN_RE = new RegExp(`^/(?:${LOCALE_PREFIX}/)?sign-in(?:/|$)`);
+const LOCALE_DIR_RE = new RegExp(`^/${LOCALE_PREFIX}/`);
+const LOCALE_DASHBOARD_RE = new RegExp(`^/${LOCALE_PREFIX}/dashboard/?$`);
 
 // Reads the quick-log flows and the dashboard header depend on. They are
 // answered from the device at once and refreshed in the background; when
@@ -207,7 +213,10 @@ async function refreshPages() {
 // The first page the user opens loads before this worker controls it, so
 // nothing would be cached until a second visit. The dashboard home is
 // fetched here instead, when the server answers it (signed in), and other
-// app pages fall back to it offline.
+// app pages fall back to it offline. A user whose language is not English
+// is sent on to /<locale>/dashboard by the locale cookie: that page is kept,
+// under its own path, as a fresh response (a navigation can't be answered
+// with a redirected one). A redirect anywhere else (sign-in) keeps nothing.
 async function cacheDashboard() {
   const cache = await caches.open(PAGES_CACHE);
   if (await cache.match('/dashboard')) {
@@ -215,8 +224,17 @@ async function cacheDashboard() {
   }
   try {
     const response = await fetch('/dashboard', { credentials: 'include' });
-    if (response.ok && !response.redirected) {
+    if (!response.ok) {
+      return;
+    }
+    if (!response.redirected) {
       await cache.put('/dashboard', response);
+      return;
+    }
+    const target = new URL(response.url);
+    if (target.origin === self.location.origin && LOCALE_DASHBOARD_RE.test(target.pathname)) {
+      const copy = new Response(await response.blob(), { status: response.status, statusText: response.statusText, headers: response.headers });
+      await cache.put(target.pathname.replace(/\/$/, ''), copy);
     }
   } catch {
     // Offline or failing: cached on the next visit instead.
@@ -447,7 +465,7 @@ async function appPage(event, request, url) {
   } catch {
     // Unvisited page: fall back to the dashboard home in the same locale,
     // which carries the quick-log sheet.
-    const prefix = url.pathname.match(/^\/(fr|uk)\//)?.[0] ?? '/';
+    const prefix = url.pathname.match(LOCALE_DIR_RE)?.[0] ?? '/';
     const home = await cache.match(`${prefix}dashboard`) ?? await cache.match('/dashboard');
     if (home) {
       return home;
@@ -463,7 +481,7 @@ async function appPage(event, request, url) {
 async function revalidatePage(cache, url) {
   const response = await fetch(url.pathname, { credentials: 'include' });
   if (response.redirected) {
-    if (/^\/(?:(?:fr|uk)\/)?sign-in(?:\/|$)/.test(new URL(response.url).pathname)) {
+    if (SIGN_IN_RE.test(new URL(response.url).pathname)) {
       await clearUserData();
       const windows = await self.clients.matchAll({ type: 'window' });
       windows.forEach(w => w.postMessage({ type: 'SESSION_ENDED' }));

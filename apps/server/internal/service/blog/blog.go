@@ -20,7 +20,7 @@ import (
 )
 
 // Locales are the app's locales (spa.Locales); English is the default.
-var Locales = []string{"en", "fr", "uk"}
+var Locales = []string{"en", "de", "es", "fr", "it", "pl", "pt", "uk"}
 
 const defaultLocale = "en"
 

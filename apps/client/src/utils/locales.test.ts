@@ -1,9 +1,11 @@
 import type { MessageFormatElement } from '@formatjs/icu-messageformat-parser';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { parse, TYPE } from '@formatjs/icu-messageformat-parser';
-import en from '@migraine/locales/en.json';
-import fr from '@migraine/locales/fr.json';
-import uk from '@migraine/locales/uk.json';
+
 import { describe, expect, it } from 'vitest';
+
+import { AllLocales } from '@/utils/AppConfig';
 
 type Messages = { [key: string]: string | Messages };
 
@@ -58,8 +60,19 @@ const SAME_AS_ENGLISH = new Set([
   'DoctorVerification.clinic_email_placeholder', // an email address
 ]);
 
-const english = flatten(en as Messages);
-const translations = { fr: flatten(fr as Messages), uk: flatten(uk as Messages) };
+const localesDir = path.resolve(__dirname, '../../../../packages/locales');
+const read = (name: string) => flatten(JSON.parse(readFileSync(path.join(localesDir, `${name}.json`), 'utf8')) as Messages);
+
+const english = read('en');
+const translations = Object.fromEntries(
+  readdirSync(localesDir)
+    .filter(f => f.endsWith('.json') && f !== 'package.json' && f !== 'en.json')
+    .map(f => [f.slice(0, -'.json'.length), read(f.slice(0, -'.json'.length))]),
+);
+
+it('covers every app locale', () => {
+  expect(Object.keys(translations).sort()).toEqual(AllLocales.filter(l => l !== 'en').sort());
+});
 
 describe.each(Object.entries(translations))('%s.json', (_locale, messages) => {
   it('has exactly the English keys, in the same order', () => {

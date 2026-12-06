@@ -90,9 +90,17 @@ describe('middlewareHref', () => {
   });
 
   it('ignores an unknown cookie value', () => {
-    document.cookie = 'NEXT_LOCALE=de; path=/';
+    document.cookie = 'NEXT_LOCALE=xx; path=/';
 
     expect(middlewareHref('/dashboard')).toBe('/dashboard');
+  });
+
+  it('prefixes every added locale from the cookie', () => {
+    for (const locale of ['de', 'es', 'it', 'pl', 'pt']) {
+      document.cookie = `NEXT_LOCALE=${locale}; path=/`;
+
+      expect(middlewareHref('/dashboard')).toBe(`/${locale}/dashboard`);
+    }
   });
 });
 

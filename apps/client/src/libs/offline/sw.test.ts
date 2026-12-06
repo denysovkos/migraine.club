@@ -4,6 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { AllLocales } from '../../utils/AppConfig';
 import { injectBuild } from './swBuild';
 
 /**
@@ -492,6 +493,25 @@ describe('service worker: caching', () => {
     expect(await res!.text()).toBe('<html>uk home</html>');
   });
 
+  it('knows every app locale as a path prefix', () => {
+    const prefix = /const LOCALE_PREFIX = '\(\?:([a-z|]+)\)';/.exec(SW_SOURCE)?.[1];
+
+    expect(prefix?.split('|').sort()).toEqual(AllLocales.filter(l => l !== 'en').sort());
+  });
+
+  it('keeps pages of every locale for offline use, falling back to that locale’s home', async () => {
+    for (const locale of AllLocales.filter(l => l !== 'en')) {
+      const sw = loadSw();
+      sw.fetchMock.mockResolvedValue(new Response(`<html>${locale} home</html>`));
+      await sw.fetchEvent(`/${locale}/dashboard`, { mode: 'navigate' });
+      sw.fetchMock.mockRejectedValue(new TypeError('offline'));
+
+      const res = await sw.fetchEvent(`/${locale}/dashboard/diary`, { mode: 'navigate' });
+
+      expect(await res!.text()).toBe(`<html>${locale} home</html>`);
+    }
+  });
+
   it('shows an offline page when nothing was cached yet', async () => {
     const sw = loadSw();
     sw.fetchMock.mockRejectedValue(new TypeError('offline'));
@@ -770,6 +790,32 @@ describe('service worker: install and updates', () => {
 
     expect(await signedIn.caches.stores.get('migrennity-user-pages-b2')!.get(`${ORIGIN}/dashboard`)!.text()).toBe('<html>shell</html>');
     expect(signedOut.caches.stores.get('migrennity-user-pages-b2')?.size ?? 0).toBe(0);
+  });
+
+  it('keeps the locale dashboard a non-English user is redirected to on install, and nothing for any other redirect', async () => {
+    const redirectTo = (url: string) => async (input: any) => {
+      if (String(typeof input === 'string' ? input : input.url).endsWith('/dashboard')) {
+        const res = new Response('<html>pl shell</html>');
+        Object.defineProperty(res, 'redirected', { value: true });
+        Object.defineProperty(res, 'url', { value: url });
+        return res;
+      }
+      return new Response('asset');
+    };
+    const polish = loadSw({ build });
+    polish.fetchMock.mockImplementation(redirectTo(`${ORIGIN}/pl/dashboard`));
+    await (await polish.dispatch('install', {})).pending;
+
+    const elsewhere = loadSw({ build });
+    elsewhere.fetchMock.mockImplementation(redirectTo('https://evil.example/pl/dashboard'));
+    await (await elsewhere.dispatch('install', {})).pending;
+
+    const kept = polish.caches.stores.get('migrennity-user-pages-b2')!.get(`${ORIGIN}/pl/dashboard`)!;
+
+    expect(await kept.text()).toBe('<html>pl shell</html>');
+    expect(kept.redirected).toBe(false);
+    expect(polish.caches.stores.get('migrennity-user-pages-b2')!.has(`${ORIGIN}/dashboard`)).toBe(false);
+    expect(elsewhere.caches.stores.get('migrennity-user-pages-b2')?.size ?? 0).toBe(0);
   });
 
   it('takes over at once on the first install, but waits for the user when it replaces a running version', async () => {

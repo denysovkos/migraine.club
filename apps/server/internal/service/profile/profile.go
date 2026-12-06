@@ -19,7 +19,7 @@ import (
 
 // SupportedLanguages and ThemePreferences are the values Schema.ts allows.
 var (
-	SupportedLanguages = []string{"en", "fr", "uk"}
+	SupportedLanguages = []string{"en", "de", "es", "fr", "it", "pl", "pt", "uk"}
 	ThemePreferences   = []string{"light", "dark"}
 )
 

@@ -4,7 +4,11 @@ import userEvent from '@testing-library/user-event';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { warmAssetCache } from '@/libs/offline/warmAssetCache';
+
 import { ServiceWorkerRegister } from './ServiceWorkerRegister';
+
+vi.mock('@/libs/offline/warmAssetCache', () => ({ warmAssetCache: vi.fn(async () => []) }));
 
 type Listener = (event: any) => void;
 
@@ -131,6 +135,29 @@ describe('ServiceWorkerRegister', () => {
     act(() => container.emit('controllerchange'));
 
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('hands the first worker the files the page already loaded, once', async () => {
+    vi.mocked(warmAssetCache).mockClear();
+    const { container, reload } = setup({ controller: false });
+    await flush();
+
+    container.controller = {};
+    act(() => container.emit('controllerchange'));
+    act(() => container.emit('controllerchange'));
+
+    expect(warmAssetCache).toHaveBeenCalledTimes(1);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('does not re-request files when a worker replaces another one', async () => {
+    vi.mocked(warmAssetCache).mockClear();
+    const { container } = setup();
+    await flush();
+
+    act(() => container.emit('controllerchange'));
+
+    expect(warmAssetCache).not.toHaveBeenCalled();
   });
 
   it('reloads when the service worker finds the session has ended', async () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { injectBuild, precacheManifest, SW_BUILD_MARKER, urgentLevel } from './swBuild';
+import { AllLocales } from '../../utils/AppConfig';
+import { injectBuild, isOtherLocaleChunk, precacheManifest, SW_BUILD_MARKER, urgentLevel } from './swBuild';
 
 describe('urgentLevel', () => {
   it('reads the level from sw-urgent.json and refuses anything but a whole number', () => {
@@ -43,6 +44,35 @@ describe('precacheManifest', () => {
     expect(same.id).toBe(a.id);
     expect(otherShell.id).not.toBe(a.id);
     expect(otherChunk.id).not.toBe(a.id);
+  });
+});
+
+describe('isOtherLocaleChunk', () => {
+  it('matches the messages and Clerk chunks of every language but English', () => {
+    for (const locale of AllLocales.filter(l => l !== 'en')) {
+      expect(isOtherLocaleChunk(`assets/${locale}-lQJXjTYM.js`)).toBe(true);
+    }
+
+    expect(isOtherLocaleChunk('assets/de-DE-CByjkKi5.js')).toBe(true);
+    expect(isOtherLocaleChunk('assets/pt-BR-Da1JJz_a.js')).toBe(true);
+    expect(isOtherLocaleChunk('assets/fr-CWEABl-2.js')).toBe(true);
+  });
+
+  it('keeps English and chunks that only start like a language code', () => {
+    expect(isOtherLocaleChunk('assets/en-BTYC9orr.js')).toBe(false);
+    expect(isOtherLocaleChunk('assets/en-US-BxppuEc2.js')).toBe(false);
+    expect(isOtherLocaleChunk('assets/DiaryPage-q1234567.js')).toBe(false);
+    expect(isOtherLocaleChunk('assets/de-tail-view-AbCdEfGh.js')).toBe(false);
+    expect(isOtherLocaleChunk('assets/uk-CiNoiTF9.js.br')).toBe(false);
+  });
+
+  it('leaves other languages out of the install cache', () => {
+    const { assets } = precacheManifest(
+      [{ name: 'assets/en-BTYC9orr.js', body: 'en' }, { name: 'assets/pl-m3H0H5bj.js', body: 'pl' }],
+      '<html>shell</html>',
+    );
+
+    expect(assets).toEqual(['/assets/en-BTYC9orr.js']);
   });
 });
 

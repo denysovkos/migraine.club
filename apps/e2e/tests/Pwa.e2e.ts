@@ -86,6 +86,39 @@ test('a visited dashboard reopens offline with the data it last showed', async (
   await expect(page.getByLabel('Today check-in').getByRole('button', { name: 'No pain', exact: true })).toBeVisible();
 });
 
+test('a Polish first install also caches Polish, which the install cache leaves out, so it reopens offline in Polish', async ({ page, context }) => {
+  await page.goto('/pl/dashboard');
+
+  await expect(page.getByRole('heading', { name: /Cześć,\s*E2E\./i })).toBeVisible();
+
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+
+  // Only English is in the install list; the page hands its own language to
+  // the worker once it takes over (warmAssetCache).
+  const precached = await page.evaluate(async () => {
+    const source = await (await fetch('/sw.js')).text();
+    return JSON.parse(/const BUILD = (\{.*?\});/.exec(source)![1]!).assets as string[];
+  });
+
+  expect(precached.some(a => /^\/assets\/pl-[\w-]{8}\.js$/.test(a))).toBe(false);
+
+  await expect.poll(() => page.evaluate(async () => {
+    const cache = await caches.open('migrennity-next-static');
+    return (await cache.keys()).some(r => /\/assets\/pl-[\w-]{8}\.js$/.test(new URL(r.url).pathname));
+  })).toBe(true);
+
+  // As in English: a second, controlled load keeps the page and its reads.
+  await page.reload();
+
+  await expect(page.getByLabel('Dzisiejszy wpis')).toBeVisible();
+
+  await context.setOffline(true);
+  await page.reload();
+
+  await expect(page.getByRole('heading', { name: /Cześć,\s*E2E\./i })).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
+});
+
 test('a new version is offered, and taken only when the user accepts it', async ({ page }) => {
   await controlled(page);
   const scriptOf = () => page.evaluate(() => navigator.serviceWorker.controller?.scriptURL ?? '');

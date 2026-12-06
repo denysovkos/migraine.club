@@ -72,7 +72,7 @@ export type FeatureRequestResolutionType
   = (typeof FeatureRequestResolution)[keyof typeof FeatureRequestResolution];
 
 // Supported languages for user preference
-export const SupportedLanguages = ['en', 'fr', 'uk'] as const;
+export const SupportedLanguages = ['en', 'de', 'es', 'fr', 'it', 'pl', 'pt', 'uk'] as const;
 export type SupportedLanguageType = (typeof SupportedLanguages)[number];
 
 export const ThemePreferences = ['light', 'dark'] as const;
