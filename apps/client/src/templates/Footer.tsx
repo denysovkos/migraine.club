@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { TrustBar } from '@/components/TrustBar';
 import { AppConfig } from '@/utils/AppConfig';
 
-import { Logo } from './Logo';
+import { MarketingLogo } from './MarketingLogo';
 
 /** The dark footer band: soft, not pure black, with muted text. */
 export const Footer = () => {
@@ -27,9 +27,9 @@ export const Footer = () => {
   return (
     <footer className="bg-[var(--mk-band)] text-[var(--mk-band-ink)]">
       <div className="mx-auto max-w-6xl px-5 pb-12 pt-16 md:pt-20">
-        <div className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          <div className="space-y-4">
-            <Logo />
+        <div className="grid grid-cols-3 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-12">
+          <div className="col-span-3 space-y-4 md:col-span-1">
+            <MarketingLogo />
             <p className="max-w-xs text-[15px] leading-relaxed text-[var(--mk-band-mute)]">{t('tagline')}</p>
           </div>
           {[productLinks, clubLinks, legalLinks].map((group, i) => (

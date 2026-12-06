@@ -8,7 +8,7 @@ import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { CenteredMenu } from '@/features/landing/CenteredMenu';
 import { Section } from '@/features/landing/Section';
 
-import { Logo } from './Logo';
+import { MarketingLogo } from './MarketingLogo';
 
 export const Navbar = () => {
   const t = useTranslations('Navbar');
@@ -16,7 +16,7 @@ export const Navbar = () => {
   return (
     <Section className="px-3 py-5">
       <CenteredMenu
-        logo={<span className="text-[var(--mk-stone)]"><Logo /></span>}
+        logo={<span className="text-[var(--mk-stone)]"><MarketingLogo /></span>}
         rightMenu={(
           <>
             <li data-fade>

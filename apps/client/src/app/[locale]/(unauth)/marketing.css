@@ -29,7 +29,7 @@
   --mk-mist-ink: #2f3b3c;
   --mk-band: #2a2f2c;
   --mk-band-ink: #dcdfd8;
-  --mk-band-mute: #9aa29c;
+  --mk-band-mute: #a3aba5;
   --mk-band-line: #3d433f;
   --mk-band-card: #343a36;
   --mk-deep: #33443b;
@@ -42,6 +42,12 @@
   --mk-sw-none: #a4a9a4;
   --mk-sw-insufficient: #c9bb93;
   --mk-phone: #2b302c;
+  --mk-rose: #ecdfdb;
+  --mk-rose-ink: #7a4f47;
+  --mk-rose-line: #dcc6c0;
+  --mk-sand: #ece4cf;
+  --mk-sand-ink: #6a5a2e;
+  --mk-sand-line: #d8cca9;
   --background: 53 19% 92%;
   --foreground: 132 5% 18%;
   --card: 50 25% 95%;
@@ -59,7 +65,7 @@
   --border: 60 12% 83%;
   --input: 60 12% 83%;
   --ring: 154 26% 33%;
-  --radius: 1.5rem;
+  --radius: 0.75rem;
 
   background-color: var(--mk-canvas);
   color: var(--mk-ink);
@@ -97,6 +103,12 @@
     --mk-sw-none: #7f857f;
     --mk-sw-insufficient: #a99d7c;
     --mk-phone: #0f1210;
+    --mk-rose: #2e2523;
+    --mk-rose-ink: #d2b3ab;
+    --mk-rose-line: #4a3934;
+    --mk-sand: #2c2a21;
+    --mk-sand-ink: #d2c49c;
+    --mk-sand-line: #4a4532;
     --background: 150 7% 12%;
     --foreground: 94 9% 84%;
     --card: 144 7% 15%;
@@ -119,15 +131,15 @@
 
 /* Display font: Fraunces (the free stand-in for Editorial New), thin. */
 .font-display {
-  font-family: var(--font-fraunces, Georgia, "Times New Roman", serif);
+  font-family: var(--font-fraunces, Georgia, 'Times New Roman', serif);
 }
 
 .mk :is(h1, h2, h3).font-display {
   font-weight: 300;
   letter-spacing: -0.015em;
   font-variation-settings:
-    "SOFT" 0,
-    "WONK" 0;
+    'SOFT' 0,
+    'WONK' 0;
 }
 
 /* Component classes sit in the components layer so Tailwind utilities
@@ -204,4 +216,65 @@
   box-shadow:
     0 24px 60px -24px rgb(20 28 24 / 0.18),
     0 8px 20px -12px rgb(20 28 24 / 0.08);
+}
+
+/* Long-form text (the legal pages). The Tailwind typography plugin is not
+   installed, so `prose` had no styles; these give it a calm reading rhythm,
+   on marketing pages only. */
+@layer components {
+  .mk .prose {
+    max-width: 68ch;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--mk-stone);
+  }
+  .mk .prose h1 {
+    font-family: var(--font-fraunces, Georgia, 'Times New Roman', serif);
+    font-size: clamp(2.5rem, 6vw, 3.5rem);
+    font-weight: 300;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--mk-ink);
+    margin-bottom: 1rem;
+  }
+  .mk .prose h2 {
+    font-family: var(--font-fraunces, Georgia, 'Times New Roman', serif);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--mk-ink);
+    margin: 3rem 0 0.75rem;
+  }
+  .mk .prose section[class*='rounded'] {
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+  }
+  .mk .prose section[class*='rounded'] h2 {
+    margin-top: 0;
+  }
+  .mk .prose p,
+  .mk .prose ul,
+  .mk .prose address {
+    margin: 0 0 1rem;
+  }
+  .mk .prose ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .mk .prose li {
+    margin: 0.35rem 0;
+  }
+  .mk .prose li::marker {
+    color: var(--mk-sw-protector);
+  }
+  .mk .prose strong {
+    font-weight: 600;
+    color: var(--mk-ink);
+  }
+  .mk .prose a {
+    color: var(--mk-action);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+  }
 }

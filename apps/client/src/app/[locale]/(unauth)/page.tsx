@@ -143,8 +143,8 @@ async function HomeContent() {
 
         {/* Trust strip */}
         <div className="mx-auto max-w-6xl border-t border-border px-5 py-8">
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-[15px] md:justify-between">
-            <span className="mk-eyebrow text-[var(--mk-ash)]">Built on validated measures</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-[15px] md:justify-between">
+            <span className="mk-eyebrow w-full text-center text-[var(--mk-ash)] md:w-auto md:text-left">Built on validated measures</span>
             {['HIT-6', 'MIDAS', 'MSQ-21', 'ICHD-3', 'AMF guidance'].map(m => (
               <span key={m} className="font-display text-xl text-[var(--mk-stone)] md:text-2xl">{m}</span>
             ))}
@@ -271,15 +271,15 @@ async function HomeContent() {
                 The metrics from the AMF guidance, with the coverage % shown so confidence is honest.
                 Plus HIT-6, MIDAS, and MSQ-21 with full history.
               </p>
-              <div className="flex flex-wrap gap-4">
+              <div className="flex flex-wrap gap-3 sm:gap-4">
                 {[
                   { label: 'MMD', value: '0–2', sub: 'last 30d' },
                   { label: 'HIT-6', value: '52', sub: 'moderate' },
                   { label: 'Acute', value: '3', sub: 'days/mo' },
                 ].map(m => (
-                  <div key={m.label} className="flex size-28 flex-col items-center justify-center rounded-full bg-[var(--mk-surface)] text-center">
+                  <div key={m.label} className="flex size-[88px] flex-col sm:size-28 items-center justify-center rounded-full bg-[var(--mk-surface)] text-center">
                     <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--mk-ash)]">{m.label}</div>
-                    <div className="text-3xl tabular-nums text-[var(--mk-stone)]">{m.value}</div>
+                    <div className="text-2xl tabular-nums text-[var(--mk-stone)] sm:text-3xl">{m.value}</div>
                     <div className="text-[11px] text-[var(--mk-ash)]">{m.sub}</div>
                   </div>
                 ))}
@@ -613,9 +613,9 @@ function DiaryScreen() {
   ];
 
   const cellClass: Record<string, string> = {
-    free: 'bg-green-100 text-green-700',
-    mig: 'bg-red-100 text-red-700',
-    head: 'bg-amber-100 text-amber-700',
+    free: 'bg-[var(--mk-sage)] text-[var(--mk-action)]',
+    mig: 'bg-[var(--mk-rose)] text-[var(--mk-rose-ink)]',
+    head: 'bg-[var(--mk-sand)] text-[var(--mk-sand-ink)]',
     miss: 'border border-border text-muted-foreground/50 bg-[var(--mk-surface)]',
     pad: 'bg-transparent',
   };
@@ -648,7 +648,7 @@ function DiaryScreen() {
           ))}
         </div>
         <div className="mt-2 grid grid-cols-3 gap-1 text-[8px]">
-          {[['bg-red-100 border-red-300', 'Migraine'], ['bg-amber-100 border-amber-300', 'Headache'], ['bg-green-100 border-green-300', 'Free']].map(([cls, label]) => (
+          {[['bg-[var(--mk-rose)] border-[var(--mk-sw-trigger)]', 'Migraine'], ['bg-[var(--mk-sand)] border-[var(--mk-sand-line)]', 'Headache'], ['bg-[var(--mk-sage)] border-[var(--mk-sw-protector)]', 'Free']].map(([cls, label]) => (
             <div key={label} className="flex items-center gap-1">
               <span className={`size-2 rounded border ${cls}`} />
               <span className="text-muted-foreground">{label}</span>
@@ -658,14 +658,14 @@ function DiaryScreen() {
       </div>
 
       <div className="mt-2 rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-700">Streak</div>
+        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mk-mist-ink)]">Streak</div>
         <div className="mt-1 flex items-baseline gap-1.5">
           <span className="text-[24px] font-bold tabular-nums text-foreground">3</span>
           <span className="text-[11px] text-muted-foreground">headache-free days</span>
         </div>
         <div className="mt-2 flex gap-1">
           {[true, true, true, false, false].map((filled, i) => (
-            <span key={i} className={`h-1.5 flex-1 rounded-full ${filled ? 'bg-green-200' : 'bg-muted'}`} />
+            <span key={i} className={`h-1.5 flex-1 rounded-full ${filled ? 'bg-[var(--mk-sage)]' : 'bg-muted'}`} />
           ))}
         </div>
       </div>
@@ -676,10 +676,10 @@ function DiaryScreen() {
 /* ── Attacks screen ─────────────────────────────────────────── */
 function AttacksScreen() {
   const rows = [
-    { date: 'Mar 5', ago: '2 mo ago', type: 'Headache', pain: '3 Moderate', painClass: 'bg-amber-100 text-amber-700', duration: '1h 33m', triggers: 'No triggers' },
-    { date: 'Jan 25', ago: '3 mo ago', type: 'Migraine', pain: '3 Moderate', painClass: 'bg-amber-100 text-amber-700', duration: '65h 2m', triggers: 'No triggers' },
-    { date: 'Jan 5', ago: '4 mo ago', type: 'Migraine', pain: '4 Severe', painClass: 'bg-red-100 text-red-700', duration: '112h 5m', triggers: 'Stress, Weather', highlight: true },
-    { date: 'Dec 26', ago: '4 mo ago', type: 'Migraine', pain: '3 Moderate', painClass: 'bg-amber-100 text-amber-700', duration: '50h 12m', triggers: 'No triggers' },
+    { date: 'Mar 5', ago: '2 mo ago', type: 'Headache', pain: '3 Moderate', painClass: 'bg-[var(--mk-sand)] text-[var(--mk-sand-ink)]', duration: '1h 33m', triggers: 'No triggers' },
+    { date: 'Jan 25', ago: '3 mo ago', type: 'Migraine', pain: '3 Moderate', painClass: 'bg-[var(--mk-sand)] text-[var(--mk-sand-ink)]', duration: '65h 2m', triggers: 'No triggers' },
+    { date: 'Jan 5', ago: '4 mo ago', type: 'Migraine', pain: '4 Severe', painClass: 'bg-[var(--mk-rose)] text-[var(--mk-rose-ink)]', duration: '112h 5m', triggers: 'Stress, Weather', highlight: true },
+    { date: 'Dec 26', ago: '4 mo ago', type: 'Migraine', pain: '3 Moderate', painClass: 'bg-[var(--mk-sand)] text-[var(--mk-sand-ink)]', duration: '50h 12m', triggers: 'No triggers' },
   ];
 
   return (
@@ -689,7 +689,7 @@ function AttacksScreen() {
           <div className="text-[20px] font-bold leading-tight">Attacks</div>
           <div className="text-[10px] text-muted-foreground">Everything you've recorded</div>
         </div>
-        <button className="rounded-lg bg-primary px-2.5 py-1.5 text-[10px] font-semibold text-white">Log attack</button>
+        <button className="rounded-lg bg-primary px-2.5 py-1.5 text-[10px] font-semibold text-primary-foreground">Log attack</button>
       </div>
 
       <div className="divide-y divide-border rounded-xl border border-border bg-[var(--mk-surface)]">
@@ -712,7 +712,7 @@ function AttacksScreen() {
                 </span>
                 {row.triggers !== 'No triggers'
                   ? row.triggers.split(', ').map(t => (
-                      <span key={t} className="rounded bg-red-50 px-1 text-red-700">{t}</span>
+                      <span key={t} className="rounded bg-[var(--mk-rose)] px-1 text-[var(--mk-rose-ink)]">{t}</span>
                     ))
                   : <span>{row.triggers}</span>}
               </div>
@@ -732,7 +732,7 @@ function OutcomesScreen() {
       <div className="mb-2 text-[10px] text-muted-foreground">Doctor-ready summary metrics</div>
 
       <div className="mb-2 flex gap-1">
-        <button className="rounded-lg bg-primary px-2 py-1 text-[9px] font-semibold text-white">Current</button>
+        <button className="rounded-lg bg-primary px-2 py-1 text-[9px] font-semibold text-primary-foreground">Current</button>
         <button className="rounded-lg border border-border bg-[var(--mk-surface)] px-2 py-1 text-[9px] font-medium text-muted-foreground">60d</button>
         <button className="rounded-lg border border-border bg-[var(--mk-surface)] px-2 py-1 text-[9px] font-medium text-muted-foreground">90d</button>
       </div>
@@ -749,7 +749,7 @@ function OutcomesScreen() {
             const lean = Math.max(0, 4 - Math.floor(col / 2.5));
             const seed = (i * 7 + 13) % 100;
             const v = seed > 92 ? Math.min(4, lean) : seed > 78 ? Math.min(3, lean) : seed > 60 ? Math.min(2, lean) : seed > 40 ? Math.min(1, lean) : 0;
-            const colors = ['bg-slate-100', 'bg-amber-200', 'bg-amber-400', 'bg-red-400', 'bg-red-600'];
+            const colors = ['bg-[var(--mk-surface)]', 'bg-[var(--mk-sand)]', 'bg-[var(--mk-sw-insufficient)]', 'bg-[var(--mk-sw-trigger)]', 'bg-[var(--mk-sw-trigger)]'];
             return <span key={i} className={`size-2.5 rounded-sm ${colors[v]}`} />;
           })}
         </div>
@@ -761,10 +761,10 @@ function OutcomesScreen() {
           <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">HIT-6</div>
           <div className="mt-0.5 flex items-baseline gap-1">
             <span className="text-[20px] font-bold tabular-nums">52</span>
-            <span className="text-[9px] font-medium text-amber-700">moderate</span>
+            <span className="text-[9px] font-medium text-[var(--mk-sand-ink)]">moderate</span>
           </div>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
-            <span className="block h-full w-[55%] rounded-full bg-amber-500" />
+            <span className="block h-full w-[55%] rounded-full bg-[var(--mk-sw-insufficient)]" />
           </div>
         </div>
         <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
@@ -774,7 +774,7 @@ function OutcomesScreen() {
             <span className="text-[9px] font-medium text-muted-foreground">grade II</span>
           </div>
           <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-muted">
-            <span className="block h-full w-2/5 rounded-full bg-cyan-500" />
+            <span className="block h-full w-2/5 rounded-full bg-[var(--mk-sw-protector)]" />
           </div>
         </div>
       </div>
@@ -808,8 +808,7 @@ function DiaryTypeRow({ color, label, desc }: { color: 'good' | 'warn' | 'bad' |
       <span>
         <span className="font-semibold">{label}</span>
         <span className="text-[var(--mk-sage-ink)]/70">
-          {' '}
-          ·
+          {' · '}
           {desc}
         </span>
       </span>

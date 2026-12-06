@@ -3,7 +3,6 @@ import { Rss } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
-import { buttonVariants } from '@/components/ui/buttonVariants';
 import { MarkdownLite } from '@/features/programs/MarkdownLite';
 import { getLocalizedPathname } from '@/utils/seo';
 import { formatPostDate, REDDIT_COMMUNITY_URL } from './blogFormat';
@@ -33,14 +32,14 @@ export function BlogList({ posts, locale }: { posts: BlogPostMeta[]; locale: str
 
       <section className="mx-auto max-w-3xl px-5">
         {posts.length === 0
-          ? <p className="rounded-2xl border border-border bg-card p-6 text-muted-foreground">{t('empty')}</p>
+          ? <p className="rounded-2xl border border-border bg-[var(--mk-surface)] p-6 text-muted-foreground">{t('empty')}</p>
           : (
               <ul className="space-y-4">
                 {posts.map(post => (
                   <li key={post.slug}>
                     <Link
                       href={getLocalizedPathname(locale, `/blog/${post.slug}`)}
-                      className="shadow-soft group block rounded-2xl border border-border bg-card p-5 transition hover:border-primary/40 md:p-6"
+                      className="shadow-soft group block rounded-2xl border border-border bg-[var(--mk-surface)] p-5 transition hover:border-primary/40 md:p-6"
                     >
                       <time dateTime={post.date} className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         {formatPostDate(post.date, locale)}
@@ -99,10 +98,10 @@ export function BlogPostView({ post, locale }: { post: BlogPost; locale: string 
         </a>
       </div>
 
-      <aside className="shadow-soft mt-10 rounded-2xl border border-border bg-card p-6">
+      <aside className="shadow-soft mt-10 rounded-2xl border border-border bg-[var(--mk-surface)] p-6">
         <h2 className="font-display text-xl font-semibold text-foreground">{t('cta_title')}</h2>
         <p className="mt-2 text-muted-foreground">{t('cta_body')}</p>
-        <Link href="/sign-up" className={`${buttonVariants({ size: 'lg' })} mt-4`}>
+        <Link href="/sign-up" className="mk-pill mk-pill-primary mt-4">
           {t('cta_button')}
         </Link>
       </aside>

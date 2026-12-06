@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 
 import { Fraunces } from 'next/font/google';
 import Link from 'next/link';
-import { buttonVariants } from '@/components/ui/buttonVariants';
 
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
@@ -116,7 +115,7 @@ function Step({ number, icon, title, desc, highlight }: {
 
       <div className="flex-1 pt-1.5">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex size-7 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground">
+          <div className="flex size-7 items-center justify-center rounded-lg border border-border bg-[var(--mk-surface)] text-muted-foreground">
             {icon}
           </div>
           <span className="text-[17px] font-semibold text-foreground">{title}</span>
@@ -125,7 +124,7 @@ function Step({ number, icon, title, desc, highlight }: {
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{desc}</p>
         )}
         {highlight && (
-          <div className="mt-2 inline-flex items-center rounded-lg border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
+          <div className="mt-2 inline-flex items-center rounded-xl border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-medium leading-snug text-primary">
             {highlight}
           </div>
         )}
@@ -143,10 +142,10 @@ function PlatformSection({ icon, platform, browser, color, steps }: {
   steps: React.ReactNode[];
 }) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-card">
+    <div className="overflow-hidden rounded-2xl border border-border bg-[var(--mk-surface)]">
       {/* Platform header */}
       <div className={`flex items-center gap-3 border-b border-border px-6 py-4 ${color}`}>
-        <div className="flex size-10 items-center justify-center rounded-xl bg-white/80 shadow-sm">
+        <div className="flex size-10 items-center justify-center rounded-xl bg-[var(--mk-surface)] shadow-sm">
           {icon}
         </div>
         <div>
@@ -175,11 +174,10 @@ async function InstallContent() {
 
       {/* ── HERO ──────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-40 size-[480px] rounded-full bg-primary/10 blur-3xl" />
 
         <div className="relative mx-auto max-w-3xl px-5 pb-12 pt-14 text-center md:pb-16 md:pt-20">
-          <div className="shadow-soft inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
+          <div className="shadow-soft inline-flex items-center gap-2 rounded-full border border-border bg-[var(--mk-surface)] px-3 py-1.5 text-xs font-medium text-muted-foreground">
+            <span className="size-1.5 rounded-full bg-[var(--mk-action)]" />
             No app store · Works offline · Free
           </div>
 
@@ -192,16 +190,16 @@ async function InstallContent() {
           </p>
 
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Link href="/sign-up" className={buttonVariants({ size: 'lg' })}>
+            <Link href="/sign-up" className="mk-pill mk-pill-primary">
               {t('hero_cta')}
             </Link>
-            <a href="#install-steps" className={buttonVariants({ size: 'lg', variant: 'outline' })}>
+            <a href="#install-steps" className="mk-pill mk-pill-outline">
               See steps ↓
             </a>
           </div>
 
           {/* "What is a PWA?" mini-explainer */}
-          <div className="shadow-soft mx-auto mt-10 max-w-md rounded-2xl border border-border bg-card p-5 text-left">
+          <div className="shadow-soft mx-auto mt-10 max-w-md rounded-2xl border border-border bg-[var(--mk-surface)] p-5 text-left">
             <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
               What is a PWA?
             </div>
@@ -225,7 +223,7 @@ async function InstallContent() {
       {/* ── INSTALL STEPS ─────────────────────────────────────── */}
       <section id="install-steps" className="border-t border-border bg-background">
         <div className="mx-auto max-w-3xl px-5 py-16 md:py-24">
-          <h2 className="font-display text-3xl font-semibold text-foreground md:text-4xl">
+          <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
             Pick your device
           </h2>
           <p className="mt-2 text-muted-foreground">
@@ -236,10 +234,10 @@ async function InstallContent() {
 
             {/* iPhone */}
             <PlatformSection
-              icon={<AppleIcon className="size-6 text-slate-700" />}
+              icon={<AppleIcon className="size-6 text-[var(--mk-stone)]" />}
               platform={t('ios_title')}
               browser={t('ios_subtitle')}
-              color="bg-slate-50"
+              color="bg-[var(--mk-surface)]"
               steps={[
                 <Step
                   key="ios-1"
@@ -272,10 +270,10 @@ async function InstallContent() {
 
             {/* Android */}
             <PlatformSection
-              icon={<AndroidIcon className="size-6 text-emerald-700" />}
+              icon={<AndroidIcon className="size-6 text-[var(--mk-action)]" />}
               platform={t('android_title')}
               browser={t('android_subtitle')}
-              color="bg-emerald-50"
+              color="bg-[var(--mk-sage)]"
               steps={[
                 <Step
                   key="android-1"
@@ -344,7 +342,7 @@ async function InstallContent() {
       </section>
 
       {/* ── TROUBLESHOOTING ───────────────────────────────────── */}
-      <section className="border-t border-border bg-card">
+      <section className="border-t border-border bg-[var(--mk-surface)]">
         <div className="mx-auto max-w-3xl px-5 py-12 md:py-16">
           <details className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-foreground">
@@ -384,7 +382,7 @@ async function InstallContent() {
       </section>
 
       {/* ── FINAL CTA ─────────────────────────────────────────── */}
-      <section className="border-t border-border bg-gradient-to-b from-primary/5 to-background">
+      <section className="border-t border-border">
         <div className="mx-auto max-w-3xl px-5 py-20 text-center md:py-28">
           <h2 className="font-display text-3xl font-semibold text-foreground md:text-5xl">
             Installed. Now start tracking.
@@ -393,7 +391,7 @@ async function InstallContent() {
             Your first entry takes 20 seconds. Your first insight arrives in two weeks.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/sign-up" className={buttonVariants({ size: 'lg' })}>
+            <Link href="/sign-up" className="mk-pill mk-pill-primary">
               {t('hero_cta')}
             </Link>
           </div>

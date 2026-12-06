@@ -83,10 +83,10 @@ export function LegalDocument(props: {
                 key={section.id}
                 id={section.id}
                 className={section.highlight
-                  ? 'rounded-lg border-2 border-amber-500 bg-amber-50 p-4 dark:bg-amber-950/20'
+                  ? 'rounded-lg border-2 border-[var(--mk-sand-line)] bg-[var(--mk-sand)] p-4 dark:bg-[var(--mk-sand)]'
                   : undefined}
               >
-                <h2 className={section.highlight ? 'text-amber-700 dark:text-amber-400' : undefined}>
+                <h2 className={section.highlight ? 'text-[var(--mk-sand-ink)] dark:text-[var(--mk-sand-ink)]' : undefined}>
                   {t(key(section.id, 'title'))}
                 </h2>
                 {section.blocks.map((block) => {
@@ -120,7 +120,7 @@ export function LegalDocument(props: {
           </article>
 
           <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-2xl border bg-card p-4 text-sm">
+            <div className="sticky top-24 rounded-2xl border bg-[var(--mk-surface)] p-4 text-sm">
               <p className="font-semibold">{t('toc_title')}</p>
               <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
                 {sections.map(section => (
