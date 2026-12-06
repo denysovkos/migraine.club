@@ -1,3 +1,9 @@
+# [1.21.0](https://github.com/denysovkos/migraine.club/compare/v1.20.0...v1.21.0) (2026-12-06)
+
+### Features
+
+* five new languages and the new logo everywhere ([#49](https://github.com/denysovkos/migraine.club/issues/49)) ([215d840](https://github.com/denysovkos/migraine.club/commit/215d8401acb03197d703a390bca697832aa26bf8))
+
 # [1.20.0](https://github.com/denysovkos/migraine.club/compare/v1.19.0...v1.20.0) (2026-12-06)
 
 ### Features
