@@ -543,7 +543,7 @@
   "Admin": {
     "nav_title": "Admin",
     "title": "Admin",
-    "description": "Moderation and manual doctor verification tools",
+    "description": "Keep the community safe and the clinician directory trustworthy.",
     "meta_title": "Admin - Migraine Club",
     "meta_description": "Administrative tools for moderation and doctor verification",
     "forbidden": "You do not have access to admin tools.",
@@ -574,6 +574,17 @@
         "accepted": "ACCEPTED",
         "rejected": "REJECTED"
       }
+    },
+    "back": "Admin",
+    "groups": {
+      "community": "Community",
+      "clinicians": "Clinicians",
+      "product": "Product"
+    },
+    "counts": {
+      "open_reports": "{count, plural, =0 {No open reports} one {# open report} other {# open reports}}",
+      "pending_verifications": "{count, plural, =0 {Nothing to review} one {# waiting for review} other {# waiting for review}}",
+      "new_requests": "{count, plural, =0 {No new requests} one {# new request} other {# new requests}}"
     }
   },
   "Dashboard": {
@@ -1665,6 +1676,29 @@
         "accepted": "ACCEPTED",
         "rejected": "REJECTED"
       }
+    },
+    "back": "Settings",
+    "groups": {
+      "you": "You",
+      "health": "Health",
+      "tracking": "Tracking & reminders",
+      "privacy": "Privacy & data",
+      "support": "Help"
+    },
+    "hints": {
+      "profile": "Name, theme and language",
+      "account": "Sign-in, email and security",
+      "baseline": "Your starting point for comparisons",
+      "medications": "Acute and preventive medicines",
+      "treatments": "Other treatments you use",
+      "cycle": "See how your cycle relates to attacks",
+      "programs": "Turn programs on or off, and their reminders",
+      "modules": "Choose which features you see",
+      "location": "Weather and pressure alerts",
+      "notifications": "Push notifications on this device",
+      "privacy": "Export or delete your data",
+      "doctor_verification": "For clinicians who want a verified badge",
+      "help_faq": "Answers, and ideas for the app"
     }
   },
   "CycleSettings": {
@@ -1725,15 +1759,41 @@
     "legend_migraine": "Migraine day"
   },
   "ProgramsLibrary": {
-    "title": "What to try next",
-    "description": "Evidence-backed programs.",
+    "title": "Programs",
+    "description": "Small, evidence-backed plans you try for a few weeks, then compare with your own baseline.",
     "disclaimer": "Not medical advice. Discuss any change with your doctor.",
     "loading": "Loading...",
     "load_error": "Could not load programs.",
     "shape_daily_habit": "Daily habit",
     "shape_per_attack": "Per-attack rule",
     "citations": "{count, plural, one {# citation} other {# citations}}",
-    "weeks": "{count, plural, one {# week} other {# weeks}}"
+    "weeks": "{count, plural, one {# week} other {# weeks}}",
+    "your_title": "Your programs",
+    "your_empty": "You haven't started a program yet. Pick one below and try it for a few weeks.",
+    "explore_title": "Explore programs",
+    "started": "Started {date}",
+    "status_active": "Active",
+    "status_paused": "Paused",
+    "view_progress": "Progress",
+    "pause": "Pause",
+    "resume": "Resume",
+    "end": "End",
+    "end_confirm": "End this program?",
+    "end_yes": "Yes, end it",
+    "cancel": "Keep it",
+    "paused_toast": "Program paused",
+    "resumed_toast": "Program resumed",
+    "ended_toast": "Program ended",
+    "action_error": "That did not work. Please try again.",
+    "disabled_title": "Programs are turned off",
+    "disabled_hint": "Turn them on to try structured, evidence-backed plans.",
+    "enable": "Turn on programs",
+    "reminders": "Reminders",
+    "shape_daily_hint": "Something small you do every day",
+    "shape_per_attack_hint": "A rule you follow when an attack starts",
+    "studies": "{count, plural, one {# study} other {# studies}}",
+    "open": "View",
+    "enrolled": "Started"
   },
   "ProgramDetail": {
     "loading": "Loading...",
@@ -1926,7 +1986,10 @@
     "notif_onset_title": "Onset nudge",
     "notif_onset_hint": "Reminder to take acute meds early after attack onset.",
     "notif_weekly_title": "Weekly digest",
-    "notif_weekly_hint": "Sunday summary of adherence and headache days."
+    "notif_weekly_hint": "Sunday summary of adherence and headache days.",
+    "manage_title": "Your programs",
+    "manage_hint": "Start, pause or end programs on the Programs page.",
+    "manage_cta": "Open programs"
   },
   "ModulesSettings": {
     "loading": "Loading modules…",

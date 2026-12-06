@@ -1,69 +1,73 @@
 @import 'tailwindcss';
+@import './calm-families.css';
 @config '../../tailwind.config.mjs';
 @plugin 'tailwindcss-animate';
 
+/* App palette: the same calm, photophobia-aware set as the marketing site
+   (see app/[locale]/(unauth)/marketing.css). No pure white or black, body
+   text near 11:1, a muted green action colour (green light aggravates
+   photophobia least), and dusty accents so no state looks alarming. */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 215 28% 17%;
+    --background: 53 19% 92%;
+    --foreground: 132 5% 18%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 215 28% 17%;
+    --card: 50 25% 95%;
+    --card-foreground: 132 5% 18%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 215 28% 17%;
+    --popover: 50 25% 95%;
+    --popover-foreground: 132 5% 18%;
 
-    --primary: 234 100% 71%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 154 26% 33%;
+    --primary-foreground: 50 25% 95%;
 
-    --secondary: 210 20% 98%;
-    --secondary-foreground: 215 28% 17%;
+    --secondary: 60 14% 89%;
+    --secondary-foreground: 132 5% 18%;
 
-    --muted: 210 20% 98%;
-    --muted-foreground: 215 16% 47%;
+    --muted: 60 14% 89%;
+    --muted-foreground: 137 4% 31%;
 
-    --accent: 234 100% 71%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 154 26% 33%;
+    --accent-foreground: 50 25% 95%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 8 30% 43%;
+    --destructive-foreground: 50 25% 95%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 234 100% 71%;
+    --border: 60 12% 83%;
+    --input: 60 12% 83%;
+    --ring: 154 26% 33%;
 
     --radius: 0.75rem;
   }
 
   .dark {
-    /* Dark mode is planned but not default per design rules */
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
+    --background: 150 7% 12%;
+    --foreground: 94 9% 84%;
 
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
+    --card: 144 7% 15%;
+    --card-foreground: 94 9% 84%;
 
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
+    --popover: 144 7% 15%;
+    --popover-foreground: 94 9% 84%;
 
-    --primary: 234 100% 71%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 148 19% 58%;
+    --primary-foreground: 150 19% 11%;
 
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
+    --secondary: 144 7% 18%;
+    --secondary-foreground: 94 9% 84%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 144 7% 18%;
+    --muted-foreground: 129 5% 66%;
 
-    --accent: 234 100% 71%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 148 19% 58%;
+    --accent-foreground: 150 19% 11%;
 
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 9 25% 55%;
+    --destructive-foreground: 150 19% 11%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 234 100% 71%;
+    --border: 146 6% 21%;
+    --input: 146 6% 21%;
+    --ring: 148 19% 58%;
   }
 }
 
@@ -124,68 +128,82 @@ body[data-modal-open='true'] [data-chat-widget] {
    Migrennity dashboard tokens (additive — namespaced --mc-*)
    =========================================================== */
 :root {
-  --mc-bg: #f8fafc;
-  --mc-bg-subtle: #f1f5f9;
-  --mc-surface: #ffffff;
-  --mc-surface-2: #fafafa;
-  --mc-fg: #0f172a;
-  --mc-fg-2: #334155;
-  --mc-fg-muted: #64748b;
-  --mc-fg-faint: #94a3b8;
-  --mc-brand: #6366f1;
-  --mc-brand-hover: #4f46e5;
-  --mc-brand-press: #4338ca;
-  --mc-brand-soft: #eef2ff;
-  --mc-brand-fg: #ffffff;
-  --mc-accent-violet: #8b5cf6;
-  --mc-accent-violet-soft: #ede9fe;
-  --mc-border: #e2e8f0;
-  --mc-border-strong: #cbd5e1;
-  --mc-good-bg: #dcfce7;
-  --mc-good-fg: #15803d;
-  --mc-good-soft: #f0fdf4;
-  --mc-warn-bg: #fef3c7;
-  --mc-warn-fg: #b45309;
-  --mc-bad-bg: #fee2e2;
-  --mc-bad-fg: #b91c1c;
-  --mc-info-bg: #cffafe;
-  --mc-info-fg: #0e7490;
-  --mc-med-bg: #ede9fe;
-  --mc-med-fg: #6d28d9;
-  --mc-attack-bg: #efeaf3;
-  --mc-attack-soft: #f7f4fa;
-  --mc-attack-border: #ddd2e6;
-  --mc-attack-fg: #5b4f6f;
-  --mc-attack-strong: #7a6a92;
-  --mc-attack-fill: #9d8fb8;
-  --mc-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
-  --mc-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --mc-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --mc-shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(15, 23, 42, 0.05);
-  --mc-ring: 0 0 0 3px rgba(99, 102, 241, 0.25);
+  --mc-bg: #eeede6;
+  --mc-bg-subtle: #e7e6de;
+  --mc-surface: #f6f5f0;
+  --mc-surface-2: #f1f0ea;
+  --mc-fg: #2b302c;
+  --mc-fg-2: #3f4541;
+  --mc-fg-muted: #5b625d;
+  --mc-fg-faint: #868c87;
+  --mc-brand: #3e6a57;
+  --mc-brand-hover: #335a49;
+  --mc-brand-press: #2b4d3e;
+  --mc-brand-soft: #dfe6dc;
+  --mc-brand-fg: #f6f5f0;
+  --mc-accent-violet: #5f7377;
+  --mc-accent-violet-soft: #dde2e2;
+  --mc-border: #d9d9cf;
+  --mc-border-strong: #c3c6bc;
+  --mc-good-bg: #d9e0d3;
+  --mc-good-fg: #2d5a45;
+  --mc-good-soft: #e5eadf;
+  --mc-warn-bg: #ece4cf;
+  --mc-warn-fg: #6a5a2e;
+  --mc-bad-bg: #ecdfdb;
+  --mc-bad-fg: #7a4f47;
+  --mc-info-bg: #dde2e2;
+  --mc-info-fg: #2f5357;
+  --mc-med-bg: #e3e1e4;
+  --mc-med-fg: #4f4a5c;
+  --mc-attack-bg: #ece3df;
+  --mc-attack-soft: #f3eeeb;
+  --mc-attack-border: #dccdc7;
+  --mc-attack-fg: #6b4f48;
+  --mc-attack-strong: #8a675f;
+  --mc-attack-fill: #b08b82;
+  --mc-shadow-xs: 0 1px 2px rgba(20, 28, 24, 0.04);
+  --mc-shadow-sm: 0 1px 3px rgba(20, 28, 24, 0.06), 0 1px 2px rgba(20, 28, 24, 0.04);
+  --mc-shadow: 0 4px 12px rgba(20, 28, 24, 0.06), 0 1px 3px rgba(20, 28, 24, 0.04);
+  --mc-shadow-lg: 0 12px 32px rgba(20, 28, 24, 0.08), 0 4px 12px rgba(20, 28, 24, 0.05);
+  --mc-ring: 0 0 0 3px rgba(62, 106, 87, 0.25);
 }
 
 .dark {
-  --mc-bg: #0b1020;
-  --mc-bg-subtle: #11182c;
-  --mc-surface: #0f172a;
-  --mc-surface-2: #111a30;
-  --mc-fg: #e2e8f0;
-  --mc-fg-2: #cbd5e1;
-  --mc-fg-muted: #94a3b8;
-  --mc-fg-faint: #64748b;
-  --mc-border: #1f2a44;
-  --mc-border-strong: #334155;
-  --mc-good-bg: rgba(34, 197, 94, 0.15);
-  --mc-warn-bg: rgba(245, 158, 11, 0.15);
-  --mc-bad-bg: rgba(239, 68, 68, 0.15);
-  --mc-info-bg: rgba(6, 182, 212, 0.15);
-  --mc-med-bg: rgba(139, 92, 246, 0.18);
-  --mc-attack-bg: #2a2336;
-  --mc-attack-border: #3a3147;
-  --mc-attack-fg: #c8bfd9;
-  --mc-attack-strong: #a99cc1;
-  --mc-attack-fill: #8b7eb0;
+  --mc-bg: #1c201e;
+  --mc-bg-subtle: #202522;
+  --mc-surface: #232825;
+  --mc-surface-2: #272c29;
+  --mc-fg: #d6dad3;
+  --mc-fg-2: #bfc5bf;
+  --mc-fg-muted: #9aa29c;
+  --mc-fg-faint: #727a74;
+  --mc-brand: #7fa892;
+  --mc-brand-hover: #8db39f;
+  --mc-brand-press: #719a85;
+  --mc-brand-soft: #26302a;
+  --mc-brand-fg: #16201b;
+  --mc-accent-violet: #93a9ad;
+  --mc-accent-violet-soft: #252c2d;
+  --mc-border: #333a36;
+  --mc-border-strong: #434b46;
+  --mc-good-bg: #26302a;
+  --mc-good-fg: #a9c4b3;
+  --mc-good-soft: #222a25;
+  --mc-warn-bg: #2c2a21;
+  --mc-warn-fg: #d2c49c;
+  --mc-bad-bg: #2e2523;
+  --mc-bad-fg: #d2b3ab;
+  --mc-info-bg: #252c2d;
+  --mc-info-fg: #b5cacc;
+  --mc-med-bg: #2a282e;
+  --mc-med-fg: #c7c1d2;
+  --mc-attack-bg: #2e2523;
+  --mc-attack-soft: #282220;
+  --mc-attack-border: #4a3934;
+  --mc-attack-fg: #d2b3ab;
+  --mc-attack-strong: #b89a92;
+  --mc-attack-fill: #9c7d75;
 }
 
 /* Dashboard chrome */
@@ -278,36 +296,36 @@ body[data-modal-open='true'] [data-chat-widget] {
   }
 }
 .mc-streak-cell[data-state='free'] {
-  background: #f0fdf4;
-  border-color: #d1fae5;
+  background: #e3e9dd;
+  border-color: #ccd6c6;
 }
 .mc-streak-cell[data-state='headache'] {
-  background: #fffbeb;
-  border-color: #fde68a;
+  background: #efe9d8;
+  border-color: #ddd2b3;
 }
 .mc-streak-cell[data-state='migraine'] {
-  background: #fff1f2;
-  border-color: #fecdd3;
+  background: #efe4e0;
+  border-color: #dcc6c0;
 }
 .mc-streak-cell[data-state='missing'] {
   background: var(--mc-surface-2);
   border-color: var(--mc-border);
 }
 .dark .mc-streak-cell[data-state='free'] {
-  background: rgba(34, 197, 94, 0.1);
-  border-color: rgba(34, 197, 94, 0.25);
+  background: #26302a;
+  border-color: #34423a;
 }
 .dark .mc-streak-cell[data-state='headache'] {
-  background: rgba(245, 158, 11, 0.1);
-  border-color: rgba(245, 158, 11, 0.25);
+  background: #2c2a21;
+  border-color: #4a4532;
 }
 .dark .mc-streak-cell[data-state='migraine'] {
-  background: rgba(244, 63, 94, 0.1);
-  border-color: rgba(244, 63, 94, 0.25);
+  background: #2e2523;
+  border-color: #4a3934;
 }
 .mc-streak-cell[data-today='true'] {
   border-color: var(--mc-brand);
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+  box-shadow: 0 0 0 3px rgba(62, 106, 87, 0.12);
 }
 
 /* FAB */
@@ -315,7 +333,7 @@ body[data-modal-open='true'] [data-chat-widget] {
   background: var(--mc-brand);
   color: var(--mc-brand-fg);
   box-shadow:
-    0 8px 24px rgba(67, 56, 202, 0.36),
+    0 8px 24px rgba(43, 77, 62, 0.28),
     0 2px 8px rgba(15, 23, 42, 0.08);
   transition:
     transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -326,7 +344,7 @@ body[data-modal-open='true'] [data-chat-widget] {
 }
 .mc-fab:active {
   transform: translateY(1px);
-  box-shadow: 0 4px 12px rgba(67, 56, 202, 0.36);
+  box-shadow: 0 4px 12px rgba(43, 77, 62, 0.28);
 }
 
 /* Bottom nav blur */
@@ -491,16 +509,16 @@ body[data-modal-open='true'] [data-chat-widget] {
   width: 260px;
   height: 260px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(99, 102, 241, 0.1), transparent 65%);
+  background: radial-gradient(circle, rgba(131, 160, 139, 0.14), transparent 65%);
   pointer-events: none;
 }
 .dark .mc-hero-card::before {
-  background: radial-gradient(circle, rgba(139, 92, 246, 0.16), transparent 65%);
+  background: radial-gradient(circle, rgba(131, 160, 139, 0.12), transparent 65%);
 }
 
 /* Pain gradient track */
 .mc-pain-track {
-  background: linear-gradient(90deg, #34d399 0%, #a3e635 22%, #fcd34d 45%, #fb923c 70%, #f87171 88%, #b91c1c 100%);
+  background: linear-gradient(90deg, #9fb8a5 0%, #b9c29e 25%, #c9bb93 48%, #c3a08f 72%, #b08b82 88%, #8f645b 100%);
 }
 
 /* Focus ring */

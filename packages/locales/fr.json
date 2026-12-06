@@ -655,7 +655,7 @@
   "Admin": {
     "nav_title": "Admin",
     "title": "Admin",
-    "description": "Outils de modération et de vérification manuelle des médecins",
+    "description": "Garder la communauté sûre et l’annuaire des soignants fiable.",
     "meta_title": "Admin - Migraine Club",
     "meta_description": "Outils administratifs pour la modération et la vérification des médecins",
     "forbidden": "Vous n'avez pas accès aux outils d'administration.",
@@ -686,6 +686,17 @@
         "accepted": "ACCEPTED",
         "rejected": "REJECTED"
       }
+    },
+    "back": "Admin",
+    "groups": {
+      "community": "Communauté",
+      "clinicians": "Soignants",
+      "product": "Produit"
+    },
+    "counts": {
+      "open_reports": "{count, plural, =0 {Aucun signalement ouvert} one {# signalement ouvert} other {# signalements ouverts}}",
+      "pending_verifications": "{count, plural, =0 {Rien à examiner} one {# en attente} other {# en attente}}",
+      "new_requests": "{count, plural, =0 {Aucune nouvelle demande} one {# nouvelle demande} other {# nouvelles demandes}}"
     }
   },
   "ProfileSettings": {
@@ -836,6 +847,29 @@
         "accepted": "ACCEPTED",
         "rejected": "REJECTED"
       }
+    },
+    "back": "Paramètres",
+    "groups": {
+      "you": "Vous",
+      "health": "Santé",
+      "tracking": "Suivi et rappels",
+      "privacy": "Confidentialité et données",
+      "support": "Aide"
+    },
+    "hints": {
+      "profile": "Nom, thème et langue",
+      "account": "Connexion, e-mail et sécurité",
+      "baseline": "Votre point de départ pour les comparaisons",
+      "medications": "Traitements de crise et de fond",
+      "treatments": "Autres traitements que vous utilisez",
+      "cycle": "Le lien entre votre cycle et vos crises",
+      "programs": "Activer les programmes et leurs rappels",
+      "modules": "Choisir les fonctions affichées",
+      "location": "Alertes météo et pression",
+      "notifications": "Notifications push sur cet appareil",
+      "privacy": "Exporter ou supprimer vos données",
+      "doctor_verification": "Pour les soignants qui veulent un badge vérifié",
+      "help_faq": "Réponses et idées pour l'app"
     }
   },
   "CycleSettings": {
@@ -896,15 +930,41 @@
     "legend_migraine": "Migraine day"
   },
   "ProgramsLibrary": {
-    "title": "Que faire ensuite",
-    "description": "Programmes appuyés sur les données probantes.",
+    "title": "Programmes",
+    "description": "De petits plans fondés sur des études, à essayer quelques semaines puis à comparer avec votre situation de départ.",
     "disclaimer": "Pas un avis médical. Discutez de tout changement avec votre médecin.",
     "loading": "Chargement...",
     "load_error": "Impossible de charger les programmes.",
     "shape_daily_habit": "Habitude quotidienne",
     "shape_per_attack": "Règle par crise",
     "citations": "{count, plural, one {# citation} other {# citations}}",
-    "weeks": "{count, plural, one {# semaine} other {# semaines}}"
+    "weeks": "{count, plural, one {# semaine} other {# semaines}}",
+    "your_title": "Vos programmes",
+    "your_empty": "Vous n'avez pas encore commencé de programme. Choisissez-en un ci-dessous et essayez-le quelques semaines.",
+    "explore_title": "Découvrir les programmes",
+    "started": "Commencé le {date}",
+    "status_active": "Actif",
+    "status_paused": "En pause",
+    "view_progress": "Progrès",
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "end": "Arrêter",
+    "end_confirm": "Arrêter ce programme ?",
+    "end_yes": "Oui, l'arrêter",
+    "cancel": "Le garder",
+    "paused_toast": "Programme en pause",
+    "resumed_toast": "Programme repris",
+    "ended_toast": "Programme arrêté",
+    "action_error": "Cela n'a pas fonctionné. Veuillez réessayer.",
+    "disabled_title": "Les programmes sont désactivés",
+    "disabled_hint": "Activez-les pour essayer des plans structurés et fondés sur des études.",
+    "enable": "Activer les programmes",
+    "reminders": "Rappels",
+    "shape_daily_hint": "Un petit geste chaque jour",
+    "shape_per_attack_hint": "Une règle à suivre au début d’une crise",
+    "studies": "{count, plural, one {# étude} other {# études}}",
+    "open": "Voir",
+    "enrolled": "Commencé"
   },
   "ProgramDetail": {
     "loading": "Chargement...",
@@ -1097,7 +1157,10 @@
     "notif_onset_title": "Rappel d'apparition",
     "notif_onset_hint": "Rappel de prendre les médicaments aigus tôt après le début d'une attaque.",
     "notif_weekly_title": "Résumé hebdomadaire",
-    "notif_weekly_hint": "Récapitulatif du dimanche : adhérence et jours de céphalée."
+    "notif_weekly_hint": "Récapitulatif du dimanche : adhérence et jours de céphalée.",
+    "manage_title": "Vos programmes",
+    "manage_hint": "Commencez, mettez en pause ou arrêtez vos programmes sur la page Programmes.",
+    "manage_cta": "Ouvrir les programmes"
   },
   "ModulesSettings": {
     "loading": "Loading modules…",

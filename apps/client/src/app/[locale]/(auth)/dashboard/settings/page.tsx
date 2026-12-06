@@ -1,8 +1,6 @@
-import { redirect } from 'next/navigation';
+import { SettingsHub } from '@/features/settings/SettingsHub';
 
-/**
- * Settings index page - redirects to the Profile settings by default.
- */
+/** Settings home: every setting, grouped. */
 export default function SettingsPage() {
-  redirect('/dashboard/settings/profile');
+  return <SettingsHub />;
 }

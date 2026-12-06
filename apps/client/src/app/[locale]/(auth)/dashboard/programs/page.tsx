@@ -11,8 +11,8 @@ export default function ProgramsLibraryPage() {
 
   return (
     <HealthDataConsentGuard>
-      <TitleBar title={t('title')} description={t('description')} />
-      <div className="mt-6">
+      <div className="mx-auto max-w-3xl">
+        <TitleBar title={t('title')} description={t('description')} />
         <ProgramsLibraryView />
       </div>
     </HealthDataConsentGuard>
