@@ -1,3 +1,9 @@
+# [1.18.0](https://github.com/denysovkos/migraine.club/compare/v1.17.0...v1.18.0) (2026-12-06)
+
+### Features
+
+* **blog:** Medication-overuse headache: the 10- and 15-day thresholds ([#45](https://github.com/denysovkos/migraine.club/issues/45)) ([ccba13c](https://github.com/denysovkos/migraine.club/commit/ccba13c83358f5cd9c58a45d323656e8fbddbef1))
+
 # [1.17.0](https://github.com/denysovkos/migraine.club/compare/v1.16.0...v1.17.0) (2026-12-02)
 
 ### Features
