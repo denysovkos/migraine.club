@@ -85,6 +85,26 @@ test.describe('marketing pages on a phone', () => {
     });
   }
 
+  for (const path of ['/', '/product']) {
+    test(`${path}: the mockup's medication names show in full and clear their Log buttons`, async ({ page }) => {
+      await page.goto(path);
+
+      const rows = await page.getByRole('main').locator('[data-mockup-med]').evaluateAll(els => els.map((row) => {
+        const nameEl = row.querySelector('[data-med-name]')!;
+        const name = nameEl.getBoundingClientRect();
+        const log = row.querySelector('[data-med-log]')!.getBoundingClientRect();
+        return { gap: log.left - name.right, clipped: nameEl.scrollWidth > nameEl.clientWidth };
+      }));
+
+      expect(rows).toHaveLength(2);
+
+      for (const row of rows) {
+        expect(row.gap).toBeGreaterThanOrEqual(4);
+        expect(row.clipped).toBe(false);
+      }
+    });
+  }
+
   test('the three outcome stats sit in one row', async ({ page }) => {
     await page.goto('/');
 

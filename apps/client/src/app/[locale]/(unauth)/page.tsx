@@ -557,14 +557,14 @@ function DashboardScreen() {
           </div>
           <span className="text-[10px] font-semibold text-primary">Manage</span>
         </div>
-        <div className="mt-2 grid grid-cols-2 gap-1.5">
-          {['IBUPROFEN', 'SINTROM'].map(med => (
-            <div key={med} className="flex items-center justify-between rounded-lg bg-muted/50 p-2">
-              <div>
-                <div className="text-[10px] font-semibold leading-tight">{med}</div>
-                <div className="text-[9px] text-muted-foreground">Daily</div>
+        <div className="mt-2 space-y-1.5">
+          {['Ibuprofen', 'Sintrom'].map(med => (
+            <div key={med} data-mockup-med className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 px-2.5 py-1.5">
+              <div className="flex min-w-0 items-baseline gap-1.5">
+                <span data-med-name className="truncate text-[11px] font-semibold">{med}</span>
+                <span className="text-[9px] text-muted-foreground">Daily</span>
               </div>
-              <span className="rounded border border-border bg-[var(--mk-surface)] px-1.5 py-1 text-[9px] font-semibold">Log</span>
+              <span data-med-log className="shrink-0 rounded border border-border bg-[var(--mk-surface)] px-1.5 py-1 text-[9px] font-semibold">Log</span>
             </div>
           ))}
         </div>
