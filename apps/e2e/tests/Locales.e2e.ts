@@ -13,9 +13,20 @@ import { expect, test } from './_fixtures';
 const ALL = ['en', 'de', 'es', 'fr', 'it', 'pl', 'pt', 'uk'];
 const NEW = ['de', 'es', 'it', 'pl', 'pt'];
 
-function productTitle(locale: string): string {
+type LocaleMessages = Record<string, Record<string, string>>;
+
+function messages(locale: string): LocaleMessages {
   const file = path.resolve(__dirname, '../../../packages/locales', `${locale}.json`);
-  return JSON.parse(readFileSync(file, 'utf8')).ProductPage.hero_title;
+  return JSON.parse(readFileSync(file, 'utf8'));
+}
+
+function productTitle(locale: string): string {
+  return messages(locale).ProductPage!.hero_title!;
+}
+
+/** A message as the page shows it: rich-text tags such as <hl> carry no text of their own. */
+function plain(message: string): string {
+  return message.replace(/<\/?\w+>/g, '');
 }
 
 for (const locale of NEW) {
@@ -36,6 +47,50 @@ for (const locale of NEW) {
     expect(card.headers()['content-type']).toBe('image/png');
   });
 }
+
+for (const locale of ALL.filter(l => l !== 'en')) {
+  test(`the marketing home, community and install pages read in ${locale}, body and app previews included`, async ({ page }) => {
+    const m = messages(locale);
+    const en = messages('en');
+
+    await page.goto(`/${locale}`);
+
+    const main = page.getByRole('main');
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(plain(m.HomePage!.hero_title!));
+    await expect(main.getByRole('heading', { name: m.HomePage!.problem_title })).toBeVisible();
+    await expect(main.getByText(m.HomePage!.faq_1_q!)).toBeVisible();
+    await expect(main.getByText(m.Mockup!.today_question!).first()).toBeAttached();
+    await expect(main.getByText(m.Marketing!.insight_insufficient_desc!).first()).toBeVisible();
+    await expect(main).not.toContainText(en.HomePage!.problem_title!);
+    await expect(main).not.toContainText(en.Mockup!.today_question!);
+
+    await page.goto(`/${locale}/community`);
+
+    await expect(page.getByRole('main').getByText(m.CommunityPage!.pillar1_text!)).toBeVisible();
+    await expect(page.getByRole('main')).not.toContainText(en.CommunityPage!.pillar1_text!);
+
+    await page.goto(`/${locale}/install`);
+
+    await expect(page.getByRole('main').getByText(m.InstallPage!.pwa_title!)).toBeVisible();
+    await expect(page.getByRole('main')).not.toContainText(en.InstallPage!.trouble_1_a!);
+  });
+}
+
+test('switching language on the home page translates the body, not only the header', async ({ page }) => {
+  const de = messages('de');
+
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(plain(messages('en').HomePage!.hero_title!));
+
+  await page.getByRole('button', { name: 'lang-switcher' }).click();
+  await page.getByRole('menuitemradio', { name: /Deutsch/ }).click();
+
+  await expect(page).toHaveURL(/\/de\/?$/);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(plain(de.HomePage!.hero_title!));
+  await expect(page.getByRole('main').getByText(de.HomePage!.privacy_text!)).toBeVisible();
+});
 
 test('the language switcher moves the product page to German and to Polish', async ({ page }) => {
   await page.goto('/product');
