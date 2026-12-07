@@ -43,8 +43,12 @@ const ProductPage = async (props: { params: Promise<{ locale: string }> }) => {
   );
 };
 
+type MockupT = (key: keyof Messages['Mockup']) => string;
+
 async function ProductContent() {
   const t = await getTranslations('ProductPage');
+  const mk = await getTranslations('Marketing');
+  const m: MockupT = await getTranslations('Mockup');
 
   const faqItems = [
     { question: t('faq_q1_question'), answer: t('faq_q1_answer') },
@@ -87,7 +91,7 @@ async function ProductContent() {
           <div className="space-y-6">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-[var(--mk-surface)] px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm">
               <span className="size-1.5 rounded-full bg-[var(--mk-action)]" />
-              Every feature, explained
+              {t('eyebrow')}
             </div>
 
             <h1 className="font-display text-[40px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[52px] md:text-[60px]">
@@ -114,7 +118,7 @@ async function ProductContent() {
           {/* Phone — Dashboard */}
           <div className="mt-10 flex justify-center md:mt-0 md:justify-end">
             <PhoneMockup>
-              <DashboardScreen />
+              <DashboardScreen m={m} />
             </PhoneMockup>
           </div>
         </div>
@@ -123,14 +127,14 @@ async function ProductContent() {
         <div className="relative mx-auto max-w-6xl px-5 pb-10">
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs">
             <span className="font-semibold uppercase tracking-wider text-muted-foreground/60">
-              Built on
+              {mk('measures_eyebrow')}
             </span>
             {[
               { label: 'HIT-6', href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3057423/' },
               { label: 'MIDAS', href: 'https://pubmed.ncbi.nlm.nih.gov/11098098/' },
               { label: 'MSQ-21', href: 'https://pubmed.ncbi.nlm.nih.gov/21929662/' },
               { label: 'ICHD-3', href: 'https://ichd-3.org' },
-              { label: 'AMF guidance', href: 'https://americanmigrainefoundation.org/resource-library/headache-journals/' },
+              { label: mk('amf_guidance'), href: 'https://americanmigrainefoundation.org/resource-library/headache-journals/' },
             ].map(s => (
               <Link
                 key={s.label}
@@ -151,7 +155,7 @@ async function ProductContent() {
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-24">
           <div className="max-w-2xl">
             <div className="mk-eyebrow">
-              Evidence base
+              {t('science_eyebrow')}
             </div>
             <h2 className="font-display mt-3 text-4xl leading-[1.1] text-foreground md:text-5xl">
               {t('science_title')}
@@ -191,7 +195,7 @@ async function ProductContent() {
 
             <div className="space-y-5">
               <div className="mk-eyebrow">
-                Attack logging
+                {t('logging_eyebrow')}
               </div>
               <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
                 {t('logging_title')}
@@ -237,7 +241,7 @@ async function ProductContent() {
 
             <div className="flex justify-center">
               <PhoneMockup>
-                <AttackLogScreen />
+                <AttackLogScreen m={m} />
               </PhoneMockup>
             </div>
           </div>
@@ -250,13 +254,13 @@ async function ProductContent() {
           <div className="grid items-center gap-12 md:grid-cols-2 md:gap-20">
             <div className="flex justify-center">
               <PhoneMockup>
-                <DiaryScreen />
+                <DiaryScreen m={m} />
               </PhoneMockup>
             </div>
 
             <div className="space-y-5">
               <div className="mk-eyebrow">
-                Daily diary
+                {t('diary_eyebrow')}
               </div>
               <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
                 {t('diary_title')}
@@ -267,10 +271,10 @@ async function ProductContent() {
 
               <ul className="space-y-3">
                 {[
-                  { color: 'good' as const, label: 'Headache-free', desc: 'explicit mark, never assumed' },
-                  { color: 'warn' as const, label: 'Headache', desc: 'mild discomfort logged separately' },
-                  { color: 'bad' as const, label: 'Migraine', desc: 'with symptoms, triggers, response' },
-                  { color: 'missing' as const, label: 'Missing', desc: 'stays missing. Never invented.' },
+                  { color: 'good' as const, label: mk('diary_free'), desc: mk('diary_free_desc') },
+                  { color: 'warn' as const, label: mk('diary_headache'), desc: mk('diary_headache_desc') },
+                  { color: 'bad' as const, label: mk('diary_migraine'), desc: mk('diary_migraine_desc') },
+                  { color: 'missing' as const, label: mk('diary_missing'), desc: mk('diary_missing_desc') },
                 ].map(row => (
                   <DiaryTypeRow key={row.label} {...row} />
                 ))}
@@ -285,7 +289,7 @@ async function ProductContent() {
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-24">
           <div className="max-w-2xl">
             <div className="mk-eyebrow">
-              Medications
+              {t('treatments_eyebrow')}
             </div>
             <h2 className="font-display mt-3 text-4xl leading-[1.1] text-foreground md:text-5xl">
               {t('treatments_title')}
@@ -300,20 +304,18 @@ async function ProductContent() {
               <div className="flex size-10 items-center justify-center rounded-xl bg-[var(--mk-rose)]">
                 <span className="text-lg">⚡</span>
               </div>
-              <h3 className="mt-3 text-base font-semibold text-foreground">Acute medications</h3>
+              <h3 className="mt-3 text-base font-semibold text-foreground">{t('acute_title')}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Log what you took, when, and how well it worked. Track medication-overuse risk
-                with the WHO/AMF threshold quietly visible before you cross it.
+                {t('acute_text')}
               </p>
             </div>
             <div className="rounded-2xl border border-border bg-[var(--mk-surface)] p-6 shadow-sm">
               <div className="flex size-10 items-center justify-center rounded-xl bg-[var(--mk-mist)]">
                 <span className="text-lg">🗓</span>
               </div>
-              <h3 className="mt-3 text-base font-semibold text-foreground">Preventive treatments</h3>
+              <h3 className="mt-3 text-base font-semibold text-foreground">{t('preventive_title')}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Daily adherence logging with one tap. See your streak and coverage so your doctor
-                knows how consistently you've been taking them.
+                {t('preventive_text')}
               </p>
             </div>
           </div>
@@ -328,7 +330,7 @@ async function ProductContent() {
           <div className="grid items-center gap-12 md:grid-cols-2 md:gap-20">
             <div className="space-y-5">
               <div className="mk-eyebrow">
-                Outcomes
+                {t('outcomes_eyebrow')}
               </div>
               <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
                 {t('outcomes_title')}
@@ -351,9 +353,9 @@ async function ProductContent() {
 
               <div className="grid grid-cols-3 gap-3">
                 {[
-                  { label: 'MMD', value: '0–2', sub: 'last 30 days' },
-                  { label: 'HIT-6', value: '52', sub: 'moderate impact', subClass: 'text-[var(--mk-sand-ink)]' },
-                  { label: 'Acute', value: '3', sub: 'days / month' },
+                  { label: 'MMD', value: '0–2', sub: t('stat_mmd_sub') },
+                  { label: 'HIT-6', value: '52', sub: t('stat_hit6_sub'), subClass: 'text-[var(--mk-sand-ink)]' },
+                  { label: t('stat_acute'), value: '3', sub: t('stat_acute_sub') },
                 ].map(m => (
                   <div key={m.label} className="rounded-xl border border-border bg-background p-3 shadow-sm">
                     <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -368,7 +370,7 @@ async function ProductContent() {
 
             <div className="flex justify-center">
               <PhoneMockup>
-                <OutcomesScreen />
+                <OutcomesScreen m={m} />
               </PhoneMockup>
             </div>
           </div>
@@ -380,7 +382,7 @@ async function ProductContent() {
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-24">
           <div className="max-w-2xl">
             <div className="mk-eyebrow">
-              Validated questionnaires
+              {t('questionnaires_eyebrow')}
             </div>
             <h2 className="font-display mt-3 text-4xl leading-[1.1] text-foreground md:text-5xl">
               {t('questionnaires_title')}
@@ -394,22 +396,22 @@ async function ProductContent() {
             {[
               {
                 label: 'HIT-6',
-                full: 'Headache Impact Test',
-                desc: 'Six questions. Scores 36–78. Tracks impact severity over time.',
+                full: t('hit6_full'),
+                desc: t('hit6_desc'),
                 href: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3057423/',
                 source: t('questionnaires_source_1'),
               },
               {
                 label: 'MIDAS',
-                full: 'Migraine Disability Assessment',
-                desc: 'Five questions. Measures lost productive days across work and social life.',
+                full: t('midas_full'),
+                desc: t('midas_desc'),
                 href: 'https://pubmed.ncbi.nlm.nih.gov/11098098/',
                 source: t('questionnaires_source_2'),
               },
               {
                 label: 'MSQ-21',
-                full: 'Migraine-Specific Quality of Life',
-                desc: '21 questions across three domains: role function, role prevention, emotional function.',
+                full: t('msq_full'),
+                desc: t('msq_desc'),
                 href: 'https://pubmed.ncbi.nlm.nih.gov/21929662/',
                 source: t('questionnaires_source_3'),
               },
@@ -438,7 +440,7 @@ async function ProductContent() {
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-24">
           <div className="max-w-2xl">
             <div className="mk-eyebrow">
-              Honest insights
+              {t('insights_eyebrow')}
             </div>
             <h2 className="font-display mt-3 text-4xl leading-[1.1] text-foreground md:text-5xl">
               {t('insights_title')}
@@ -452,26 +454,26 @@ async function ProductContent() {
             <InsightLabel
               cardClass="bg-[var(--mk-rose)] border-[var(--mk-rose-line)]"
               labelClass="text-[var(--mk-rose-ink)]"
-              label="Trigger"
-              desc="Reliably appears before your attacks. Coverage and confidence shown next to every label."
+              label={mk('insight_trigger')}
+              desc={mk('insight_trigger_desc')}
             />
             <InsightLabel
               cardClass="bg-[var(--mk-sage)] border-[var(--mk-sage)]"
               labelClass="text-[var(--mk-action)]"
-              label="Protector"
-              desc="Linked to fewer or shorter attacks. Useful for what to keep doing on purpose."
+              label={mk('insight_protector')}
+              desc={mk('insight_protector_desc')}
             />
             <InsightLabel
               cardClass="bg-[var(--mk-surface)] border-[var(--mk-hairline)]"
               labelClass="text-[var(--mk-stone)]"
-              label="No association"
-              desc="We checked. There's enough data. It isn't doing anything. Stop blaming chocolate."
+              label={mk('insight_none')}
+              desc={mk('insight_none_desc')}
             />
             <InsightLabel
               cardClass="bg-[var(--mk-sand)] border-[var(--mk-sand-line)]"
               labelClass="text-[var(--mk-sand-ink)]"
-              label="Insufficient data"
-              desc="The honest one. We don't know yet. Ten more days will tell us — or won't."
+              label={mk('insight_insufficient')}
+              desc={mk('insight_insufficient_desc')}
             />
           </div>
 
@@ -481,9 +483,9 @@ async function ProductContent() {
             </div>
             <ul className="mt-4 grid gap-3 sm:grid-cols-3">
               {[
-                { icon: '↑', iconBg: 'bg-[var(--mk-rose)]', iconColor: 'text-[var(--mk-rose-ink)]', factor: 'Sleep < 6h', result: 'Trigger · 84% confidence · 21/24 days' },
-                { icon: '·', iconBg: 'bg-[var(--mk-hairline)]', iconColor: 'text-[var(--mk-stone)]', factor: 'Chocolate', result: 'No association · 72 days observed' },
-                { icon: '?', iconBg: 'bg-[var(--mk-sand)]', iconColor: 'text-[var(--mk-sand-ink)]', factor: 'Caffeine timing', result: 'Insufficient data · 11 days needed' },
+                { icon: '↑', iconBg: 'bg-[var(--mk-rose)]', iconColor: 'text-[var(--mk-rose-ink)]', factor: mk('example_sleep'), result: mk('example_sleep_result') },
+                { icon: '·', iconBg: 'bg-[var(--mk-hairline)]', iconColor: 'text-[var(--mk-stone)]', factor: mk('example_chocolate'), result: mk('example_chocolate_result') },
+                { icon: '?', iconBg: 'bg-[var(--mk-sand)]', iconColor: 'text-[var(--mk-sand-ink)]', factor: mk('example_caffeine'), result: mk('example_caffeine_result') },
               ].map(ex => (
                 <li key={ex.factor} className="flex items-start gap-3">
                   <span className={`mt-1 inline-flex size-6 shrink-0 items-center justify-center rounded text-xs font-bold ${ex.iconBg} ${ex.iconColor}`}>
@@ -506,7 +508,7 @@ async function ProductContent() {
           <div className="grid gap-10 md:grid-cols-[1fr_1fr] md:items-center">
             <div className="space-y-4">
               <div className="mk-eyebrow">
-                Weather & environment
+                {t('weather_eyebrow')}
               </div>
               <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
                 {t('weather_title')}
@@ -519,10 +521,10 @@ async function ProductContent() {
 
             <div className="grid grid-cols-2 gap-3">
               {[
-                { label: 'Barometric pressure', icon: '🌡', color: 'bg-[var(--mk-mist)] border-[var(--mk-hairline-strong)]' },
-                { label: 'Geomagnetic index (Kp)', icon: '🌐', color: 'bg-[var(--mk-mist)] border-[var(--mk-hairline-strong)]' },
-                { label: 'Weather pattern', icon: '🌦', color: 'bg-[var(--mk-mist)] border-[var(--mk-hairline-strong)]' },
-                { label: 'Solar / UV index', icon: '☀️', color: 'bg-[var(--mk-mist)] border-[var(--mk-hairline-strong)]' },
+                { label: t('weather_1'), icon: '🌡', color: 'bg-[var(--mk-mist)] border-[var(--mk-hairline-strong)]' },
+                { label: t('weather_2'), icon: '🌐', color: 'bg-[var(--mk-mist)] border-[var(--mk-hairline-strong)]' },
+                { label: t('weather_3'), icon: '🌦', color: 'bg-[var(--mk-mist)] border-[var(--mk-hairline-strong)]' },
+                { label: t('weather_4'), icon: '☀️', color: 'bg-[var(--mk-mist)] border-[var(--mk-hairline-strong)]' },
               ].map(item => (
                 <div key={item.label} className={`flex items-start gap-2.5 rounded-xl border p-3.5 ${item.color}`}>
                   <span className="text-xl leading-none">{item.icon}</span>
@@ -540,7 +542,7 @@ async function ProductContent() {
           <div className="grid gap-12 md:grid-cols-[1.1fr_1fr] md:items-start">
             <div className="space-y-4">
               <div className="mk-eyebrow">
-                Doctor sharing
+                {t('sharing_eyebrow')}
               </div>
               <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
                 {t('sharing_title')}
@@ -553,10 +555,10 @@ async function ProductContent() {
 
             <ul className="space-y-3 text-[15px]">
               {[
-                { icon: '🔗', title: 'Tokenised share links', desc: 'Expiry windows you control. No clinic portal required.' },
-                { icon: '📄', title: 'PDF export', desc: 'Print-ready clinical summary with ICHD-3 thresholds.' },
-                { icon: '📊', title: 'Coverage shown', desc: 'Every metric shows the % of days recorded, so confidence is transparent.' },
-                { icon: '🔒', title: 'Revoke any time', desc: 'One tap to expire a share link. No data retained by the recipient.' },
+                { icon: '🔗', title: t('sharing_1_title'), desc: t('sharing_1_desc') },
+                { icon: '📄', title: t('sharing_2_title'), desc: t('sharing_2_desc') },
+                { icon: '📊', title: t('sharing_3_title'), desc: t('sharing_3_desc') },
+                { icon: '🔒', title: t('sharing_4_title'), desc: t('sharing_4_desc') },
               ].map(item => (
                 <li key={item.title} className="flex gap-3 rounded-xl border border-border bg-background p-4">
                   <span className="text-xl leading-none">{item.icon}</span>
@@ -576,7 +578,7 @@ async function ProductContent() {
         <div className="mx-auto max-w-5xl px-5 py-16 md:py-20">
           <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
             <div className="space-y-3">
-              <div className="mk-eyebrow">Community</div>
+              <div className="mk-eyebrow">{t('community_eyebrow')}</div>
               <h2 className="font-display text-3xl leading-[1.1] text-foreground md:text-4xl">
                 {t('community_title')}
               </h2>
@@ -597,7 +599,7 @@ async function ProductContent() {
         <div className="mx-auto max-w-5xl px-5 py-16 md:grid md:grid-cols-[1.1fr_1fr] md:items-start md:gap-16 md:py-24">
           <div className="space-y-4">
             <div className="mk-eyebrow">
-              Privacy & security
+              {t('privacy_eyebrow')}
             </div>
             <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
               {t('privacy_title')}
@@ -726,7 +728,7 @@ async function ProductContent() {
             </Link>
           </div>
           <p className="mt-5 text-sm text-muted-foreground">
-            No credit card. No medical advice. We never sell health data.
+            {mk('trust_line')}
           </p>
         </div>
       </section>
@@ -773,38 +775,38 @@ function PhoneMockup({ children }: { children: React.ReactNode }) {
 }
 
 /* ── Dashboard screen ───────────────────────────────────────── */
-function DashboardScreen() {
+function DashboardScreen({ m }: { m: MockupT }) {
   return (
     <div className="space-y-3 text-foreground">
       <div className="pb-1 pt-0.5 text-[11px] font-semibold">Migraine Club</div>
-      <div className="text-[22px] font-bold leading-tight">Dashboard</div>
-      <div className="text-[12px] text-muted-foreground">Welcome back</div>
+      <div className="text-[22px] font-bold leading-tight">{m('dashboard')}</div>
+      <div className="text-[12px] text-muted-foreground">{m('welcome')}</div>
 
       <div className="rounded-2xl border border-border bg-[var(--mk-surface)] p-3 shadow-sm">
-        <div className="text-[13px] font-semibold">How's today going?</div>
+        <div className="text-[13px] font-semibold">{m('today_question')}</div>
         <div className="mt-1.5 flex items-center gap-2 whitespace-nowrap text-[11px]">
-          <span className="text-muted-foreground">Fri, May 8</span>
+          <span className="text-muted-foreground">{m('today_date')}</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-[var(--mk-sage)] px-2 py-0.5 font-medium text-[var(--mk-sage-ink)]">
             <span aria-hidden="true">✓</span>
-            No pain
+            {m('no_pain')}
           </span>
         </div>
         <div className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap text-[11px] text-[var(--mk-action)]">
           <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--mk-action)]" />
-          Headache-free for 3 days
+          {m('free_streak')}
         </div>
         <div className="mt-3 grid grid-cols-3 gap-1 rounded-lg bg-muted p-1 text-[11px] font-medium">
-          <button className="rounded-md bg-[var(--mk-surface)] py-1.5 text-foreground shadow-sm">No pain</button>
-          <button className="rounded-md py-1.5 text-muted-foreground">Headache</button>
-          <button className="rounded-md py-1.5 text-muted-foreground">Migraine</button>
+          <button className="rounded-md bg-[var(--mk-surface)] py-1.5 text-foreground shadow-sm">{m('no_pain')}</button>
+          <button className="rounded-md py-1.5 text-muted-foreground">{m('headache')}</button>
+          <button className="rounded-md py-1.5 text-muted-foreground">{m('migraine')}</button>
         </div>
       </div>
 
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">For today</div>
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{m('for_today')}</div>
       <div className="space-y-1.5">
         {[
-          { icon: '⚡', bg: 'bg-[var(--mk-mist)]', label: 'Start attack' },
-          { icon: '💊', bg: 'bg-[var(--mk-sage)]', label: 'Take medication' },
+          { icon: '⚡', bg: 'bg-[var(--mk-mist)]', label: m('start_attack') },
+          { icon: '💊', bg: 'bg-[var(--mk-sage)]', label: m('take_medication') },
         ].map(a => (
           <div key={a.label} className="flex items-center gap-2 rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
             <div className={`flex size-7 items-center justify-center rounded-lg ${a.bg}`}>
@@ -818,19 +820,19 @@ function DashboardScreen() {
       <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-[12px] font-semibold">Preventives due</div>
-            <div className="text-[10px] text-muted-foreground">One tap to keep track</div>
+            <div className="text-[12px] font-semibold">{m('preventives_due')}</div>
+            <div className="text-[10px] text-muted-foreground">{m('preventives_hint')}</div>
           </div>
-          <span className="text-[10px] font-semibold text-primary">Manage</span>
+          <span className="text-[10px] font-semibold text-primary">{m('manage')}</span>
         </div>
         <div className="mt-2 space-y-1.5">
           {['Ibuprofen', 'Sintrom'].map(med => (
             <div key={med} data-mockup-med className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 px-2.5 py-1.5">
               <div className="flex min-w-0 items-baseline gap-1.5">
                 <span data-med-name className="truncate text-[11px] font-semibold">{med}</span>
-                <span className="text-[9px] text-muted-foreground">Daily</span>
+                <span className="text-[9px] text-muted-foreground">{m('daily')}</span>
               </div>
-              <span data-med-log className="shrink-0 rounded border border-border bg-[var(--mk-surface)] px-1.5 py-1 text-[9px] font-semibold">Log</span>
+              <span data-med-log className="shrink-0 rounded border border-border bg-[var(--mk-surface)] px-1.5 py-1 text-[9px] font-semibold">{m('log')}</span>
             </div>
           ))}
         </div>
@@ -840,20 +842,21 @@ function DashboardScreen() {
 }
 
 /* ── Attack log screen ──────────────────────────────────────── */
-function AttackLogScreen() {
+function AttackLogScreen({ m }: { m: MockupT }) {
+  const now = m('now');
   return (
     <div className="text-foreground">
-      <div className="pb-2 pt-0.5 text-[20px] font-bold leading-tight">Log attack</div>
+      <div className="pb-2 pt-0.5 text-[20px] font-bold leading-tight">{m('log_attack')}</div>
 
       <div className="space-y-2">
         <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Pain level</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{m('pain_level')}</div>
           <div className="mt-2 grid grid-cols-4 gap-1.5">
             {[
-              { n: '1', label: 'Mild', cls: 'bg-[var(--mk-sage)] text-[var(--mk-action)]' },
-              { n: '2', label: 'Mod', cls: 'bg-[var(--mk-sand)] text-[var(--mk-sand-ink)] ring-2 ring-[var(--mk-sw-insufficient)] ring-offset-1' },
-              { n: '3', label: 'Severe', cls: 'bg-[var(--mk-rose)] text-[var(--mk-rose-ink)]' },
-              { n: '4', label: 'Very', cls: 'bg-[var(--mk-rose)] text-[var(--mk-rose-ink)]' },
+              { n: '1', label: m('pain_1'), cls: 'bg-[var(--mk-sage)] text-[var(--mk-action)]' },
+              { n: '2', label: m('pain_2'), cls: 'bg-[var(--mk-sand)] text-[var(--mk-sand-ink)] ring-2 ring-[var(--mk-sw-insufficient)] ring-offset-1' },
+              { n: '3', label: m('pain_3'), cls: 'bg-[var(--mk-rose)] text-[var(--mk-rose-ink)]' },
+              { n: '4', label: m('pain_4'), cls: 'bg-[var(--mk-rose)] text-[var(--mk-rose-ink)]' },
             ].map(p => (
               <button key={p.n} className={`rounded-lg py-2 text-center text-[10px] font-semibold ${p.cls}`}>
                 <div className="text-[13px] font-bold">{p.n}</div>
@@ -864,29 +867,34 @@ function AttackLogScreen() {
         </div>
 
         <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">When did it start?</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{m('when_started')}</div>
           <div className="mt-2 grid grid-cols-3 gap-1 text-[10px] font-medium">
-            {['Now', '1h ago', '3h ago'].map(t => (
-              <button key={t} className={`rounded-lg border py-2 text-center ${t === 'Now' ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground'}`}>
-                {t}
+            {[now, m('ago_1h'), m('ago_3h')].map(when => (
+              <button key={when} className={`rounded-lg border py-2 text-center ${when === now ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground'}`}>
+                {when}
               </button>
             ))}
           </div>
         </div>
 
         <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Symptoms</div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{m('symptoms')}</div>
           <div className="mt-2 flex flex-wrap gap-1">
-            {['Throbbing', 'Nausea', 'Light sens.', 'Aura'].map(s => (
-              <span key={s} className={`rounded-full px-2 py-0.5 text-[9px] font-medium ${s === 'Throbbing' || s === 'Nausea' ? 'bg-primary/10 text-primary' : 'border border-border text-muted-foreground'}`}>
-                {s}
+            {[
+              { label: m('symptom_throbbing'), on: true },
+              { label: m('symptom_nausea'), on: true },
+              { label: m('symptom_light'), on: false },
+              { label: m('symptom_aura'), on: false },
+            ].map(s => (
+              <span key={s.label} className={`rounded-full px-2 py-0.5 text-[9px] font-medium ${s.on ? 'bg-primary/10 text-primary' : 'border border-border text-muted-foreground'}`}>
+                {s.label}
               </span>
             ))}
           </div>
         </div>
 
         <button className="w-full rounded-xl bg-primary py-2.5 text-[12px] font-semibold text-primary-foreground">
-          Log attack
+          {m('log_attack')}
         </button>
       </div>
     </div>
@@ -894,8 +902,8 @@ function AttackLogScreen() {
 }
 
 /* ── Diary screen ───────────────────────────────────────────── */
-function DiaryScreen() {
-  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+function DiaryScreen({ m }: { m: MockupT }) {
+  const days = m('weekdays').split(' ');
   const cells = [
     // eslint-disable-next-line e18e/prefer-array-fill -- need string type, not unknown
     ...Array.from({ length: 3 }, () => 'pad'),
@@ -940,15 +948,15 @@ function DiaryScreen() {
 
   return (
     <div className="text-foreground">
-      <div className="pb-2 pt-0.5 text-[20px] font-bold leading-tight">Diary</div>
-      <div className="mb-2 text-[10px] text-muted-foreground">Daily check-in · May 2026</div>
+      <div className="pb-2 pt-0.5 text-[20px] font-bold leading-tight">{m('diary')}</div>
+      <div className="mb-2 text-[10px] text-muted-foreground">{m('diary_subtitle')}</div>
 
       <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
         <div className="flex items-center justify-between text-[11px] font-semibold">
           <button className="flex size-6 items-center justify-center rounded-md border border-border text-muted-foreground">‹</button>
           <div className="text-center">
-            <div className="text-[12px]">May 2026</div>
-            <div className="text-[9px] font-normal text-muted-foreground">Recorded 6/31</div>
+            <div className="text-[12px]">{m('month')}</div>
+            <div className="text-[9px] font-normal text-muted-foreground">{m('recorded')}</div>
           </div>
           <button className="flex size-6 items-center justify-center rounded-md border border-border text-muted-foreground">›</button>
         </div>
@@ -965,10 +973,10 @@ function DiaryScreen() {
       </div>
 
       <div className="mt-2 rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mk-mist-ink)]">Streak</div>
+        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--mk-mist-ink)]">{m('streak')}</div>
         <div className="mt-1 flex items-baseline gap-1.5">
           <span className="text-[24px] font-bold tabular-nums text-foreground">3</span>
-          <span className="text-[11px] text-muted-foreground">headache-free days</span>
+          <span className="text-[11px] text-muted-foreground">{m('streak_days')}</span>
         </div>
         <div className="mt-2 flex gap-1">
           {[true, true, true, false, false].map((filled, i) => (
@@ -981,21 +989,21 @@ function DiaryScreen() {
 }
 
 /* ── Outcomes screen ────────────────────────────────────────── */
-function OutcomesScreen() {
+function OutcomesScreen({ m }: { m: MockupT }) {
   return (
     <div className="text-foreground">
-      <div className="pb-2 pt-0.5 text-[20px] font-bold leading-tight">Outcomes</div>
-      <div className="mb-2 text-[10px] text-muted-foreground">Doctor-ready summary</div>
+      <div className="pb-2 pt-0.5 text-[20px] font-bold leading-tight">{m('outcomes')}</div>
+      <div className="mb-2 text-[10px] text-muted-foreground">{m('outcomes_subtitle')}</div>
 
       <div className="mb-2 flex gap-1">
-        <button className="rounded-lg bg-primary px-2 py-1 text-[9px] font-semibold text-primary-foreground">Current</button>
+        <button className="rounded-lg bg-primary px-2 py-1 text-[9px] font-semibold text-primary-foreground">{m('current')}</button>
         <button className="rounded-lg border border-border bg-[var(--mk-surface)] px-2 py-1 text-[9px] font-medium text-muted-foreground">60d</button>
         <button className="rounded-lg border border-border bg-[var(--mk-surface)] px-2 py-1 text-[9px] font-medium text-muted-foreground">90d</button>
       </div>
 
       <div className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
         <div className="mb-1.5 flex items-center justify-between">
-          <div className="text-[10px] font-semibold">12-week trend</div>
+          <div className="text-[10px] font-semibold">{m('trend')}</div>
           <div className="text-[9px] text-muted-foreground">MMD</div>
         </div>
         <div className="grid grid-flow-col grid-rows-7 gap-0.5">
@@ -1012,8 +1020,8 @@ function OutcomesScreen() {
 
       <div className="mt-2 grid grid-cols-2 gap-2">
         {[
-          { label: 'HIT-6', value: '52', sub: 'moderate', subCls: 'text-[var(--mk-sand-ink)]', pct: '55%', barCls: 'bg-[var(--mk-sw-insufficient)]' },
-          { label: 'MIDAS', value: '11', sub: 'grade II', subCls: 'text-muted-foreground', pct: '40%', barCls: 'bg-[var(--mk-sw-protector)]' },
+          { label: 'HIT-6', value: '52', sub: m('moderate'), subCls: 'text-[var(--mk-sand-ink)]', pct: '55%', barCls: 'bg-[var(--mk-sw-insufficient)]' },
+          { label: 'MIDAS', value: '11', sub: m('grade_2'), subCls: 'text-muted-foreground', pct: '40%', barCls: 'bg-[var(--mk-sw-protector)]' },
         ].map(s => (
           <div key={s.label} className="rounded-xl border border-border bg-[var(--mk-surface)] p-2.5">
             <div className="text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">{s.label}</div>
@@ -1029,7 +1037,7 @@ function OutcomesScreen() {
       </div>
 
       <button className="mt-2 flex w-full items-center justify-center gap-1 rounded-lg bg-foreground py-2 text-[10px] font-semibold text-background">
-        ↓ Export for doctor
+        {m('export')}
       </button>
     </div>
   );

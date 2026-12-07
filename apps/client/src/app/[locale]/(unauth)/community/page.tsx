@@ -54,7 +54,7 @@ async function CommunityContent() {
         <div className="relative mx-auto max-w-5xl px-5 pb-16 pt-14 text-center md:pb-20 md:pt-24">
           <div className="shadow-soft inline-flex items-center gap-2 rounded-full border border-border bg-[var(--mk-surface)] px-3 py-1.5 text-xs font-medium text-muted-foreground">
             <span className="size-1.5 rounded-full bg-[var(--mk-action)]" />
-            Free to join · Anonymous by default
+            {t('eyebrow')}
           </div>
 
           <h1 className="font-display mt-6 text-[40px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[52px] md:text-[64px]">
@@ -82,14 +82,14 @@ async function CommunityContent() {
                 <div className="size-2.5 rounded-full bg-[var(--mk-sw-insufficient)]" />
                 <div className="size-2.5 rounded-full bg-[var(--mk-sw-protector)]" />
               </div>
-              <span className="ml-1 text-xs text-muted-foreground">Community · Pinned</span>
+              <span className="ml-1 text-xs text-muted-foreground">{t('preview_header')}</span>
             </div>
 
             <div className="divide-y divide-border">
               {[
-                { label: 'Anonymous member', time: '2h ago', text: 'Anyone else find that HIT-6 scores actually match how I feel? My neurologist was surprised by how low mine dropped after changing my preventive.', votes: 47 },
-                { label: 'Verified neurologist', time: '1h ago', badge: true, text: 'HIT-6 captures functional impact really well. A 6-point change is clinically meaningful.', votes: 38 },
-                { label: 'Member', time: '45m ago', text: 'This is exactly what I needed to show my doctor.', votes: 22 },
+                { label: t('post1_author'), time: t('post1_time'), text: t('post1_text'), votes: 47 },
+                { label: t('post2_author'), time: t('post2_time'), badge: true, text: t('post2_text'), votes: 38 },
+                { label: t('post3_author'), time: t('post3_time'), text: t('post3_text'), votes: 22 },
               ].map(post => (
                 <div key={post.label} className="flex gap-3 px-4 py-3">
                   <div className="flex flex-col items-center pt-0.5">
@@ -104,7 +104,7 @@ async function CommunityContent() {
                       <span className="text-xs font-semibold text-foreground">{post.label}</span>
                       {post.badge && (
                         <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
-                          Verified MD
+                          {t('verified_md')}
                         </span>
                       )}
                       <span className="text-[10px] text-muted-foreground/60">{post.time}</span>
@@ -130,20 +130,20 @@ async function CommunityContent() {
               {
                 icon: <MessageCircle className="size-5 text-[var(--mk-action)]" />,
                 bg: 'bg-[var(--mk-sage)]',
-                label: 'Calm pace',
-                desc: 'No likes, no notifications by default. Engage when you have capacity — not because an algorithm pushed something at you.',
+                label: t('pillar1_title'),
+                desc: t('pillar1_text'),
               },
               {
                 icon: <ShieldCheck className="size-5 text-primary" />,
                 bg: 'bg-primary/10',
-                label: 'Safe by design',
-                desc: 'Moderated discussions, zero tolerance for harassment, and easy reporting. Medical advice is clearly separated from lived experience.',
+                label: t('pillar2_title'),
+                desc: t('pillar2_text'),
               },
               {
                 icon: <Stethoscope className="size-5 text-[var(--mk-mist-ink)]" />,
                 bg: 'bg-[var(--mk-mist)]',
-                label: 'Expert-backed',
-                desc: 'Verified clinicians answer questions and flag misinformation. A badge you can trust, not just a username.',
+                label: t('pillar3_title'),
+                desc: t('pillar3_text'),
               },
             ].map(item => (
               <div key={item.label} className="rounded-2xl border border-border bg-background p-6">
@@ -165,8 +165,7 @@ async function CommunityContent() {
             {t('safety_title')}
           </h2>
           <p className="mt-4 max-w-[52ch] text-lg text-muted-foreground">
-            Migraine communities can attract pseudoscience and bad advice.
-            We actively prevent that.
+            {t('safety_text')}
           </p>
 
           <div className="mt-10 grid gap-4 sm:grid-cols-2">
@@ -197,7 +196,7 @@ async function CommunityContent() {
             <div className="space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground">
                 <ShieldCheck className="size-3.5 text-primary" />
-                Privacy by default
+                {t('anonymous_eyebrow')}
               </div>
               <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
                 {t('anonymous_title')}
@@ -206,12 +205,7 @@ async function CommunityContent() {
                 {t('anonymous_text')}
               </p>
               <ul className="space-y-3">
-                {[
-                  'Post under a display name — not your real name',
-                  'Change visibility at any time',
-                  'No profile linking across your diary data',
-                  'You control what you share and with whom',
-                ].map(item => (
+                {[t('anonymous_item1'), t('anonymous_item2'), t('anonymous_item3'), t('anonymous_item4')].map(item => (
                   <li key={item} className="flex items-start gap-2.5 text-sm">
                     <CheckCircle className="mt-0.5 size-4 shrink-0 text-[var(--mk-action)]" />
                     <span className="text-foreground/80">{item}</span>
@@ -229,21 +223,21 @@ async function CommunityContent() {
                       <Users className="size-4 text-primary" />
                     </div>
                     <div>
-                      <div className="text-sm font-semibold text-foreground">Anonymous member</div>
-                      <div className="text-xs text-muted-foreground/60">Your real name is never shown</div>
+                      <div className="text-sm font-semibold text-foreground">{t('post1_author')}</div>
+                      <div className="text-xs text-muted-foreground/60">{t('anon_hint')}</div>
                     </div>
                   </div>
                   <span className="rounded-full border border-border px-2 py-0.5 text-[10px] text-muted-foreground">
-                    Anonymous
+                    {t('anon_badge')}
                   </span>
                 </div>
                 <div className="rounded-xl bg-muted/40 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
-                  "Does anyone else track weather correlation? I noticed my attacks spike when barometric pressure drops fast."
+                  {t('anon_post')}
                 </div>
                 <div className="flex items-center gap-4 text-xs text-muted-foreground/50">
-                  <span>▲ 31 votes</span>
-                  <span>· 8 replies</span>
-                  <span>· 3h ago</span>
+                  <span>{t('anon_votes')}</span>
+                  <span>{t('anon_replies')}</span>
+                  <span>{t('anon_time')}</span>
                 </div>
               </div>
             </div>
@@ -258,7 +252,7 @@ async function CommunityContent() {
             <div className="space-y-5">
               <div className="inline-flex items-center gap-2 rounded-full border border-border bg-[var(--mk-surface)] px-3 py-1.5 text-xs font-medium text-muted-foreground">
                 <UserCheck className="size-3.5 text-primary" />
-                Verified credentials
+                {t('doctors_eyebrow')}
               </div>
               <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
                 {t('doctors_title')}

@@ -27,6 +27,7 @@ function collectArguments(elements: MessageFormatElement[], names: Set<string>) 
       continue;
     }
     if (el.type === TYPE.tag) {
+      names.add(`<${el.value}>`);
       collectArguments(el.children, names);
       continue;
     }
@@ -40,7 +41,7 @@ function collectArguments(elements: MessageFormatElement[], names: Set<string>) 
   return names;
 }
 
-/** The ICU arguments a message uses, e.g. "{count, plural, one {# day} other {# days}}" uses count. */
+/** The ICU arguments and rich-text tags a message uses, e.g. "{count, plural, one {# day} other {# days}}" uses count. */
 function argumentNames(message: string) {
   return [...collectArguments(parse(message), new Set())].sort().join();
 }
@@ -58,6 +59,9 @@ const SAME_AS_ENGLISH = new Set([
   'HelpInstallNotifications.tabs.desktop.subtitle', // browser names
   'Questionnaires.msq_get_official_link_label', // organisation name
   'DoctorVerification.clinic_email_placeholder', // an email address
+  'ProductPage.hit6_full', // questionnaire names, published in English
+  'ProductPage.midas_full',
+  'ProductPage.msq_full',
 ]);
 
 const localesDir = path.resolve(__dirname, '../../../../packages/locales');
@@ -79,7 +83,7 @@ describe.each(Object.entries(translations))('%s.json', (_locale, messages) => {
     expect(Object.keys(messages)).toEqual(Object.keys(english));
   });
 
-  it('uses the same ICU arguments as English', () => {
+  it('uses the same ICU arguments and tags as English', () => {
     const mismatched = Object.keys(english).filter(
       key => key in messages && argumentNames(messages[key]!) !== argumentNames(english[key]!),
     );

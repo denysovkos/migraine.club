@@ -178,7 +178,7 @@ async function InstallContent() {
         <div className="relative mx-auto max-w-3xl px-5 pb-12 pt-14 text-center md:pb-16 md:pt-20">
           <div className="shadow-soft inline-flex items-center gap-2 rounded-full border border-border bg-[var(--mk-surface)] px-3 py-1.5 text-xs font-medium text-muted-foreground">
             <span className="size-1.5 rounded-full bg-[var(--mk-action)]" />
-            No app store · Works offline · Free
+            {t('eyebrow')}
           </div>
 
           <h1 className="font-display mt-5 text-[38px] font-semibold leading-[1.05] tracking-tight text-foreground sm:text-[50px]">
@@ -194,21 +194,21 @@ async function InstallContent() {
               {t('hero_cta')}
             </Link>
             <a href="#install-steps" className="mk-pill mk-pill-outline">
-              See steps ↓
+              {t('see_steps')}
             </a>
           </div>
 
           {/* "What is a PWA?" mini-explainer */}
           <div className="shadow-soft mx-auto mt-10 max-w-md rounded-2xl border border-border bg-[var(--mk-surface)] p-5 text-left">
             <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
-              What is a PWA?
+              {t('pwa_title')}
             </div>
             <div className="space-y-2">
               {[
-                { icon: '📱', text: 'Looks and feels like a native app on your home screen' },
-                { icon: '📶', text: 'Works offline — no connection needed to log an attack' },
-                { icon: '🔒', text: 'No app store account required — just open in your browser' },
-                { icon: '⚡', text: 'Instant updates — no manual downloads ever' },
+                { icon: '📱', text: t('pwa_1') },
+                { icon: '📶', text: t('pwa_2') },
+                { icon: '🔒', text: t('pwa_3') },
+                { icon: '⚡', text: t('pwa_4') },
               ].map(item => (
                 <div key={item.text} className="flex items-start gap-3">
                   <span className="text-base leading-snug">{item.icon}</span>
@@ -224,10 +224,10 @@ async function InstallContent() {
       <section id="install-steps" className="border-t border-border bg-background">
         <div className="mx-auto max-w-3xl px-5 py-16 md:py-24">
           <h2 className="font-display text-4xl leading-[1.1] text-foreground md:text-5xl">
-            Pick your device
+            {t('devices_title')}
           </h2>
           <p className="mt-2 text-muted-foreground">
-            Three steps. Under a minute. Works on any device.
+            {t('devices_text')}
           </p>
 
           <div className="mt-10 space-y-6">
@@ -249,21 +249,21 @@ async function InstallContent() {
                     </svg>
                   )}
                   title={t('ios_step1')}
-                  desc="Safari is the browser that looks like a compass. It's already on your iPhone."
+                  desc={t('ios_step1_desc')}
                 />,
                 <Step
                   key="ios-2"
                   number={2}
                   icon={<ShareIcon className="size-3.5" />}
                   title={t('ios_step2')}
-                  highlight="Look for the Share icon — a box with an arrow pointing up ↑"
+                  highlight={t('ios_step2_hint')}
                 />,
                 <Step
                   key="ios-3"
                   number={3}
                   icon={<svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="3 8 6.5 11.5 13 4.5" /></svg>}
                   title={t('ios_step3')}
-                  desc="The app icon will appear on your home screen, just like any other app."
+                  desc={t('ios_step3_desc')}
                 />,
               ]}
             />
@@ -285,14 +285,14 @@ async function InstallContent() {
                     </svg>
                   )}
                   title={t('android_step1')}
-                  desc="Chrome is the app with the colourful circle icon. If you don't have it, download it first."
+                  desc={t('android_step1_desc')}
                 />,
                 <Step
                   key="android-2"
                   number={2}
                   icon={<MenuDotsIcon className="size-3.5" />}
                   title={t('android_step2')}
-                  highlight='Tap ⋮ (three dots, top-right) → "Install app" or "Add to Home screen"'
+                  highlight={t('android_step2_hint')}
                 />,
                 <Step
                   key="android-3"
@@ -326,7 +326,7 @@ async function InstallContent() {
                   number={2}
                   icon={<AddressBarIcon className="size-3.5" />}
                   title={t('desktop_step2')}
-                  highlight="Look for a small download icon (⊕) at the right end of the address bar"
+                  highlight={t('desktop_step2_hint')}
                 />,
                 <Step
                   key="desktop-3"
@@ -354,22 +354,10 @@ async function InstallContent() {
 
             <div className="mt-6 space-y-4">
               {[
-                {
-                  q: 'No install button?',
-                  a: 'Make sure you\'re on HTTPS (the URL starts with https://) and not in a private / incognito window. Private windows block PWA install.',
-                },
-                {
-                  q: 'On iPhone — I don\'t see "Add to Home Screen"',
-                  a: 'You must use Safari. Chrome and Firefox on iOS cannot install PWAs due to Apple restrictions. Open the site in Safari, then tap the Share icon.',
-                },
-                {
-                  q: 'The app doesn\'t work offline',
-                  a: 'Open the app once while on Wi-Fi and navigate through a couple of screens. This caches the data locally. After that, offline mode activates automatically.',
-                },
-                {
-                  q: t('troubleshooting_item2'),
-                  a: 'Go to your browser settings → Notifications → find migraine.club → Allow.',
-                },
+                { q: t('trouble_1_q'), a: t('trouble_1_a') },
+                { q: t('trouble_2_q'), a: t('trouble_2_a') },
+                { q: t('trouble_3_q'), a: t('trouble_3_a') },
+                { q: t('troubleshooting_item2'), a: t('trouble_4_a') },
               ].map(item => (
                 <div key={item.q} className="rounded-xl border border-border bg-background px-5 py-4">
                   <div className="text-sm font-semibold text-foreground">{item.q}</div>
@@ -385,10 +373,10 @@ async function InstallContent() {
       <section className="border-t border-border">
         <div className="mx-auto max-w-3xl px-5 py-20 text-center md:py-28">
           <h2 className="font-display text-3xl font-semibold text-foreground md:text-5xl">
-            Installed. Now start tracking.
+            {t('cta_title')}
           </h2>
           <p className="mx-auto mt-4 max-w-[40ch] text-lg text-muted-foreground">
-            Your first entry takes 20 seconds. Your first insight arrives in two weeks.
+            {t('cta_text')}
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/sign-up" className="mk-pill mk-pill-primary">
@@ -396,7 +384,7 @@ async function InstallContent() {
             </Link>
           </div>
           <p className="mt-4 text-sm text-muted-foreground/60">
-            Free forever for tracking. No credit card.
+            {t('cta_note')}
           </p>
         </div>
       </section>
