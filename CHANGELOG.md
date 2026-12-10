@@ -1,3 +1,13 @@
+# [1.22.0](https://github.com/denysovkos/migraine.club/compare/v1.21.0...v1.22.0) (2026-12-10)
+
+### Bug Fixes
+
+* **push:** stop push endpoints from reaching internal hosts ([#55](https://github.com/denysovkos/migraine.club/issues/55)) ([9cc720d](https://github.com/denysovkos/migraine.club/commit/9cc720d93a6eabc373d78bcd071b90b1e4ea1800))
+
+### Features
+
+* **blog:** Sleep and migraine: does regular beat long? ([#56](https://github.com/denysovkos/migraine.club/issues/56)) ([c844e5f](https://github.com/denysovkos/migraine.club/commit/c844e5f49a4e0f57d3c3a6051821157a3c83a9f8))
+
 # [1.21.0](https://github.com/denysovkos/migraine.club/compare/v1.20.0...v1.21.0) (2026-12-06)
 
 ### Features
