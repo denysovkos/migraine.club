@@ -71,11 +71,17 @@ type Result struct {
 	Errors                []SendError
 }
 
-// ErrorsJSON is the errors array as the API returned it.
+// ErrorsJSON is the errors array the API returns. Upstream response bodies
+// and transport errors stay in the server log: echoing them would turn a
+// user-chosen endpoint into a way to read other hosts' replies.
 func (r Result) ErrorsJSON() []any {
 	out := make([]any, len(r.Errors))
 	for i, e := range r.Errors {
-		o := httpx.O("endpoint", e.Endpoint, "error", e.Error)
+		msg := "Push service rejected the notification"
+		if e.StatusCode == nil {
+			msg = "Push service could not be reached"
+		}
+		o := httpx.O("endpoint", e.Endpoint, "error", msg)
 		if e.StatusCode != nil {
 			o.Set("statusCode", *e.StatusCode)
 		}
@@ -240,7 +246,7 @@ func (s *Service) SendToSubscriptions(ctx context.Context, subs []q.PushSubscrip
 						e.Error = "WebPushError: Received unexpected response code"
 					}
 				}
-				s.Log.Error("Failed to send push notification", "endpoint", trunc50(sub.Endpoint), "statusCode", e.StatusCode, "body", respBody)
+				s.Log.Error("Failed to send push notification", "endpoint", trunc50(sub.Endpoint), "statusCode", e.StatusCode, "body", respBody, "error", err)
 				res.Failed++
 				res.Errors = append(res.Errors, e)
 			}
@@ -260,10 +266,13 @@ func (s *Service) SendToSubscriptions(ctx context.Context, subs []q.PushSubscrip
 func (s *Service) send(ctx context.Context, sub q.PushSubscription, body []byte) (int, string, error) {
 	client := s.HTTP
 	if client == nil {
-		client = http.DefaultClient
+		client = PublicOnlyClient()
 	}
 	timed := *client
 	timed.Timeout = 10 * time.Second
+	// A push service answers; it never sends us elsewhere. Following a
+	// redirect would let a stored endpoint aim the server at any host.
+	timed.CheckRedirect = noRedirect
 	// web-push always sent with https.request, whatever the endpoint's scheme.
 	endpoint := sub.Endpoint
 	if u, err := url.Parse(endpoint); err == nil && u.Scheme == "http" {

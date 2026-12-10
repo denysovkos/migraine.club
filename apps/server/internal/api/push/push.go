@@ -18,7 +18,9 @@ import (
 
 var (
 	subscribeSchema = zod.Object(
-		zod.F("endpoint", zod.String().URL("Invalid endpoint URL")),
+		// Browsers' push services are all https; anything else is not a
+		// browser subscription.
+		zod.F("endpoint", zod.String().URL("Invalid endpoint URL").StartsWith("https://", "Endpoint must be an https URL")),
 		zod.F("keys", zod.Object(
 			zod.F("p256dh", zod.String().Min(1, "p256dh key is required")),
 			zod.F("auth", zod.String().Min(1, "auth key is required")),
@@ -34,9 +36,11 @@ type handlers struct {
 	profile *profile.Service
 }
 
-// NewService builds the push service from the deps; jobs share it.
+// NewService builds the push service from the deps; jobs share it. Push
+// endpoints are user-supplied URLs, so delivery uses its own client that
+// reaches only public addresses and follows no redirects, never d.HTTP.
 func NewService(d *app.Deps) *svc.Service {
-	return &svc.Service{Q: d.Q, Log: d.Log, HTTP: d.HTTP, PublicKey: d.Cfg.VAPIDPublicKey,
+	return &svc.Service{Q: d.Q, Log: d.Log, HTTP: svc.PublicOnlyClient(), PublicKey: d.Cfg.VAPIDPublicKey,
 		PrivateKey: d.Cfg.VAPIDPrivateKey, Subject: d.Cfg.VAPIDSubject, Now: d.Clock}
 }
 

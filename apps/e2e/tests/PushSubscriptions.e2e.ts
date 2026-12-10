@@ -44,6 +44,21 @@ test.describe('push subscriptions', () => {
     expect([200, 503]).toContain(tested.status());
   });
 
+  // A push endpoint is a URL the server later posts to, so only the https
+  // URLs browsers' push services hand out are accepted.
+  test('rejects endpoints that are not https', async ({ page }) => {
+    for (const endpoint of ['http://169.254.169.254/latest/meta-data/', 'http://10.0.0.5:8080/admin', 'gopher://127.0.0.1:6379/_']) {
+      const res = await page.request.post('/api/push/subscribe', { data: { endpoint, keys } });
+
+      expect(res.status()).toBe(400);
+      expect((await res.json()).details.endpoint).toEqual(['Endpoint must be an https URL']);
+    }
+
+    const rows = await query('SELECT 1 FROM push_subscription WHERE user_id = $1', [E2E_USER_ID]);
+
+    expect(rows).toHaveLength(0);
+  });
+
   test('unsubscribing never removes another user\'s device', async ({ page }) => {
     await query('INSERT INTO "user" (id, display_name) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING', [OTHER_USER_ID, 'Other']);
     await query(
