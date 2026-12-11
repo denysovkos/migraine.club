@@ -1,3 +1,9 @@
+## [1.22.3](https://github.com/denysovkos/migraine.club/compare/v1.22.2...v1.22.3) (2026-12-11)
+
+### Bug Fixes
+
+* **mcp:** stop cancelled legacy batches from leaking goroutines ([#62](https://github.com/denysovkos/migraine.club/issues/62)) ([75758f3](https://github.com/denysovkos/migraine.club/commit/75758f3e8ac45a9eb064d5cf9b61b90a963238b9))
+
 ## [1.22.2](https://github.com/denysovkos/migraine.club/compare/v1.22.1...v1.22.2) (2026-12-11)
 
 ### Bug Fixes
