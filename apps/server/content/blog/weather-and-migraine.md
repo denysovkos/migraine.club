@@ -22,7 +22,7 @@ Air pressure and temperature showed generally null results. Null means the team 
 
 That link appeared only in the warm season, April to September. It was not significant in the overall analysis. The authors also reported a link with ozone, a gas in air pollution, in the cold season.
 
-So one study found a pressure effect and the other did not. Both used diaries. They differ in city, climate, group size and method.
+So one study found a pressure effect and the other did not find one. Both used diaries. They differ in city, climate, group size and method.
 
 ## What do the reviews say?
 
@@ -40,7 +40,7 @@ People also differ. Denney and colleagues wrote that responses to weather vary b
 
 ## What can the reader take to a doctor?
 
-Decisions about migraine and weather belong to the reader and their doctor. These studies describe groups, not any one person.
+Decisions about migraine and weather belong to the reader and their doctor. These studies describe groups, not any one person. They can't tell a reader whether weather plays a part in their own attacks.
 
 Some questions a person could bring to an appointment:
 
