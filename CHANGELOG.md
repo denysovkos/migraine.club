@@ -1,3 +1,9 @@
+## [1.22.2](https://github.com/denysovkos/migraine.club/compare/v1.22.1...v1.22.2) (2026-12-11)
+
+### Bug Fixes
+
+* **build:** pin the Makefile toolchain to Go 1.27.5 ([#61](https://github.com/denysovkos/migraine.club/issues/61)) ([dd6f336](https://github.com/denysovkos/migraine.club/commit/dd6f336fcf93b75567e864a6a36ce275afffcbc6)), closes [#59](https://github.com/denysovkos/migraine.club/issues/59) [#59](https://github.com/denysovkos/migraine.club/issues/59)
+
 ## [1.22.1](https://github.com/denysovkos/migraine.club/compare/v1.22.0...v1.22.1) (2026-12-11)
 
 ### Bug Fixes
