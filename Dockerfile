@@ -29,7 +29,7 @@ ARG NEXT_PUBLIC_E2E_MOCK_AUTH
 ARG E2E_MOCK_AUTH
 RUN npm run build -w @migraine/client
 
-FROM golang:1.27.4-bookworm AS server
+FROM golang:1.27.5-bookworm AS server
 WORKDIR /src/apps/server
 # The locale messages are a Go module of their own (a replace in go.mod).
 COPY packages/locales /src/packages/locales
