@@ -48,6 +48,6 @@ twice while both are up.
 ## Without Docker
 
 The old way still works for a native Node service: build command
-`curl -fsSL https://go.dev/dl/go1.27.4.linux-amd64.tar.gz | tar -xz -C /tmp && export PATH=/tmp/go/bin:$PATH && npm ci && npm run build`,
+`curl -fsSL https://go.dev/dl/go1.27.5.linux-amd64.tar.gz | tar -xz -C /tmp && export PATH=/tmp/go/bin:$PATH && npm ci && npm run build`,
 start command `npm run start`. The trade-off is a Go download on every build
 and a build that differs from the image CI tests.
