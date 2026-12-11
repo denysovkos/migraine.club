@@ -401,6 +401,9 @@ func (s *Service) timeout() time.Duration {
 }
 
 func (s *Service) get(ctx context.Context, base string, params url.Values, dst any) error {
+	if s.backingOff() {
+		return errBackingOff
+	}
 	ctx, cancel := context.WithTimeout(ctx, s.timeout())
 	defer cancel()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"?"+params.Encode(), nil)
@@ -412,6 +415,9 @@ func (s *Service) get(ctx context.Context, base string, params url.Values, dst a
 		return err
 	}
 	defer res.Body.Close()
+	if res.StatusCode == http.StatusTooManyRequests {
+		s.noteRateLimited(res)
+	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		return errors.New("Request failed with status code " + strconv.Itoa(res.StatusCode))
 	}
