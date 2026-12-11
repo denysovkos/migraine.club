@@ -1,6 +1,6 @@
 # Go server tasks, run through the package scripts (npm run build|lint|test|gen
 # -w @migraine/server, or Turborepo from the root).
-GOTOOLCHAIN ?= go1.27.4
+GOTOOLCHAIN ?= go1.27.5
 export GOTOOLCHAIN
 SQLC_VERSION := v1.31.1
 GOLANGCI_VERSION := v2.15.0
