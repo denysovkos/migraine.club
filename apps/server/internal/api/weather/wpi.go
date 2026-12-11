@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -187,6 +188,20 @@ func (h handlers) putSettings(w http.ResponseWriter, r *http.Request) {
 		}
 		fail(err)
 		return
+	}
+	prev, err := h.wpi.Settings(r.Context(), userID)
+	if err != nil {
+		fail(err)
+		return
+	}
+	if prev == nil || !sameCell(prev.Lat, prev.Lon, in.Lat, in.Lon) {
+		if ok, wait := h.locations.take(userID, h.d.Clock()); !ok {
+			h.d.Log.Warn("Location change limit reached", "userId", userID)
+			w.Header().Set("Retry-After", strconv.Itoa(max(int(wait.Seconds()), 1)))
+			httpx.JSON(w, http.StatusTooManyRequests, httpx.O("error",
+				"You have changed your location too many times today. Please try again later.", "code", "LOCATION_CHANGE_LIMIT"))
+			return
+		}
 	}
 	s, err := h.wpi.UpsertSettings(r.Context(), userID, in.Lat, in.Lon, in.LocationLabel, in.Timezone, in.Units)
 	if err != nil {
