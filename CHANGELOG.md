@@ -1,3 +1,10 @@
+## [1.22.1](https://github.com/denysovkos/migraine.club/compare/v1.22.0...v1.22.1) (2026-12-11)
+
+### Bug Fixes
+
+* **auth:** stop forged key ids from forcing a JWKS fetch per request ([#59](https://github.com/denysovkos/migraine.club/issues/59)) ([ded12c4](https://github.com/denysovkos/migraine.club/commit/ded12c480ed8baf2c5f114b7eccb6e0d45a7c1ee))
+* **weather:** budget location changes and back off OpenWeatherMap failures ([#60](https://github.com/denysovkos/migraine.club/issues/60)) ([a39e1f6](https://github.com/denysovkos/migraine.club/commit/a39e1f6c2e9bc4a43c37a1dcb82bd0d3cf3e15ed))
+
 # [1.22.0](https://github.com/denysovkos/migraine.club/compare/v1.21.0...v1.22.0) (2026-12-10)
 
 ### Bug Fixes
