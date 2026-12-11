@@ -12,7 +12,7 @@ Kimoto and colleagues followed 28 people with migraine for a year. All lived wit
 
 Headaches were more frequent when pressure dropped by more than 5 hPa from the headache day to the next day. (hPa, or hectopascal, is a unit of air pressure.) Monthly average pressure showed no link to headache frequency. The authors concluded that a change in pressure can be one factor that worsens migraine.
 
-The group was small. It was also a single city. The study can't say whether the same pattern holds elsewhere.
+The group was small. It was also a single city, so the study can't say whether the same pattern holds elsewhere. It also relied on diaries, which depend on people recording each headache on the day it happens. Most of the 28 people did link weather to their attacks, but the study can't show that weather caused any single attack.
 
 ## What did the Boston study find?
 
