@@ -372,7 +372,9 @@ func (h *Handler) streamLegacy(ctx context.Context, sse *sseWriter, requests []*
 			slow = append(slow, m)
 		}
 	}
-	done := make(chan *jsx.JSONObject)
+	// Buffered for every call, so a sender never blocks when the client has
+	// hung up and nobody reads the channel any more.
+	done := make(chan *jsx.JSONObject, len(slow))
 	for _, m := range slow {
 		go func() { done <- h.srv.handleLegacy(ctx, m, auth).msg }()
 	}
