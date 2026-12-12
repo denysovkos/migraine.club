@@ -1,3 +1,9 @@
+## [1.22.4](https://github.com/denysovkos/migraine.club/compare/v1.22.3...v1.22.4) (2026-12-12)
+
+### Bug Fixes
+
+* **server:** stop forwarding session cookies to Umami and Sentry ([#63](https://github.com/denysovkos/migraine.club/issues/63)) ([a8e95a4](https://github.com/denysovkos/migraine.club/commit/a8e95a4ea64cd099d9ca1ebf1c90098889a4c3c7))
+
 ## [1.22.3](https://github.com/denysovkos/migraine.club/compare/v1.22.2...v1.22.3) (2026-12-11)
 
 ### Bug Fixes
