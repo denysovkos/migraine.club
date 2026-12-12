@@ -37,6 +37,9 @@ test.describe('MCP connector', () => {
   test.afterEach(async () => {
     await query('DELETE FROM episode WHERE user_id = $1', [OTHER_USER_ID]);
     await query('DELETE FROM mcp_tool_call_audit WHERE user_id = $1', [OTHER_USER_ID]);
+    await query('DELETE FROM medication_intakes WHERE user_id = $1', [OTHER_USER_ID]);
+    await query('DELETE FROM acute_doses WHERE user_id = $1', [OTHER_USER_ID]);
+    await query('DELETE FROM user_medications WHERE user_id = $1', [OTHER_USER_ID]);
   });
 
   test('a client initializes, lists tools and logs and ends an attack', async ({ page }) => {
@@ -124,6 +127,48 @@ test.describe('MCP connector', () => {
     const [row] = await query<{ notes: string | null }>('SELECT notes FROM episode WHERE id = $1', [other!.id]);
 
     expect(row!.notes).toBeNull();
+  });
+
+  test('log_medication_dose needs health-data consent for every kind of dose', async ({ page }) => {
+    // The e2e user has consented: a preventive medication logs as an intake.
+    const [ownMed] = await query<{ id: string }>(
+      `INSERT INTO user_medications (user_id, custom_name, is_acute) VALUES ($1, 'E2E Magnesium', false) RETURNING id`,
+      [E2E_USER_ID],
+    );
+    const mine = await tool(page.request, 'log_medication_dose', { userMedicationId: ownMed!.id, dose: '400', unit: 'mg' });
+
+    expect(mine.isError).toBe(false);
+    expect(mine.data.kind).toBe('intake');
+
+    // OTHER_USER_ID has given no consent: a new custom medication is refused
+    // before anything is created for them.
+    const custom = await tool(page.request, 'log_medication_dose', { medicationName: 'E2E Magnesium', dose: '400', unit: 'mg' }, OTHER_USER_ID);
+
+    expect(custom.isError).toBe(true);
+    expect(custom.data.code).toBe('CONSENT_REQUIRED');
+
+    const [counts] = await query<{ meds: number; intakes: number; doses: number }>(
+      `SELECT (SELECT count(*)::int FROM user_medications WHERE user_id = $1) AS meds,
+              (SELECT count(*)::int FROM medication_intakes WHERE user_id = $1) AS intakes,
+              (SELECT count(*)::int FROM acute_doses WHERE user_id = $1) AS doses`,
+      [OTHER_USER_ID],
+    );
+
+    expect(counts).toEqual({ meds: 0, intakes: 0, doses: 0 });
+
+    // Their existing preventive medication is refused the same way.
+    const [med] = await query<{ id: string }>(
+      `INSERT INTO user_medications (user_id, custom_name, is_acute) VALUES ($1, 'E2E Preventive', false) RETURNING id`,
+      [OTHER_USER_ID],
+    );
+    const preventive = await tool(page.request, 'log_medication_dose', { userMedicationId: med!.id }, OTHER_USER_ID);
+
+    expect(preventive.isError).toBe(true);
+    expect(preventive.data.code).toBe('CONSENT_REQUIRED');
+
+    const [after] = await query<{ n: number }>('SELECT count(*)::int AS n FROM medication_intakes WHERE user_id = $1', [OTHER_USER_ID]);
+
+    expect(after!.n).toBe(0);
   });
 
   test('serves the OAuth protected resource metadata', async ({ page }) => {

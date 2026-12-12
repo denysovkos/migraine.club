@@ -259,6 +259,16 @@ func buildTools(svc Services, now func() time.Time) map[string]toolDef {
 			if name == "" && medID == "" {
 				return toolResult{}, &z.Error{Issues: []z.Issue{z.CustomIssue([]any{"medicationName"}, "Either medicationName or userMedicationId is required.")}}
 			}
+			// Checked before anything is written: the custom medication below,
+			// and preventive intakes, which (unlike acute doses) the meds
+			// service does not gate itself. The REST routes gate the same way.
+			ok, err := consent.HasHealthDataConsent(ctx, svc.Meds.Q, tc.UserID)
+			if err != nil {
+				return toolResult{}, err
+			}
+			if !ok {
+				return toolResult{}, &meds.DoseError{Code: "CONSENT_REQUIRED", Message: "Health data consent required"}
+			}
 			if medID == "" {
 				id, err := svc.Meds.EnsureCustomMed(ctx, tc.UserID, name)
 				if err != nil {
