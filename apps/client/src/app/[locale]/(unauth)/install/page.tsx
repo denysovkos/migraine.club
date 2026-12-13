@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Fraunces } from 'next/font/google';
 import Link from 'next/link';
 
+import { InstallAppButton } from '@/components/pwa';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
 import { marketingMetadata } from '@/utils/seo';
@@ -193,9 +194,13 @@ async function InstallContent() {
             <Link href="/sign-up" className="mk-pill mk-pill-primary">
               {t('hero_cta')}
             </Link>
-            <a href="#install-steps" className="mk-pill mk-pill-outline">
-              {t('see_steps')}
-            </a>
+            {/* Browsers with the Web Install API draw their own install
+                button here; the rest get the link to the manual steps. */}
+            <InstallAppButton nativeClassName="mk-pill mk-pill-outline">
+              <a href="#install-steps" className="mk-pill mk-pill-outline">
+                {t('see_steps')}
+              </a>
+            </InstallAppButton>
           </div>
 
           {/* "What is a PWA?" mini-explainer */}
