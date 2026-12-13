@@ -199,6 +199,13 @@
     background: var(--mk-stone);
     color: var(--mk-canvas);
   }
+  /* The browser-drawn <install> button (Web Install API) as a pill: drop
+     its default grey and system font. */
+  .mk-pill:is(install) {
+    background: transparent;
+    font-family: inherit;
+    cursor: pointer;
+  }
   .mk-pill-sm {
     min-height: 40px;
     padding: 0 1.25rem;
