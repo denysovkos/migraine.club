@@ -252,7 +252,8 @@ func syncCookie(r *http.Request, locale string) *http.Cookie {
 	if !set {
 		return nil
 	}
-	return &http.Cookie{Name: localeCookie, Value: locale, Path: "/", SameSite: http.SameSiteLaxMode}
+	return &http.Cookie{Name: localeCookie, Value: locale, Path: "/", SameSite: http.SameSiteLaxMode,
+		Secure: r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"}
 }
 
 // alternateLinks is getAlternateLinksHeaderValue.

@@ -33,6 +33,8 @@ func New(d *app.Deps, opts Options) http.Handler {
 	r.Use(forwardedHeaders(d.Cfg.Port))
 	r.Use(securityHeaders(d.Cfg.CSPEnforce))
 	r.Use(apiNoStore)
+	r.Use(bodyLimit)
+	r.Use(crossSiteGuard(d.Cfg.AppURL))
 
 	var resolver auth.Resolver = d.Clerk
 	if d.Cfg.E2EMockAuth {

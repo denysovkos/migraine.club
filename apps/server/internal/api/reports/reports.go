@@ -246,7 +246,7 @@ func draftFail(w http.ResponseWriter, err error, notFoundOK bool) {
 	case notFoundOK && notFound.MatchString(err.Error()):
 		httpx.Error(w, http.StatusNotFound, "Not found")
 	default:
-		httpx.Error(w, http.StatusInternalServerError, err.Error())
+		httpx.Error(w, http.StatusInternalServerError, httpx.SafeMessage(err))
 	}
 }
 

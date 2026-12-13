@@ -2,6 +2,7 @@ package logx
 
 import (
 	"encoding/json"
+	"errors"
 	"io"
 	"log/slog"
 	"net/http"
@@ -42,4 +43,30 @@ func TestBetterStackShipsBatches(t *testing.T) {
 	require.Equal(t, "api", got[0]["svc"])
 	require.EqualValues(t, 1, got[0]["n"])
 	require.Equal(t, "WARN", got[1]["level"])
+}
+
+func TestBetterStackRedactsQueryParams(t *testing.T) {
+	var mu sync.Mutex
+	var got []map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		var batch []map[string]any
+		_ = json.Unmarshal(body, &batch)
+		mu.Lock()
+		got = append(got, batch...)
+		mu.Unlock()
+	}))
+	defer srv.Close()
+	t.Setenv("LOGTAIL_ENDPOINT", srv.URL)
+
+	log := slog.New(newBetterStack(slog.NewJSONHandler(io.Discard, nil), "tok"))
+	log.Error("query failed", "error", errors.New("Failed query: insert into diary values ($1)\nparams: my secret note"), "cause", errors.New("x\nparams: also secret"))
+
+	require.Eventually(t, func() bool {
+		mu.Lock()
+		defer mu.Unlock()
+		return len(got) == 1
+	}, 3*time.Second, 50*time.Millisecond)
+	require.Equal(t, "Failed query: insert into diary values ($1)\nparams: [removed]", got[0]["error"])
+	require.Equal(t, "x\nparams: [removed]", got[0]["cause"])
 }

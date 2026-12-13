@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"runtime"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -75,4 +76,44 @@ func TestCancelledLegacyBatchLeavesNoGoroutines(t *testing.T) {
 
 	require.Eventually(t, func() bool { return liveSenders() == before }, 5*time.Second, 10*time.Millisecond,
 		"goroutines of a cancelled batch are still blocked after their calls finished")
+}
+
+// A batch of tool calls runs at most maxBatchParallel calls at once, so one
+// request cannot hold a database connection per batch message.
+func TestLegacyBatchBoundsParallelCalls(t *testing.T) {
+	log := slog.New(slog.NewTextHandler(io.Discard, nil))
+	srv, err := NewServer(Services{}, q.New(testdb.New(t)), log, time.Now)
+	require.NoError(t, err)
+
+	var mu sync.Mutex
+	running, peak := 0, 0
+	def := srv.tools["list_attacks"]
+	def.run = func(context.Context, map[string]any, toolCtx) (toolResult, error) {
+		mu.Lock()
+		running++
+		peak = max(peak, running)
+		mu.Unlock()
+		time.Sleep(20 * time.Millisecond)
+		mu.Lock()
+		running--
+		mu.Unlock()
+		return toolResult{Summary: "ok"}, nil
+	}
+	srv.tools["list_attacks"] = def
+	h := NewHandler(srv, E2EVerifier, log)
+
+	var requests []*jsx.JSONObject
+	for i := range 20 {
+		m, err := jsx.ParseJSON(fmt.Appendf(nil,
+			`{"jsonrpc":"2.0","id":%d,"method":"tools/call","params":{"name":"list_attacks","arguments":{}}}`, i+1))
+		require.NoError(t, err)
+		requests = append(requests, m.(*jsx.JSONObject))
+	}
+	auth := &AuthInfo{UserID: "u1", ClientID: "c", Scopes: []string{"migraine:read"}}
+	rec := httptest.NewRecorder()
+	h.streamLegacy(t.Context(), newSSE(rec), requests, auth)
+
+	require.Equal(t, 20, strings.Count(rec.Body.String(), "event: message"))
+	require.LessOrEqual(t, peak, 4)
+	require.Greater(t, peak, 1, "calls still run in parallel")
 }

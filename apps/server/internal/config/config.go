@@ -142,6 +142,13 @@ func Load() (*Config, error) {
 		errs = append(errs, "NODE_ENV: Invalid enum value")
 	}
 
+	// Mock auth trusts a caller-chosen user id with no signature. It must
+	// never run against live keys or live billing, so refuse to boot.
+	if c.E2EMockAuth && (strings.HasPrefix(c.ClerkSecretKey, "sk_live_") ||
+		strings.HasPrefix(c.ClerkPublishableKey, "pk_live_") || c.BillingPlanEnv == "prod") {
+		errs = append(errs, "E2E_MOCK_AUTH: must not be true with live Clerk keys or BILLING_PLAN_ENV=prod")
+	}
+
 	if len(errs) > 0 {
 		return nil, fmt.Errorf("invalid environment variables:\n  %s", strings.Join(errs, "\n  "))
 	}

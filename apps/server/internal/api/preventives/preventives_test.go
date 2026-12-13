@@ -102,14 +102,13 @@ func TestErrorMessagesMatchNode(t *testing.T) {
 	require.Contains(t, res.Map(t)["error"], `"too_small"`)
 
 	res = e.Do(apitest.Request{Method: "PATCH", Path: "/api/preventives/abc", User: "u", Body: map[string]any{}})
-	require.Equal(t, `{"error":"Failed query: select \"id\" from \"preventive_plan\" where (\"preventive_plan\".\"user_id\" = $1 and \"preventive_plan\".\"id\" = $2) limit $3\nparams: u,abc,1"}`, string(res.Body))
+	require.Equal(t, `{"error":"Internal server error"}`, string(res.Body), "a failed query's SQL and params stay in the log")
 	res = e.Do(apitest.Request{Path: "/api/preventives/abc/summary", User: "u"})
-	require.Contains(t, string(res.Body), `"error":"Failed query: select \"id\", \"name\"`)
+	require.Equal(t, `{"error":"Internal server error"}`, string(res.Body))
 
 	for _, req := range []apitest.Request{
 		{Path: "/api/preventives/abc", User: "u"},
 		{Method: "POST", Path: "/api/preventives/abc/pause", User: "u"},
-		{Method: "POST", Path: "/api/preventives/00000000-0000-4000-8000-000000000000/resume", User: "u"},
 		{Method: "POST", Path: "/api/preventives/abc/stop", User: "u", Raw: "{"},
 		{Method: "DELETE", Path: "/api/preventives/abc", User: "u"},
 	} {
@@ -118,11 +117,16 @@ func TestErrorMessagesMatchNode(t *testing.T) {
 		require.Empty(t, res.Body, req.Path)
 	}
 
+	// A plan the user does not have is a 404, not a server error.
+	missing := e.Do(apitest.Request{Method: "POST", Path: "/api/preventives/00000000-0000-4000-8000-000000000000/resume", User: "u"})
+	require.Equal(t, 404, missing.Status)
+	require.Equal(t, `{"error":"Plan not found"}`, string(missing.Body))
+
 	fk := e.Do(apitest.Request{Method: "POST", Path: "/api/preventives", User: "u", Body: map[string]any{
 		"name": "X", "kind": "oral", "scheduleType": "daily", "startDate": "2024-01-01",
 		"catalogMedicationId": "00000000-0000-4000-8000-000000000000", "schedulePayload": map[string]any{"n": 2}, "reminderTimes": []any{"08:00"},
 	}})
-	require.Equal(t, `{"error":"Failed query: insert into \"preventive_plan\" (\"id\", \"user_id\", \"catalog_medication_id\", \"name\", \"kind\", \"dose_text\", \"schedule_type\", \"schedule_payload\", \"start_date\", \"reminder_times\", \"reminders_enabled\", \"status\", \"paused_at\", \"stopped_at\", \"stop_reason\", \"stop_reason_note\", \"updated_at\", \"created_at\") values (default, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, default, default) returning \"id\"\nparams: u,00000000-0000-4000-8000-000000000000,X,oral,,daily,{\"n\":2},2024-01-01T00:00:00.000Z,[\"08:00\"],false,active,,,,"}`, string(fk.Body))
+	require.Equal(t, `{"error":"Internal server error"}`, string(fk.Body))
 }
 
 func TestStatusChanges(t *testing.T) {
@@ -140,7 +144,9 @@ func TestStatusChanges(t *testing.T) {
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/preventives/intake", User: "u", Body: map[string]any{"planId": id, "localDate": "2025-03-01", "state": "taken"}})
 	require.Equal(t, `{"error":"Preventive plan is stopped"}`, string(res.Body))
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/preventives/" + id + "/stop", User: "other", Body: map[string]any{"reason": "cost"}})
-	require.Equal(t, 500, res.Status)
+	require.Equal(t, 404, res.Status, "another user's plan")
+	res = e.Do(apitest.Request{Method: "POST", Path: "/api/preventives/" + id + "/pause", User: "other"})
+	require.Equal(t, 404, res.Status, "another user's plan")
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM preventive_plan WHERE id = $1 AND status = 'stopped'`, id))
 }
 

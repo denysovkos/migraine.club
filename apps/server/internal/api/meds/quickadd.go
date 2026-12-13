@@ -89,7 +89,7 @@ func (h handlers) createIntake(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			h.d.Log.Error("Error creating medication intake (quick-add)", "userId", uid, "error", err)
-			httpx.Error(w, http.StatusInternalServerError, err.Error())
+			httpx.Error(w, http.StatusInternalServerError, httpx.SafeMessage(err))
 		}
 		body, err := httpx.ReadJSON(r)
 		if err != nil {
@@ -235,7 +235,7 @@ func (h handlers) createDose(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			h.d.Log.Error("Failed to log acute dose", "userId", uid, "error", err)
-			httpx.Error(w, http.StatusInternalServerError, err.Error())
+			httpx.Error(w, http.StatusInternalServerError, httpx.SafeMessage(err))
 		}
 		body, err := httpx.ReadJSON(r)
 		if err != nil {
@@ -286,7 +286,7 @@ func (h handlers) doseOutcome(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		h.d.Log.Error("Failed to upsert dose outcome", "userId", uid, "error", err)
-		httpx.Error(w, http.StatusInternalServerError, err.Error())
+		httpx.Error(w, http.StatusInternalServerError, httpx.SafeMessage(err))
 	}
 	body, err := httpx.ReadJSON(r)
 	if err != nil {

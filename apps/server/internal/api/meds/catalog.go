@@ -68,7 +68,7 @@ func (h catalogHandlers) create(w http.ResponseWriter, r *http.Request) {
 	}
 	fail := func(err error) {
 		h.d.Log.Error("Error creating user medication", "userId", uid, "error", err)
-		httpx.Error(w, http.StatusInternalServerError, err.Error())
+		httpx.Error(w, http.StatusInternalServerError, httpx.SafeMessage(err))
 	}
 	body, err := httpx.ReadJSON(r)
 	if err != nil {

@@ -2,6 +2,7 @@
 package ratelimit
 
 import (
+	"container/list"
 	"math"
 	"sync"
 	"time"
@@ -25,18 +26,20 @@ type Limiter struct {
 	maxKeys int
 
 	mu        sync.Mutex
-	buckets   map[string]*bucket
+	buckets   map[string]*list.Element
+	order     *list.List // front = most recently used
 	lastSweep time.Time
 }
 
 type bucket struct {
+	key    string
 	tokens float64
 	last   time.Time
 }
 
 // New returns a limiter. maxKeys caps the number of buckets: once it is
-// reached and a sweep frees nothing, new keys are let through rather than
-// the memory growing without bound.
+// reached, the least recently used bucket is dropped for the new key, so
+// memory stays bounded and no client is let through unlimited.
 func New(l Limit, now func() time.Time, maxKeys int) *Limiter {
 	if now == nil {
 		now = time.Now
@@ -46,7 +49,8 @@ func New(l Limit, now func() time.Time, maxKeys int) *Limiter {
 		perSec:  float64(l.PerMinute) / 60,
 		now:     now,
 		maxKeys: maxKeys,
-		buckets: map[string]*bucket{},
+		buckets: map[string]*list.Element{},
+		order:   list.New(),
 	}
 }
 
@@ -60,16 +64,18 @@ func (l *Limiter) Allow(key string) (bool, time.Duration) {
 	if now.Sub(l.lastSweep) >= sweepEvery {
 		l.sweep(now)
 	}
-	b, ok := l.buckets[key]
-	if !ok {
-		if len(l.buckets) >= l.maxKeys {
-			l.sweep(now)
-			if len(l.buckets) >= l.maxKeys {
-				return true, 0
-			}
+	var b *bucket
+	if el, ok := l.buckets[key]; ok {
+		b = el.Value.(*bucket)
+		l.order.MoveToFront(el)
+	} else {
+		for l.maxKeys > 0 && len(l.buckets) >= l.maxKeys {
+			oldest := l.order.Back()
+			l.order.Remove(oldest)
+			delete(l.buckets, oldest.Value.(*bucket).key)
 		}
-		b = &bucket{tokens: float64(l.limit.Burst), last: now}
-		l.buckets[key] = b
+		b = &bucket{key: key, tokens: float64(l.limit.Burst), last: now}
+		l.buckets[key] = l.order.PushFront(b)
 	}
 	b.tokens = l.refilled(b, now)
 	b.last = now
@@ -90,8 +96,9 @@ func (l *Limiter) refilled(b *bucket, now time.Time) float64 {
 }
 
 func (l *Limiter) sweep(now time.Time) {
-	for k, b := range l.buckets {
-		if l.refilled(b, now) >= float64(l.limit.Burst) {
+	for k, el := range l.buckets {
+		if l.refilled(el.Value.(*bucket), now) >= float64(l.limit.Burst) {
+			l.order.Remove(el)
 			delete(l.buckets, k)
 		}
 	}

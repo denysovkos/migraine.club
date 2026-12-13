@@ -40,7 +40,7 @@ func Mount(r chi.Router, d *app.Deps) {
 	if d.Cfg.E2EMockAuth {
 		verify = mcp.E2EVerifier
 	}
-	h := mcp.NewHandler(srv, verify, d.Log)
+	h := mcp.NewHandler(srv, verify, d.Log).WithAppURL(d.Cfg.AppURL)
 	r.Get("/api/mcp", h.ServeHTTP)
 	r.Head("/api/mcp", h.ServeHTTP)
 	r.Post("/api/mcp", h.ServeHTTP)
