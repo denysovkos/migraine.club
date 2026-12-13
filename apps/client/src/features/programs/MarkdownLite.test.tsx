@@ -25,4 +25,11 @@ describe('MarkdownLite links', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByText(/here/)).toBeInTheDocument();
   });
+
+  it('drops links a browser would read as protocol-relative', () => {
+    render(<MarkdownLite source={'Go [there](/\\evil.test/x) or [back](https://a.test/\\b)'} />);
+
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(screen.getByText(/there/)).toBeInTheDocument();
+  });
 });

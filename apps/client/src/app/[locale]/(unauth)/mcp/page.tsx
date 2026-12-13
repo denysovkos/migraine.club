@@ -5,6 +5,7 @@ import { AiConnectorGuide } from '@/features/help/AiConnectorGuide';
 import { Section } from '@/features/landing/Section';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
+import { jsonLdHtml } from '@/utils/jsonLd';
 import { getAbsoluteUrl, marketingMetadata } from '@/utils/seo';
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -55,7 +56,7 @@ export default async function McpPage(props: { params: Promise<{ locale: string 
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
     </>
   );

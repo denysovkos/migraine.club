@@ -2002,7 +2002,11 @@
   "QuickSleep": {
     "saving": "Zapisywanie…",
     "saved": "✓ Zapisano",
-    "error_message": "Nie udało się zapisać. Otwórz Start i użyj karty Regularność snu."
+    "error_message": "Nie udało się zapisać. Otwórz Start i użyj karty Regularność snu.",
+    "confirm_on_target": "Oznaczyć ostatnią noc jako zgodną z celem?",
+    "confirm_skip": "Pominąć zapis ostatniej nocy?",
+    "confirm": "Zapisz",
+    "dismiss": "Nie teraz"
   },
   "AttackMode": {
     "meta_title": "Tryb napadu",

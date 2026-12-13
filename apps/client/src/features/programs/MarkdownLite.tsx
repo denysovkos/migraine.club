@@ -108,7 +108,9 @@ function renderInline(text: string): ReactNode[] {
     const [whole, label, href] = match;
     const start = match.index;
     out.push(...renderEmphasis(text.slice(last, start), `pre-${start}`));
-    const safe = /^https?:\/\//.test(href!) || /^\/(?!\/)/.test(href!);
+    // Browsers read a backslash as a slash, so `/\evil.test` would be a
+    // protocol-relative link to another site.
+    const safe = !href!.includes('\\') && (/^https?:\/\//.test(href!) || /^\/(?!\/)/.test(href!));
     if (safe) {
       const external = /^https?:\/\//.test(href!);
       out.push(

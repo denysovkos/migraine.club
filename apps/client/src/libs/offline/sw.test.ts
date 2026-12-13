@@ -1015,3 +1015,60 @@ describe('service worker: urgent updates', () => {
     }
   });
 });
+
+describe('service worker: push notifications', () => {
+  function pushEvent(payload: unknown) {
+    return { data: { json: () => payload, text: () => JSON.stringify(payload) } };
+  }
+
+  async function shownData(sw: ReturnType<typeof loadSw>, payload: unknown) {
+    await (await sw.dispatch('push', pushEvent(payload))).pending;
+    return sw.self.registration.showNotification.mock.calls.at(-1)[1].data;
+  }
+
+  it('keeps the program action and deep link so action buttons can log without opening the app', async () => {
+    const sw = loadSw();
+    const data = await shownData(sw, {
+      title: 'How did you sleep?',
+      body: 'Tap to log.',
+      data: {
+        url: '/quick/sleep?d=2026-12-13&v=on_target',
+        deepLink: '/quick/sleep?d=2026-12-13&v=on_target',
+        programAction: { endpoint: '/api/programs/sleep-regularity/log', body: { localDate: '2026-12-13' } },
+      },
+    });
+
+    expect(data.programAction).toEqual({ endpoint: '/api/programs/sleep-regularity/log', body: { localDate: '2026-12-13' } });
+    expect(data.deepLink).toBe('/quick/sleep?d=2026-12-13&v=on_target');
+
+    sw.fetchMock.mockResolvedValue(new Response('{}', { status: 200 }));
+    const close = vi.fn();
+    await (await sw.dispatch('notificationclick', { action: 'on_target', notification: { data, close } })).pending;
+
+    expect(sw.fetchMock).toHaveBeenCalledTimes(1);
+
+    const [url, init] = sw.fetchMock.mock.calls[0]!;
+
+    expect(url).toBe('/api/programs/sleep-regularity/log');
+    expect(JSON.parse(init.body)).toEqual({ localDate: '2026-12-13', action: 'on_target' });
+  });
+
+  it('drops links and actions that leave the app', async () => {
+    const sw = loadSw();
+    for (const bad of ['https://evil.test/x', '//evil.test/x', '/\\evil.test/x', 'javascript:alert(1)']) {
+      const data = await shownData(sw, {
+        title: 't',
+        body: 'b',
+        url: bad,
+        data: { deepLink: bad, programAction: { endpoint: bad, body: {} } },
+      });
+
+      expect(data.url, bad).toBe('/');
+      expect(data.deepLink, bad).toBeUndefined();
+      expect(data.programAction, bad).toBeUndefined();
+    }
+    const data = await shownData(sw, { title: 't', body: 'b', data: { programAction: { endpoint: '/dashboard', body: {} } } });
+
+    expect(data.programAction, 'only the API can be posted to').toBeUndefined();
+  });
+});

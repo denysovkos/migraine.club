@@ -4,6 +4,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import { Fraunces } from 'next/font/google';
 import { use } from 'react';
 
+import { SignOutCleanup } from '@/features/offline/SignOutCleanup';
 import { clerkAppearance } from '@/libs/clerkAppearance';
 import { clerkLocalization } from '@/libs/clerkLocalization';
 import { AppConfig } from '@/utils/AppConfig';
@@ -42,6 +43,7 @@ export default function UnauthLayout(props: {
       signUpFallbackRedirectUrl={dashboardUrl}
       afterSignOutUrl={afterSignOutUrl}
     >
+      <SignOutCleanup />
       <div className={`mk min-h-screen ${fraunces.variable}`}>{children}</div>
     </ClerkProvider>
   );

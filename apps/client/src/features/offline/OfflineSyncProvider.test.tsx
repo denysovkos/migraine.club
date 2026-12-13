@@ -12,6 +12,8 @@ vi.mock('@clerk/nextjs', () => ({ useAuth: () => authState }));
 vi.mock('./OfflineSyncIndicator', () => ({ OfflineSyncIndicator: () => <span data-testid="sync-indicator" /> }));
 
 const postMessage = vi.fn();
+const unsubscribe = vi.fn(async () => true);
+const getSubscription = vi.fn(async () => ({ unsubscribe }));
 
 function item(overrides: Partial<OutboxItem>): OutboxItem {
   return {
@@ -41,10 +43,12 @@ beforeEach(() => {
   authState.isLoaded = true;
   authState.userId = 'user_a';
   postMessage.mockReset();
+  unsubscribe.mockClear();
+  getSubscription.mockClear();
   Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => true });
   Object.defineProperty(window.navigator, 'serviceWorker', {
     configurable: true,
-    value: { ready: Promise.resolve({ active: { postMessage } }) },
+    value: { ready: Promise.resolve({ active: { postMessage }, pushManager: { getSubscription } }) },
   });
   fetchMock = vi.fn(async () => new Response('{}', { status: 201 }));
   vi.stubGlobal('fetch', fetchMock);
@@ -62,6 +66,7 @@ describe('OfflineSyncProvider', () => {
 
     expect(localStorage.getItem('mc-offline-user')).toBe('user_a');
     expect(postMessage).not.toHaveBeenCalled();
+    expect(unsubscribe).not.toHaveBeenCalled();
   });
 
   it('replays what is waiting on start', async () => {
@@ -108,6 +113,35 @@ describe('OfflineSyncProvider', () => {
 
     expect(getOutboxUser()).toBeNull();
     expect(localStorage.getItem('mc-offline-user')).toBeNull();
+  });
+
+  it('on sign-out it cancels the push subscription so the next person gets no notifications of the previous user', async () => {
+    localStorage.setItem('mc-offline-user', 'user_a');
+    authState.userId = null;
+
+    render(<OfflineSyncProvider><div /></OfflineSyncProvider>);
+
+    await waitFor(() => expect(unsubscribe).toHaveBeenCalledTimes(1));
+  });
+
+  it('on an account switch it cancels the previous user\'s push subscription', async () => {
+    localStorage.setItem('mc-offline-user', 'user_a');
+    authState.userId = 'user_b';
+
+    render(<OfflineSyncProvider><div /></OfflineSyncProvider>);
+
+    await waitFor(() => expect(unsubscribe).toHaveBeenCalledTimes(1));
+  });
+
+  it('keeps the push subscription while the same user stays signed in', async () => {
+    localStorage.setItem('mc-offline-user', 'user_a');
+
+    render(<OfflineSyncProvider><div /></OfflineSyncProvider>);
+    await waitFor(() => expect(getOutboxUser()).toBe('user_a'));
+    await act(async () => {});
+
+    expect(getSubscription).not.toHaveBeenCalled();
+    expect(unsubscribe).not.toHaveBeenCalled();
   });
 
   it('keeps queued entries of the previous user (they sync when that user signs back in)', async () => {
