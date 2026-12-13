@@ -1,3 +1,9 @@
+## [1.23.1](https://github.com/denysovkos/migraine.club/compare/v1.23.0...v1.23.1) (2026-12-13)
+
+### Bug Fixes
+
+* remaining security audit items ([#9](https://github.com/denysovkos/migraine.club/issues/9)-[#11](https://github.com/denysovkos/migraine.club/issues/11), validation items, hardening notes) ([#69](https://github.com/denysovkos/migraine.club/issues/69)) ([31b85e8](https://github.com/denysovkos/migraine.club/commit/31b85e846ecdde067c97da524ad455d51340fc56))
+
 # [1.23.0](https://github.com/denysovkos/migraine.club/compare/v1.22.5...v1.23.0) (2026-12-13)
 
 ### Features
