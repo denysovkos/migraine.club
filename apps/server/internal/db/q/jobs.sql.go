@@ -13,7 +13,9 @@ import (
 )
 
 const activeConsentUsers = `-- name: ActiveConsentUsers :many
-SELECT DISTINCT user_id FROM user_consent WHERE consent_type = 'health_data' AND withdrawn_at IS NULL LIMIT $1
+SELECT DISTINCT u.user_id FROM user_consent u WHERE u.consent_type = 'health_data' AND u.withdrawn_at IS NULL
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = u.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3 LIMIT $1
 `
 
 func (q *Queries) ActiveConsentUsers(ctx context.Context, limit int32) ([]string, error) {
@@ -40,6 +42,8 @@ const activeEnrollmentsWithConfig = `-- name: ActiveEnrollmentsWithConfig :many
 SELECT e.id, e.user_id, e.program_id, e.status, e.target_payload, e.start_date, e.end_date, e.baseline_window_start, e.baseline_window_end, e.evaluation_window_start, e.evaluation_window_end, e.ramp_days, e.timezone, e.created_at, e.updated_at, s.notifications_config
 FROM program_enrollment e LEFT JOIN program_settings s ON e.user_id = s.user_id
 WHERE e.status = 'active' AND ($1::text IS NULL OR e.program_id = $1)
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = e.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
 `
 
 type ActiveEnrollmentsWithConfigRow struct {
@@ -87,6 +91,8 @@ func (q *Queries) ActiveEnrollmentsWithConfig(ctx context.Context, programID *st
 const alertEnabledUsers = `-- name: AlertEnabledUsers :many
 SELECT w.user_id, w.lat, w.lon, w.timezone, u.preferred_language FROM user_weather_settings w
 JOIN "user" u ON u.id = w.user_id WHERE w.alerts_enabled = true AND w.timezone IS NOT NULL
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = w.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
 `
 
 type AlertEnabledUsersRow struct {
@@ -137,7 +143,9 @@ func (q *Queries) AttackHasDose(ctx context.Context, userID string, attackID *in
 const claimStaleEpisodes = `-- name: ClaimStaleEpisodes :many
 UPDATE episode SET stale_reminder_sent_at = $1, stale_reminder_count = stale_reminder_count + 1, updated_at = $2
 WHERE episode.end_time IS NULL AND episode.start_time < $3 AND episode.stale_reminder_sent_at IS NULL
-  AND episode.id IN (SELECT e.id FROM episode e WHERE e.end_time IS NULL AND e.start_time < $3 AND e.stale_reminder_sent_at IS NULL LIMIT $4)
+  AND episode.id IN (SELECT e.id FROM episode e WHERE e.end_time IS NULL AND e.start_time < $3 AND e.stale_reminder_sent_at IS NULL
+    AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = e.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3 LIMIT $4)
 RETURNING episode.id, episode.user_id, episode.start_time
 `
 
@@ -319,6 +327,8 @@ func (q *Queries) PlanIntakeState(ctx context.Context, planID string, localDate 
 const pressureThresholdUsers = `-- name: PressureThresholdUsers :many
 SELECT w.user_id, w.lat, w.lon, w.timezone, w.pressure_drop_threshold_hpa, u.preferred_language FROM user_weather_settings w
 JOIN "user" u ON u.id = w.user_id WHERE w.pressure_drop_threshold_hpa IS NOT NULL AND w.timezone IS NOT NULL
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = w.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
 `
 
 type PressureThresholdUsersRow struct {
@@ -359,7 +369,9 @@ func (q *Queries) PressureThresholdUsers(ctx context.Context) ([]PressureThresho
 
 const reminderPlans = `-- name: ReminderPlans :many
 SELECT id, user_id, name, dose_text, schedule_type, schedule_payload, start_date, reminder_times
-FROM preventive_plan WHERE status = 'active' AND reminders_enabled = true
+FROM preventive_plan p WHERE p.status = 'active' AND p.reminders_enabled = true
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = p.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
 `
 
 type ReminderPlansRow struct {

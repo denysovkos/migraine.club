@@ -695,7 +695,9 @@ self.addEventListener('push', (event) => {
     badge: data.badge,
     vibrate: [100, 50, 100],
     data: {
-      url: data.url,
+      url: sameOriginPath(data.url) || '/',
+      deepLink: sameOriginPath(data.data?.deepLink),
+      programAction: safeProgramAction(data.data?.programAction),
       dateOfArrival: Date.now(),
     },
     actions: data.actions || [],
@@ -708,6 +710,29 @@ self.addEventListener('push', (event) => {
     self.registration.showNotification(data.title, options),
   );
 });
+
+// A push payload may only send the user to a page of this app, and an
+// action button may only post to this app's API.
+function sameOriginPath(value) {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+    return undefined;
+  }
+  try {
+    const url = new URL(value, self.location.origin);
+    return url.origin === self.location.origin ? url.pathname + url.search + url.hash : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function safeProgramAction(action) {
+  const endpoint = sameOriginPath(action?.endpoint);
+  if (!endpoint || !endpoint.startsWith('/api/')) {
+    return undefined;
+  }
+  const body = action.body && typeof action.body === 'object' && !Array.isArray(action.body) ? action.body : {};
+  return { endpoint, body };
+}
 
 // Notification click event - handle notification interactions
 self.addEventListener('notificationclick', (event) => {

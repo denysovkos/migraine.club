@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/denysovkos/migraine.club/internal/service/consent"
 	"net/http"
 	"net/url"
 	"sort"
@@ -212,6 +213,14 @@ func (h handlers) shared(ctx context.Context, token string) (*httpx.Object, erro
 	now := h.d.Clock().Truncate(time.Millisecond)
 	if now.After(link.ExpiresAt.Time) {
 		return nil, statusError{http.StatusForbidden, "This link has expired", "EXPIRED"}
+	}
+	// A patient who withdrew health-data consent stops sharing it too.
+	ok, err := consent.HasHealthDataConsent(ctx, h.d.Q, link.UserID)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, statusError{http.StatusForbidden, "This link is no longer active", "CONSENT_WITHDRAWN"}
 	}
 	if err := h.d.Q.TouchShareLink(ctx, jsontime.Ptr(now), link.ID); err != nil {
 		return nil, err

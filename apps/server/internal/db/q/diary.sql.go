@@ -39,7 +39,7 @@ func (q *Queries) AcuteDoseTimesBetween(ctx context.Context, userID string, rang
 const dayAcuteDoses = `-- name: DayAcuteDoses :many
 SELECT d.id, d.taken_at, d.dose, d.unit, d.unit_is_custom, um.custom_name, mc.canonical_name
 FROM acute_doses d
-JOIN user_medications um ON d.medication_id = um.id
+JOIN user_medications um ON d.medication_id = um.id AND um.user_id = d.user_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE d.user_id = $1 AND d.taken_at >= $2 AND d.taken_at < $3
 ORDER BY d.taken_at
@@ -86,7 +86,7 @@ func (q *Queries) DayAcuteDoses(ctx context.Context, userID string, rangeStart j
 const dayMedicationIntakes = `-- name: DayMedicationIntakes :many
 SELECT mi.id, mi.taken_at, mi.dose, mi.unit, mi.unit_is_custom, mi.medication_name, um.custom_name, mc.canonical_name
 FROM medication_intakes mi
-LEFT JOIN user_medications um ON mi.user_medication_id = um.id
+LEFT JOIN user_medications um ON mi.user_medication_id = um.id AND um.user_id = mi.user_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = $1 AND mi.taken_at >= $2 AND mi.taken_at < $3
 ORDER BY mi.taken_at
@@ -135,7 +135,7 @@ func (q *Queries) DayMedicationIntakes(ctx context.Context, userID string, range
 const dayPreventiveIntakes = `-- name: DayPreventiveIntakes :many
 SELECT e.id, e.plan_id, e.state, e.taken_at, p.name, p.dose_text
 FROM preventive_intake_event e
-JOIN preventive_plan p ON e.plan_id = p.id
+JOIN preventive_plan p ON e.plan_id = p.id AND p.user_id = e.user_id
 WHERE e.user_id = $1 AND e.local_date = $2
 `
 

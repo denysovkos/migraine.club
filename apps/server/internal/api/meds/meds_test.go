@@ -232,7 +232,7 @@ func TestQuickAddEpisodeIDBeyondInt4(t *testing.T) {
 	e := newEnv(t)
 	res := e.Do(apitest.Request{Method: "POST", Path: "/api/quick-add/medication-intake", User: "u", Body: map[string]any{"customName": "X", "episodeId": 99999999999}})
 	require.Equal(t, 500, res.Status)
-	require.Equal(t, `{"error":"Failed query: select \"id\" from \"episode\" where (\"episode\".\"user_id\" = $1 and \"episode\".\"id\" = $2) limit $3\nparams: u,99999999999,1"}`, string(res.Body))
+	require.Equal(t, `{"error":"Internal server error"}`, string(res.Body), "a failed query's SQL and params stay in the log")
 }
 
 // Suggestions for several medications: per medication, its default dose,

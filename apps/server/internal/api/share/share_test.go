@@ -107,6 +107,18 @@ func TestCreateListRevoke(t *testing.T) {
 	require.Len(t, res.Map(t)["details"], 2)
 	require.Equal(t, 500, e.Do(apitest.Request{Method: "POST", Path: "/api/share", User: "u1", Raw: "{"}).Status)
 
+	// A link can only carry the user's own appointment prep.
+	e.Exec(`INSERT INTO appointment_prep (id, user_id, appointment_date, top_concerns, doctor_questions, compare_window_days, generated_snapshot)
+		VALUES ('dddddddd-0000-4000-8000-000000000001', 'u2', '2026-04-01', '[]', '[]', 30, '{}'),
+		       ('dddddddd-0000-4000-8000-000000000002', 'u1', '2026-04-01', '[]', '[]', 30, '{}')`)
+	before := e.Count(`SELECT count(*) FROM doctor_share_link WHERE user_id = 'u1'`)
+	res = e.Do(apitest.Request{Method: "POST", Path: "/api/share", User: "u1", Body: map[string]any{"appointmentPrepId": "dddddddd-0000-4000-8000-000000000001"}})
+	require.Equal(t, 404, res.Status)
+	require.Equal(t, before, e.Count(`SELECT count(*) FROM doctor_share_link WHERE user_id = 'u1'`))
+	res = e.Do(apitest.Request{Method: "POST", Path: "/api/share", User: "u1", Body: map[string]any{"appointmentPrepId": "dddddddd-0000-4000-8000-000000000002"}})
+	require.Equal(t, 200, res.Status, "the user's own prep")
+	e.Exec(`DELETE FROM doctor_share_link WHERE appointment_prep_id IS NOT NULL`)
+
 	e.Exec(`INSERT INTO doctor_share_link (user_id, token, label, expires_at) VALUES ('u2', 'other-users-token-0000000', 'theirs', now())`)
 	list := e.Do(apitest.Request{Path: "/api/share", User: "u1"}).JSON(t).([]any)
 	require.Len(t, list, 1)
@@ -145,6 +157,7 @@ func TestView(t *testing.T) {
 		('u1', 'token-active-0000000000', 'Pat', '2026-03-19', false),
 		('u1', 'token-revoked-000000000', NULL, '2026-03-19', true),
 		('u1', 'token-expired-000000000', NULL, '2026-03-18 09:59:59', false)`)
+	e.Exec(`INSERT INTO user_consent (user_id, consent_type, version) VALUES ('u1', 'health_data', '1'), ('u1', 'terms', '1'), ('u1', 'privacy', '1')`)
 	e.Exec(`INSERT INTO episode (user_id, start_time, intensity, pain_location, pain_type, triggers) VALUES
 		('u1', '2026-03-17 08:00', 3, 'LEFT', 'PRESSURE', '["stress"]'), ('u2', '2026-03-17 08:00', 3, 'LEFT', 'PRESSURE', '[]')`)
 
@@ -167,6 +180,12 @@ func TestView(t *testing.T) {
 	e.Exec(`UPDATE episode SET triggers = '{"a": 1}' WHERE user_id = 'u1'`)
 	res = e.Do(apitest.Request{Path: "/api/share/token-active-0000000000"})
 	require.Equal(t, `{"error":"Failed to fetch data","code":"SERVER_ERROR"}`, string(res.Body))
+
+	// Withdrawing health-data consent stops every link of that patient.
+	e.Exec(`UPDATE user_consent SET withdrawn_at = now() WHERE user_id = 'u1' AND consent_type = 'health_data'`)
+	res = e.Do(apitest.Request{Path: "/api/share/token-active-0000000000"})
+	require.Equal(t, 403, res.Status)
+	require.Equal(t, `{"error":"This link is no longer active","code":"CONSENT_WITHDRAWN"}`, string(res.Body))
 }
 
 func bytesReader(b []byte) *bytes.Reader { return bytes.NewReader(b) }

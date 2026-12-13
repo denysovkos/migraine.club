@@ -18,7 +18,7 @@ SELECT d.id AS dose_id, d.medication_id, um.custom_name AS medication_label, mc.
        o.helped AS outcome_helped, o.back_to_normal_function, o.time_to_relief_minutes,
        o.notes AS outcome_notes, o.updated_at AS outcome_updated_at
 FROM acute_doses d
-JOIN user_medications um ON d.medication_id = um.id
+JOIN user_medications um ON d.medication_id = um.id AND um.user_id = d.user_id
 LEFT JOIN dose_outcomes o ON d.id = o.dose_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE d.user_id = $1
@@ -127,7 +127,7 @@ const episodeMedicationIntakes = `-- name: EpisodeMedicationIntakes :many
 SELECT mi.id, mi.taken_at, mi.dose, mi.unit, mi.unit_is_custom, mi.medication_name,
        um.custom_name, mc.canonical_name
 FROM medication_intakes mi
-LEFT JOIN user_medications um ON mi.user_medication_id = um.id
+LEFT JOIN user_medications um ON mi.user_medication_id = um.id AND um.user_id = mi.user_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = $1 AND mi.episode_id = $2
 ORDER BY mi.taken_at DESC
@@ -236,10 +236,8 @@ func (q *Queries) GetEpisodeAnyUser(ctx context.Context, id int32) (GetEpisodeAn
 }
 
 const hasHealthDataConsentRow = `-- name: HasHealthDataConsentRow :one
-SELECT EXISTS (
-  SELECT 1 FROM user_consent
-  WHERE user_id = $1 AND consent_type = 'health_data' AND withdrawn_at IS NULL
-) AS ok
+SELECT (SELECT count(DISTINCT consent_type) FROM user_consent
+  WHERE user_id = $1 AND withdrawn_at IS NULL AND consent_type IN ('health_data', 'terms', 'privacy')) = 3 AS ok
 `
 
 func (q *Queries) HasHealthDataConsentRow(ctx context.Context, userID string) (bool, error) {

@@ -36,7 +36,10 @@ WHERE id = @id AND user_id = @user_id
 RETURNING *;
 
 -- name: SetUserDoctorRole :exec
-UPDATE "user" SET role = @role, is_doctor = true, is_doctor_verified = @verified, updated_at = @now WHERE id = @id;
+-- Staff roles are kept: a moderator or admin who applies as a doctor must
+-- not lose moderation rights by submitting or being reviewed.
+UPDATE "user" SET role = CASE WHEN role IN ('moderator', 'admin') THEN role ELSE @role END,
+  is_doctor = true, is_doctor_verified = @verified, updated_at = @now WHERE id = @id;
 
 -- name: ReviewApplication :exec
 UPDATE doctor_verification_application SET status = @status, reviewed_at = @now, reviewed_by_admin_id = @admin_id,
@@ -58,6 +61,9 @@ RETURNING *;
 -- name: ListOwnFeatureRequests :many
 SELECT id, title, description, resolution, created_at, updated_at FROM feature_request
 WHERE user_id = $1 ORDER BY created_at DESC;
+
+-- name: LockFeatureRequestsOf :exec
+SELECT pg_advisory_xact_lock(hashtext('feature_request:' || @user_id::text));
 
 -- name: CountActiveFeatureRequests :one
 SELECT count(*) FROM feature_request WHERE user_id = $1 AND resolution IN ('SENT', 'IN REVIEW');

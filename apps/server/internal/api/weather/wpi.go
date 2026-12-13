@@ -13,6 +13,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/jsx"
+	"github.com/denysovkos/migraine.club/internal/tz"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
 
@@ -128,7 +129,10 @@ var weatherSettingsSchema = zod.Object(
 	zod.F("lat", zod.Number().Min(-90).Max(90)),
 	zod.F("lon", zod.Number().Min(-180).Max(180)),
 	zod.F("locationLabel", zod.Optional(zod.String().Max(200))),
-	zod.F("timezone", zod.Default(zod.String().Min(1).Max(100), "UTC")),
+	zod.F("timezone", zod.Default(zod.Refine(zod.String().Min(1).Max(100), func(v any) bool {
+		name, _ := v.(string)
+		return tz.Valid(name)
+	}, "Invalid timezone"), "UTC")),
 	zod.F("units", zod.Default(zod.Enum("metric", "imperial"), "metric")),
 )
 

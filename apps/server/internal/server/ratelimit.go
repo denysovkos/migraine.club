@@ -80,10 +80,6 @@ func rateLimits(factor int, now func() time.Time) func(http.Handler) http.Handle
 				return
 			}
 			key := rateKey(r)
-			if key == "" {
-				next.ServeHTTP(w, r)
-				return
-			}
 			if ok, wait := lim.Allow(key); !ok {
 				secs := int((wait + time.Second - 1) / time.Second)
 				w.Header().Set("Retry-After", strconv.Itoa(max(secs, 1)))
@@ -99,10 +95,19 @@ func rateKey(r *http.Request) string {
 	if uid := auth.UserID(r.Context()); uid != "" {
 		return "u:" + uid
 	}
-	raw, _, _ := strings.Cut(r.Header.Get("X-Forwarded-For"), ",")
-	ip := net.ParseIP(strings.TrimSpace(raw))
+	// The first address that parses, so junk such as "x" in front cannot turn
+	// the limiter off; with none, the connection's own address.
+	var ip net.IP
+	for _, raw := range strings.Split(r.Header.Get("X-Forwarded-For"), ",") {
+		if ip = net.ParseIP(strings.TrimSpace(raw)); ip != nil {
+			break
+		}
+	}
 	if ip == nil {
-		return ""
+		host, _, err := net.SplitHostPort(r.RemoteAddr)
+		if ip = net.ParseIP(host); err != nil || ip == nil {
+			return "ip:unknown"
+		}
 	}
 	if v4 := ip.To4(); v4 != nil {
 		return "ip:" + v4.String()

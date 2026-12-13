@@ -46,13 +46,18 @@ func TestStaleEpisodesSkipWithoutPush(t *testing.T) {
 func TestMedicationRemindersWithoutDevice(t *testing.T) {
 	now := time.Date(2026, 3, 18, 8, 10, 0, 0, time.UTC)
 	d, exec := deps(t, now)
-	exec(`INSERT INTO "user" (id) VALUES ('u1')`)
-	exec(`INSERT INTO user_outcome_settings (user_id, timezone) VALUES ('u1', 'UTC')`)
-	exec(`INSERT INTO preventive_plan (user_id, name, kind, schedule_type, schedule_payload, start_date, status, reminders_enabled, reminder_times)
-		VALUES ('u1', 'Topiramate', 'oral', 'daily', '{}', '2026-03-01', 'active', true, '["08:00", "12:00"]')`)
+	exec(`INSERT INTO "user" (id) VALUES ('u1'), ('withdrawn')`)
+	for _, u := range []string{"u1", "withdrawn"} {
+		exec(`INSERT INTO user_consent (user_id, consent_type, version) VALUES ($1, 'health_data', '1'), ($1, 'terms', '1'), ($1, 'privacy', '1')`, u)
+		exec(`INSERT INTO user_outcome_settings (user_id, timezone) VALUES ($1, 'UTC')`, u)
+		exec(`INSERT INTO preventive_plan (user_id, name, kind, schedule_type, schedule_payload, start_date, status, reminders_enabled, reminder_times)
+			VALUES ($1, 'Topiramate', 'oral', 'daily', '{}', '2026-03-01', 'active', true, '["08:00", "12:00"]')`, u)
+	}
+	// A user who withdrew health-data consent gets no medication reminders.
+	exec(`UPDATE user_consent SET withdrawn_at = now() WHERE user_id = 'withdrawn' AND consent_type = 'health_data'`)
 	res, err := d.MedicationReminders(context.Background(), nil)
 	require.NoError(t, err)
 	m := body(t, res)
-	require.Equal(t, 1.0, m["noSubscription"], "the 08:00 slot is due but no device received it")
+	require.Equal(t, 1.0, m["noSubscription"], "the 08:00 slot is due but no device received it, and only for u1")
 	require.Equal(t, 0.0, m["sent"])
 }

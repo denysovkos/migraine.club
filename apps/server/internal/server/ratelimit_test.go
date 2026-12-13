@@ -53,8 +53,14 @@ func TestRateKey(t *testing.T) {
 	require.Equal(t, "u:user_1", rateKey(req("203.0.113.7", "user_1")), "a signed-in user is one client")
 	require.Equal(t, "ip:203.0.113.7", rateKey(req("203.0.113.7, 10.0.0.1", "")))
 	require.Equal(t, "ip:2001:db8:1:2::", rateKey(req("2001:db8:1:2:aaaa::1", "")), "IPv6 by its /64")
-	require.Empty(t, rateKey(req("", "")))
-	require.Empty(t, rateKey(req("garbage", "")))
+	// httptest's RemoteAddr is 192.0.2.1:1234. Junk in the header must not
+	// switch the limiter off.
+	require.Equal(t, "ip:192.0.2.1", rateKey(req("", "")))
+	require.Equal(t, "ip:192.0.2.1", rateKey(req("garbage", "")))
+	require.Equal(t, "ip:203.0.113.9", rateKey(req("garbage, 203.0.113.9", "")))
+	unknown := req("garbage", "")
+	unknown.RemoteAddr = "pipe"
+	require.Equal(t, "ip:unknown", rateKey(unknown))
 }
 
 func TestRateLimits(t *testing.T) {

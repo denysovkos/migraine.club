@@ -34,3 +34,10 @@ func TestPostAndIndexBodies(t *testing.T) {
 	require.Contains(t, index, `<h1>Blog</h1>`)
 	require.Contains(t, index, `<a href="/fr/blog/diary">Diary &lt;vs&gt; memory</a>`)
 }
+
+// Emphasis markers in a link target stay part of the URL, and a backslash
+// target, which browsers read as a protocol-relative link, stays text.
+func TestInlineLinksKeepTheirTargets(t *testing.T) {
+	require.Equal(t, `<a href="/a*b*c">x <em>y</em></a> and <em>z</em>`, inline(`[x *y*](/a*b*c) and *z*`))
+	require.Equal(t, `see there`, inline(`see [there](/\evil.test)`))
+}

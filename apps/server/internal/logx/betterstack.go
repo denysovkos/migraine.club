@@ -56,7 +56,16 @@ func (b *betterStack) Handle(ctx context.Context, r slog.Record) error {
 		if b.group != "" {
 			key = b.group + "." + key
 		}
-		entry[key] = a.Value.Resolve().Any()
+		v := a.Value.Resolve()
+		// Errors go through the same redaction as Sentry: a failed query's
+		// text carries the user's values as params.
+		if err, ok := v.Any().(error); ok {
+			entry[key] = SafeErrorText(err.Error())
+		} else if a.Key == "error" {
+			entry[key] = SafeErrorText(v.String())
+		} else {
+			entry[key] = v.Any()
+		}
 	}
 	for _, a := range b.attrs {
 		add(a)

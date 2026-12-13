@@ -9,6 +9,7 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -28,6 +29,16 @@ func NewServer(svc Services, qs *q.Queries, log *slog.Logger, now func() time.Ti
 // NewHandler wraps the server in the HTTP transport and the token check.
 func NewHandler(srv *Server, verify Verifier, log *slog.Logger) *Handler {
 	return &Handler{srv: srv, verify: verify, log: log, keepAlive: keepAliveInterval}
+}
+
+// WithAppURL makes the 401 challenge point at the configured public origin
+// (NEXT_PUBLIC_APP_URL) instead of one built from forwarded headers, which
+// a client can set. An empty or unparsable URL keeps the header fallback.
+func (h *Handler) WithAppURL(appURL string) *Handler {
+	if u, err := url.Parse(strings.TrimSpace(appURL)); err == nil && u.Scheme != "" && u.Host != "" {
+		h.appOrigin = u.Scheme + "://" + u.Host
+	}
+	return h
 }
 
 // E2EVerifier is src/server/mcp/e2eToken.ts: tokens

@@ -72,20 +72,26 @@ func TestSweepForgetsRefilledKeys(t *testing.T) {
 	}
 }
 
-func TestFullTableLetsNewKeysThrough(t *testing.T) {
+// A full table drops the least recently used bucket for a new key. Letting
+// new keys through instead would let a client that rotates keys go unlimited.
+func TestFullTableEvictsLeastRecentlyUsed(t *testing.T) {
 	c := newClock()
 	l := New(Limit{PerMinute: 1, Burst: 1}, c.now, 3)
 	for i := range 3 {
 		allowN(l, fmt.Sprint(i), 1)
 	}
-	if got := allowN(l, "new", 5); got != 5 {
-		t.Fatalf("new key allowed %d of 5 with a full table, want all", got)
+	allowN(l, "0", 1) // 0 is now the most recently used; 1 is the oldest
+	if got := allowN(l, "new", 5); got != 1 {
+		t.Fatalf("new key allowed %d of 5 with a full table, want its burst of 1", got)
 	}
 	if l.Len() != 3 {
 		t.Fatalf("table grew to %d, want it capped at 3", l.Len())
 	}
 	if ok, _ := l.Allow("0"); ok {
-		t.Fatal("an existing key's limit stopped applying")
+		t.Fatal("a recently used key's limit stopped applying")
+	}
+	if ok, _ := l.Allow("1"); !ok {
+		t.Fatal("the least recently used key should have been dropped and start fresh")
 	}
 }
 

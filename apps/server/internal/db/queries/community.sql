@@ -39,7 +39,12 @@ LIMIT @lim::bigint OFFSET @off::bigint;
 SELECT post_id, value FROM community_vote WHERE user_id = @user_id AND post_id = ANY(@post_ids::uuid[]);
 
 -- name: CommentCounts :many
-SELECT post_id, count(*) AS count FROM community_comment WHERE post_id = ANY(@post_ids::uuid[]) GROUP BY post_id;
+SELECT post_id, count(*) AS count FROM community_comment
+WHERE post_id = ANY(@post_ids::uuid[]) AND (visibility = 'PUBLIC' OR @moderator::bool)
+GROUP BY post_id;
+
+-- name: VisibleCommentOnPost :one
+SELECT EXISTS (SELECT 1 FROM community_comment WHERE id = @id AND post_id = @post_id AND visibility = 'PUBLIC') AS ok;
 
 -- name: OpenReportCounts :many
 SELECT post_id, count(*) AS count FROM community_report
@@ -69,7 +74,7 @@ WHERE c.post_id = @post_id AND (c.visibility = 'PUBLIC' OR (@moderator::bool AND
 ORDER BY c.created_at;
 
 -- name: PostForVote :one
-SELECT id, score, visibility FROM community_post WHERE id = $1 LIMIT 1;
+SELECT id, score, visibility FROM community_post WHERE id = $1 LIMIT 1 FOR UPDATE;
 
 -- name: ExistingVote :one
 SELECT id, value FROM community_vote WHERE post_id = @post_id AND user_id = @user_id LIMIT 1;

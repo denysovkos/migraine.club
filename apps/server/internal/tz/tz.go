@@ -19,15 +19,29 @@ var fixedRe = regexp.MustCompile(`^(?i)utc([+-])(\d{1,2})(?::?(\d{2}))?$`)
 
 // Load returns the zone for an IANA name, "UTC", or a fixed offset such as
 // "UTC+2" / "UTC-05:30". ok is false for anything Luxon would reject.
+// Only zones that resolve are cached: the set of valid names is finite, while
+// invalid names are user input and would grow the cache without limit.
 func Load(name string) (*time.Location, bool) {
 	cacheMu.Lock()
-	defer cacheMu.Unlock()
-	if loc, ok := cache[name]; ok {
-		return loc, loc != nil
+	loc, ok := cache[name]
+	cacheMu.Unlock()
+	if ok {
+		return loc, true
 	}
-	loc := load(name)
+	if loc = load(name); loc == nil {
+		return nil, false
+	}
+	cacheMu.Lock()
 	cache[name] = loc
-	return loc, loc != nil
+	cacheMu.Unlock()
+	return loc, true
+}
+
+// cacheLen is the number of cached zones, for tests.
+func cacheLen() int {
+	cacheMu.Lock()
+	defer cacheMu.Unlock()
+	return len(cache)
 }
 
 func load(name string) *time.Location {

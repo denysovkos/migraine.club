@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/base64"
 	"errors"
+	"github.com/jackc/pgx/v5"
 	"net/http"
 	"time"
 
@@ -107,6 +108,17 @@ func (h handlers) create(w http.ResponseWriter, r *http.Request) {
 	if err := errors.Join(err1, err2); err != nil {
 		fail(err)
 		return
+	}
+	// The prep must be the user's own: a link only ever shows its owner's data.
+	if prepID := strPtr(in, "appointmentPrepId"); prepID != nil && *prepID != "" {
+		if _, err := h.d.Q.GetAppointmentPrep(r.Context(), uid, *prepID); err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				httpx.Error(w, http.StatusNotFound, "Appointment prep not found")
+				return
+			}
+			fail(err)
+			return
+		}
 	}
 	link, err := h.d.Q.InsertShareLink(r.Context(), q.InsertShareLinkParams{
 		UserID: uid, Token: generateToken(), Label: strPtr(in, "label"), RecipientName: strPtr(in, "recipientName"),

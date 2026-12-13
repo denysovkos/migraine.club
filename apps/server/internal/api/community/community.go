@@ -85,7 +85,7 @@ type handlers struct {
 
 // Mount registers the routes.
 func Mount(r chi.Router, d *app.Deps) {
-	h := handlers{d: d, svc: &svc.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
+	h := handlers{d: d, svc: &svc.Service{DB: d.Pool, Q: d.Q, Log: d.Log, Now: d.Clock}}
 	r.Get("/api/community/posts", h.listPosts)
 	r.Post("/api/community/posts", h.createPost)
 	r.Get("/api/community/posts/{id}", h.getPost)
@@ -266,6 +266,10 @@ func (h handlers) createComment(w http.ResponseWriter, r *http.Request) {
 	}
 	c, err := h.svc.CreateComment(r.Context(), uid, svc.CommentInput{PostID: m["postId"].(string),
 		ParentCommentID: str(m, "parentCommentId"), Body: m["body"].(string), IsAnonymous: m["isAnonymous"].(bool)})
+	if errors.Is(err, svc.ErrParentNotFound) {
+		httpx.Error(w, http.StatusBadRequest, "Parent comment not found")
+		return
+	}
 	if err != nil {
 		h.internal(w, "Error creating community comment", err)
 		return

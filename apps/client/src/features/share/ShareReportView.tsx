@@ -673,7 +673,10 @@ function ErrorState({ error, t }: { error: ErrorInfo; t: ReturnType<typeof useTr
           message: t('error_expired_message'),
           bgColor: 'bg-amber-100',
         };
+      // CONSENT_WITHDRAWN: the patient withdrew health-data consent. To the
+      // doctor this reads as a link the patient stopped sharing.
       case 'REVOKED':
+      case 'CONSENT_WITHDRAWN':
         return {
           icon: <X className="size-8 text-red-600" />,
           title: t('error_revoked_title'),

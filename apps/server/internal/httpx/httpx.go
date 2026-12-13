@@ -8,11 +8,16 @@ package httpx
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"slices"
 	"strings"
 
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/jsx"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
@@ -63,6 +68,20 @@ func Unauthorized(w http.ResponseWriter) { Error(w, http.StatusUnauthorized, "Un
 // Internal writes the generic 500.
 func Internal(w http.ResponseWriter) {
 	Error(w, http.StatusInternalServerError, "Internal server error")
+}
+
+// SafeMessage is what a 500 may tell the client about err. Domain errors
+// keep their text ("Episode not found"), but a database or driver error is
+// replaced: its text carries the SQL, the user's values as params, and
+// constraint details. Those stay in the server log.
+func SafeMessage(err error) string {
+	var qe *db.QueryError
+	var pe *pgconn.PgError
+	if errors.As(err, &qe) || errors.As(err, &pe) || errors.Is(err, pgx.ErrNoRows) || errors.Is(err, pgx.ErrTxClosed) ||
+		strings.Contains(err.Error(), "SQLSTATE") {
+		return "Internal server error"
+	}
+	return err.Error()
 }
 
 // ValidationError writes {"error": "Validation error", "details": issues}.

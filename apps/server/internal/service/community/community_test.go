@@ -23,6 +23,7 @@ type env struct {
 	s    *community.Service
 	exec func(string, ...any)
 	ctx  context.Context
+	row  func(sql string, args []any, dest ...any)
 }
 
 func setup(t *testing.T) env {
@@ -37,7 +38,10 @@ func setup(t *testing.T) env {
 		('mod', 'Mod', NULL, 'moderator'), ('adm', 'Adm', NULL, 'admin')`)
 	exec(`INSERT INTO doctor_verification_application (user_id, status, full_name, country, specialty, verification_method)
 		VALUES ('doc', 'approved', 'Dr', 'DE', 'neurologist', 'license')`)
-	return env{&community.Service{Q: q.New(pool), Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }}, exec, ctx}
+	row := func(sql string, args []any, dest ...any) {
+		require.NoError(t, pool.QueryRow(ctx, sql, args...).Scan(dest...), sql)
+	}
+	return env{&community.Service{DB: pool, Q: q.New(pool), Log: slog.New(slog.NewTextHandler(io.Discard, nil)), Now: func() time.Time { return now }}, exec, ctx, row}
 }
 
 func js(t *testing.T, v any) map[string]any {
@@ -56,7 +60,10 @@ func TestAuthorPublic(t *testing.T) {
 	b, _ = httpx.Marshal(community.AuthorPublic(&community.Author{DisplayName: "X", Role: "doctor_verified", DoctorSpecialty: &spec}, true))
 	require.Equal(t, anon, string(b))
 	b, _ = httpx.Marshal(community.AuthorPublic(&community.Author{CommunityHandle: &handle, Role: "doctor_pending", DoctorSpecialty: &spec}, false))
-	require.Equal(t, `{"displayName":"h","isDoctor":true,"isDoctorVerified":false,"doctorSpecialty":null,"isAnonymous":false}`, string(b))
+	require.Equal(t, `{"displayName":"h","isDoctor":false,"isDoctorVerified":false,"doctorSpecialty":null,"isAnonymous":false}`, string(b),
+		"a pending application is not shown")
+	b, _ = httpx.Marshal(community.AuthorPublic(&community.Author{CommunityHandle: &handle, Role: "doctor_rejected"}, false))
+	require.Contains(t, string(b), `"isDoctor":false`, "nor a rejected one")
 	b, _ = httpx.Marshal(community.AuthorPublic(&community.Author{DisplayName: "Dr", Role: "doctor_verified", DoctorSpecialty: &spec}, false))
 	require.Equal(t, `{"displayName":"Dr","isDoctor":true,"isDoctorVerified":true,"doctorSpecialty":"gp","isAnonymous":false}`, string(b))
 }
@@ -85,7 +92,7 @@ func TestFeedVisibilityVotesAndModeration(t *testing.T) {
 	require.Equal(t, strings.Repeat("a", 239)+"�…", first["bodyPreview"], "the cut leaves a lone surrogate")
 	b, _ := httpx.Marshal(posts[0])
 	require.Contains(t, string(b), `"bodyPreview":"`+strings.Repeat("a", 239)+`\ud83d…"`)
-	require.InDelta(t, 2, first["commentCount"], 0)
+	require.InDelta(t, 1, first["commentCount"], 0, "a hidden comment is not counted for users")
 	require.NotContains(t, first, "visibility")
 	require.Equal(t, "neurologist", first["author"].(map[string]any)["doctorSpecialty"])
 	require.Equal(t, true, js(t, posts[1])["isMine"])
@@ -95,6 +102,7 @@ func TestFeedVisibilityVotesAndModeration(t *testing.T) {
 	require.Len(t, top, 3)
 	require.Equal(t, "Hidden", js(t, top[0])["title"])
 	require.InDelta(t, 1, js(t, top[2])["reportCount"], 0)
+	require.InDelta(t, 2, js(t, top[2])["commentCount"], 0, "moderators count hidden comments too")
 
 	tagged, _ := e.s.ListPosts(e.ctx, "me", community.ListQuery{Page: 1, Limit: 10, Sort: "new", Tag: "y", OnlyOwn: true})
 	require.Len(t, tagged, 1)
@@ -207,4 +215,46 @@ func TestStatsTalliesTags(t *testing.T) {
 	require.NoError(t, err)
 	b, _ := httpx.Marshal(st)
 	require.Equal(t, `{"postsToday":1,"activeUsersThisWeek":2,"topTagThisWeek":"sleep","trendingTags":[{"tag":"sleep","count":2},{"tag":"stress","count":1}]}`, string(b))
+}
+
+func TestEpisodeIDOnlyForAuthorAndReplyParentChecked(t *testing.T) {
+	e := setup(t)
+	e.exec(`INSERT INTO episode (id, user_id, start_time, intensity, pain_location, pain_type) VALUES (4242, 'me', now(), 3, 'left', 'throbbing')`)
+	e.exec(`INSERT INTO community_post (id, author_id, title, body, is_anonymous, is_from_episode, episode_id, visibility) VALUES
+		('aaaaaaaa-0000-4000-8000-0000000000e1', 'me', 'Anon', 'b', true, true, 4242, 'PUBLIC'),
+		('aaaaaaaa-0000-4000-8000-0000000000e2', 'doc', 'Other', 'b', false, false, NULL, 'PUBLIC')`)
+	e.exec(`INSERT INTO community_comment (id, post_id, author_id, body, visibility) VALUES
+		('cccccccc-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-0000000000e2', 'doc', 'other post', 'PUBLIC'),
+		('cccccccc-0000-4000-8000-000000000002', 'aaaaaaaa-0000-4000-8000-0000000000e1', 'doc', 'hidden', 'HIDDEN'),
+		('cccccccc-0000-4000-8000-000000000003', 'aaaaaaaa-0000-4000-8000-0000000000e1', 'doc', 'fine', 'PUBLIC')`)
+
+	episodeOf := func(viewer string) (any, any) {
+		posts, err := e.s.ListPosts(e.ctx, viewer, community.ListQuery{Page: 1, Limit: 10, Sort: "new"})
+		require.NoError(t, err)
+		for _, p := range posts {
+			m := js(t, p)
+			if m["id"] == "aaaaaaaa-0000-4000-8000-0000000000e1" {
+				d, err := e.s.PostWithComments(e.ctx, viewer, "aaaaaaaa-0000-4000-8000-0000000000e1")
+				require.NoError(t, err)
+				require.Equal(t, true, m["isFromEpisode"])
+				return m["episodeId"], js(t, d)["episodeId"]
+			}
+		}
+		t.Fatal("post not listed")
+		return nil, nil
+	}
+	list, detail := episodeOf("me")
+	require.InDelta(t, 4242, list, 0)
+	require.InDelta(t, 4242, detail, 0)
+	list, detail = episodeOf("doc")
+	require.Nil(t, list, "an anonymous post must not reveal its author's episode id")
+	require.Nil(t, detail)
+
+	reply := func(parent string) error {
+		_, err := e.s.CreateComment(e.ctx, "pend", community.CommentInput{PostID: "aaaaaaaa-0000-4000-8000-0000000000e1", ParentCommentID: &parent, Body: "r"})
+		return err
+	}
+	require.ErrorIs(t, reply("cccccccc-0000-4000-8000-000000000001"), community.ErrParentNotFound, "parent on another post")
+	require.ErrorIs(t, reply("cccccccc-0000-4000-8000-000000000002"), community.ErrParentNotFound, "hidden parent")
+	require.NoError(t, reply("cccccccc-0000-4000-8000-000000000003"))
 }

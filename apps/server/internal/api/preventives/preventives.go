@@ -2,6 +2,7 @@
 package preventives
 
 import (
+	"errors"
 	"net/http"
 	"sort"
 
@@ -128,7 +129,7 @@ func (h handlers) gate(w http.ResponseWriter, r *http.Request) (string, bool) {
 
 // fail is the routes' `catch (error) { 500 { error: error?.message } }`.
 func fail(w http.ResponseWriter, err error) {
-	httpx.Error(w, http.StatusInternalServerError, err.Error())
+	httpx.Error(w, http.StatusInternalServerError, httpx.SafeMessage(err))
 }
 
 func parse(r *http.Request, s zod.Schema) (map[string]any, error) {
@@ -312,11 +313,21 @@ func (h handlers) status(next string) http.HandlerFunc {
 			return
 		}
 		if err := h.svc.SetStatus(r.Context(), uid, chi.URLParam(r, "id"), next, nil, nil); err != nil {
-			httpx.Unhandled(w)
+			statusFail(w, err)
 			return
 		}
 		httpx.JSON(w, http.StatusOK, httpx.O("ok", true))
 	}
+}
+
+// statusFail answers 404 for a plan the user does not have (someone else's,
+// or none), not a 500.
+func statusFail(w http.ResponseWriter, err error) {
+	if errors.Is(err, preventives.ErrNotFound) {
+		httpx.Error(w, http.StatusNotFound, "Plan not found")
+		return
+	}
+	httpx.Unhandled(w)
 }
 
 func (h handlers) stop(w http.ResponseWriter, r *http.Request) {
@@ -330,7 +341,7 @@ func (h handlers) stop(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := h.svc.SetStatus(r.Context(), uid, chi.URLParam(r, "id"), "stopped", str(m, "reason"), str(m, "reasonNote")); err != nil {
-		httpx.Unhandled(w)
+		statusFail(w, err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, httpx.O("ok", true))
