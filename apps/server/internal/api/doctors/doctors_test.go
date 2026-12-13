@@ -1,9 +1,11 @@
 package doctors_test
 
 import (
+	"fmt"
 	"net/http"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
@@ -77,7 +79,7 @@ func TestApplicationFlowAndOwnership(t *testing.T) {
 	require.Equal(t, 404, e.Do(apitest.Request{Path: "/api/doctor-verification/files/" + first["id"].(string), User: "u1"}).Status)
 	res = e.Do(apitest.Request{Path: "/api/doctor-verification/files/" + second["id"].(string), User: "u1"})
 	require.Equal(t, "%PDF-2", string(res.Body))
-	require.Equal(t, `attachment; filename="second.pdf"`, res.Header.Get("Content-Disposition"))
+	require.Equal(t, `attachment; filename=second.pdf`, res.Header.Get("Content-Disposition"))
 	require.Equal(t, 403, e.Do(apitest.Request{Path: "/api/doctor-verification/files/" + second["id"].(string), User: "u2"}).Status)
 	require.Equal(t, 403, e.Do(apitest.Request{Path: "/api/admin/doctor-verification/files/" + second["id"].(string), User: "u1"}).Status)
 	require.Equal(t, 200, e.Do(apitest.Request{Path: "/api/admin/doctor-verification/files/" + second["id"].(string), User: "adm"}).Status)
@@ -103,10 +105,38 @@ func TestApplicationFlowAndOwnership(t *testing.T) {
 	require.Equal(t, 500, e.Do(apitest.Request{Path: "/api/admin/doctor-verification/applications/abc", User: "adm"}).Status)
 }
 
+// The declared type must match the content, and the download name always
+// carries the checked type's extension, encoded so it cannot add parameters.
+func TestUploadChecksContentAndServesSafeNames(t *testing.T) {
+	e := newEnv(t, t.TempDir())
+	e.Exec(`INSERT INTO doctor_verification_application (user_id, full_name, country, specialty, verification_method) VALUES ('u1', 'D', 'DE', 'gp', 'document_upload')`)
+
+	require.Equal(t, 415, upload(e, "u1", uploadBody("licence.pdf", "application/pdf", "<html><script>x</script>")).Status, "HTML declared as PDF")
+	require.Equal(t, 415, upload(e, "u1", uploadBody("a.png", "image/png", "%PDF-1")).Status, "PDF declared as PNG")
+	require.Equal(t, 200, upload(e, "u1", uploadBody("a.png", "image/png", "\x89PNG\r\n\x1a\nrest")).Status)
+	require.Equal(t, 200, upload(e, "u1", uploadBody("a.jpg", "image/jpeg", "\xff\xd8\xffrest")).Status)
+
+	download := func(name string) string {
+		res := upload(e, "u1", uploadBody(name, "application/pdf", "%PDF-1.7"))
+		require.Equal(t, 200, res.Status, name)
+		id := res.Map(t)["file"].(map[string]any)["id"].(string)
+		got := e.Do(apitest.Request{Path: "/api/admin/doctor-verification/files/" + id, User: "adm"})
+		require.Equal(t, 200, got.Status)
+		return got.Header.Get("Content-Disposition")
+	}
+	require.Equal(t, `attachment; filename=licence.pdf`, download("licence.html"))
+	require.Equal(t, `attachment; filename="my scan.pdf"`, download("my scan.exe"))
+	d := download(`x.pdf"; filename*=UTF-8''evil.html`)
+	require.Equal(t, 1, strings.Count(d, "filename"), d)
+	require.NotContains(t, d, "evil.html\"")
+	require.True(t, strings.HasSuffix(d, `.pdf"`) || strings.HasSuffix(d, ".pdf"), d)
+	require.Equal(t, `attachment; filename*=utf-8''%C3%A4rztin.pdf`, download("ärztin.pdf"))
+}
+
 func TestStorageNotConfigured(t *testing.T) {
 	e := newEnv(t, "")
 	e.Exec(`INSERT INTO doctor_verification_application (user_id, full_name, country, specialty, verification_method) VALUES ('u1', 'D', 'DE', 'gp', 'document_upload')`)
-	res := upload(e, "u1", uploadBody("a.pdf", "application/pdf", "x"))
+	res := upload(e, "u1", uploadBody("a.pdf", "application/pdf", "%PDF-1"))
 	require.Equal(t, `{"error":"File storage is not configured.","code":"FILES_STORAGE_PATH_NOT_CONFIGURED"}`, string(res.Body))
 }
 
@@ -128,4 +158,35 @@ func TestFeatureRequests(t *testing.T) {
 	require.Equal(t, "ACCEPTED", res.Map(t)["request"].(map[string]any)["resolution"])
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/feature-requests", User: "u1", Body: map[string]any{"title": "Four", "description": "A long enough description"}})
 	require.Equal(t, 201, res.Status, "an accepted request no longer counts as active")
+}
+
+// Concurrent requests cannot pass the active-request limit together.
+func TestFeatureRequestLimitUnderConcurrency(t *testing.T) {
+	e := newEnv(t, "")
+	var wg sync.WaitGroup
+	for i := 0; i < 12; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			e.Do(apitest.Request{Method: "POST", Path: "/api/feature-requests", User: "u1",
+				Body: map[string]any{"title": fmt.Sprintf("Idea %d", i), "description": "A long enough description"}})
+		}(i)
+	}
+	wg.Wait()
+	require.Equal(t, 3, e.Count(`SELECT count(*) FROM feature_request WHERE user_id = 'u1'`))
+}
+
+// A moderator or admin who applies as a doctor keeps their staff role:
+// submitting or being reviewed only sets the doctor flags.
+func TestDoctorApplicationKeepsStaffRole(t *testing.T) {
+	e := newEnv(t, t.TempDir())
+	e.Exec(`INSERT INTO "user" (id, role) VALUES ('mod', 'moderator')`)
+	res := e.Do(apitest.Request{Method: "POST", Path: "/api/doctor-verification/application", User: "mod",
+		Body: map[string]any{"fullName": "Dr Mod", "country": "DE", "specialty": "gp", "verificationMethod": "license_number", "licenseNumber": "L-1", "applicantStatementAccepted": true}})
+	require.Equal(t, 200, res.Status, string(res.Body))
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM "user" WHERE id = 'mod' AND role = 'moderator' AND is_doctor`))
+	id := res.Map(t)["application"].(map[string]any)["id"].(string)
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "POST", Path: "/api/admin/doctor-verification/applications/" + id + "/reject", User: "adm",
+		Body: map[string]any{"reason": "Not verifiable"}}).Status)
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM "user" WHERE id = 'mod' AND role = 'moderator' AND NOT is_doctor_verified`))
 }

@@ -19,26 +19,41 @@ var (
 )
 
 // safeHref reports whether a Markdown link target may become an href: a site
-// path or an http(s) URL. Anything else (javascript:, data:) stays text.
+// path or an http(s) URL. Anything else (javascript:, data:) stays text, and
+// so does a backslash, which browsers read as a slash ("/\evil.test").
 func safeHref(u string) bool {
+	if strings.Contains(u, `\`) {
+		return false
+	}
 	return (strings.HasPrefix(u, "/") && !strings.HasPrefix(u, "//")) ||
 		strings.HasPrefix(u, "https://") || strings.HasPrefix(u, "http://")
 }
 
-// inline renders the inline syntax MarkdownLite supports: links, **bold**
-// and *italic*, on text that is HTML-escaped first.
-func inline(s string) string {
-	s = html.EscapeString(s)
-	s = linkRe.ReplaceAllStringFunc(s, func(m string) string {
-		parts := linkRe.FindStringSubmatch(m)
-		href := html.UnescapeString(parts[2])
-		if !safeHref(href) {
-			return parts[1]
-		}
-		return `<a href="` + html.EscapeString(href) + `">` + parts[1] + `</a>`
-	})
+// emphasis renders **bold** and *italic* in escaped text.
+func emphasis(s string) string {
 	s = boldRe.ReplaceAllString(s, "<strong>$1</strong>")
 	return italicRe.ReplaceAllString(s, "<em>$1</em>")
+}
+
+// inline renders the inline syntax MarkdownLite supports: links, **bold**
+// and *italic*, on text that is HTML-escaped first. Emphasis applies to the
+// text and link labels only, never inside an href.
+func inline(s string) string {
+	s = html.EscapeString(s)
+	var b strings.Builder
+	last := 0
+	for _, m := range linkRe.FindAllStringSubmatchIndex(s, -1) {
+		b.WriteString(emphasis(s[last:m[0]]))
+		label, href := s[m[2]:m[3]], html.UnescapeString(s[m[4]:m[5]])
+		if safeHref(href) {
+			b.WriteString(`<a href="` + html.EscapeString(href) + `">` + emphasis(label) + `</a>`)
+		} else {
+			b.WriteString(emphasis(label))
+		}
+		last = m[1]
+	}
+	b.WriteString(emphasis(s[last:]))
+	return b.String()
 }
 
 // BodyHTML renders a post body in the Markdown subset of

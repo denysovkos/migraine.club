@@ -23,9 +23,16 @@ var ErrEpisodeForbidden = errors.New("EPISODE_NOT_FOUND_OR_FORBIDDEN")
 
 // Service is CommunityService plus ModerationService.
 type Service struct {
+	// DB opens the transaction Vote runs in.
+	DB  Beginner
 	Q   *q.Queries
 	Log *slog.Logger
 	Now func() time.Time
+}
+
+// Beginner starts a transaction (a *pgxpool.Pool).
+type Beginner interface {
+	Begin(ctx context.Context) (pgx.Tx, error)
 }
 
 // Author is the user a post or comment was written by, as the services
@@ -60,8 +67,21 @@ func AuthorPublic(a *Author, isAnonymous bool) *httpx.Object {
 	if a.Role == "doctor_verified" && a.DoctorSpecialty != nil {
 		specialty = *a.DoctorSpecialty
 	}
-	return httpx.O("displayName", name, "isDoctor", isDoctorRole(a.Role), "isDoctorVerified", a.Role == "doctor_verified",
+	// Only a verified doctor is shown as one: a pending or rejected
+	// application is the applicant's business, not the community's.
+	verified := a.Role == "doctor_verified"
+	return httpx.O("displayName", name, "isDoctor", verified, "isDoctorVerified", verified,
 		"doctorSpecialty", specialty, "isAnonymous", false)
+}
+
+// ownEpisodeID is the linked episode's id for the post's author only.
+// Others see isFromEpisode: the id is sequential across all users and, on an
+// anonymous post, would tie it to its author's other records.
+func ownEpisodeID[T any](id T, mine bool) any {
+	if !mine {
+		return nil
+	}
+	return id
 }
 
 // joinedAuthor is the user the list and detail queries rebuilt from a left
@@ -232,7 +252,7 @@ func (s *Service) ListPosts(ctx context.Context, viewer string, qy ListQuery) ([
 		}
 	}
 	if len(ids) > 0 {
-		cs, err := s.Q.CommentCounts(ctx, ids)
+		cs, err := s.Q.CommentCounts(ctx, ids, isMod)
 		if err != nil {
 			return nil, err
 		}
@@ -262,10 +282,11 @@ func (s *Service) ListPosts(ctx context.Context, viewer string, qy ListQuery) ([
 		if jsx.Len(r.Body) > 240 {
 			preview = jsx.JSString(jsx.SliceUTF16(r.Body, 0, 240) + "…")
 		}
-		o := httpx.O("id", r.ID, "title", r.Title, "bodyPreview", preview, "score", r.Score, "episodeId", r.EpisodeID,
+		mine := viewer != "" && r.AuthorID == viewer
+		o := httpx.O("id", r.ID, "title", r.Title, "bodyPreview", preview, "score", r.Score, "episodeId", ownEpisodeID(r.EpisodeID, mine),
 			"tags", ParseTags(r.Tags), "isFromEpisode", r.IsFromEpisode, "createdAt", jsontime.Format(r.CreatedAt),
 			"author", AuthorPublic(author, r.IsAnonymous), "viewerVote", votes[r.ID], "commentCount", comments[r.ID],
-			"isMine", viewer != "" && r.AuthorID == viewer)
+			"isMine", mine)
 		if isMod {
 			o.Set("visibility", r.Visibility).Set("reportCount", reports[r.ID])
 		}
@@ -327,7 +348,8 @@ func (s *Service) PostWithComments(ctx context.Context, viewer, postID string) (
 		}
 	}
 	d := httpx.O("id", row.ID, "title", row.Title, "body", row.Body, "score", row.Score, "tags", ParseTags(row.Tags),
-		"isFromEpisode", row.IsFromEpisode, "episodeId", row.EpisodeID, "createdAt", jsontime.Format(row.CreatedAt.Time),
+		"isFromEpisode", row.IsFromEpisode, "episodeId", ownEpisodeID(row.EpisodeID, viewer != "" && row.AuthorID == viewer),
+		"createdAt", jsontime.Format(row.CreatedAt.Time),
 		"updatedAt", jsontime.Format(row.UpdatedAt.Time), "author", AuthorPublic(author, row.IsAnonymous),
 		"viewerVote", viewerVote, "comments", comments)
 	if isMod {
@@ -336,9 +358,31 @@ func (s *Service) PostWithComments(ctx context.Context, viewer, postID string) (
 	return d, nil
 }
 
-// Vote is voteOnPost; nil when the post is missing or not public.
+// Vote is voteOnPost; nil when the post is missing or not public. The post
+// row is locked (FOR UPDATE) for the whole vote transaction,
+// so concurrent votes from one user read and write the score in turn and
+// cannot drift it.
 func (s *Service) Vote(ctx context.Context, uid, postID string, value int32) (*httpx.Object, error) {
-	post, err := s.Q.PostForVote(ctx, postID)
+	if s.DB == nil {
+		return nil, errors.New("community: Vote needs DB")
+	}
+	var out *httpx.Object
+	err := pgx.BeginFunc(ctx, s.DB, func(tx pgx.Tx) error {
+		o, err := s.vote(ctx, s.Q.WithTx(tx), uid, postID, value)
+		out = o
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	if out != nil {
+		s.Log.Info("Community post voted", "postId", postID, "userId", uid, "value", value)
+	}
+	return out, nil
+}
+
+func (s *Service) vote(ctx context.Context, qtx *q.Queries, uid, postID string, value int32) (*httpx.Object, error) {
+	post, err := qtx.PostForVote(ctx, postID)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
 	}
@@ -348,7 +392,7 @@ func (s *Service) Vote(ctx context.Context, uid, postID string, value int32) (*h
 	if post.Visibility != "PUBLIC" {
 		return nil, nil
 	}
-	existing, err := s.Q.ExistingVote(ctx, postID, uid)
+	existing, err := qtx.ExistingVote(ctx, postID, uid)
 	has := err == nil
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return nil, err
@@ -359,19 +403,19 @@ func (s *Service) Vote(ctx context.Context, uid, postID string, value int32) (*h
 	switch {
 	case value == 0:
 		if has {
-			if err := s.Q.DeleteVote(ctx, existing.ID); err != nil {
+			if err := qtx.DeleteVote(ctx, existing.ID); err != nil {
 				return nil, err
 			}
 			score -= int64(existing.Value)
 		}
 	case !has:
-		if err := s.Q.InsertVote(ctx, postID, uid, value); err != nil {
+		if err := qtx.InsertVote(ctx, postID, uid, value); err != nil {
 			return nil, err
 		}
 		score += int64(value)
 		viewerVote = value
 	case existing.Value != value:
-		if err := s.Q.UpdateVote(ctx, value, now, existing.ID); err != nil {
+		if err := qtx.UpdateVote(ctx, value, now, existing.ID); err != nil {
 			return nil, err
 		}
 		score += int64(value - existing.Value)
@@ -384,12 +428,15 @@ func (s *Service) Vote(ctx context.Context, uid, postID string, value int32) (*h
 	if err != nil {
 		return nil, err
 	}
-	if err := s.Q.SetPostScore(ctx, score4, now, postID); err != nil {
+	if err := qtx.SetPostScore(ctx, score4, now, postID); err != nil {
 		return nil, err
 	}
-	s.Log.Info("Community post voted", "postId", postID, "userId", uid, "value", value)
 	return httpx.O("score", score4, "viewerVote", viewerVote), nil
 }
+
+// ErrParentNotFound is a reply to a comment that is not a visible comment of
+// the same post.
+var ErrParentNotFound = errors.New("parent comment not found")
 
 // CommentInput is CreateCommunityCommentInput.
 type CommentInput struct {
@@ -404,6 +451,16 @@ func (s *Service) CreateComment(ctx context.Context, uid string, in CommentInput
 	post, err := s.PostWithComments(ctx, "", in.PostID)
 	if err != nil || post == nil {
 		return nil, err
+	}
+	// A reply must answer a visible comment on the same post.
+	if in.ParentCommentID != nil && *in.ParentCommentID != "" {
+		ok, err := s.Q.VisibleCommentOnPost(ctx, *in.ParentCommentID, in.PostID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, ErrParentNotFound
+		}
 	}
 	c, err := s.Q.InsertComment(ctx, q.InsertCommentParams{PostID: in.PostID, AuthorID: uid,
 		ParentCommentID: in.ParentCommentID, Body: in.Body, IsAnonymous: in.IsAnonymous})

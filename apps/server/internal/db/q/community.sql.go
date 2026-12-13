@@ -12,7 +12,9 @@ import (
 )
 
 const commentCounts = `-- name: CommentCounts :many
-SELECT post_id, count(*) AS count FROM community_comment WHERE post_id = ANY($1::uuid[]) GROUP BY post_id
+SELECT post_id, count(*) AS count FROM community_comment
+WHERE post_id = ANY($1::uuid[]) AND (visibility = 'PUBLIC' OR $2::bool)
+GROUP BY post_id
 `
 
 type CommentCountsRow struct {
@@ -20,8 +22,8 @@ type CommentCountsRow struct {
 	Count  int64  `json:"count"`
 }
 
-func (q *Queries) CommentCounts(ctx context.Context, postIds []string) ([]CommentCountsRow, error) {
-	rows, err := q.db.Query(ctx, commentCounts, postIds)
+func (q *Queries) CommentCounts(ctx context.Context, postIds []string, moderator bool) ([]CommentCountsRow, error) {
+	rows, err := q.db.Query(ctx, commentCounts, postIds, moderator)
 	if err != nil {
 		return nil, err
 	}
@@ -712,7 +714,7 @@ func (q *Queries) PostComments(ctx context.Context, postID string, moderator boo
 }
 
 const postForVote = `-- name: PostForVote :one
-SELECT id, score, visibility FROM community_post WHERE id = $1 LIMIT 1
+SELECT id, score, visibility FROM community_post WHERE id = $1 LIMIT 1 FOR UPDATE
 `
 
 type PostForVoteRow struct {
@@ -996,4 +998,15 @@ func (q *Queries) ViewerVotes(ctx context.Context, userID string, postIds []stri
 		return nil, err
 	}
 	return items, nil
+}
+
+const visibleCommentOnPost = `-- name: VisibleCommentOnPost :one
+SELECT EXISTS (SELECT 1 FROM community_comment WHERE id = $1 AND post_id = $2 AND visibility = 'PUBLIC') AS ok
+`
+
+func (q *Queries) VisibleCommentOnPost(ctx context.Context, iD string, postID string) (bool, error) {
+	row := q.db.QueryRow(ctx, visibleCommentOnPost, iD, postID)
+	var ok bool
+	err := row.Scan(&ok)
+	return ok, err
 }

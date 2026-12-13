@@ -153,3 +153,23 @@ func TestOverlapImpossibleDateIs500(t *testing.T) {
 	res = e.Do(apitest.Request{Path: "/api/diary/overlap?from=2026-03-01&to=2026-03-02", User: "u"})
 	require.Equal(t, 200, res.Status)
 }
+
+// A row that points at another user's medication or plan (no writer allows
+// it, but the read must not rely on that) never shows that user's names.
+func TestDayViewDoesNotJoinOtherUsersRecords(t *testing.T) {
+	e := newEnv(t)
+	day := today()
+	var med, plan string
+	require.NoError(t, e.Deps.Pool.QueryRow(t.Context(),
+		`INSERT INTO user_medications (user_id, custom_name) VALUES ('other', 'Their secret med') RETURNING id`).Scan(&med))
+	require.NoError(t, e.Deps.Pool.QueryRow(t.Context(),
+		`INSERT INTO preventive_plan (user_id, name, kind, schedule_type, schedule_payload, start_date) VALUES ('other', 'Their plan', 'oral', 'daily', '{}', '2026-01-01') RETURNING id`).Scan(&plan))
+	e.Exec(`INSERT INTO medication_intakes (user_id, user_medication_id, taken_at, medication_name) VALUES ('u', $1, now(), NULL)`, med)
+	e.Exec(`INSERT INTO acute_doses (user_id, medication_id, taken_at) VALUES ('u', $1, now())`, med)
+	e.Exec(`INSERT INTO preventive_intake_event (user_id, plan_id, local_date, state) VALUES ('u', $1, $2, 'taken')`, plan, day)
+
+	res := e.Do(apitest.Request{Path: "/api/diary/day?date=" + day, User: "u"})
+	require.Equal(t, 200, res.Status)
+	require.NotContains(t, string(res.Body), "Their secret med")
+	require.NotContains(t, string(res.Body), "Their plan")
+}

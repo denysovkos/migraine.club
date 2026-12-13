@@ -4,11 +4,13 @@
 package doctorverify
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -221,6 +223,35 @@ const maxUploadBytes = 1 * 1024 * 1024
 
 var extForMime = map[string]string{"application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png"}
 
+// magicForMime is how each allowed type starts. The part's declared
+// Content-Type is client input, so the content has to match it.
+var magicForMime = map[string][]byte{
+	"application/pdf": []byte("%PDF-"),
+	"image/jpeg":      {0xFF, 0xD8, 0xFF},
+	"image/png":       {0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'},
+}
+
+// ExtForMime is the extension a stored document of this type is served with.
+func ExtForMime(mime string) (string, bool) {
+	ext, ok := extForMime[mime]
+	return ext, ok
+}
+
+// DownloadName is the filename a document is served under: the uploaded
+// name without its extension, plus the extension of the checked type, so a
+// reviewer never saves an .html or .exe the uploader chose.
+func DownloadName(original, mime string) string {
+	ext, ok := extForMime[mime]
+	if !ok {
+		ext = "bin"
+	}
+	base := strings.TrimSpace(strings.TrimSuffix(original, filepath.Ext(original)))
+	if base == "" || base == "." {
+		base = "document"
+	}
+	return base + "." + ext
+}
+
 // SafeFilename is safeFilename.
 func SafeFilename(name string) string {
 	out := []rune{}
@@ -256,19 +287,19 @@ func (s *Service) ReplaceFile(ctx context.Context, appID string, f *httpx.FormFi
 		return nil, ErrFileTooLarge
 	}
 	ext, ok := extForMime[f.Type]
-	if !ok {
+	if !ok || !bytes.HasPrefix(f.Data, magicForMime[f.Type]) {
 		return nil, ErrInvalidMimeType
 	}
 	if s.StoragePath == "" {
 		return nil, ErrStorageMissing
 	}
 	dir := filepath.Join(s.StoragePath, "doctor-verification", appID)
-	if err := os.MkdirAll(dir, 0o777); err != nil {
+	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return nil, err
 	}
 	stored := uuid.NewString() + "." + ext
 	rel := filepath.Join("doctor-verification", appID, stored)
-	if err := os.WriteFile(filepath.Join(s.StoragePath, rel), f.Data, 0o666); err != nil { //nolint:gosec // same mode as fs.writeFile
+	if err := os.WriteFile(filepath.Join(s.StoragePath, rel), f.Data, 0o640); err != nil {
 		return nil, err
 	}
 	existing, err := s.Q.ApplicationFile(ctx, appID)

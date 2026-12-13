@@ -257,6 +257,14 @@ func TestIdempotentCreate(t *testing.T) {
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/episodes", User: "u", Body: map[string]any{}, Headers: map[string]string{"Idempotency-Key": "key-00000003"}})
 	require.Equal(t, 409, res.Status)
 	require.Equal(t, "5", res.Header.Get("Retry-After"))
+
+	// A key used on one route is not replayed on another: that would answer
+	// with the other route's stored response.
+	res = e.Do(apitest.Request{Method: "POST", Path: "/api/quick-add/episode", User: "u", Body: map[string]any{"intensity": 3}, Headers: h})
+	require.Equal(t, 422, res.Status)
+	require.Equal(t, `{"error":"This Idempotency-Key was already used for a different request.","code":"IDEMPOTENCY_KEY_REUSED"}`, string(res.Body))
+	require.Empty(t, res.Header.Get("Idempotent-Replayed"))
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'u'`))
 }
 
 func TestPainReadings(t *testing.T) {

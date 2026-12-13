@@ -5,7 +5,7 @@ ON CONFLICT DO NOTHING
 RETURNING id;
 
 -- name: GetIdempotentResponse :one
-SELECT response_status, response_body FROM idempotent_request
+SELECT response_status, response_body, route FROM idempotent_request
 WHERE user_id = @user_id AND idempotency_key = @idempotency_key
 LIMIT 1;
 

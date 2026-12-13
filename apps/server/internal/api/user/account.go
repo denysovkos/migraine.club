@@ -85,13 +85,19 @@ func (h accountHandlers) deleteAccount(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.d.Log.Info("User data deleted", "userId", uid, "episodesDeleted", res.Rows["episode"], "filesDeleted", res.Files)
+	var clerkErr error
 	if h.d.Clerk == nil {
 		h.d.Log.Error("Failed to delete Clerk user", "userId", uid, "error", "no Clerk client")
-	} else if err := h.d.Clerk.DeleteUser(ctx, uid); err != nil {
-		// Data is already removed; Clerk failures are only logged.
-		h.d.Log.Error("Failed to delete Clerk user", "userId", uid, "error", err)
-	} else {
+	} else if clerkErr = h.d.Clerk.DeleteUser(ctx, uid); clerkErr == nil {
 		h.d.Log.Info("Clerk user deleted", "userId", uid)
+	}
+	if clerkErr != nil {
+		// The data is gone, but the sign-in still exists. Say so instead of
+		// reporting a full deletion, so the user can ask support to finish it.
+		h.d.Log.Error("Failed to delete Clerk user", "userId", uid, "error", clerkErr)
+		httpx.JSON(w, http.StatusBadGateway, httpx.O("success", false, "dataDeleted", true, "code", "SIGN_IN_NOT_DELETED",
+			"error", "Your data has been deleted, but your sign-in could not be removed. Please try again or contact support."))
+		return
 	}
 	h.d.Log.Info("Account deletion completed", "userId", uid)
 	httpx.JSON(w, http.StatusOK, httpx.O("success", true, "message", "Account and all associated data have been deleted"))
