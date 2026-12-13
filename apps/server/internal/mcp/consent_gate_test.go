@@ -71,7 +71,9 @@ func TestToolsStopWithoutConsent(t *testing.T) {
 	_, err = pool.Exec(ctx, `UPDATE user_consent SET withdrawn_at = NULL WHERE user_id = 'withdrawn'`)
 	require.NoError(t, err)
 	def := srv.tools["list_attacks"]
-	def.run = func(context.Context, map[string]any, toolCtx) (toolResult, error) { return toolResult{Summary: "ran"}, nil }
+	def.run = func(context.Context, map[string]any, toolCtx) (toolResult, error) {
+		return toolResult{Summary: "ran"}, nil
+	}
 	require.Equal(t, "ran", text(srv.runTool(ctx, def, map[string]any{}, auth)))
 	require.Contains(t, text(srv.runTool(ctx, srv.tools["get_user_context"], map[string]any{}, auth)), "An attack is ongoing")
 }
