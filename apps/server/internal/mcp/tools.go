@@ -13,6 +13,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsx"
+	"github.com/denysovkos/migraine.club/internal/service/consent"
 	"github.com/denysovkos/migraine.club/internal/service/diary"
 	"github.com/denysovkos/migraine.club/internal/service/episodes"
 	"github.com/denysovkos/migraine.club/internal/service/factors"
@@ -85,6 +86,10 @@ type toolDef struct {
 	scope string
 	input z.Schema // nil when the tool takes no arguments
 	run   func(ctx context.Context, args map[string]any, tc toolCtx) (toolResult, error)
+	// withoutConsent lets the tool run for a user without health-data
+	// consent. Every other tool shares health data with the client, so it
+	// stops when consent is missing or withdrawn.
+	withoutConsent bool
 }
 
 // formatIssue is the SDK's formatIssue.
@@ -184,6 +189,27 @@ func (s *Server) callTool(ctx context.Context, params map[string]any, auth *Auth
 	return s.runTool(ctx, def, args, auth), nil
 }
 
+// errConsentRequired answers a tool call from a user without health-data
+// consent.
+var errConsentRequired = &codedError{"CONSENT_REQUIRED", "Health data consent is required. The user can give it in the app's privacy settings."}
+
+// consentGate refuses every tool but those marked withoutConsent while the
+// user has no active health-data consent, so withdrawing consent stops the
+// connector reading or writing health data.
+func (s *Server) consentGate(ctx context.Context, def toolDef, userID string) error {
+	if def.withoutConsent {
+		return nil
+	}
+	ok, err := consent.HasHealthDataConsent(ctx, s.q, userID)
+	if err != nil {
+		return err
+	}
+	if !ok {
+		return errConsentRequired
+	}
+	return nil
+}
+
 func (s *Server) runTool(ctx context.Context, def toolDef, args map[string]any, auth *AuthInfo) *jsx.JSONObject {
 	tc := toolCtx{ClientID: "unknown"}
 	if auth != nil {
@@ -201,7 +227,7 @@ func (s *Server) runTool(ctx context.Context, def toolDef, args map[string]any, 
 	var err error
 	if !slices.Contains(tc.Scopes, def.scope) {
 		err = &scopeError{def.scope}
-	} else {
+	} else if err = s.consentGate(ctx, def, tc.UserID); err == nil {
 		res, err = def.run(ctx, args, tc)
 	}
 	if err == nil {
