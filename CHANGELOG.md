@@ -1,3 +1,9 @@
+# [1.23.0](https://github.com/denysovkos/migraine.club/compare/v1.22.5...v1.23.0) (2026-12-13)
+
+### Features
+
+* **install:** add the browser's <install> button to /install ([#68](https://github.com/denysovkos/migraine.club/issues/68)) ([e6cce31](https://github.com/denysovkos/migraine.club/commit/e6cce310e58ee304f9f6fe7b757c0db8a26f28e8))
+
 ## [1.22.5](https://github.com/denysovkos/migraine.club/compare/v1.22.4...v1.22.5) (2026-12-13)
 
 ### Bug Fixes
