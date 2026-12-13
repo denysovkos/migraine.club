@@ -1,3 +1,10 @@
+## [1.22.5](https://github.com/denysovkos/migraine.club/compare/v1.22.4...v1.22.5) (2026-12-13)
+
+### Bug Fixes
+
+* **insights:** only let test plans use the user's own factors ([#64](https://github.com/denysovkos/migraine.club/issues/64)) ([f42b7db](https://github.com/denysovkos/migraine.club/commit/f42b7db2e2e9f7e699e8f5e392ab93ec0a4eb10a))
+* **mcp:** require health-data consent before log_medication_dose writes ([#66](https://github.com/denysovkos/migraine.club/issues/66)) ([3f56e18](https://github.com/denysovkos/migraine.club/commit/3f56e187b9a76d5d47a488ccc57b1b2fca9e592e))
+
 ## [1.22.4](https://github.com/denysovkos/migraine.club/compare/v1.22.3...v1.22.4) (2026-12-12)
 
 ### Bug Fixes
