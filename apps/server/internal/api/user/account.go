@@ -86,7 +86,10 @@ func (h accountHandlers) deleteAccount(w http.ResponseWriter, r *http.Request) {
 	}
 	h.d.Log.Info("User data deleted", "userId", uid, "episodesDeleted", res.Rows["episode"], "filesDeleted", res.Files)
 	var clerkErr error
-	if h.d.Clerk == nil {
+	if h.d.Cfg.E2EMockAuth {
+		// Mock-auth users have no Clerk account to remove.
+		h.d.Log.Info("Clerk deletion skipped under mock auth", "userId", uid)
+	} else if h.d.Clerk == nil {
 		h.d.Log.Error("Failed to delete Clerk user", "userId", uid, "error", "no Clerk client")
 	} else if clerkErr = h.d.Clerk.DeleteUser(ctx, uid); clerkErr == nil {
 		h.d.Log.Info("Clerk user deleted", "userId", uid)
