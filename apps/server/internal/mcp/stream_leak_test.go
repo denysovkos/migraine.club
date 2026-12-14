@@ -86,7 +86,10 @@ func TestCancelledLegacyBatchLeavesNoGoroutines(t *testing.T) {
 // request cannot hold a database connection per batch message.
 func TestLegacyBatchBoundsParallelCalls(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	srv, err := NewServer(Services{}, q.New(testdb.New(t)), log, time.Now)
+	pool := testdb.New(t)
+	fixture.User(t, pool, "u1")
+	fixture.Consents(t, pool, "u1") // tools only run with health-data consent
+	srv, err := NewServer(Services{}, q.New(pool), log, time.Now)
 	require.NoError(t, err)
 
 	var mu sync.Mutex

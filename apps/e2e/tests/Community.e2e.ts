@@ -32,7 +32,12 @@ test.describe('community', () => {
 
     const postId = page.url().split('/').pop()!;
     await page.getByPlaceholder('Add a comment…').fill('Same here');
+    // Wait for the write itself: the typed text can match getByText before
+    // the comment is saved, and the row is read straight from the database.
+    const commented = page.waitForResponse(r => r.url().endsWith('/api/community/comments') && r.request().method() === 'POST');
     await page.getByRole('button', { name: 'Post comment' }).click();
+
+    expect((await commented).status()).toBe(201);
 
     await expect(page.getByText('Same here')).toBeVisible();
 
