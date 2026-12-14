@@ -1,3 +1,9 @@
+# [1.26.0](https://github.com/denysovkos/migraine.club/compare/v1.25.0...v1.26.0) (2026-12-14)
+
+### Features
+
+* **push:** early medication-overuse alert ([#74](https://github.com/denysovkos/migraine.club/issues/74)) ([fbf5f20](https://github.com/denysovkos/migraine.club/commit/fbf5f208c0c385303a4705aa3869696631997031))
+
 # [1.25.0](https://github.com/denysovkos/migraine.club/compare/v1.24.1...v1.25.0) (2026-12-14)
 
 ### Features
