@@ -1,3 +1,9 @@
+# [1.24.0](https://github.com/denysovkos/migraine.club/compare/v1.23.1...v1.24.0) (2026-12-14)
+
+### Features
+
+* **blog:** Holiday migraine triggers: what the studies found ([#65](https://github.com/denysovkos/migraine.club/issues/65)) ([78801b1](https://github.com/denysovkos/migraine.club/commit/78801b18ebcbeea30866f78927c8844f42f826b1))
+
 ## [1.23.1](https://github.com/denysovkos/migraine.club/compare/v1.23.0...v1.23.1) (2026-12-13)
 
 ### Bug Fixes
