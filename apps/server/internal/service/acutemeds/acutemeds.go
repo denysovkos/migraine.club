@@ -56,8 +56,9 @@ type DoseEvent struct {
 	TakenAt time.Time
 }
 
-// MohStatus is getMOHStatus.
-func MohStatus(ctx context.Context, qs *q.Queries, uid string, now time.Time, windowDays int) (*httpx.Object, error) {
+// Events loads the acute doses the medication-overuse counters look at: the
+// rolling window and the current calendar month, in Zone.
+func Events(ctx context.Context, qs *q.Queries, uid string, now time.Time, windowDays int) ([]DoseEvent, error) {
 	loc := tz.LoadOrUTC(Zone)
 	rollingStart := localdate.StartOfDay(now, loc).AddDate(0, 0, -(max(1, windowDays) - 1))
 	monthStart, monthEnd := startOfMonth(now, loc, 0), startOfMonth(now, loc, 1)
@@ -70,13 +71,29 @@ func MohStatus(ctx context.Context, qs *q.Queries, uid string, now time.Time, wi
 	for i, r := range rows {
 		events[i] = DoseEvent{Class: r.MedicationClass, TakenAt: r.TakenAt.Time}
 	}
+	return events, nil
+}
+
+// MohStatus is getMOHStatus.
+func MohStatus(ctx context.Context, qs *q.Queries, uid string, now time.Time, windowDays int) (*httpx.Object, error) {
+	events, err := Events(ctx, qs, uid, now, windowDays)
+	if err != nil {
+		return nil, err
+	}
 	return ComputeMohStatus(events, now, Zone, windowDays), nil
 }
 
-// ComputeMohStatus is computeMohStatusFromEvents.
-func ComputeMohStatus(events []DoseEvent, now time.Time, zone string, windowDays int) *httpx.Object {
+// tally is the day count of one medication class, or of all of them
+// together (Class ""), in the rolling window and the calendar month.
+type tally struct {
+	Class                     string
+	Rolling, Month, Threshold int
+	Status                    string
+}
+
+// count tallies the days with a dose per class and across classes.
+func count(events []DoseEvent, now time.Time, zone string, windowDays int) ([]tally, tally) {
 	loc := tz.LoadOrUTC(zone)
-	nowLocal := now.In(loc)
 	today := localdate.String(now, zone)
 	rollingFrom := localdate.StartOfDay(now, loc).AddDate(0, 0, -(max(1, windowDays) - 1)).Format(localdate.Layout)
 	monthFrom := startOfMonth(now, loc, 0).Format(localdate.Layout)
@@ -102,22 +119,91 @@ func ComputeMohStatus(events []DoseEvent, now time.Time, zone string, windowDays
 			monthMulti[d] = true
 		}
 	}
-	perClass := make([]any, 0, len(Classes))
-	var statuses []string
+	perClass := make([]tally, 0, len(Classes))
 	for _, c := range Classes {
 		r, m, th := len(rolling[c]), len(month[c]), thresholds[c]
-		st := highest(toStatus(r, th), toStatus(m, th))
-		statuses = append(statuses, st)
-		perClass = append(perClass, httpx.O("medicationClass", c, "rolling30DaysUsed", r, "calendarMonthDaysUsed", m,
-			"threshold", th, "status", st))
+		perClass = append(perClass, tally{c, r, m, th, highest(toStatus(r, th), toStatus(m, th))})
 	}
-	multi := highest(toStatus(len(rollingMulti), 10), toStatus(len(monthMulti), 10))
-	return httpx.O("timezone", zone, "asOf", luxon.ToISO(nowLocal, loc), "rollingWindowDays", windowDays,
+	// ICHD-3 8.2.6: 10 days across classes counts only when more than one
+	// class was taken. One class alone is judged by its own threshold (15
+	// days for simple analgesics), never by this one.
+	classesIn := func(days map[string]map[string]bool) int {
+		n := 0
+		for _, c := range Classes {
+			if len(days[c]) > 0 {
+				n++
+			}
+		}
+		return n
+	}
+	r, m := len(rollingMulti), len(monthMulti)
+	rs, ms := "ok", "ok"
+	if classesIn(rolling) > 1 {
+		rs = toStatus(r, 10)
+	}
+	if classesIn(month) > 1 {
+		ms = toStatus(m, 10)
+	}
+	return perClass, tally{"", r, m, 10, highest(rs, ms)}
+}
+
+// ComputeMohStatus is computeMohStatusFromEvents.
+func ComputeMohStatus(events []DoseEvent, now time.Time, zone string, windowDays int) *httpx.Object {
+	loc := tz.LoadOrUTC(zone)
+	classes, multi := count(events, now, zone, windowDays)
+	perClass := make([]any, 0, len(classes))
+	statuses := make([]string, 0, len(classes)+1)
+	for _, c := range classes {
+		statuses = append(statuses, c.Status)
+		perClass = append(perClass, httpx.O("medicationClass", c.Class, "rolling30DaysUsed", c.Rolling,
+			"calendarMonthDaysUsed", c.Month, "threshold", c.Threshold, "status", c.Status))
+	}
+	return httpx.O("timezone", zone, "asOf", luxon.ToISO(now.In(loc), loc), "rollingWindowDays", windowDays,
 		"perClass", perClass,
-		"multiClass", httpx.O("rolling30DaysUsed", len(rollingMulti), "calendarMonthDaysUsed", len(monthMulti),
-			"threshold", 10, "status", multi),
-		"status", highest(append(statuses, multi)...),
+		"multiClass", httpx.O("rolling30DaysUsed", multi.Rolling, "calendarMonthDaysUsed", multi.Month,
+			"threshold", multi.Threshold, "status", multi.Status),
+		"status", highest(append(statuses, multi.Status)...),
 		"message", "Acute medication use may increase risk of medication-overuse headache; discuss with your clinician.")
+}
+
+// Alert is the overall medication-overuse level with the count behind it:
+// Days of Threshold, from the class (or all classes together) closest to
+// or furthest past its threshold. Class is "" for all classes together.
+type Alert struct {
+	Level           string
+	Class           string
+	Days, Threshold int
+}
+
+// Rank orders the levels: ok 0, approaching 1, exceeded 2.
+func Rank(level string) int {
+	switch level {
+	case "exceeded":
+		return 2
+	case "approaching":
+		return 1
+	}
+	return 0
+}
+
+// WorstAlert is the Alert for these events.
+func WorstAlert(events []DoseEvent, now time.Time, zone string, windowDays int) Alert {
+	classes, multi := count(events, now, zone, windowDays)
+	candidates := classes
+	if multi.Status != "ok" {
+		// All classes together only count once that threshold applies.
+		candidates = append(candidates, multi)
+	}
+	best := Alert{Level: "ok"}
+	var bestRatio float64
+	for i, c := range candidates {
+		d := max(c.Rolling, c.Month)
+		ratio := float64(d) / float64(c.Threshold)
+		if i == 0 || Rank(c.Status) > Rank(best.Level) || (Rank(c.Status) == Rank(best.Level) && ratio > bestRatio) {
+			best, bestRatio = Alert{Level: c.Status, Class: c.Class, Days: d, Threshold: c.Threshold}, ratio
+		}
+	}
+	return best
 }
 
 type num float64
