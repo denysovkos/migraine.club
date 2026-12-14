@@ -231,6 +231,25 @@ Users can enable/disable daily risk alerts in Settings → Notifications. Alerts
 - `risk_alert_run` - Tracks sent alerts for deduplication
 - `user_weather_settings.alerts_enabled` - User preference
 
+## Dose Check-In ("Did it help?")
+
+About 2 hours after an acute dose, the user gets a push asking whether it helped. The 2-hour mark is the one trials use for acute treatment. Tapping it opens `/quick/dose/<doseId>`, where one tap records helped, partly or didn't help, plus "back to normal activities". The answer is stored in `dose_outcomes` and feeds the acute medication report. Opening the page never writes anything by itself.
+
+### How It Works
+
+1. The scheduler calls `/api/cron/dose-outcome-reminders` every 15 minutes, with `x-cron-secret`.
+2. The job claims acute doses taken 2 to 4 hours ago by setting `acute_doses.outcome_reminder_sent_at`, so each dose is asked about once, even when runs overlap. It skips a dose when any of these is true:
+   - it already has an outcome,
+   - its medication is not acute,
+   - the user has turned the reminder off,
+   - the user lacks one of the health-data, terms or privacy consents,
+   - the user has no push device.
+3. The push has no action buttons. Browsers show at most two, so one of the three answers would go missing and bias the report.
+
+### User Settings
+
+The reminder is on by default (`user_outcome_settings.acute_outcome_reminder_enabled`, no row counts as on). Users turn it off in Settings, Notifications, which calls `GET/PUT /api/user/dose-checkin`.
+
 ## Security Considerations
 
 1. **Authentication**: All push API routes require Clerk authentication
