@@ -1,3 +1,9 @@
+# [1.27.0](https://github.com/denysovkos/migraine.club/compare/v1.26.0...v1.27.0) (2026-12-14)
+
+### Features
+
+* **preventives:** 12-week evaluation against the baseline ([#75](https://github.com/denysovkos/migraine.club/issues/75)) ([02c4826](https://github.com/denysovkos/migraine.club/commit/02c4826a9b01ae01986b81607a36bbea2835f119))
+
 # [1.26.0](https://github.com/denysovkos/migraine.club/compare/v1.25.0...v1.26.0) (2026-12-14)
 
 ### Features
