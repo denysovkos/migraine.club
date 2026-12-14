@@ -557,6 +557,20 @@
       "yes": "Soulagé",
       "partly": "En partie",
       "no": "Pas soulagé"
+    },
+    "mohAlert": {
+      "class": {
+        "triptan": "Triptans",
+        "ergotamine": "Ergotamines",
+        "combination_analgesic": "Antalgiques combinés",
+        "opioid": "Opioïdes",
+        "non_opioid_simple_analgesic": "Antalgiques simples",
+        "any": "Traitements de crise"
+      },
+      "approachingTitle": "Les jours de traitement de crise s'accumulent",
+      "approachingBody": "{medication} : {days} jours le mois dernier. À partir de {threshold} jours par mois, le traitement lui-même peut rendre les maux de tête plus fréquents. À aborder avec votre médecin.",
+      "exceededTitle": "Traitements de crise : {days} jours le mois dernier",
+      "exceededBody": "{medication} : {days} jours le mois dernier, soit au moins le seuil de {threshold} jours associé à la céphalée par abus médicamenteux. Parlez-en à votre médecin avant de modifier votre traitement."
     }
   },
   "ProtectFallback": {
@@ -2541,7 +2555,10 @@
     "alerts_coming_soon_detail": "Les alertes de risque quotidiennes sont en cours de configuration. Cette fonctionnalité sera disponible sous peu.",
     "dose_checkin_title": "Demander l'effet d'une prise",
     "dose_checkin_description": "Environ 2 heures après la saisie d'un traitement de crise, nous vous demandons s'il vous a soulagé. Vos réponses alimentent le rapport sur les médicaments.",
-    "dose_checkin_error": "Impossible de modifier ce réglage."
+    "dose_checkin_error": "Impossible de modifier ce réglage.",
+    "moh_alert_title": "Alertes d'abus médicamenteux",
+    "moh_alert_description": "Quand les jours de traitement de crise du mois dernier approchent du seuil associé à la céphalée par abus médicamenteux, nous vous prévenons une fois.",
+    "moh_alert_error": "Impossible de modifier ce réglage."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effets secondaires",

@@ -557,6 +557,20 @@
       "yes": "Geholfen",
       "partly": "Teilweise",
       "no": "Nicht geholfen"
+    },
+    "mohAlert": {
+      "class": {
+        "triptan": "Triptane",
+        "ergotamine": "Ergotamine",
+        "combination_analgesic": "Kombinationsschmerzmittel",
+        "opioid": "Opioide",
+        "non_opioid_simple_analgesic": "Einfache Schmerzmittel",
+        "any": "Akutmedikamente"
+      },
+      "approachingTitle": "Die Tage mit Akutmedikamenten nehmen zu",
+      "approachingBody": "{medication}: {days} Tage im letzten Monat. Ab {threshold} Tagen im Monat können die Medikamente selbst Kopfschmerzen häufiger machen. Sprich am besten mit deiner Ärztin oder deinem Arzt.",
+      "exceededTitle": "Akutmedikamente: {days} Tage im letzten Monat",
+      "exceededBody": "{medication}: {days} Tage im letzten Monat, auf oder über der Grenze von {threshold} Tagen, die mit Kopfschmerz durch Medikamentenübergebrauch verbunden ist. Sprich mit deiner Ärztin oder deinem Arzt, bevor du etwas an der Behandlung änderst."
     }
   },
   "ProtectFallback": {
@@ -2541,7 +2555,10 @@
     "alerts_coming_soon_detail": "Tägliche Risikowarnungen werden gerade eingerichtet. Diese Funktion ist in Kürze verfügbar.",
     "dose_checkin_title": "Nachfragen, wie eine Einnahme gewirkt hat",
     "dose_checkin_description": "Etwa 2 Stunden nach einem Akutmedikament fragen wir, ob es geholfen hat. Deine Antworten fließen in den Medikamentenbericht.",
-    "dose_checkin_error": "Die Einstellung konnte nicht geändert werden."
+    "dose_checkin_error": "Die Einstellung konnte nicht geändert werden.",
+    "moh_alert_title": "Hinweise auf Medikamentenübergebrauch",
+    "moh_alert_description": "Wenn sich die Tage mit Akutmedikamenten im letzten Monat der Grenze für Kopfschmerz durch Medikamentenübergebrauch nähern, sagen wir dir einmal Bescheid.",
+    "moh_alert_error": "Die Einstellung konnte nicht geändert werden."
   },
   "Preventives": {
     "stop_reason_side_effects": "Nebenwirkungen",

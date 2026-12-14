@@ -557,6 +557,20 @@
       "yes": "Helped",
       "partly": "Partly",
       "no": "Didn't help"
+    },
+    "mohAlert": {
+      "class": {
+        "triptan": "Triptans",
+        "ergotamine": "Ergotamines",
+        "combination_analgesic": "Combination painkillers",
+        "opioid": "Opioids",
+        "non_opioid_simple_analgesic": "Simple painkillers",
+        "any": "Acute medication"
+      },
+      "approachingTitle": "Acute medication days are adding up",
+      "approachingBody": "{medication}: {days} days in the last month. From {threshold} days a month, the medication itself can make headaches more frequent. Worth discussing with your doctor.",
+      "exceededTitle": "Acute medication: {days} days in the last month",
+      "exceededBody": "{medication}: {days} days in the last month, at or above the {threshold}-day level linked to medication-overuse headache. Talk to your doctor before changing your treatment."
     }
   },
   "ProtectFallback": {
@@ -2541,7 +2555,10 @@
     "alerts_coming_soon_detail": "Daily risk alerts are being set up. This feature will be available shortly.",
     "dose_checkin_title": "Ask how a dose worked",
     "dose_checkin_description": "About 2 hours after you log an acute medication, we ask whether it helped. Your answers go into the medication report.",
-    "dose_checkin_error": "Couldn't update this setting."
+    "dose_checkin_error": "Couldn't update this setting.",
+    "moh_alert_title": "Medication-overuse alerts",
+    "moh_alert_description": "When acute medication days in the last month approach the level linked to medication-overuse headache, we let you know once.",
+    "moh_alert_error": "Couldn't update this setting."
   },
   "Preventives": {
     "stop_reason_side_effects": "Side effects",

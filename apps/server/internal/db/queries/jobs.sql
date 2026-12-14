@@ -105,3 +105,31 @@ FROM claimed c
 INNER JOIN user_medications m ON c.medication_id = m.id
 LEFT JOIN medications_catalog mc ON m.catalog_medication_id = mc.id
 ORDER BY c.taken_at;
+
+-- name: MohAlertCandidates :many
+-- Users whose medication-overuse level may have changed: anyone with an acute
+-- dose since @since, and anyone whose last told level is not ok (it may need
+-- to fall back). No settings row means the alert is on and the level is ok.
+SELECT u.id AS user_id,
+  COALESCE(s.moh_alert_level, 'ok')::text AS level,
+  COALESCE(s.moh_alert_enabled, true)::bool AS enabled,
+  EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = u.id)::bool AS has_device,
+  ((SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = u.id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3)::bool AS has_consent
+FROM "user" u
+LEFT JOIN user_outcome_settings s ON s.user_id = u.id
+WHERE COALESCE(s.moh_alert_level, 'ok') <> 'ok'
+  OR EXISTS (SELECT 1 FROM acute_doses d INNER JOIN user_medications m ON d.medication_id = m.id
+    WHERE d.user_id = u.id AND m.is_acute = true AND d.taken_at >= @since)
+ORDER BY u.id;
+
+-- name: ClaimMohAlertLevel :many
+-- Moves the user's told level from @previous to @level. Returns a row only
+-- when this call made the change, so an alert is sent once per rise.
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, moh_alert_level, moh_alert_notified_at)
+VALUES (@user_id, 28, @level, sqlc.narg(notified_at))
+ON CONFLICT (user_id) DO UPDATE SET moh_alert_level = EXCLUDED.moh_alert_level,
+  moh_alert_notified_at = COALESCE(EXCLUDED.moh_alert_notified_at, user_outcome_settings.moh_alert_notified_at),
+  updated_at = now()
+WHERE user_outcome_settings.moh_alert_level = @previous
+RETURNING user_id;

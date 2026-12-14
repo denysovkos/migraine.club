@@ -115,3 +115,23 @@ export async function setDoseCheckInEnabled(enabled: boolean): Promise<boolean> 
   }
   return (await res.json() as { enabled: boolean }).enabled;
 }
+
+export async function fetchMohAlertEnabled(): Promise<boolean> {
+  const res = await fetch('/api/user/moh-alerts', { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error('Failed to load medication-overuse alert setting');
+  }
+  return (await res.json() as { enabled: boolean }).enabled;
+}
+
+export async function setMohAlertEnabled(enabled: boolean): Promise<boolean> {
+  const res = await fetch('/api/user/moh-alerts', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled }),
+  });
+  if (!res.ok) {
+    throw new Error('Failed to update medication-overuse alert setting');
+  }
+  return (await res.json() as { enabled: boolean }).enabled;
+}

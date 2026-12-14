@@ -145,3 +145,14 @@ func (q *Queries) SetAcuteOutcomeReminder(ctx context.Context, userID string, en
 	_, err := q.db.Exec(ctx, setAcuteOutcomeReminder, userID, enabled)
 	return err
 }
+
+const setMohAlertEnabled = `-- name: SetMohAlertEnabled :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, moh_alert_enabled)
+VALUES ($1, 28, $2)
+ON CONFLICT (user_id) DO UPDATE SET moh_alert_enabled = EXCLUDED.moh_alert_enabled, updated_at = now()
+`
+
+func (q *Queries) SetMohAlertEnabled(ctx context.Context, userID string, enabled bool) error {
+	_, err := q.db.Exec(ctx, setMohAlertEnabled, userID, enabled)
+	return err
+}
