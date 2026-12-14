@@ -2643,7 +2643,16 @@
     "reminder_times_empty": "Ancora nessun orario. Aggiungine almeno uno.",
     "reminder_times_required": "Aggiungi almeno un orario di promemoria o disattiva i promemoria.",
     "reminder_remove_time": "Rimuovi {time}",
-    "reminder_resolution_hint": "I promemoria arrivano allo scoccare dell'ora o della mezz'ora."
+    "reminder_resolution_hint": "I promemoria arrivano allo scoccare dell'ora o della mezz'ora.",
+    "three_month_title": "Valutazione a 12 settimane",
+    "three_month_range": "{from} – {to}",
+    "per_month": "al mese",
+    "three_month_yes": "Almeno il {pct}% di giorni di emicrania in meno rispetto a prima dell'inizio.",
+    "three_month_no": "Finora i giorni di emicrania sono calati meno del {pct}%.",
+    "three_month_na": "Nessun giorno di emicrania nel periodo di riferimento, quindi nulla da confrontare.",
+    "three_month_not_enough": "Servono ancora {days} giorni registrati per il risultato a 12 settimane.",
+    "three_month_threshold_episodic": "I medici di solito considerano risposta un calo del 50% dei giorni di emicrania mensili dopo 12 settimane per decidere se continuare una profilassi.",
+    "three_month_threshold_chronic": "Il tuo periodo di riferimento aveva 15 o più giorni di cefalea, quindi un calo del 30% conta come risposta, come nell'emicrania cronica."
   },
   "Factors": {
     "trigger_title": "Fattori scatenanti",

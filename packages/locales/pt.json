@@ -2643,7 +2643,16 @@
     "reminder_times_empty": "Nenhum horário ainda. Adicione pelo menos um.",
     "reminder_times_required": "Adicione pelo menos um horário de lembrete ou desative os lembretes.",
     "reminder_remove_time": "Remover {time}",
-    "reminder_resolution_hint": "Os lembretes disparam na hora cheia ou na meia hora."
+    "reminder_resolution_hint": "Os lembretes disparam na hora cheia ou na meia hora.",
+    "three_month_title": "Avaliação às 12 semanas",
+    "three_month_range": "{from} – {to}",
+    "per_month": "por mês",
+    "three_month_yes": "Pelo menos {pct}% menos dias de enxaqueca do que antes do início.",
+    "three_month_no": "Até agora, os dias de enxaqueca caíram menos de {pct}%.",
+    "three_month_na": "Não houve dias de enxaqueca no período inicial, por isso não há com que comparar.",
+    "three_month_not_enough": "Faltam {days} dias registados para o resultado das 12 semanas.",
+    "three_month_threshold_episodic": "Os médicos costumam considerar resposta uma queda de 50% nos dias de enxaqueca por mês após 12 semanas ao decidir se continuam um preventivo.",
+    "three_month_threshold_chronic": "O seu período inicial teve 15 ou mais dias de cefaleia, por isso uma queda de 30% conta como resposta, como na enxaqueca crónica."
   },
   "Factors": {
     "trigger_title": "Gatilhos",

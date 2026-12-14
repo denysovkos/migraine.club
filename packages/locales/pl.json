@@ -2643,7 +2643,16 @@
     "reminder_times_empty": "Brak godzin. Dodaj co najmniej jedną.",
     "reminder_times_required": "Dodaj co najmniej jedną godzinę przypomnienia albo wyłącz przypomnienia.",
     "reminder_remove_time": "Usuń {time}",
-    "reminder_resolution_hint": "Przypomnienia przychodzą o pełnej godzinie lub o wpół do."
+    "reminder_resolution_hint": "Przypomnienia przychodzą o pełnej godzinie lub o wpół do.",
+    "three_month_title": "Ocena po 12 tygodniach",
+    "three_month_range": "{from} – {to}",
+    "per_month": "na miesiąc",
+    "three_month_yes": "Co najmniej {pct}% mniej dni z migreną niż przed rozpoczęciem.",
+    "three_month_no": "Na razie dni z migreną ubyło mniej niż {pct}%.",
+    "three_month_na": "W okresie wyjściowym nie było dni z migreną, więc nie ma z czym porównać.",
+    "three_month_not_enough": "Do wyniku po 12 tygodniach potrzeba jeszcze {days} zapisanych dni.",
+    "three_month_threshold_episodic": "Lekarze zwykle uznają za odpowiedź spadek miesięcznej liczby dni z migreną o 50% po 12 tygodniach, decydując o kontynuacji profilaktyki.",
+    "three_month_threshold_chronic": "W okresie wyjściowym było 15 lub więcej dni z bólem głowy, więc za odpowiedź uznaje się spadek o 30%, jak w migrenie przewlekłej."
   },
   "Factors": {
     "trigger_title": "Czynniki wyzwalające",

@@ -74,4 +74,31 @@ describe('PreventivePlanDetailView', () => {
 
     expect(screen.getByText(/not_enough_data/i)).toBeInTheDocument();
   });
+
+  it('shows the 12-week evaluation once it has started', async () => {
+    fetchPreventiveSummaryMock.mockResolvedValueOnce({
+      ...(await fetchPreventiveSummaryMock()),
+      evaluationLong: {
+        from: '2025-01-15',
+        to: '2025-02-11',
+        evaluationEnd: '2025-04-08',
+        mmd: 3,
+        mhd: 6,
+        acuteMedicationDays: 2,
+        coverage: { totalDays: 28, recordedDays: 28, missingDays: 0 },
+        mmdPerMonth: 3,
+        mhdPerMonth: 6,
+        acuteMedicationDaysPerMonth: 2,
+        percentChangeMmd: -0.5,
+        chronicBaseline: false,
+        responderThreshold: 0.5,
+        responder: 'NOT_ENOUGH_DATA',
+        missingDaysNeeded: 56,
+      },
+    } as any);
+    const { PreventivePlanDetailView } = await import('./PreventivePlanDetailView');
+    render(<PreventivePlanDetailView planId="plan-1" />);
+
+    expect(await screen.findByText('three_month_title')).toBeInTheDocument();
+  });
 });

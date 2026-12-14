@@ -128,8 +128,13 @@ func (h handlers) gate(w http.ResponseWriter, r *http.Request) (string, bool) {
 }
 
 // fail is the routes' `catch (error) { 500 { error: error?.message } }`.
+// fail answers 404 for a plan the user does not have, and 500 otherwise.
 func fail(w http.ResponseWriter, err error) {
-	httpx.Error(w, http.StatusInternalServerError, httpx.SafeMessage(err))
+	status := http.StatusInternalServerError
+	if errors.Is(err, preventives.ErrNotFound) {
+		status = http.StatusNotFound
+	}
+	httpx.Error(w, status, httpx.SafeMessage(err))
 }
 
 func parse(r *http.Request, s zod.Schema) (map[string]any, error) {

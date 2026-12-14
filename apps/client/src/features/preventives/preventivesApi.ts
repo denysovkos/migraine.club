@@ -86,14 +86,7 @@ export type PreventivePlanSummary = {
     responder50: 'YES' | 'NO' | 'NA' | 'NOT_ENOUGH_DATA';
     missingDaysNeeded: number;
   } | null;
-  evaluationLong: {
-    from: string;
-    to: string;
-    mmd: number;
-    mhd: number;
-    acuteMedicationDays: number;
-    coverage: { totalDays: number; recordedDays: number; missingDays: number };
-  } | null;
+  evaluationLong: ThreeMonthEvaluation | null;
   adherence: {
     last7: { dueDays: number; taken: number; missed: number; unsure: number; coverage: number };
     last28: { dueDays: number; taken: number; missed: number; unsure: number; coverage: number };
@@ -103,6 +96,25 @@ export type PreventivePlanSummary = {
     migraineDays: number;
     adherence: number | null;
   }>;
+};
+
+/** The 12-week evaluation; per-month counts are scaled to 28 days. */
+export type ThreeMonthEvaluation = {
+  from: string;
+  to: string;
+  evaluationEnd: string;
+  mmd: number;
+  mhd: number;
+  acuteMedicationDays: number;
+  coverage: { totalDays: number; recordedDays: number; missingDays: number };
+  mmdPerMonth: number;
+  mhdPerMonth: number;
+  acuteMedicationDaysPerMonth: number;
+  percentChangeMmd: number | null;
+  chronicBaseline: boolean;
+  responderThreshold: number;
+  responder: 'YES' | 'NO' | 'NA' | 'NOT_ENOUGH_DATA';
+  missingDaysNeeded: number;
 };
 
 export async function fetchPreventiveDue(localDate?: string): Promise<PreventiveDueResponse> {
