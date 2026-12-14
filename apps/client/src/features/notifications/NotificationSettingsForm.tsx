@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Env } from '@/libs/Env';
 
+import { DoseCheckInSetting } from './DoseCheckInSetting';
+
 type NotificationStatus
   = | 'loading'
     | 'unsupported'
@@ -656,6 +658,13 @@ export function NotificationSettingsForm() {
               {alertsError}
             </div>
           )}
+        </div>
+      )}
+
+      {/* "Did it help?" check-in after an acute dose */}
+      {status === 'enabled' && (
+        <div className="border-t pt-6">
+          <DoseCheckInSetting />
         </div>
       )}
 

@@ -550,6 +550,13 @@
       "body": "Si prevede che la pressione atmosferica scenda di circa {drop} hPa {day}. Alcune persone notano mal di testa con cambiamenti del genere. È un contesto per organizzarti, non una previsione.",
       "tomorrow": "domani",
       "onDay": "{weekday}"
+    },
+    "doseOutcome": {
+      "title": "{medication} ti ha aiutato?",
+      "body": "L'hai preso circa 2 ore fa. Una risposta veloce arricchisce il tuo report sui farmaci.",
+      "yes": "Ha aiutato",
+      "partly": "In parte",
+      "no": "Non ha aiutato"
     }
   },
   "ProtectFallback": {
@@ -2531,7 +2538,10 @@
     "alerts_fetch_error": "Impossibile caricare le impostazioni degli avvisi",
     "alerts_update_error": "Impossibile aggiornare le impostazioni degli avvisi",
     "alerts_coming_soon": "In arrivo",
-    "alerts_coming_soon_detail": "Stiamo preparando gli avvisi di rischio giornalieri. Questa funzione sarà disponibile a breve."
+    "alerts_coming_soon_detail": "Stiamo preparando gli avvisi di rischio giornalieri. Questa funzione sarà disponibile a breve.",
+    "dose_checkin_title": "Chiedere come ha funzionato una dose",
+    "dose_checkin_description": "Circa 2 ore dopo aver registrato un farmaco per l'attacco, ti chiediamo se ha aiutato. Le risposte entrano nel report sui farmaci.",
+    "dose_checkin_error": "Impossibile modificare questa impostazione."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effetti collaterali",
@@ -2812,5 +2822,20 @@
     "cta_body": "Migraine Club ti aiuta a registrare gli attacchi, individuare schemi e portare al medico un riepilogo chiaro.",
     "cta_button": "Inizia gratis",
     "meta_og_alt": "Blog di Migraine Club: note settimanali sulla vita con l'emicrania"
+  },
+  "DoseCheckIn": {
+    "title": "Come ha funzionato?",
+    "taken": "{medication} · preso {time}",
+    "question": "Circa 2 ore dopo, ti ha aiutato?",
+    "yes": "Ha aiutato",
+    "partly": "In parte",
+    "no": "Non ha aiutato",
+    "back_to_function": "Sono tornato/a alle mie attività abituali",
+    "saved": "Salvato. Grazie.",
+    "saved_hint": "La tua risposta entra nel report sui farmaci per il tuo medico.",
+    "done": "Torna a oggi",
+    "not_found": "Questa assunzione non è più nel tuo diario.",
+    "save_error": "Salvataggio non riuscito. Riprova.",
+    "load_error": "Impossibile caricare questa assunzione."
   }
 }

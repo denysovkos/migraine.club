@@ -316,6 +316,13 @@
       "when": 1795507649207,
       "tag": "0044_query_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1797286607028,
+      "tag": "0045_dose_outcome_reminder",
+      "breakpoints": true
     }
   ]
 }

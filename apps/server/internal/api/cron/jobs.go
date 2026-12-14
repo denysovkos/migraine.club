@@ -40,6 +40,10 @@ func Mount(r chi.Router, d *app.Deps) {
 			}
 			return res.Set("pressure", p), nil
 		}})
+	mount(r, d, Job{Name: "dose-outcome-reminders", Description: "Dose outcome reminder cron - runs every 15 minutes", RunOnGet: true,
+		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
+			return base.DoseOutcomeReminders(ctx, d.Clock(), dl)
+		}})
 	mount(r, d, Job{Name: "insights", Description: "Insights cron - recomputes conservative within-person associations",
 		Disabled: !d.Cfg.EnableInsights,
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {

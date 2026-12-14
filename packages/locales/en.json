@@ -550,6 +550,13 @@
       "body": "Air pressure is forecast to fall about {drop} hPa {day}. Some people notice headaches around shifts like this. Context for planning, not a prediction.",
       "tomorrow": "tomorrow",
       "onDay": "on {weekday}"
+    },
+    "doseOutcome": {
+      "title": "Did {medication} help?",
+      "body": "You took it about 2 hours ago. A quick answer helps your medication report.",
+      "yes": "Helped",
+      "partly": "Partly",
+      "no": "Didn't help"
     }
   },
   "ProtectFallback": {
@@ -2531,7 +2538,10 @@
     "alerts_fetch_error": "Failed to load alert settings",
     "alerts_update_error": "Failed to update alert settings",
     "alerts_coming_soon": "Coming soon",
-    "alerts_coming_soon_detail": "Daily risk alerts are being set up. This feature will be available shortly."
+    "alerts_coming_soon_detail": "Daily risk alerts are being set up. This feature will be available shortly.",
+    "dose_checkin_title": "Ask how a dose worked",
+    "dose_checkin_description": "About 2 hours after you log an acute medication, we ask whether it helped. Your answers go into the medication report.",
+    "dose_checkin_error": "Couldn't update this setting."
   },
   "Preventives": {
     "stop_reason_side_effects": "Side effects",
@@ -2812,5 +2822,20 @@
     "cta_body": "Migraine Club helps you log attacks, spot patterns and bring a clear summary to your doctor.",
     "cta_button": "Start free",
     "meta_og_alt": "Migraine Club blog: weekly notes on living with migraine"
+  },
+  "DoseCheckIn": {
+    "title": "How did it work?",
+    "taken": "{medication} · taken {time}",
+    "question": "About 2 hours later, did it help?",
+    "yes": "Helped",
+    "partly": "Partly",
+    "no": "Didn't help",
+    "back_to_function": "I'm back to my normal activities",
+    "saved": "Saved. Thank you.",
+    "saved_hint": "Your answer goes into the medication report for your doctor.",
+    "done": "Back to today",
+    "not_found": "This dose is no longer in your diary.",
+    "save_error": "Couldn't save. Please try again.",
+    "load_error": "Couldn't load this dose."
   }
 }

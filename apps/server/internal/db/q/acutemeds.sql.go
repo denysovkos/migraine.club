@@ -61,6 +61,50 @@ func (q *Queries) AcuteReportRows(ctx context.Context, userID string, fromTs jso
 	return items, nil
 }
 
+const doseWithOutcome = `-- name: DoseWithOutcome :one
+SELECT d.id AS dose_id, d.taken_at, d.dose, d.unit, d.attack_id, m.custom_name, c.canonical_name, m.is_acute,
+  o.helped, o.back_to_normal_function, o.time_to_relief_minutes
+FROM acute_doses d
+INNER JOIN user_medications m ON d.medication_id = m.id AND m.user_id = d.user_id
+LEFT JOIN medications_catalog c ON m.catalog_medication_id = c.id
+LEFT JOIN dose_outcomes o ON d.id = o.dose_id
+WHERE d.user_id = $1 AND d.id = $2
+LIMIT 1
+`
+
+type DoseWithOutcomeRow struct {
+	DoseID               string        `json:"doseId"`
+	TakenAt              jsontime.Time `json:"takenAt"`
+	Dose                 *string       `json:"dose"`
+	Unit                 *string       `json:"unit"`
+	AttackID             *int32        `json:"attackId"`
+	CustomName           *string       `json:"customName"`
+	CanonicalName        *string       `json:"canonicalName"`
+	IsAcute              bool          `json:"isAcute"`
+	Helped               *string       `json:"helped"`
+	BackToNormalFunction *bool         `json:"backToNormalFunction"`
+	TimeToReliefMinutes  *int32        `json:"timeToReliefMinutes"`
+}
+
+func (q *Queries) DoseWithOutcome(ctx context.Context, userID string, iD string) (DoseWithOutcomeRow, error) {
+	row := q.db.QueryRow(ctx, doseWithOutcome, userID, iD)
+	var i DoseWithOutcomeRow
+	err := row.Scan(
+		&i.DoseID,
+		&i.TakenAt,
+		&i.Dose,
+		&i.Unit,
+		&i.AttackID,
+		&i.CustomName,
+		&i.CanonicalName,
+		&i.IsAcute,
+		&i.Helped,
+		&i.BackToNormalFunction,
+		&i.TimeToReliefMinutes,
+	)
+	return i, err
+}
+
 const mohDoseRows = `-- name: MohDoseRows :many
 SELECT d.taken_at, m.medication_class FROM acute_doses d INNER JOIN user_medications m ON d.medication_id = m.id
 WHERE d.user_id = $1 AND m.is_acute = true AND d.taken_at >= $2 AND d.taken_at < $3
@@ -89,4 +133,15 @@ func (q *Queries) MohDoseRows(ctx context.Context, userID string, fromTs jsontim
 		return nil, err
 	}
 	return items, nil
+}
+
+const setAcuteOutcomeReminder = `-- name: SetAcuteOutcomeReminder :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, acute_outcome_reminder_enabled)
+VALUES ($1, 28, $2)
+ON CONFLICT (user_id) DO UPDATE SET acute_outcome_reminder_enabled = EXCLUDED.acute_outcome_reminder_enabled, updated_at = now()
+`
+
+func (q *Queries) SetAcuteOutcomeReminder(ctx context.Context, userID string, enabled bool) error {
+	_, err := q.db.Exec(ctx, setAcuteOutcomeReminder, userID, enabled)
+	return err
 }

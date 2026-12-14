@@ -65,3 +65,53 @@ export async function fetchMohStatus() {
     message: string;
   }>;
 }
+
+export type DoseForCheckIn = {
+  doseId: string;
+  medicationLabel: string;
+  takenAt: string;
+  dose: string | null;
+  unit: string | null;
+  attackId: number | null;
+  isAcute: boolean;
+  outcome: {
+    helped: 'yes' | 'partly' | 'no';
+    backToNormalFunction: boolean | null;
+    timeToReliefMinutes: number | null;
+  } | null;
+};
+
+/**
+ * Load one of the user's own acute doses for the "did it help?" check-in.
+ * Resolves to null when the dose does not exist (or is someone else's).
+ */
+export async function fetchDoseForCheckIn(doseId: string): Promise<DoseForCheckIn | null> {
+  const res = await fetch(`/api/acute-doses/${encodeURIComponent(doseId)}`, { cache: 'no-store' });
+  if (res.status === 404) {
+    return null;
+  }
+  if (!res.ok) {
+    throw new Error('Failed to load dose');
+  }
+  return res.json() as Promise<DoseForCheckIn>;
+}
+
+export async function fetchDoseCheckInEnabled(): Promise<boolean> {
+  const res = await fetch('/api/user/dose-checkin', { cache: 'no-store' });
+  if (!res.ok) {
+    throw new Error('Failed to load dose check-in setting');
+  }
+  return (await res.json() as { enabled: boolean }).enabled;
+}
+
+export async function setDoseCheckInEnabled(enabled: boolean): Promise<boolean> {
+  const res = await fetch('/api/user/dose-checkin', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ enabled }),
+  });
+  if (!res.ok) {
+    throw new Error('Failed to update dose check-in setting');
+  }
+  return (await res.json() as { enabled: boolean }).enabled;
+}

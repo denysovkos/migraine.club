@@ -550,6 +550,13 @@
       "body": "Według prognozy ciśnienie spadnie o około {drop} hPa {day}. Niektórzy odczuwają ból głowy przy takich zmianach. To kontekst do planowania, a nie prognoza.",
       "tomorrow": "jutro",
       "onDay": "{weekday}"
+    },
+    "doseOutcome": {
+      "title": "{medication}: czy pomogło?",
+      "body": "Lek przyjęto około 2 godziny temu. Krótka odpowiedź uzupełni raport o lekach.",
+      "yes": "Pomogło",
+      "partly": "Częściowo",
+      "no": "Nie pomogło"
     }
   },
   "ProtectFallback": {
@@ -2531,7 +2538,10 @@
     "alerts_fetch_error": "Nie udało się załadować ustawień ostrzeżeń",
     "alerts_update_error": "Nie udało się zaktualizować ustawień ostrzeżeń",
     "alerts_coming_soon": "Wkrótce",
-    "alerts_coming_soon_detail": "Przygotowujemy codzienne ostrzeżenia o ryzyku. Ta funkcja będzie dostępna wkrótce."
+    "alerts_coming_soon_detail": "Przygotowujemy codzienne ostrzeżenia o ryzyku. Ta funkcja będzie dostępna wkrótce.",
+    "dose_checkin_title": "Pytaj, jak zadziałała dawka",
+    "dose_checkin_description": "Około 2 godziny po zapisaniu leku doraźnego zapytamy, czy pomógł. Odpowiedzi trafiają do raportu o lekach.",
+    "dose_checkin_error": "Nie udało się zmienić tego ustawienia."
   },
   "Preventives": {
     "stop_reason_side_effects": "Działania niepożądane",
@@ -2812,5 +2822,20 @@
     "cta_body": "Migraine Club pomaga zapisywać napady, dostrzegać wzorce i przynosić lekarzowi przejrzyste podsumowanie.",
     "cta_button": "Zacznij za darmo",
     "meta_og_alt": "Blog Migraine Club: cotygodniowe notatki o życiu z migreną"
+  },
+  "DoseCheckIn": {
+    "title": "Jak zadziałało?",
+    "taken": "{medication} · przyjęto {time}",
+    "question": "Po około 2 godzinach: czy pomogło?",
+    "yes": "Pomogło",
+    "partly": "Częściowo",
+    "no": "Nie pomogło",
+    "back_to_function": "Wróciłem/wróciłam do zwykłych zajęć",
+    "saved": "Zapisano. Dziękujemy.",
+    "saved_hint": "Twoja odpowiedź trafi do raportu o lekach dla lekarza.",
+    "done": "Wróć do dzisiaj",
+    "not_found": "Tej dawki nie ma już w dzienniku.",
+    "save_error": "Nie udało się zapisać. Spróbuj ponownie.",
+    "load_error": "Nie udało się wczytać tej dawki."
   }
 }

@@ -10,3 +10,18 @@ INNER JOIN user_medications m ON d.medication_id = m.id
 LEFT JOIN medications_catalog c ON m.catalog_medication_id = c.id
 LEFT JOIN dose_outcomes o ON d.id = o.dose_id
 WHERE d.user_id = @user_id AND m.is_acute = true AND d.taken_at >= @from_ts AND d.taken_at < @to_ts;
+
+-- name: DoseWithOutcome :one
+SELECT d.id AS dose_id, d.taken_at, d.dose, d.unit, d.attack_id, m.custom_name, c.canonical_name, m.is_acute,
+  o.helped, o.back_to_normal_function, o.time_to_relief_minutes
+FROM acute_doses d
+INNER JOIN user_medications m ON d.medication_id = m.id AND m.user_id = d.user_id
+LEFT JOIN medications_catalog c ON m.catalog_medication_id = c.id
+LEFT JOIN dose_outcomes o ON d.id = o.dose_id
+WHERE d.user_id = @user_id AND d.id = @id
+LIMIT 1;
+
+-- name: SetAcuteOutcomeReminder :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, acute_outcome_reminder_enabled)
+VALUES (@user_id, 28, @enabled)
+ON CONFLICT (user_id) DO UPDATE SET acute_outcome_reminder_enabled = EXCLUDED.acute_outcome_reminder_enabled, updated_at = now();

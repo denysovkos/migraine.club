@@ -1,0 +1,63 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import { fetchDoseCheckInEnabled, fetchDoseForCheckIn, setDoseCheckInEnabled } from './acuteMedsApi';
+
+const respond = (status: number, body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('fetchDoseForCheckIn', () => {
+  it('returns the dose', async () => {
+    const fetch = respond(200, { doseId: 'd1', medicationLabel: 'Sumatriptan' });
+    vi.stubGlobal('fetch', fetch);
+
+    await expect(fetchDoseForCheckIn('d1')).resolves.toMatchObject({ doseId: 'd1', medicationLabel: 'Sumatriptan' });
+    expect(fetch).toHaveBeenCalledWith('/api/acute-doses/d1', { cache: 'no-store' });
+  });
+
+  it('encodes the id', async () => {
+    const fetch = respond(404, { error: 'Dose not found' });
+    vi.stubGlobal('fetch', fetch);
+    await fetchDoseForCheckIn('../x');
+
+    expect(fetch).toHaveBeenCalledWith('/api/acute-doses/..%2Fx', { cache: 'no-store' });
+  });
+
+  it('resolves to null for a missing dose and throws on other errors', async () => {
+    vi.stubGlobal('fetch', respond(404, { error: 'Dose not found' }));
+
+    await expect(fetchDoseForCheckIn('d1')).resolves.toBeNull();
+
+    vi.stubGlobal('fetch', respond(500, {}));
+
+    await expect(fetchDoseForCheckIn('d1')).rejects.toThrow('Failed to load dose');
+  });
+});
+
+describe('dose check-in setting', () => {
+  it('reads the switch', async () => {
+    vi.stubGlobal('fetch', respond(200, { enabled: false }));
+
+    await expect(fetchDoseCheckInEnabled()).resolves.toBe(false);
+  });
+
+  it('writes the switch', async () => {
+    const fetch = respond(200, { enabled: true });
+    vi.stubGlobal('fetch', fetch);
+
+    await expect(setDoseCheckInEnabled(true)).resolves.toBe(true);
+    expect(fetch).toHaveBeenCalledWith('/api/user/dose-checkin', expect.objectContaining({
+      method: 'PUT',
+      body: JSON.stringify({ enabled: true }),
+    }));
+  });
+
+  it('throws when the server refuses', async () => {
+    vi.stubGlobal('fetch', respond(500, {}));
+
+    await expect(fetchDoseCheckInEnabled()).rejects.toThrow();
+    await expect(setDoseCheckInEnabled(false)).rejects.toThrow();
+  });
+});
