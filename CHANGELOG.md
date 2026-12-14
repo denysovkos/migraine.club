@@ -1,3 +1,9 @@
+# [1.25.0](https://github.com/denysovkos/migraine.club/compare/v1.24.1...v1.25.0) (2026-12-14)
+
+### Features
+
+* **meds:** ask "did it help?" two hours after an acute dose ([#73](https://github.com/denysovkos/migraine.club/issues/73)) ([19d3670](https://github.com/denysovkos/migraine.club/commit/19d367005acec7c98479a9ea7aee146e59a1542d))
+
 ## [1.24.1](https://github.com/denysovkos/migraine.club/compare/v1.24.0...v1.24.1) (2026-12-14)
 
 ### Bug Fixes
