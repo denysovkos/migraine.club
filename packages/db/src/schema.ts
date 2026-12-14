@@ -881,6 +881,11 @@ export const userOutcomeSettingsSchema = pgTable(
     baselineEnd: timestamp('baseline_end', { mode: 'date', withTimezone: true }),
     preferredWindowDays: integer('preferred_window_days').notNull().default(28),
     acuteOutcomeReminderEnabled: boolean('acute_outcome_reminder_enabled').notNull().default(true),
+    // Medication-overuse alerts: the switch, the last level the user was told
+    // about (ok, approaching, exceeded) and when.
+    mohAlertEnabled: boolean('moh_alert_enabled').notNull().default(true),
+    mohAlertLevel: text('moh_alert_level').notNull().default('ok'),
+    mohAlertNotifiedAt: timestamp('moh_alert_notified_at', { mode: 'date', withTimezone: true }),
     timezone: text('timezone'),
     updatedAt: timestamp('updated_at', { mode: 'date' })
       .defaultNow()

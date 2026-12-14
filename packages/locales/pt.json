@@ -557,6 +557,20 @@
       "yes": "Ajudou",
       "partly": "Em parte",
       "no": "Não ajudou"
+    },
+    "mohAlert": {
+      "class": {
+        "triptan": "Triptanos",
+        "ergotamine": "Ergotaminas",
+        "combination_analgesic": "Analgésicos combinados",
+        "opioid": "Opioides",
+        "non_opioid_simple_analgesic": "Analgésicos simples",
+        "any": "Medicação para crise"
+      },
+      "approachingTitle": "Os dias com medicação para crise estão aumentando",
+      "approachingBody": "{medication}: {days} dias no último mês. A partir de {threshold} dias por mês, o próprio medicamento pode deixar as dores de cabeça mais frequentes. Vale conversar com seu médico.",
+      "exceededTitle": "Medicação para crise: {days} dias no último mês",
+      "exceededBody": "{medication}: {days} dias no último mês, no limite ou acima do nível de {threshold} dias associado à cefaleia por uso excessivo de medicamentos. Fale com seu médico antes de mudar o tratamento."
     }
   },
   "ProtectFallback": {
@@ -2541,7 +2555,10 @@
     "alerts_coming_soon_detail": "Os alertas diários de risco estão sendo preparados. Este recurso estará disponível em breve.",
     "dose_checkin_title": "Perguntar como uma dose funcionou",
     "dose_checkin_description": "Cerca de 2 horas depois de registrar um medicamento para crise, perguntamos se ajudou. Suas respostas entram no relatório de medicação.",
-    "dose_checkin_error": "Não foi possível alterar esta configuração."
+    "dose_checkin_error": "Não foi possível alterar esta configuração.",
+    "moh_alert_title": "Alertas de uso excessivo de medicamentos",
+    "moh_alert_description": "Quando os dias com medicação para crise no último mês se aproximam do nível associado à cefaleia por uso excessivo de medicamentos, avisamos você uma vez.",
+    "moh_alert_error": "Não foi possível alterar esta configuração."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efeitos colaterais",

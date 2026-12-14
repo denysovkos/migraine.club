@@ -578,7 +578,10 @@ CREATE TABLE "user_outcome_settings" (
   "timezone" text,
   "created_at" timestamp without time zone NOT NULL,
   "updated_at" timestamp without time zone NOT NULL,
-  "acute_outcome_reminder_enabled" boolean NOT NULL
+  "acute_outcome_reminder_enabled" boolean NOT NULL,
+  "moh_alert_enabled" boolean NOT NULL,
+  "moh_alert_level" text NOT NULL,
+  "moh_alert_notified_at" timestamp with time zone
 );
 
 CREATE TABLE "user_weather_settings" (

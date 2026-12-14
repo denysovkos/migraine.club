@@ -557,6 +557,20 @@
       "yes": "Pomogło",
       "partly": "Częściowo",
       "no": "Nie pomogło"
+    },
+    "mohAlert": {
+      "class": {
+        "triptan": "Tryptany",
+        "ergotamine": "Ergotaminy",
+        "combination_analgesic": "Złożone leki przeciwbólowe",
+        "opioid": "Opioidy",
+        "non_opioid_simple_analgesic": "Proste leki przeciwbólowe",
+        "any": "Leki doraźne"
+      },
+      "approachingTitle": "Przybywa dni z lekami doraźnymi",
+      "approachingBody": "{medication}: {days} dni w ostatnim miesiącu. Od {threshold} dni w miesiącu same leki mogą nasilać częstość bólu głowy. Warto omówić to z lekarzem.",
+      "exceededTitle": "Leki doraźne: {days} dni w ostatnim miesiącu",
+      "exceededBody": "{medication}: {days} dni w ostatnim miesiącu, czyli co najmniej próg {threshold} dni związany z bólem głowy z nadużywania leków. Porozmawiaj z lekarzem, zanim zmienisz leczenie."
     }
   },
   "ProtectFallback": {
@@ -2541,7 +2555,10 @@
     "alerts_coming_soon_detail": "Przygotowujemy codzienne ostrzeżenia o ryzyku. Ta funkcja będzie dostępna wkrótce.",
     "dose_checkin_title": "Pytaj, jak zadziałała dawka",
     "dose_checkin_description": "Około 2 godziny po zapisaniu leku doraźnego zapytamy, czy pomógł. Odpowiedzi trafiają do raportu o lekach.",
-    "dose_checkin_error": "Nie udało się zmienić tego ustawienia."
+    "dose_checkin_error": "Nie udało się zmienić tego ustawienia.",
+    "moh_alert_title": "Ostrzeżenia o nadużywaniu leków",
+    "moh_alert_description": "Gdy liczba dni z lekami doraźnymi w ostatnim miesiącu zbliża się do progu związanego z bólem głowy z nadużywania leków, powiadomimy Cię raz.",
+    "moh_alert_error": "Nie udało się zmienić tego ustawienia."
   },
   "Preventives": {
     "stop_reason_side_effects": "Działania niepożądane",

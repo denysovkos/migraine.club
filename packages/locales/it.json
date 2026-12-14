@@ -557,6 +557,20 @@
       "yes": "Ha aiutato",
       "partly": "In parte",
       "no": "Non ha aiutato"
+    },
+    "mohAlert": {
+      "class": {
+        "triptan": "Triptani",
+        "ergotamine": "Ergotaminici",
+        "combination_analgesic": "Analgesici combinati",
+        "opioid": "Oppioidi",
+        "non_opioid_simple_analgesic": "Analgesici semplici",
+        "any": "Farmaci per l'attacco"
+      },
+      "approachingTitle": "I giorni con farmaci per l'attacco aumentano",
+      "approachingBody": "{medication}: {days} giorni nell'ultimo mese. Da {threshold} giorni al mese, il farmaco stesso può rendere il mal di testa più frequente. Meglio parlarne con il medico.",
+      "exceededTitle": "Farmaci per l'attacco: {days} giorni nell'ultimo mese",
+      "exceededBody": "{medication}: {days} giorni nell'ultimo mese, pari o oltre la soglia di {threshold} giorni associata alla cefalea da uso eccessivo di farmaci. Parla con il medico prima di cambiare la terapia."
     }
   },
   "ProtectFallback": {
@@ -2541,7 +2555,10 @@
     "alerts_coming_soon_detail": "Stiamo preparando gli avvisi di rischio giornalieri. Questa funzione sarà disponibile a breve.",
     "dose_checkin_title": "Chiedere come ha funzionato una dose",
     "dose_checkin_description": "Circa 2 ore dopo aver registrato un farmaco per l'attacco, ti chiediamo se ha aiutato. Le risposte entrano nel report sui farmaci.",
-    "dose_checkin_error": "Impossibile modificare questa impostazione."
+    "dose_checkin_error": "Impossibile modificare questa impostazione.",
+    "moh_alert_title": "Avvisi di uso eccessivo di farmaci",
+    "moh_alert_description": "Quando i giorni con farmaci per l'attacco dell'ultimo mese si avvicinano alla soglia associata alla cefalea da uso eccessivo di farmaci, ti avvisiamo una volta.",
+    "moh_alert_error": "Impossibile modificare questa impostazione."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effetti collaterali",

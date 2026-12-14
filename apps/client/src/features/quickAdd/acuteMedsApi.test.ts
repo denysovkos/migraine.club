@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { fetchDoseCheckInEnabled, fetchDoseForCheckIn, setDoseCheckInEnabled } from './acuteMedsApi';
+import { fetchDoseCheckInEnabled, fetchDoseForCheckIn, fetchMohAlertEnabled, setDoseCheckInEnabled, setMohAlertEnabled } from './acuteMedsApi';
 
 const respond = (status: number, body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
 
@@ -59,5 +59,33 @@ describe('dose check-in setting', () => {
 
     await expect(fetchDoseCheckInEnabled()).rejects.toThrow();
     await expect(setDoseCheckInEnabled(false)).rejects.toThrow();
+  });
+});
+
+describe('medication-overuse alert switch', () => {
+  it('reads the switch', async () => {
+    const fetch = respond(200, { enabled: false });
+    vi.stubGlobal('fetch', fetch);
+
+    await expect(fetchMohAlertEnabled()).resolves.toBe(false);
+    expect(fetch).toHaveBeenCalledWith('/api/user/moh-alerts', { cache: 'no-store' });
+  });
+
+  it('writes the switch', async () => {
+    const fetch = respond(200, { enabled: true });
+    vi.stubGlobal('fetch', fetch);
+
+    await expect(setMohAlertEnabled(true)).resolves.toBe(true);
+    expect(fetch).toHaveBeenCalledWith('/api/user/moh-alerts', expect.objectContaining({
+      method: 'PUT',
+      body: JSON.stringify({ enabled: true }),
+    }));
+  });
+
+  it('throws when the server refuses', async () => {
+    vi.stubGlobal('fetch', respond(500, {}));
+
+    await expect(fetchMohAlertEnabled()).rejects.toThrow();
+    await expect(setMohAlertEnabled(false)).rejects.toThrow();
   });
 });

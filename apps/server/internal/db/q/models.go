@@ -589,6 +589,9 @@ type UserOutcomeSetting struct {
 	CreatedAt                   jsontime.Time  `json:"createdAt"`
 	UpdatedAt                   jsontime.Time  `json:"updatedAt"`
 	AcuteOutcomeReminderEnabled bool           `json:"acuteOutcomeReminderEnabled"`
+	MohAlertEnabled             bool           `json:"mohAlertEnabled"`
+	MohAlertLevel               string         `json:"mohAlertLevel"`
+	MohAlertNotifiedAt          *jsontime.Time `json:"mohAlertNotifiedAt"`
 }
 
 type UserWeatherSetting struct {

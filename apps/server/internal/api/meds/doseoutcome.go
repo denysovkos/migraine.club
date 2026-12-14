@@ -1,6 +1,7 @@
 package meds
 
 import (
+	"context"
 	"errors"
 	"net/http"
 
@@ -9,17 +10,21 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/denysovkos/migraine.club/internal/auth"
+	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/service/meds"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
 
 // mountDoseCheckIn registers the routes behind the "did it help?" push: the
-// dose the check-in page asks about, and the user's on/off switch for it.
+// dose the check-in page asks about, the user's on/off switch for it, and the
+// switch for the medication-overuse alert.
 func mountDoseCheckIn(r chi.Router, h handlers) {
 	r.Get("/api/acute-doses/{id}", h.getDose)
-	r.Get("/api/user/dose-checkin", h.getDoseCheckIn)
-	r.Put("/api/user/dose-checkin", h.putDoseCheckIn)
+	r.Get("/api/user/dose-checkin", h.getSwitch(doseCheckInSwitch))
+	r.Put("/api/user/dose-checkin", h.putSwitch(doseCheckInSwitch))
+	r.Get("/api/user/moh-alerts", h.getSwitch(mohAlertSwitch))
+	r.Put("/api/user/moh-alerts", h.putSwitch(mohAlertSwitch))
 }
 
 // getDose returns one of the caller's own acute doses with its outcome, if
@@ -54,61 +59,79 @@ func (h handlers) getDose(w http.ResponseWriter, r *http.Request) {
 		"outcome", outcome))
 }
 
-// doseCheckInEnabled reads the switch. No settings row means it is on.
-func (h handlers) doseCheckInEnabled(r *http.Request, uid string) (bool, error) {
-	row, err := h.d.Q.GetOutcomeSettings(r.Context(), uid)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return true, nil
-	}
-	if err != nil {
-		return false, err
-	}
-	return row.AcuteOutcomeReminderEnabled, nil
+// settingSwitch is an on/off user setting stored in user_outcome_settings,
+// on by default before the row exists.
+type settingSwitch struct {
+	name string
+	read func(q.UserOutcomeSetting) bool
+	set  func(ctx context.Context, qs *q.Queries, uid string, enabled bool) error
 }
 
-func (h handlers) getDoseCheckIn(w http.ResponseWriter, r *http.Request) {
-	uid := auth.UserID(r.Context())
-	if uid == "" {
-		httpx.Unauthorized(w)
-		return
-	}
-	enabled, err := h.doseCheckInEnabled(r, uid)
-	if err != nil {
-		httpx.Unhandled(w)
-		return
-	}
-	httpx.JSON(w, http.StatusOK, httpx.O("enabled", enabled))
-}
+var (
+	doseCheckInSwitch = settingSwitch{name: "dose check-in",
+		read: func(s q.UserOutcomeSetting) bool { return s.AcuteOutcomeReminderEnabled },
+		set: func(ctx context.Context, qs *q.Queries, uid string, on bool) error {
+			return qs.SetAcuteOutcomeReminder(ctx, uid, on)
+		}}
+	mohAlertSwitch = settingSwitch{name: "medication-overuse alert",
+		read: func(s q.UserOutcomeSetting) bool { return s.MohAlertEnabled },
+		set: func(ctx context.Context, qs *q.Queries, uid string, on bool) error {
+			return qs.SetMohAlertEnabled(ctx, uid, on)
+		}}
+)
 
-var doseCheckInSchema = zod.Object(zod.F("enabled", zod.Boolean()))
-
-func (h handlers) putDoseCheckIn(w http.ResponseWriter, r *http.Request) {
-	uid := auth.UserID(r.Context())
-	if uid == "" {
-		httpx.Unauthorized(w)
-		return
-	}
-	body, err := httpx.ReadJSON(r)
-	if err != nil {
-		httpx.Error(w, http.StatusBadRequest, "Invalid JSON")
-		return
-	}
-	var in struct {
-		Enabled bool `json:"enabled"`
-	}
-	if err := zod.ParseInto(doseCheckInSchema, body, &in); err != nil {
-		var zerr *zod.Error
-		if errors.As(err, &zerr) {
-			httpx.ValidationError(w, zerr)
+func (h handlers) getSwitch(sw settingSwitch) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		uid := auth.UserID(r.Context())
+		if uid == "" {
+			httpx.Unauthorized(w)
 			return
 		}
-		httpx.Unhandled(w)
-		return
+		row, err := h.d.Q.GetOutcomeSettings(r.Context(), uid)
+		if errors.Is(err, pgx.ErrNoRows) {
+			httpx.JSON(w, http.StatusOK, httpx.O("enabled", true))
+			return
+		}
+		if err != nil {
+			h.d.Log.Error("Failed to load "+sw.name+" setting", "userId", uid, "error", err)
+			httpx.Unhandled(w)
+			return
+		}
+		httpx.JSON(w, http.StatusOK, httpx.O("enabled", sw.read(row)))
 	}
-	if err := h.d.Q.SetAcuteOutcomeReminder(r.Context(), uid, in.Enabled); err != nil {
-		h.d.Log.Error("Failed to update dose check-in setting", "userId", uid, "error", err)
-		httpx.Unhandled(w)
-		return
+}
+
+var switchSchema = zod.Object(zod.F("enabled", zod.Boolean()))
+
+func (h handlers) putSwitch(sw settingSwitch) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		uid := auth.UserID(r.Context())
+		if uid == "" {
+			httpx.Unauthorized(w)
+			return
+		}
+		body, err := httpx.ReadJSON(r)
+		if err != nil {
+			httpx.Error(w, http.StatusBadRequest, "Invalid JSON")
+			return
+		}
+		var in struct {
+			Enabled bool `json:"enabled"`
+		}
+		if err := zod.ParseInto(switchSchema, body, &in); err != nil {
+			var zerr *zod.Error
+			if errors.As(err, &zerr) {
+				httpx.ValidationError(w, zerr)
+				return
+			}
+			httpx.Unhandled(w)
+			return
+		}
+		if err := sw.set(r.Context(), h.d.Q, uid, in.Enabled); err != nil {
+			h.d.Log.Error("Failed to update "+sw.name+" setting", "userId", uid, "error", err)
+			httpx.Unhandled(w)
+			return
+		}
+		httpx.JSON(w, http.StatusOK, httpx.O("enabled", in.Enabled))
 	}
-	httpx.JSON(w, http.StatusOK, httpx.O("enabled", in.Enabled))
 }
