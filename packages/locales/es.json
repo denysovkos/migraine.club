@@ -2660,7 +2660,16 @@
     "reminder_times_empty": "Todavía no hay horas. Añade al menos una.",
     "reminder_times_required": "Añade al menos una hora de recordatorio o desactiva los recordatorios.",
     "reminder_remove_time": "Quitar {time}",
-    "reminder_resolution_hint": "Los recordatorios suenan en punto o y media."
+    "reminder_resolution_hint": "Los recordatorios suenan en punto o y media.",
+    "three_month_title": "Evaluación a las 12 semanas",
+    "three_month_range": "{from} – {to}",
+    "per_month": "al mes",
+    "three_month_yes": "Al menos un {pct} % menos de días de migraña que antes del inicio.",
+    "three_month_no": "De momento, los días de migraña han bajado menos de un {pct} %.",
+    "three_month_na": "No hubo días de migraña en el periodo inicial, así que no hay con qué comparar.",
+    "three_month_not_enough": "Faltan {days} días registrados para el resultado de 12 semanas.",
+    "three_month_threshold_episodic": "Los médicos suelen considerar respuesta una bajada del 50 % de los días de migraña al mes tras 12 semanas al decidir si continuar un preventivo.",
+    "three_month_threshold_chronic": "Tu periodo inicial tuvo 15 o más días de cefalea, así que una bajada del 30 % cuenta como respuesta, como en la migraña crónica."
   },
   "Factors": {
     "trigger_title": "Desencadenantes",

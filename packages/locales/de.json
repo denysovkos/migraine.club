@@ -2660,7 +2660,16 @@
     "reminder_times_empty": "Noch keine Uhrzeiten. Füge mindestens eine hinzu.",
     "reminder_times_required": "Füge mindestens eine Erinnerungszeit hinzu oder schalte die Erinnerungen aus.",
     "reminder_remove_time": "{time} entfernen",
-    "reminder_resolution_hint": "Erinnerungen kommen zur vollen oder halben Stunde."
+    "reminder_resolution_hint": "Erinnerungen kommen zur vollen oder halben Stunde.",
+    "three_month_title": "Auswertung nach 12 Wochen",
+    "three_month_range": "{from} – {to}",
+    "per_month": "pro Monat",
+    "three_month_yes": "Mindestens {pct} % weniger Migränetage als vor dem Start.",
+    "three_month_no": "Bisher weniger als {pct} % weniger Migränetage.",
+    "three_month_na": "Im Ausgangszeitraum gab es keine Migränetage, daher gibt es keinen Vergleich.",
+    "three_month_not_enough": "Für das 12-Wochen-Ergebnis fehlen noch {days} erfasste Tage.",
+    "three_month_threshold_episodic": "Ärztinnen und Ärzte werten nach 12 Wochen meist eine Abnahme der monatlichen Migränetage um 50 % als Ansprechen, wenn sie über die Fortsetzung einer Prophylaxe entscheiden.",
+    "three_month_threshold_chronic": "Im Ausgangszeitraum gab es 15 oder mehr Kopfschmerztage, daher gilt wie bei chronischer Migräne eine Abnahme um 30 % als Ansprechen."
   },
   "Factors": {
     "trigger_title": "Auslöser",

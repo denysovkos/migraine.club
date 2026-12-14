@@ -2660,7 +2660,16 @@
     "reminder_times_empty": "No times yet. Add at least one.",
     "reminder_times_required": "Add at least one reminder time, or turn reminders off.",
     "reminder_remove_time": "Remove {time}",
-    "reminder_resolution_hint": "Reminders fire on the hour or half hour."
+    "reminder_resolution_hint": "Reminders fire on the hour or half hour.",
+    "three_month_title": "12-week evaluation",
+    "three_month_range": "{from} – {to}",
+    "per_month": "per month",
+    "three_month_yes": "At least {pct}% fewer migraine days than before the start.",
+    "three_month_no": "Less than a {pct}% fall in migraine days so far.",
+    "three_month_na": "No migraine days in the baseline, so there is nothing to compare.",
+    "three_month_not_enough": "{days} more recorded days needed for the 12-week result.",
+    "three_month_threshold_episodic": "Doctors usually count a 50% fall in monthly migraine days after 12 weeks as a response when deciding whether to continue a preventive.",
+    "three_month_threshold_chronic": "Your baseline had 15 or more headache days, so a 30% fall counts as a response, as for chronic migraine."
   },
   "Factors": {
     "trigger_title": "Triggers",

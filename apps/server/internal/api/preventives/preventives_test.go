@@ -83,7 +83,7 @@ func TestCreateListDetailUpdateDelete(t *testing.T) {
 
 	res = e.Do(apitest.Request{Method: "PATCH", Path: "/api/preventives/" + id, User: "other", Body: map[string]any{"name": "x"}})
 	require.Equal(t, `{"error":"Preventive plan not found"}`, string(res.Body))
-	require.Equal(t, 500, res.Status)
+	require.Equal(t, 404, res.Status, "another user's plan is not found, not a server error")
 
 	require.Equal(t, `{"ok":true}`, string(e.Do(apitest.Request{Method: "DELETE", Path: "/api/preventives/" + id, User: "other"}).Body))
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM preventive_plan WHERE id = $1`, id))
@@ -187,6 +187,44 @@ func TestIntakeDueAndInsight(t *testing.T) {
 	require.Equal(t, `{"timezone":"Europe/Berlin","todayLocalDate":null,"due":[],"notDue":[],"hasActivePlans":false,"insight":null}`, string(empty.Body))
 }
 
+// The 3-month evaluation of a plan whose 12 weeks are over, every day
+// recorded: migraine days per month and acute medication days before and
+// after the start.
+func TestSummaryThreeMonthEvaluation(t *testing.T) {
+	e := newEnv(t)
+	// Baseline 2024-09-03..2024-09-30, evaluation 2024-10-15..2025-01-06.
+	id := create(t, e, "u", map[string]any{"name": "Erenumab", "kind": "injection", "scheduleType": "daily", "startDate": "2024-10-01", "reminderTimes": []any{"08:00"}})
+	med := fixture.Medication(t, e.Deps.Pool, "u", "Ibuprofen")
+	e.Exec(`INSERT INTO daily_diary_entry (user_id, local_date, timezone, day_type)
+		SELECT 'u', d::date, 'UTC', CASE
+			WHEN d < '2024-10-01' AND extract(day FROM d)::int % 3 = 0 THEN 'migraine_day'   -- 10 in the baseline
+			WHEN d >= '2024-10-15' AND extract(day FROM d)::int % 7 = 0 THEN 'migraine_day'  -- 10 in 12 weeks
+			ELSE 'headache_free' END
+		FROM generate_series('2024-09-03'::date, '2025-01-06'::date, interval '1 day') d`)
+	// Acute medication on 6 baseline days and 6 evaluation days, at noon UTC.
+	e.Exec(`INSERT INTO medication_intakes (user_id, user_medication_id, taken_at, medication_name)
+		SELECT 'u', $1, d + interval '12 hours', 'Ibuprofen'
+		FROM unnest(ARRAY['2024-09-05','2024-09-06','2024-09-09','2024-09-12','2024-09-20','2024-09-27',
+			'2024-10-20','2024-11-01','2024-11-14','2024-11-21','2024-12-07','2024-12-14']::date[]) d`, med)
+
+	s := e.Do(apitest.Request{Path: "/api/preventives/" + id + "/summary", User: "u"}).Map(t)
+	base := s["baseline"].(map[string]any)
+	require.Equal(t, float64(10), base["mmd"])
+	require.Equal(t, float64(6), base["acuteMedicationDays"], "the baseline counts acute medication days too")
+	long := s["evaluationLong"].(map[string]any)
+	require.Equal(t, "2025-01-06", long["to"])
+	require.Equal(t, float64(10), long["mmd"])
+	require.Equal(t, 3.3, long["mmdPerMonth"])
+	require.Equal(t, 2.0, long["acuteMedicationDaysPerMonth"])
+	require.Equal(t, -0.67, long["percentChangeMmd"])
+	require.Equal(t, "YES", long["responder"])
+	require.Equal(t, float64(0), long["missingDaysNeeded"])
+
+	// Another user sees nothing of it.
+	res := e.Do(apitest.Request{Path: "/api/preventives/" + id + "/summary", User: "other"})
+	require.Equal(t, 404, res.Status)
+}
+
 func TestSummaryAndCheckIn(t *testing.T) {
 	e := newEnv(t)
 	id := create(t, e, "u", map[string]any{"name": "Daily", "kind": "oral", "scheduleType": "daily", "startDate": "2025-01-15", "reminderTimes": []any{"08:00"}})
@@ -210,7 +248,12 @@ func TestSummaryAndCheckIn(t *testing.T) {
 	require.Equal(t, -0.5, ev["percentChangeMmd"])
 	require.Equal(t, "NOT_ENOUGH_DATA", ev["responder50"])
 	require.Equal(t, float64(27), ev["missingDaysNeeded"])
-	require.Equal(t, "2025-03-01", s["evaluationLong"].(map[string]any)["to"])
+	long := s["evaluationLong"].(map[string]any)
+	require.Equal(t, "2025-03-01", long["to"])
+	require.Equal(t, "2025-04-22", long["evaluationEnd"])
+	require.Equal(t, "NOT_ENOUGH_DATA", long["responder"], "the 12 weeks are not over")
+	require.Equal(t, 0.5, long["responderThreshold"])
+	require.Equal(t, false, long["chronicBaseline"])
 	last7 := s["adherence"].(map[string]any)["last7"].(map[string]any)
 	require.Equal(t, map[string]any{"dueDays": float64(7), "taken": float64(1), "missed": float64(1), "unsure": float64(0), "coverage": 2.0 / 7}, last7)
 	weeks := s["timelineWeeks"].([]any)
@@ -219,6 +262,7 @@ func TestSummaryAndCheckIn(t *testing.T) {
 
 	res := e.Do(apitest.Request{Path: "/api/preventives/" + id + "/summary", User: "other"})
 	require.Equal(t, `{"error":"Preventive plan not found"}`, string(res.Body))
+	require.Equal(t, 404, res.Status)
 
 	path := "/api/preventives/" + id + "/weekly-checkin"
 	body := map[string]any{"weekStartLocalDate": "2025-02-24", "sideEffects": "mild", "stillTaking": "yes", "planId": "ignored"}

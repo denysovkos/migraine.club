@@ -20,6 +20,7 @@ import {
   updatePreventivePlan,
 } from '@/features/preventives/preventivesApi';
 import { ReminderTimesField } from '@/features/preventives/ReminderTimesField';
+import { ThreeMonthEvaluationCard } from '@/features/preventives/ThreeMonthEvaluationCard';
 import { showSnackbar } from '@/features/snackbar';
 import {
   PreventiveScheduleType,
@@ -355,6 +356,8 @@ export function PreventivePlanDetailView(props: { planId: string }) {
           <div className="text-sm text-muted-foreground">{responderLabel}</div>
         </div>
       </div>
+
+      {summary.evaluationLong && <ThreeMonthEvaluationCard evaluation={summary.evaluationLong} />}
 
       <div className="rounded-2xl border bg-card p-4 shadow-sm">
         <div className="text-sm font-medium">{t('adherence_title')}</div>

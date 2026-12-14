@@ -528,7 +528,8 @@ func (s *Service) Summary(ctx context.Context, uid, id string) (*httpx.Object, e
 		intakes[i] = outcomes.MedicationIntake{TakenAt: m.TakenAt.Time, Name: jsx.Trim(firstNonNil(m.MedicationName, m.CustomName, m.CanonicalName))}
 	}
 
-	baseline := outcomes.ComputeForRange(zone, BaselineDays, w.BaselineFrom, w.BaselineTo, diaryBetween(diary, w.BaselineFrom, w.BaselineTo), nil)
+	baseline := outcomes.ComputeForRange(zone, BaselineDays, w.BaselineFrom, w.BaselineTo, diaryBetween(diary, w.BaselineFrom, w.BaselineTo),
+		intakesBetween(intakes, zone, w.BaselineFrom, w.BaselineTo))
 	var evaluation, evaluationLong *outcomes.Result
 	if w.HasEvalData {
 		e := outcomes.ComputeForRange(zone, EvalDays, w.EvalFrom, w.EvalEnd, diaryBetween(diary, w.EvalFrom, w.EvalEnd),
@@ -570,7 +571,11 @@ func (s *Service) Summary(ctx context.Context, uid, id string) (*httpx.Object, e
 			Set("responder50", status).Set("missingDaysNeeded", missingDays)
 	}
 	if evaluationLong != nil {
-		longJSON = periodJSON(w.EvalFrom, w.EvalLongEnd, evaluationLong.Totals)
+		l := EvaluateLong(baseline.Totals, evaluationLong.Totals, w.EvalLongEnd, w.EvalLongTo)
+		longJSON = periodJSON(w.EvalFrom, w.EvalLongEnd, evaluationLong.Totals).Set("evaluationEnd", w.EvalLongTo).
+			Set("mmdPerMonth", l.MmdPerMonth).Set("mhdPerMonth", l.MhdPerMonth).Set("acuteMedicationDaysPerMonth", l.AmdPerMonth).
+			Set("percentChangeMmd", l.PercentChangeMmd).Set("chronicBaseline", l.Chronic).Set("responderThreshold", l.Threshold).
+			Set("responder", l.Responder).Set("missingDaysNeeded", l.MissingDaysNeeded)
 	}
 
 	return httpx.O(
