@@ -209,6 +209,43 @@ func (q *Queries) ClaimDoseOutcomeReminders(ctx context.Context, sentAt *jsontim
 	return items, nil
 }
 
+const claimMohAlertLevel = `-- name: ClaimMohAlertLevel :many
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, moh_alert_level, moh_alert_notified_at)
+VALUES ($1, 28, $2, $3)
+ON CONFLICT (user_id) DO UPDATE SET moh_alert_level = EXCLUDED.moh_alert_level,
+  moh_alert_notified_at = COALESCE(EXCLUDED.moh_alert_notified_at, user_outcome_settings.moh_alert_notified_at),
+  updated_at = now()
+WHERE user_outcome_settings.moh_alert_level = $4
+RETURNING user_id
+`
+
+// Moves the user's told level from @previous to @level. Returns a row only
+// when this call made the change, so an alert is sent once per rise.
+func (q *Queries) ClaimMohAlertLevel(ctx context.Context, userID string, level string, notifiedAt *jsontime.Time, previous string) ([]string, error) {
+	rows, err := q.db.Query(ctx, claimMohAlertLevel,
+		userID,
+		level,
+		notifiedAt,
+		previous,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var user_id string
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const claimStaleEpisodes = `-- name: ClaimStaleEpisodes :many
 UPDATE episode SET stale_reminder_sent_at = $1, stale_reminder_count = stale_reminder_count + 1, updated_at = $2
 WHERE episode.end_time IS NULL AND episode.start_time < $3 AND episode.stale_reminder_sent_at IS NULL
@@ -322,6 +359,58 @@ func (q *Queries) LogReminder(ctx context.Context, userID string, planID string,
 		timeSlot,
 	)
 	return err
+}
+
+const mohAlertCandidates = `-- name: MohAlertCandidates :many
+SELECT u.id AS user_id,
+  COALESCE(s.moh_alert_level, 'ok')::text AS level,
+  COALESCE(s.moh_alert_enabled, true)::bool AS enabled,
+  EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = u.id)::bool AS has_device,
+  ((SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = u.id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3)::bool AS has_consent
+FROM "user" u
+LEFT JOIN user_outcome_settings s ON s.user_id = u.id
+WHERE COALESCE(s.moh_alert_level, 'ok') <> 'ok'
+  OR EXISTS (SELECT 1 FROM acute_doses d INNER JOIN user_medications m ON d.medication_id = m.id
+    WHERE d.user_id = u.id AND m.is_acute = true AND d.taken_at >= $1)
+ORDER BY u.id
+`
+
+type MohAlertCandidatesRow struct {
+	UserID     string `json:"userId"`
+	Level      string `json:"level"`
+	Enabled    bool   `json:"enabled"`
+	HasDevice  bool   `json:"hasDevice"`
+	HasConsent bool   `json:"hasConsent"`
+}
+
+// Users whose medication-overuse level may have changed: anyone with an acute
+// dose since @since, and anyone whose last told level is not ok (it may need
+// to fall back). No settings row means the alert is on and the level is ok.
+func (q *Queries) MohAlertCandidates(ctx context.Context, since jsontime.Time) ([]MohAlertCandidatesRow, error) {
+	rows, err := q.db.Query(ctx, mohAlertCandidates, since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []MohAlertCandidatesRow{}
+	for rows.Next() {
+		var i MohAlertCandidatesRow
+		if err := rows.Scan(
+			&i.UserID,
+			&i.Level,
+			&i.Enabled,
+			&i.HasDevice,
+			&i.HasConsent,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const notificationSentForAttack = `-- name: NotificationSentForAttack :one

@@ -49,31 +49,42 @@ func TestGetDoseForCheckIn(t *testing.T) {
 	require.Equal(t, 403, e.Do(apitest.Request{Path: "/api/acute-doses/" + doseID, User: "u"}).Status)
 }
 
-func TestDoseCheckInSetting(t *testing.T) {
-	e := newEnv(t)
-	require.Equal(t, 401, e.Do(apitest.Request{Path: "/api/user/dose-checkin"}).Status)
-	require.Equal(t, 401, e.Do(apitest.Request{Method: "PUT", Path: "/api/user/dose-checkin", Body: map[string]any{"enabled": false}}).Status)
+func TestSettingSwitches(t *testing.T) {
+	for _, path := range []string{"/api/user/dose-checkin", "/api/user/moh-alerts"} {
+		t.Run(path, func(t *testing.T) { testSettingSwitch(t, path) })
+	}
+}
 
-	get := func(user string) any {
-		res := e.Do(apitest.Request{Path: "/api/user/dose-checkin", User: user})
+func testSettingSwitch(t *testing.T, path string) {
+	e := newEnv(t)
+	require.Equal(t, 401, e.Do(apitest.Request{Path: path}).Status)
+	require.Equal(t, 401, e.Do(apitest.Request{Method: "PUT", Path: path, Body: map[string]any{"enabled": false}}).Status)
+
+	get := func(user, p string) any {
+		res := e.Do(apitest.Request{Path: p, User: user})
 		require.Equal(t, 200, res.Status, string(res.Body))
 		return res.Map(t)["enabled"]
 	}
-	require.Equal(t, true, get("u"), "on by default, before any settings row exists")
+	require.Equal(t, true, get("u", path), "on by default, before any settings row exists")
 
-	res := e.Do(apitest.Request{Method: "PUT", Path: "/api/user/dose-checkin", User: "u", Body: map[string]any{"enabled": false}})
+	res := e.Do(apitest.Request{Method: "PUT", Path: path, User: "u", Body: map[string]any{"enabled": false}})
 	require.Equal(t, 200, res.Status, string(res.Body))
-	require.Equal(t, false, get("u"))
-	require.Equal(t, true, get("other"), "one user's switch leaves another's alone")
+	require.Equal(t, false, get("u", path))
+	require.Equal(t, true, get("other", path), "one user's switch leaves another's alone")
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM user_outcome_settings WHERE user_id = 'u' AND preferred_window_days = 28`))
+	for _, other := range []string{"/api/user/dose-checkin", "/api/user/moh-alerts"} {
+		if other != path {
+			require.Equal(t, true, get("u", other), "one switch leaves the other alone")
+		}
+	}
 
 	// An existing settings row keeps its other values.
 	e.Exec(`UPDATE user_outcome_settings SET preferred_window_days = 90 WHERE user_id = 'u'`)
-	require.Equal(t, 200, e.Do(apitest.Request{Method: "PUT", Path: "/api/user/dose-checkin", User: "u", Body: map[string]any{"enabled": true}}).Status)
-	require.Equal(t, true, get("u"))
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "PUT", Path: path, User: "u", Body: map[string]any{"enabled": true}}).Status)
+	require.Equal(t, true, get("u", path))
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM user_outcome_settings WHERE user_id = 'u' AND preferred_window_days = 90`))
 
 	for _, bad := range []map[string]any{{}, {"enabled": "yes"}, {"enabled": nil}} {
-		require.Equal(t, 400, e.Do(apitest.Request{Method: "PUT", Path: "/api/user/dose-checkin", User: "u", Body: bad}).Status)
+		require.Equal(t, 400, e.Do(apitest.Request{Method: "PUT", Path: path, User: "u", Body: bad}).Status)
 	}
 }

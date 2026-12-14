@@ -323,6 +323,13 @@
       "when": 1797286607028,
       "tag": "0045_dose_outcome_reminder",
       "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1797288733214,
+      "tag": "0046_moh_alerts",
+      "breakpoints": true
     }
   ]
 }

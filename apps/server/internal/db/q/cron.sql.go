@@ -44,9 +44,12 @@ func (q *Queries) AcquireCronLease(ctx context.Context, jobName string, runID st
 }
 
 const releaseCronLease = `-- name: ReleaseCronLease :exec
-UPDATE cron_run_lock SET expires_at = now() WHERE job_name = $1 AND run_id = $2
+UPDATE cron_run_lock SET expires_at = '-infinity' WHERE job_name = $1 AND run_id = $2
 `
 
+// '-infinity' rather than now(): the next run compares against its own clock
+// (milliseconds), which can read the same instant or a moment behind the
+// database's, and must still see the lease as free.
 func (q *Queries) ReleaseCronLease(ctx context.Context, jobName string, runID string) error {
 	_, err := q.db.Exec(ctx, releaseCronLease, jobName, runID)
 	return err

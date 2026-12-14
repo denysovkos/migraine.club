@@ -25,3 +25,8 @@ LIMIT 1;
 INSERT INTO user_outcome_settings (user_id, preferred_window_days, acute_outcome_reminder_enabled)
 VALUES (@user_id, 28, @enabled)
 ON CONFLICT (user_id) DO UPDATE SET acute_outcome_reminder_enabled = EXCLUDED.acute_outcome_reminder_enabled, updated_at = now();
+
+-- name: SetMohAlertEnabled :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, moh_alert_enabled)
+VALUES (@user_id, 28, @enabled)
+ON CONFLICT (user_id) DO UPDATE SET moh_alert_enabled = EXCLUDED.moh_alert_enabled, updated_at = now();

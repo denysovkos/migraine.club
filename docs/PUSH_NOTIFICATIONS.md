@@ -237,7 +237,7 @@ About 2 hours after an acute dose, the user gets a push asking whether it helped
 
 ### How It Works
 
-1. The scheduler calls `/api/cron/dose-outcome-reminders` every 15 minutes, with `x-cron-secret`.
+1. The scheduler calls `/api/cron/dose-outcome-reminders` hourly, with `x-cron-secret`. The 2-hour claim window means every dose is seen by at least two runs.
 2. The job claims acute doses taken 2 to 4 hours ago by setting `acute_doses.outcome_reminder_sent_at`, so each dose is asked about once, even when runs overlap. It skips a dose when any of these is true:
    - it already has an outcome,
    - its medication is not acute,
@@ -249,6 +249,22 @@ About 2 hours after an acute dose, the user gets a push asking whether it helped
 ### User Settings
 
 The reminder is on by default (`user_outcome_settings.acute_outcome_reminder_enabled`, no row counts as on). Users turn it off in Settings, Notifications, which calls `GET/PUT /api/user/dose-checkin`.
+
+## Medication-Overuse Alert
+
+When a user's acute medication days rise towards the level linked to medication-overuse headache, they get one push and can open the acute medication report (`/dashboard/outcomes/acute-meds`). The counts are the MOH status ones: days per medication class over the last 30 days and the calendar month, each class against its own ICHD-3 threshold (10 days for triptans, ergotamines, combination painkillers and opioids, 15 for simple painkillers), plus 10 days for several classes together. "Approaching" is 80% of a threshold, "exceeded" is at or above it.
+
+### How It Works
+
+1. The scheduler calls `/api/cron/moh-alerts` hourly, with `x-cron-secret`.
+2. The job looks at users with an acute dose in the last 31 days, and at users whose last told level is not "ok".
+3. The level a user was last told about is stored in `user_outcome_settings.moh_alert_level`. A rise (ok to approaching, approaching to exceeded, ok to exceeded) is claimed with a compare-and-set on that column before the push goes out, so overlapping runs never send it twice. A fall is recorded silently, so a later rise alerts again.
+4. A rise is only sent, and only recorded, when the user has the alert on, has a push device, and it is between 09:00 and 21:00 in their timezone. Otherwise the job tries again next hour.
+5. A user without the health-data, terms and privacy consents is never read: their stored level falls back to "ok".
+
+### User Settings
+
+The alert is on by default (`user_outcome_settings.moh_alert_enabled`, no row counts as on). Users turn it off in Settings, Notifications, which calls `GET/PUT /api/user/moh-alerts`.
 
 ## Security Considerations
 
