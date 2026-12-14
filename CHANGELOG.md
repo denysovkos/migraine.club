@@ -1,3 +1,9 @@
+## [1.24.1](https://github.com/denysovkos/migraine.club/compare/v1.24.0...v1.24.1) (2026-12-14)
+
+### Bug Fixes
+
+* **mcp:** stop every tool when health-data consent is missing ([#67](https://github.com/denysovkos/migraine.club/issues/67)) ([dfb5d0d](https://github.com/denysovkos/migraine.club/commit/dfb5d0d4fde27a3af44e538d2d8d90e3d8dd21e5))
+
 # [1.24.0](https://github.com/denysovkos/migraine.club/compare/v1.23.1...v1.24.0) (2026-12-14)
 
 ### Features
