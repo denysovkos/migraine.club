@@ -120,8 +120,8 @@ func TestMohAlerts(t *testing.T) {
 	require.Equal(t, int64(2), received.Load())
 	require.Equal(t, map[string]string{
 		"approach": "approaching", "exceed": "exceeded",
-		"simple":    "ok", // 11 days of a simple painkiller is under its own 15-day threshold
-		"optedout":  "ok", "nodevice": "ok", "night": "ok",
+		"simple":   "ok", // 11 days of a simple painkiller is under its own 15-day threshold
+		"optedout": "ok", "nodevice": "ok", "night": "ok",
 		"noconsent": "ok", "recovered": "ok", "nodoses": "ok",
 	}, levels())
 
