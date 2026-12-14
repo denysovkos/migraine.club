@@ -550,6 +550,13 @@
       "body": "Der Luftdruck soll {day} um etwa {drop} hPa fallen. Manche Menschen bemerken bei solchen Wechseln Kopfschmerzen. Kontext zur Planung, keine Vorhersage.",
       "tomorrow": "morgen",
       "onDay": "am {weekday}"
+    },
+    "doseOutcome": {
+      "title": "Hat {medication} geholfen?",
+      "body": "Du hast es vor etwa 2 Stunden genommen. Eine kurze Antwort hilft deinem Medikamentenbericht.",
+      "yes": "Geholfen",
+      "partly": "Teilweise",
+      "no": "Nicht geholfen"
     }
   },
   "ProtectFallback": {
@@ -2531,7 +2538,10 @@
     "alerts_fetch_error": "Warnungseinstellungen konnten nicht geladen werden",
     "alerts_update_error": "Warnungseinstellungen konnten nicht aktualisiert werden",
     "alerts_coming_soon": "Bald verfügbar",
-    "alerts_coming_soon_detail": "Tägliche Risikowarnungen werden gerade eingerichtet. Diese Funktion ist in Kürze verfügbar."
+    "alerts_coming_soon_detail": "Tägliche Risikowarnungen werden gerade eingerichtet. Diese Funktion ist in Kürze verfügbar.",
+    "dose_checkin_title": "Nachfragen, wie eine Einnahme gewirkt hat",
+    "dose_checkin_description": "Etwa 2 Stunden nach einem Akutmedikament fragen wir, ob es geholfen hat. Deine Antworten fließen in den Medikamentenbericht.",
+    "dose_checkin_error": "Die Einstellung konnte nicht geändert werden."
   },
   "Preventives": {
     "stop_reason_side_effects": "Nebenwirkungen",
@@ -2812,5 +2822,20 @@
     "cta_body": "Migraine Club hilft dir, Attacken einzutragen, Muster zu erkennen und deiner Ärztin oder deinem Arzt eine klare Zusammenfassung mitzubringen.",
     "cta_button": "Kostenlos starten",
     "meta_og_alt": "Migraine Club Blog: wöchentliche Notizen zum Leben mit Migräne"
+  },
+  "DoseCheckIn": {
+    "title": "Wie hat es gewirkt?",
+    "taken": "{medication} · genommen {time}",
+    "question": "Etwa 2 Stunden später: Hat es geholfen?",
+    "yes": "Geholfen",
+    "partly": "Teilweise",
+    "no": "Nicht geholfen",
+    "back_to_function": "Ich kann meinen Alltag wieder normal machen",
+    "saved": "Gespeichert. Danke.",
+    "saved_hint": "Deine Antwort fließt in den Medikamentenbericht für deine Ärztin oder deinen Arzt.",
+    "done": "Zurück zu heute",
+    "not_found": "Diese Einnahme ist nicht mehr in deinem Tagebuch.",
+    "save_error": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
+    "load_error": "Diese Einnahme konnte nicht geladen werden."
   }
 }

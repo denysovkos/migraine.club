@@ -11,16 +11,17 @@ import (
 )
 
 type AcuteDose struct {
-	ID           string        `json:"id"`
-	UserID       string        `json:"userId"`
-	MedicationID string        `json:"medicationId"`
-	AttackID     *int32        `json:"attackId"`
-	TakenAt      jsontime.Time `json:"takenAt"`
-	Dose         *string       `json:"dose"`
-	Unit         *string       `json:"unit"`
-	UnitIsCustom bool          `json:"unitIsCustom"`
-	Notes        *string       `json:"notes"`
-	CreatedAt    jsontime.Time `json:"createdAt"`
+	ID                    string         `json:"id"`
+	UserID                string         `json:"userId"`
+	MedicationID          string         `json:"medicationId"`
+	AttackID              *int32         `json:"attackId"`
+	TakenAt               jsontime.Time  `json:"takenAt"`
+	Dose                  *string        `json:"dose"`
+	Unit                  *string        `json:"unit"`
+	UnitIsCustom          bool           `json:"unitIsCustom"`
+	Notes                 *string        `json:"notes"`
+	CreatedAt             jsontime.Time  `json:"createdAt"`
+	OutcomeReminderSentAt *jsontime.Time `json:"outcomeReminderSentAt"`
 }
 
 type AppointmentPrep struct {

@@ -550,6 +550,13 @@
       "body": "Se prevé que la presión atmosférica baje unos {drop} hPa {day}. Algunas personas notan dolor de cabeza con cambios así. Es contexto para planificar, no una predicción.",
       "tomorrow": "mañana",
       "onDay": "el {weekday}"
+    },
+    "doseOutcome": {
+      "title": "¿Te ayudó {medication}?",
+      "body": "Lo tomaste hace unas 2 horas. Una respuesta rápida mejora tu informe de medicación.",
+      "yes": "Ayudó",
+      "partly": "En parte",
+      "no": "No ayudó"
     }
   },
   "ProtectFallback": {
@@ -2531,7 +2538,10 @@
     "alerts_fetch_error": "No se pudieron cargar los ajustes de avisos",
     "alerts_update_error": "No se pudieron actualizar los ajustes de avisos",
     "alerts_coming_soon": "Próximamente",
-    "alerts_coming_soon_detail": "Estamos preparando los avisos diarios de riesgo. Esta función estará disponible en breve."
+    "alerts_coming_soon_detail": "Estamos preparando los avisos diarios de riesgo. Esta función estará disponible en breve.",
+    "dose_checkin_title": "Preguntar cómo funcionó una toma",
+    "dose_checkin_description": "Unas 2 horas después de registrar un medicamento agudo, te preguntamos si te ayudó. Tus respuestas se incluyen en el informe de medicación.",
+    "dose_checkin_error": "No se pudo cambiar este ajuste."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efectos secundarios",
@@ -2812,5 +2822,20 @@
     "cta_body": "Migraine Club te ayuda a registrar crisis, detectar patrones y llevar a tu médico un resumen claro.",
     "cta_button": "Empieza gratis",
     "meta_og_alt": "Blog de Migraine Club: notas semanales sobre vivir con migraña"
+  },
+  "DoseCheckIn": {
+    "title": "¿Cómo funcionó?",
+    "taken": "{medication} · tomado {time}",
+    "question": "Unas 2 horas después, ¿te ayudó?",
+    "yes": "Ayudó",
+    "partly": "En parte",
+    "no": "No ayudó",
+    "back_to_function": "He vuelto a mis actividades normales",
+    "saved": "Guardado. Gracias.",
+    "saved_hint": "Tu respuesta se incluye en el informe de medicación para tu médico.",
+    "done": "Volver a hoy",
+    "not_found": "Esta toma ya no está en tu diario.",
+    "save_error": "No se pudo guardar. Inténtalo de nuevo.",
+    "load_error": "No se pudo cargar esta toma."
   }
 }

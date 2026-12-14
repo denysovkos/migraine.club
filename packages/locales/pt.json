@@ -550,6 +550,13 @@
       "body": "A previsão é que a pressão do ar caia cerca de {drop} hPa {day}. Algumas pessoas sentem dor de cabeça com mudanças assim. Contexto para planejar, não uma previsão.",
       "tomorrow": "amanhã",
       "onDay": "{weekday}"
+    },
+    "doseOutcome": {
+      "title": "{medication} ajudou?",
+      "body": "Você tomou há cerca de 2 horas. Uma resposta rápida melhora o seu relatório de medicação.",
+      "yes": "Ajudou",
+      "partly": "Em parte",
+      "no": "Não ajudou"
     }
   },
   "ProtectFallback": {
@@ -2531,7 +2538,10 @@
     "alerts_fetch_error": "Não foi possível carregar as configurações de alerta",
     "alerts_update_error": "Não foi possível atualizar as configurações de alerta",
     "alerts_coming_soon": "Em breve",
-    "alerts_coming_soon_detail": "Os alertas diários de risco estão sendo preparados. Este recurso estará disponível em breve."
+    "alerts_coming_soon_detail": "Os alertas diários de risco estão sendo preparados. Este recurso estará disponível em breve.",
+    "dose_checkin_title": "Perguntar como uma dose funcionou",
+    "dose_checkin_description": "Cerca de 2 horas depois de registrar um medicamento para crise, perguntamos se ajudou. Suas respostas entram no relatório de medicação.",
+    "dose_checkin_error": "Não foi possível alterar esta configuração."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efeitos colaterais",
@@ -2812,5 +2822,20 @@
     "cta_body": "O Migraine Club ajuda você a registrar crises, identificar padrões e levar um resumo claro ao seu médico.",
     "cta_button": "Comece grátis",
     "meta_og_alt": "Blog do Migraine Club: notas semanais sobre viver com enxaqueca"
+  },
+  "DoseCheckIn": {
+    "title": "Como funcionou?",
+    "taken": "{medication} · tomado {time}",
+    "question": "Cerca de 2 horas depois, ajudou?",
+    "yes": "Ajudou",
+    "partly": "Em parte",
+    "no": "Não ajudou",
+    "back_to_function": "Voltei às minhas atividades normais",
+    "saved": "Salvo. Obrigado.",
+    "saved_hint": "Sua resposta entra no relatório de medicação para o seu médico.",
+    "done": "Voltar para hoje",
+    "not_found": "Esta dose não está mais no seu diário.",
+    "save_error": "Não foi possível salvar. Tente novamente.",
+    "load_error": "Não foi possível carregar esta dose."
   }
 }

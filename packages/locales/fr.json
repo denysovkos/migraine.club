@@ -550,6 +550,13 @@
       "body": "La pression atmosphérique devrait baisser d’environ {drop} hPa {day}. Certaines personnes remarquent des maux de tête lors de tels changements. Un repère pour s’organiser, pas une prédiction.",
       "tomorrow": "demain",
       "onDay": "{weekday}"
+    },
+    "doseOutcome": {
+      "title": "{medication} : cela vous a-t-il soulagé ?",
+      "body": "Vous l'avez pris il y a environ 2 heures. Une réponse rapide enrichit votre rapport sur les médicaments.",
+      "yes": "Soulagé",
+      "partly": "En partie",
+      "no": "Pas soulagé"
     }
   },
   "ProtectFallback": {
@@ -2531,7 +2538,10 @@
     "alerts_fetch_error": "Échec du chargement des paramètres d'alerte",
     "alerts_update_error": "Échec de la mise à jour des paramètres d'alerte",
     "alerts_coming_soon": "Bientôt disponible",
-    "alerts_coming_soon_detail": "Les alertes de risque quotidiennes sont en cours de configuration. Cette fonctionnalité sera disponible sous peu."
+    "alerts_coming_soon_detail": "Les alertes de risque quotidiennes sont en cours de configuration. Cette fonctionnalité sera disponible sous peu.",
+    "dose_checkin_title": "Demander l'effet d'une prise",
+    "dose_checkin_description": "Environ 2 heures après la saisie d'un traitement de crise, nous vous demandons s'il vous a soulagé. Vos réponses alimentent le rapport sur les médicaments.",
+    "dose_checkin_error": "Impossible de modifier ce réglage."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effets secondaires",
@@ -2812,5 +2822,20 @@
     "cta_body": "Migraine Club vous aide à noter vos crises, repérer des tendances et apporter un résumé clair à votre médecin.",
     "cta_button": "Commencer gratuitement",
     "meta_og_alt": "Blog Migraine Club : notes hebdomadaires sur la migraine"
+  },
+  "DoseCheckIn": {
+    "title": "Quel a été l'effet ?",
+    "taken": "{medication} · pris {time}",
+    "question": "Environ 2 heures plus tard, cela vous a-t-il soulagé ?",
+    "yes": "Soulagé",
+    "partly": "En partie",
+    "no": "Pas soulagé",
+    "back_to_function": "J'ai repris mes activités habituelles",
+    "saved": "Enregistré. Merci.",
+    "saved_hint": "Votre réponse figure dans le rapport sur les médicaments pour votre médecin.",
+    "done": "Retour à aujourd'hui",
+    "not_found": "Cette prise ne figure plus dans votre journal.",
+    "save_error": "Échec de l'enregistrement. Veuillez réessayer.",
+    "load_error": "Impossible de charger cette prise."
   }
 }

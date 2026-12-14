@@ -10,7 +10,8 @@ CREATE TABLE "acute_doses" (
   "unit" text,
   "unit_is_custom" boolean NOT NULL,
   "notes" text,
-  "created_at" timestamp without time zone NOT NULL
+  "created_at" timestamp without time zone NOT NULL,
+  "outcome_reminder_sent_at" timestamp with time zone
 );
 
 CREATE TABLE "appointment_prep" (

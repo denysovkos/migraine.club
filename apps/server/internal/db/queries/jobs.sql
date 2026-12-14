@@ -76,3 +76,32 @@ UPDATE risk_alert_run SET status = @status, details = @details WHERE user_id = @
 
 -- name: LatestGfzRaw :one
 SELECT raw FROM solar_activity_snapshot WHERE source = 'gfz' ORDER BY timestamp_utc DESC LIMIT 1;
+
+-- name: ClaimDoseOutcomeReminders :many
+-- Marks acute doses whose "did it help?" push is due and returns them with
+-- their medication label. A dose qualifies once: it was taken in the window,
+-- has no outcome yet, its medication is acute, the user has every consent,
+-- has not turned the reminder off (no settings row means on) and has a device.
+WITH claimed AS (
+  UPDATE acute_doses SET outcome_reminder_sent_at = @sent_at
+  WHERE acute_doses.id IN (
+    SELECT d.id FROM acute_doses d
+    INNER JOIN user_medications m ON d.medication_id = m.id AND m.user_id = d.user_id
+    WHERE d.outcome_reminder_sent_at IS NULL
+      AND d.taken_at <= @due_before AND d.taken_at > @not_before
+      AND m.is_acute = true
+      AND NOT EXISTS (SELECT 1 FROM dose_outcomes o WHERE o.dose_id = d.id)
+      AND COALESCE((SELECT s.acute_outcome_reminder_enabled FROM user_outcome_settings s WHERE s.user_id = d.user_id), true)
+      AND EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = d.user_id)
+      AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = d.user_id AND c.withdrawn_at IS NULL
+        AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
+    ORDER BY d.taken_at
+    LIMIT @lim
+    FOR UPDATE OF d SKIP LOCKED)
+  RETURNING acute_doses.id, acute_doses.user_id, acute_doses.medication_id, acute_doses.taken_at
+)
+SELECT c.id, c.user_id, c.taken_at, m.custom_name, mc.canonical_name
+FROM claimed c
+INNER JOIN user_medications m ON c.medication_id = m.id
+LEFT JOIN medications_catalog mc ON m.catalog_medication_id = mc.id
+ORDER BY c.taken_at;

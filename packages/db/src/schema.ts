@@ -565,11 +565,17 @@ export const acuteDosesSchema = pgTable(
     unit: text('unit'),
     unitIsCustom: boolean('unit_is_custom').notNull().default(false),
     notes: text('notes'),
+    // When the "did it help?" push for this dose was claimed, so it goes out once.
+    outcomeReminderSentAt: timestamp('outcome_reminder_sent_at', { mode: 'date', withTimezone: true }),
     createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
   },
   (table) => {
     return {
       userTakenAtIdx: index('acute_doses_user_id_taken_at_idx').on(table.userId, table.takenAt),
+      outcomeReminderDueIdx: index('acute_doses_outcome_reminder_due_idx').on(
+        table.outcomeReminderSentAt,
+        table.takenAt,
+      ),
       medicationTakenAtIdx: index('acute_doses_medication_id_taken_at_idx').on(
         table.medicationId,
         table.takenAt,
@@ -874,7 +880,7 @@ export const userOutcomeSettingsSchema = pgTable(
     baselineStart: timestamp('baseline_start', { mode: 'date', withTimezone: true }),
     baselineEnd: timestamp('baseline_end', { mode: 'date', withTimezone: true }),
     preferredWindowDays: integer('preferred_window_days').notNull().default(28),
-    acuteOutcomeReminderEnabled: boolean('acute_outcome_reminder_enabled').notNull().default(false),
+    acuteOutcomeReminderEnabled: boolean('acute_outcome_reminder_enabled').notNull().default(true),
     timezone: text('timezone'),
     updatedAt: timestamp('updated_at', { mode: 'date' })
       .defaultNow()
