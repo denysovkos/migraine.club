@@ -17,6 +17,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/jsx"
 	"github.com/denysovkos/migraine.club/internal/testdb"
+	"github.com/denysovkos/migraine.club/internal/testdb/fixture"
 )
 
 // liveSenders counts the goroutines streamLegacy started to run slow calls.
@@ -35,7 +36,10 @@ func liveSenders() int {
 // goroutines running those calls blocked forever once the calls finish.
 func TestCancelledLegacyBatchLeavesNoGoroutines(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(io.Discard, nil))
-	srv, err := NewServer(Services{}, q.New(testdb.New(t)), log, time.Now)
+	pool := testdb.New(t)
+	fixture.User(t, pool, "u1")
+	fixture.Consents(t, pool, "u1") // tools only run with health-data consent
+	srv, err := NewServer(Services{}, q.New(pool), log, time.Now)
 	require.NoError(t, err)
 
 	release := make(chan struct{})

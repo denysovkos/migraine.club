@@ -100,16 +100,21 @@ func timePtr(args map[string]any, k string) *time.Time {
 // buildTools registers the tools of src/server/mcp/tools in registry order.
 func buildTools(svc Services, now func() time.Time) map[string]toolDef {
 	defs := []toolDef{
-		{name: "get_user_context", scope: ScopeRead, run: func(ctx context.Context, _ map[string]any, tc toolCtx) (toolResult, error) {
+		{name: "get_user_context", scope: ScopeRead, withoutConsent: true, run: func(ctx context.Context, _ map[string]any, tc toolCtx) (toolResult, error) {
 			tz, err := usertz.Get(ctx, svc.Episodes.Q, tc.UserID)
 			if err != nil {
 				return toolResult{}, err
 			}
-			ongoing, err := svc.Episodes.Ongoing(ctx, tc.UserID)
+			ok, err := consent.HasHealthDataConsent(ctx, svc.Episodes.Q, tc.UserID)
 			if err != nil {
 				return toolResult{}, err
 			}
-			ok, err := consent.HasHealthDataConsent(ctx, svc.Episodes.Q, tc.UserID)
+			if !ok {
+				// Whether an attack is ongoing is health data too.
+				return toolResult{fmt.Sprintf("Timezone %s. Health data consent has not been given, so no health data can be read or logged.", tz),
+					httpx.O("timezone", tz, "serverTimeUtc", iso(now()), "healthDataConsent", false, "ongoingAttack", nil)}, nil
+			}
+			ongoing, err := svc.Episodes.Ongoing(ctx, tc.UserID)
 			if err != nil {
 				return toolResult{}, err
 			}

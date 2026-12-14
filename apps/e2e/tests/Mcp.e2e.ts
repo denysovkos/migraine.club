@@ -40,6 +40,7 @@ test.describe('MCP connector', () => {
     await query('DELETE FROM medication_intakes WHERE user_id = $1', [OTHER_USER_ID]);
     await query('DELETE FROM acute_doses WHERE user_id = $1', [OTHER_USER_ID]);
     await query('DELETE FROM user_medications WHERE user_id = $1', [OTHER_USER_ID]);
+    await query('DELETE FROM user_consent WHERE user_id = $1', [OTHER_USER_ID]);
   });
 
   test('a client initializes, lists tools and logs and ends an attack', async ({ page }) => {
@@ -105,6 +106,12 @@ test.describe('MCP connector', () => {
   });
 
   test('one user never sees or changes another user\'s attacks', async ({ page }) => {
+    // Tools only run for a user with health-data consent.
+    await query(
+      `INSERT INTO user_consent (user_id, consent_type, version)
+       SELECT $1, t, '1.0' FROM unnest(ARRAY['health_data', 'terms', 'privacy']) t`,
+      [OTHER_USER_ID],
+    );
     const [other] = await query<{ id: number }>(
       `INSERT INTO episode (user_id, start_time, end_time, intensity, pain_location, pain_type)
        VALUES ($1, now() - interval '1 day', now() - interval '20 hour', 4, 'LEFT', 'PRESSURE') RETURNING id`,
@@ -169,6 +176,41 @@ test.describe('MCP connector', () => {
     const [after] = await query<{ n: number }>('SELECT count(*)::int AS n FROM medication_intakes WHERE user_id = $1', [OTHER_USER_ID]);
 
     expect(after!.n).toBe(0);
+  });
+
+  test('withdrawing health-data consent stops every tool but get_user_context', async ({ page }) => {
+    const logged = await tool(page.request, 'log_attack', { intensity: 3 });
+
+    expect(logged.isError).toBe(false);
+
+    await query(`UPDATE user_consent SET withdrawn_at = now() WHERE user_id = $1 AND consent_type = 'health_data'`, [E2E_USER_ID]);
+
+    const context = await tool(page.request, 'get_user_context');
+
+    expect(context.isError).toBe(false);
+    expect(context.data.healthDataConsent).toBe(false);
+    expect(context.data.ongoingAttack).toBeNull();
+
+    for (const [name, args] of [
+      ['list_attacks', {}],
+      ['update_attack', { attackId: logged.data.id, notes: 'after withdrawal' }],
+      ['get_diary', { from: '2026-01-01', to: '2026-01-31' }],
+      ['update_diary_day', { localDate: '2026-01-02', dayType: 'headache_free' }],
+      ['get_moh_status', {}],
+    ] as const) {
+      const res = await tool(page.request, name, args);
+
+      expect(res.isError, name).toBe(true);
+      expect(res.data.code, name).toBe('CONSENT_REQUIRED');
+    }
+
+    const [row] = await query<{ notes: string | null }>('SELECT notes FROM episode WHERE id = $1', [logged.data.id]);
+
+    expect(row!.notes).toBeNull();
+
+    const diary = await query('SELECT 1 FROM daily_diary_entry WHERE user_id = $1 AND local_date = $2', [E2E_USER_ID, '2026-01-02']);
+
+    expect(diary).toHaveLength(0);
   });
 
   test('serves the OAuth protected resource metadata', async ({ page }) => {
