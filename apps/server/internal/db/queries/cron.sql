@@ -5,4 +5,7 @@ WHERE cron_run_lock.expires_at < @now
 RETURNING run_id;
 
 -- name: ReleaseCronLease :exec
-UPDATE cron_run_lock SET expires_at = now() WHERE job_name = @job_name AND run_id = @run_id;
+-- '-infinity' rather than now(): the next run compares against its own clock
+-- (milliseconds), which can read the same instant or a moment behind the
+-- database's, and must still see the lease as free.
+UPDATE cron_run_lock SET expires_at = '-infinity' WHERE job_name = @job_name AND run_id = @run_id;
