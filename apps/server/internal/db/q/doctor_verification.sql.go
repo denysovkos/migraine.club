@@ -348,6 +348,15 @@ func (q *Queries) ListOwnFeatureRequests(ctx context.Context, userID string) ([]
 	return items, nil
 }
 
+const lockFeatureRequestsOf = `-- name: LockFeatureRequestsOf :exec
+SELECT pg_advisory_xact_lock(hashtext('feature_request:' || $1::text))
+`
+
+func (q *Queries) LockFeatureRequestsOf(ctx context.Context, userID string) error {
+	_, err := q.db.Exec(ctx, lockFeatureRequestsOf, userID)
+	return err
+}
+
 const reviewApplication = `-- name: ReviewApplication :exec
 UPDATE doctor_verification_application SET status = $1, reviewed_at = $2, reviewed_by_admin_id = $3,
   admin_notes = $4, user_facing_note = $5, updated_at = $2
@@ -407,9 +416,12 @@ func (q *Queries) SetFeatureRequestResolution(ctx context.Context, resolution st
 }
 
 const setUserDoctorRole = `-- name: SetUserDoctorRole :exec
-UPDATE "user" SET role = $1, is_doctor = true, is_doctor_verified = $2, updated_at = $3 WHERE id = $4
+UPDATE "user" SET role = CASE WHEN role IN ('moderator', 'admin') THEN role ELSE $1 END,
+  is_doctor = true, is_doctor_verified = $2, updated_at = $3 WHERE id = $4
 `
 
+// Staff roles are kept: a moderator or admin who applies as a doctor must
+// not lose moderation rights by submitting or being reviewed.
 func (q *Queries) SetUserDoctorRole(ctx context.Context, role string, verified bool, now jsontime.Time, iD string) error {
 	_, err := q.db.Exec(ctx, setUserDoctorRole,
 		role,

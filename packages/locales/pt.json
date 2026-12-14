@@ -2002,7 +2002,11 @@
   "QuickSleep": {
     "saving": "Salvando…",
     "saved": "✓ Salvo",
-    "error_message": "Não foi possível salvar. Abra o Início e use o cartão Regularidade do sono."
+    "error_message": "Não foi possível salvar. Abra o Início e use o cartão Regularidade do sono.",
+    "confirm_on_target": "Marcar a última noite como dentro da meta?",
+    "confirm_skip": "Pular o registro da última noite?",
+    "confirm": "Salvar",
+    "dismiss": "Agora não"
   },
   "AttackMode": {
     "meta_title": "Modo crise",

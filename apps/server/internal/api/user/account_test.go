@@ -27,6 +27,7 @@ func clerkEnv(t *testing.T, status int) (*apitest.Env, *atomic.Value) {
 	}))
 	t.Cleanup(srv.Close)
 	e := apitest.New(t, func(d *app.Deps) http.Handler {
+		d.Cfg.E2EMockAuth = false // a real Clerk account to delete
 		d.Clerk = auth.NewClerk("sk_test", "pk_test")
 		d.Clerk.APIURL = srv.URL
 		r := chi.NewRouter()
@@ -110,11 +111,38 @@ func TestDeleteAccount(t *testing.T) {
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM user_consent WHERE user_id = 'u1' AND withdrawn_at IS NOT NULL`))
 }
 
-func TestDeleteAccountSucceedsWhenClerkFails(t *testing.T) {
+// When Clerk fails the data is still erased, but the response must not
+// claim the whole account is gone.
+func TestDeleteAccountReportsClerkFailure(t *testing.T) {
 	e, deleted := clerkEnv(t, 500)
 	e.Exec(`INSERT INTO "user" (id) VALUES ('u1')`)
 	res := e.Do(apitest.Request{Method: "DELETE", Path: "/api/user/delete-account", User: "u1"})
-	require.Equal(t, 200, res.Status)
+	require.Equal(t, 502, res.Status)
+	require.Equal(t, `{"success":false,"dataDeleted":true,"code":"SIGN_IN_NOT_DELETED","error":"Your data has been deleted, but your sign-in could not be removed. Please try again or contact support."}`, string(res.Body))
 	require.Equal(t, "/v1/users/u1", deleted.Load())
+	require.Equal(t, 0, e.Count(`SELECT count(*) FROM "user" WHERE id = 'u1'`))
+}
+
+// Mock-auth users (E2E_MOCK_AUTH) have no Clerk account, so deleting one
+// never calls Clerk and reports the deletion as complete.
+func TestDeleteAccountUnderMockAuthSkipsClerk(t *testing.T) {
+	var called atomic.Bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		called.Store(true)
+		w.WriteHeader(500)
+	}))
+	t.Cleanup(srv.Close)
+	e := apitest.New(t, func(d *app.Deps) http.Handler {
+		d.Cfg.E2EMockAuth = true
+		d.Clerk = auth.NewClerk("sk_test", "pk_test")
+		d.Clerk.APIURL = srv.URL
+		r := chi.NewRouter()
+		user.Mount(r, d)
+		return r
+	})
+	e.Exec(`INSERT INTO "user" (id) VALUES ('u1')`)
+	res := e.Do(apitest.Request{Method: "DELETE", Path: "/api/user/delete-account", User: "u1"})
+	require.Equal(t, 200, res.Status, string(res.Body))
+	require.False(t, called.Load(), "no Clerk call for a mock user")
 	require.Equal(t, 0, e.Count(`SELECT count(*) FROM "user" WHERE id = 'u1'`))
 }

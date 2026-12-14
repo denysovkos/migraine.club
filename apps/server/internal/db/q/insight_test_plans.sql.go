@@ -37,31 +37,33 @@ func (q *Queries) EpisodeStartsBetween(ctx context.Context, userID string, fromT
 
 const insertInsightTestPlan = `-- name: InsertInsightTestPlan :one
 INSERT INTO insight_test_plan (user_id, factor_id, direction, start_date, duration_days, notes, reminder_enabled, status, updated_at)
-VALUES ($1, $2, $3, $4, $5, $6, $7, 'active', $8)
+SELECT $1, f.id, $2, $3, $4, $5, $6, 'active', $7
+FROM factor f WHERE f.id = $8 AND f.user_id = $1
 RETURNING id
 `
 
 type InsertInsightTestPlanParams struct {
 	UserID          string        `json:"userId"`
-	FactorID        string        `json:"factorId"`
 	Direction       string        `json:"direction"`
 	StartDate       jsontime.Date `json:"startDate"`
 	DurationDays    int32         `json:"durationDays"`
 	Notes           *string       `json:"notes"`
 	ReminderEnabled bool          `json:"reminderEnabled"`
 	Now             jsontime.Time `json:"now"`
+	FactorID        string        `json:"factorId"`
 }
 
+// Inserts nothing (no rows) unless the factor belongs to the user.
 func (q *Queries) InsertInsightTestPlan(ctx context.Context, arg InsertInsightTestPlanParams) (string, error) {
 	row := q.db.QueryRow(ctx, insertInsightTestPlan,
 		arg.UserID,
-		arg.FactorID,
 		arg.Direction,
 		arg.StartDate,
 		arg.DurationDays,
 		arg.Notes,
 		arg.ReminderEnabled,
 		arg.Now,
+		arg.FactorID,
 	)
 	var id string
 	err := row.Scan(&id)
@@ -70,7 +72,7 @@ func (q *Queries) InsertInsightTestPlan(ctx context.Context, arg InsertInsightTe
 
 const listInsightTestPlans = `-- name: ListInsightTestPlans :many
 SELECT p.id, p.user_id, p.factor_id, p.direction, p.start_date, p.duration_days, p.notes, p.reminder_enabled, p.status, p.completed_at, p.updated_at, p.created_at, f.display_name AS factor_name, f.type AS factor_type
-FROM insight_test_plan p LEFT JOIN factor f ON p.factor_id = f.id
+FROM insight_test_plan p LEFT JOIN factor f ON p.factor_id = f.id AND f.user_id = p.user_id
 WHERE p.user_id = $1 AND ($2::text IS NULL OR p.status = $2)
 ORDER BY p.created_at
 `

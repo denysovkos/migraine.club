@@ -7,6 +7,7 @@ import { StickyCtaBar } from '@/components/StickyCtaBar';
 
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
+import { jsonLdHtml } from '@/utils/jsonLd';
 import { getAbsoluteUrl, marketingMetadata } from '@/utils/seo';
 import './marketing.css';
 
@@ -406,7 +407,7 @@ async function HomeContent() {
       { }
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }}
       />
     </main>
   );

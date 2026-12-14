@@ -219,11 +219,18 @@ func (s *Server) runTool(ctx context.Context, def toolDef, args map[string]any, 
 	return textBlock(msg.(string), payload).Set("isError", true)
 }
 
+// auditTimeout bounds one audit insert.
+const auditTimeout = 5 * time.Second
+
 // audit is recordToolCall: best effort, a failure is only logged.
 func (s *Server) audit(ctx context.Context, tc toolCtx, tool, outcome string, code *string, started time.Time) {
 	ms := int32(s.now().Sub(started).Milliseconds()) //nolint:gosec // a request's duration
 	client := tc.ClientID
-	if err := s.q.InsertMcpToolCallAudit(context.WithoutCancel(ctx), q.InsertMcpToolCallAuditParams{
+	// Detached from the request so a hang-up still records the call, but
+	// bounded so a slow database cannot pile up audit writes.
+	actx, cancel := context.WithTimeout(context.WithoutCancel(ctx), auditTimeout)
+	defer cancel()
+	if err := s.q.InsertMcpToolCallAudit(actx, q.InsertMcpToolCallAuditParams{
 		UserID: tc.UserID, ToolName: tool, ClientID: &client, Outcome: outcome, ErrorCode: code, DurationMs: &ms,
 	}); err != nil {
 		s.log.Warn("Failed to write MCP tool call audit row", "error", err, "toolName", tool)

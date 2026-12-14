@@ -180,7 +180,7 @@ func (q *Queries) PrepEpisodeIntensities(ctx context.Context, userID string, fro
 const prepIntakeRows = `-- name: PrepIntakeRows :many
 SELECT mi.taken_at, mi.medication_name, um.custom_name, mc.canonical_name
 FROM medication_intakes mi
-LEFT JOIN user_medications um ON mi.user_medication_id = um.id
+LEFT JOIN user_medications um ON mi.user_medication_id = um.id AND um.user_id = mi.user_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = $1 AND mi.taken_at >= $2 AND mi.taken_at < $3 LIMIT 200
 `
@@ -405,7 +405,7 @@ func (q *Queries) ReportEpisodes(ctx context.Context, userID string, fromTs json
 const reportIntakes = `-- name: ReportIntakes :many
 SELECT mi.episode_id, mi.taken_at, mi.medication_name, um.custom_name, mc.canonical_name
 FROM medication_intakes mi
-LEFT JOIN user_medications um ON mi.user_medication_id = um.id
+LEFT JOIN user_medications um ON mi.user_medication_id = um.id AND um.user_id = mi.user_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = $1 AND mi.taken_at >= $2 AND mi.taken_at < $3
 `

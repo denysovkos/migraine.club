@@ -22,6 +22,7 @@ import (
 const (
 	maxBodySize       = 4 * 1024 * 1024
 	maxBatchSize      = 100
+	maxBatchParallel  = 4
 	keepAliveInterval = 15 * time.Second
 	maxSubscriptions  = 1024
 )
@@ -38,13 +39,20 @@ type Handler struct {
 	log       *slog.Logger
 	keepAlive time.Duration
 
+	// appOrigin is the configured public origin, or empty (WithAppURL).
+	appOrigin string
+
 	mu        sync.Mutex
 	listeners int
 }
 
 // ServeHTTP is withMcpAuth around the MCP handler.
 func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	metadataURL := publicOrigin(r) + "/.well-known/oauth-protected-resource/mcp"
+	origin := h.appOrigin
+	if origin == "" {
+		origin = publicOrigin(r)
+	}
+	metadataURL := origin + "/.well-known/oauth-protected-resource/mcp"
 	parts := strings.Split(strings.Join(r.Header.Values("Authorization"), ", "), " ")
 	var token string
 	var present bool
@@ -372,9 +380,22 @@ func (h *Handler) streamLegacy(ctx context.Context, sse *sseWriter, requests []*
 			slow = append(slow, m)
 		}
 	}
-	done := make(chan *jsx.JSONObject)
+	// Buffered for every call, so a sender never blocks when the client has
+	// hung up and nobody reads the channel any more.
+	// At most maxBatchParallel tool calls of one batch run at once, so a
+	// 100-message batch cannot take 100 database connections.
+	done := make(chan *jsx.JSONObject, len(slow))
+	sem := make(chan struct{}, maxBatchParallel)
 	for _, m := range slow {
-		go func() { done <- h.srv.handleLegacy(ctx, m, auth).msg }()
+		go func() {
+			select {
+			case sem <- struct{}{}:
+			case <-ctx.Done():
+				return
+			}
+			defer func() { <-sem }()
+			done <- h.srv.handleLegacy(ctx, m, auth).msg
+		}()
 	}
 	stop := sse.keepAlive(h.keepAlive)
 	defer stop()

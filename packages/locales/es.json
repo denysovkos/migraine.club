@@ -2002,7 +2002,11 @@
   "QuickSleep": {
     "saving": "Guardando…",
     "saved": "✓ Guardado",
-    "error_message": "No se pudo guardar. Abre Inicio y usa la tarjeta Regularidad del sueño."
+    "error_message": "No se pudo guardar. Abre Inicio y usa la tarjeta Regularidad del sueño.",
+    "confirm_on_target": "¿Marcar la última noche como dentro del objetivo?",
+    "confirm_skip": "¿Omitir el registro de la última noche?",
+    "confirm": "Guardar",
+    "dismiss": "Ahora no"
   },
   "AttackMode": {
     "meta_title": "Modo crisis",

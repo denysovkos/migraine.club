@@ -50,6 +50,13 @@ func TestWeatherSettings(t *testing.T) {
 	res = e.Do(apitest.Request{Method: "PUT", Path: "/api/user/weather-settings", User: "u", Body: map[string]any{"lat": 91, "lon": "x", "units": "kelvin"}})
 	require.Equal(t, 400, res.Status)
 	require.Equal(t, `{"error":"Validation error","details":[{"origin":"number","code":"too_big","maximum":90,"inclusive":true,"path":["lat"],"message":"Too big: expected number to be <=90"},{"expected":"number","code":"invalid_type","path":["lon"],"message":"Invalid input: expected number, received string"},{"code":"invalid_value","values":["metric","imperial"],"path":["units"],"message":"Invalid option: expected one of \"metric\"|\"imperial\""}]}`, string(res.Body))
+
+	// An unknown zone is refused and the stored one is kept.
+	res = e.Do(apitest.Request{Method: "PUT", Path: "/api/user/weather-settings", User: "u",
+		Body: map[string]any{"lat": 48.85, "lon": 2.35, "timezone": "Nowhere/Zone1"}})
+	require.Equal(t, 400, res.Status)
+	require.Contains(t, string(res.Body), `"message":"Invalid timezone"`)
+	require.Contains(t, string(e.Do(apitest.Request{Path: "/api/user/weather-settings", User: "u"}).Body), `"timezone":"Europe/Paris"`)
 }
 
 func TestCurrentAndHistory(t *testing.T) {

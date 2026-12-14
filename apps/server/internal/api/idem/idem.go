@@ -90,6 +90,10 @@ func Wrap(qs *q.Queries, log *slog.Logger, now func() time.Time, w http.Response
 		}
 		_, _ = w.Write(body)
 		return
+	case otherRoute:
+		httpx.JSON(w, http.StatusUnprocessableEntity, httpx.O(
+			"error", "This Idempotency-Key was already used for a different request.", "code", "IDEMPOTENCY_KEY_REUSED"))
+		return
 	case inProgress:
 		w.Header().Set("Retry-After", "5")
 		httpx.JSON(w, http.StatusConflict, httpx.O("error", "The same entry is already being saved.", "code", "IDEMPOTENCY_IN_PROGRESS"))
@@ -139,6 +143,7 @@ const (
 	reserved reservation = iota
 	completed
 	inProgress
+	otherRoute
 )
 
 func reserve(ctx context.Context, qs *q.Queries, now time.Time, userID, key, route string) (reservation, q.GetIdempotentResponseRow, error) {
@@ -152,6 +157,11 @@ func reserve(ctx context.Context, qs *q.Queries, now time.Time, userID, key, rou
 	existing, err := qs.GetIdempotentResponse(ctx, userID, key)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return 0, existing, err
+	}
+	if err == nil && existing.Route != route {
+		// A key names one request. Replaying another route's stored
+		// response here would answer this request with the wrong thing.
+		return otherRoute, existing, nil
 	}
 	if err == nil && existing.ResponseStatus != nil {
 		return completed, existing, nil

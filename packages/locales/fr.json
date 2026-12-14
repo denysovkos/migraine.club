@@ -2002,7 +2002,11 @@
   "QuickSleep": {
     "saving": "Enregistrement…",
     "saved": "✓ Enregistré",
-    "error_message": "Impossible d'enregistrer. Ouvrez l'accueil et utilisez la carte Régularité du sommeil."
+    "error_message": "Impossible d'enregistrer. Ouvrez l'accueil et utilisez la carte Régularité du sommeil.",
+    "confirm_on_target": "Marquer la nuit dernière comme dans l'objectif ?",
+    "confirm_skip": "Ne pas enregistrer la nuit dernière ?",
+    "confirm": "Enregistrer",
+    "dismiss": "Pas maintenant"
   },
   "AttackMode": {
     "meta_title": "Mode crise",

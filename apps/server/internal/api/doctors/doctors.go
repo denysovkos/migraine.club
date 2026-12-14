@@ -5,6 +5,7 @@ package doctors
 
 import (
 	"errors"
+	"mime"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -320,7 +321,7 @@ func (h handlers) upload(w http.ResponseWriter, r *http.Request, uid string) {
 		codeError(w, http.StatusUnsupportedMediaType, "Invalid file type. Allowed: PDF, JPG, PNG.", "INVALID_MIME_TYPE")
 	case err != nil:
 		h.d.Log.Error("Failed to upload file", "error", err)
-		codeError(w, http.StatusInternalServerError, "Failed to upload file", err.Error())
+		codeError(w, http.StatusInternalServerError, "Failed to upload file", "UPLOAD_FAILED")
 	default:
 		httpx.JSON(w, http.StatusOK, httpx.O("file", doctorverify.FileDTO(saved)))
 	}
@@ -338,10 +339,13 @@ func byteString(s string) (string, bool) {
 	return s, true
 }
 
-func (h handlers) sendFile(w http.ResponseWriter, mime, name string, data []byte) {
-	disposition, ok1 := byteString(`attachment; filename="` + name + `"`)
-	contentType, ok2 := byteString(mime)
-	if !ok1 || !ok2 {
+func (h handlers) sendFile(w http.ResponseWriter, mimeType, name string, data []byte) {
+	// The name keeps the uploader's base but always gets the extension of
+	// the checked type, and FormatMediaType quotes or RFC 2231-encodes it,
+	// so a quote in the name cannot add parameters.
+	disposition := mime.FormatMediaType("attachment", map[string]string{"filename": doctorverify.DownloadName(name, mimeType)})
+	contentType, ok := byteString(mimeType)
+	if disposition == "" || !ok {
 		h.unhandled(w, errors.New("Cannot convert argument to a ByteString"))
 		return
 	}
@@ -488,19 +492,33 @@ func (h handlers) createFeatureRequest(w http.ResponseWriter, r *http.Request, u
 	if !ok {
 		return
 	}
-	active, err := h.d.Q.CountActiveFeatureRequests(r.Context(), uid)
+	// The count and the insert run under a per-user lock, so concurrent
+	// requests cannot pass the limit together.
+	var created q.InsertFeatureRequestRow
+	limited := false
+	err := pgx.BeginFunc(r.Context(), h.d.Pool, func(tx pgx.Tx) error {
+		qtx := h.d.Q.WithTx(tx)
+		if err := qtx.LockFeatureRequestsOf(r.Context(), uid); err != nil {
+			return err
+		}
+		active, err := qtx.CountActiveFeatureRequests(r.Context(), uid)
+		if err != nil {
+			return err
+		}
+		if active >= maxActiveRequests {
+			limited = true
+			return nil
+		}
+		created, err = qtx.InsertFeatureRequest(r.Context(), uid, m["title"].(string), m["description"].(string))
+		return err
+	})
 	if err != nil {
 		h.unhandled(w, err)
 		return
 	}
-	if active >= maxActiveRequests {
+	if limited {
 		httpx.JSON(w, http.StatusConflict, httpx.O("error", "Active request limit reached", "code", "ACTIVE_REQUEST_LIMIT_REACHED",
 			"maxActiveRequests", maxActiveRequests))
-		return
-	}
-	created, err := h.d.Q.InsertFeatureRequest(r.Context(), uid, m["title"].(string), m["description"].(string))
-	if err != nil {
-		h.unhandled(w, err)
 		return
 	}
 	httpx.JSON(w, http.StatusCreated, httpx.O("request", created))

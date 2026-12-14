@@ -27,6 +27,10 @@ const (
 	OutlookDays         = 6
 	// TTL is PRESSURE_FORECAST_TTL_MS.
 	TTL = 3 * time.Hour
+	// FailureRetryAfter is how long a failed upstream fetch for a cell is
+	// remembered before the next attempt. Each attempt is a paid OneCall,
+	// so a failing cell must not be retried on every outlook request.
+	FailureRetryAfter = 10 * time.Minute
 )
 
 func roundCoord(c float64) float64 { return jsx.Round(c*100) / 100 }
@@ -130,8 +134,9 @@ func (s *Service) ForecastPoints(ctx context.Context, lat, lon float64, now time
 	fresh := s.WPI.DailyPressureForecast(ctx, rLat, rLon)
 	if len(fresh) == 0 {
 		if cachedPoints == nil {
-			return []wpi.PressurePoint{}, nil
+			cachedPoints = []wpi.PressurePoint{}
 		}
+		s.rememberFailure(ctx, rLat, rLon, cachedPoints, now)
 		return cachedPoints, nil
 	}
 	b, _ := json.Marshal(fresh)
@@ -139,6 +144,20 @@ func (s *Service) ForecastPoints(ctx context.Context, lat, lon float64, now time
 		s.WPI.Log.Warn("Failed to cache pressure forecast", "error", err)
 	}
 	return fresh, nil
+}
+
+// rememberFailure keeps what the cell had (stale points, or none) and dates
+// it so the cache expires FailureRetryAfter from now: until then requests
+// are served from it instead of calling upstream again. Without an API key
+// nothing was called, so there is nothing to remember.
+func (s *Service) rememberFailure(ctx context.Context, lat, lon float64, points []wpi.PressurePoint, now time.Time) {
+	if s.WPI.APIKey == "" {
+		return
+	}
+	b, _ := json.Marshal(points)
+	if err := s.Q.UpsertPressureForecastCache(ctx, lat, lon, b, jsontime.New(now.Add(FailureRetryAfter-TTL))); err != nil && s.WPI.Log != nil {
+		s.WPI.Log.Warn("Failed to remember failed pressure forecast", "error", err)
+	}
 }
 
 // Outlook is getOutlookForSettings.

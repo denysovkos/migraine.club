@@ -15,9 +15,10 @@ import (
 )
 
 type handlers struct {
-	d   *app.Deps
-	kp  *spaceweather.Repo
-	wpi *wpi.Service
+	d         *app.Deps
+	kp        *spaceweather.Repo
+	wpi       *wpi.Service
+	locations *locationBudget
 }
 
 // NewWPI builds the WPI service from deps.
@@ -27,7 +28,8 @@ func NewWPI(d *app.Deps) *wpi.Service {
 
 // Mount registers the routes.
 func Mount(r chi.Router, d *app.Deps) {
-	h := handlers{d: d, kp: &spaceweather.Repo{Q: d.Q, HTTP: d.HTTP, Log: d.Log}, wpi: NewWPI(d)}
+	h := handlers{d: d, kp: &spaceweather.Repo{Q: d.Q, HTTP: d.HTTP, Log: d.Log}, wpi: NewWPI(d),
+		locations: newLocationBudget(d.Cfg.RateLimitFactor)}
 	r.Get("/api/space-weather/kp", h.kp_)
 	r.Get("/api/weather-pain-index/current", h.current)
 	r.Get("/api/weather-pain-index/forecast", h.forecast)

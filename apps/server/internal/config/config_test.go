@@ -81,3 +81,28 @@ func TestRateLimitFactor(t *testing.T) {
 		require.ErrorContains(t, err, "RATE_LIMIT_FACTOR", bad)
 	}
 }
+
+func TestMockAuthRefusesLiveKeys(t *testing.T) {
+	for name, env := range map[string][2]string{
+		"live secret key":      {"CLERK_SECRET_KEY", "sk_live_x"},
+		"live publishable key": {"NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "pk_live_x"},
+		"prod billing":         {"BILLING_PLAN_ENV", "prod"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			setRequired(t)
+			t.Setenv("E2E_MOCK_AUTH", "true")
+			t.Setenv(env[0], env[1])
+			_, err := Load()
+			require.ErrorContains(t, err, "E2E_MOCK_AUTH")
+
+			t.Setenv("E2E_MOCK_AUTH", "")
+			_, err = Load()
+			require.NoError(t, err, "live keys alone are fine")
+		})
+	}
+	setRequired(t)
+	t.Setenv("E2E_MOCK_AUTH", "true")
+	c, err := Load()
+	require.NoError(t, err, "mock auth with test keys is the e2e setup")
+	require.True(t, c.E2EMockAuth)
+}

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"math"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -12,6 +13,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/jsx"
+	"github.com/denysovkos/migraine.club/internal/tz"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
 
@@ -127,7 +129,10 @@ var weatherSettingsSchema = zod.Object(
 	zod.F("lat", zod.Number().Min(-90).Max(90)),
 	zod.F("lon", zod.Number().Min(-180).Max(180)),
 	zod.F("locationLabel", zod.Optional(zod.String().Max(200))),
-	zod.F("timezone", zod.Default(zod.String().Min(1).Max(100), "UTC")),
+	zod.F("timezone", zod.Default(zod.Refine(zod.String().Min(1).Max(100), func(v any) bool {
+		name, _ := v.(string)
+		return tz.Valid(name)
+	}, "Invalid timezone"), "UTC")),
 	zod.F("units", zod.Default(zod.Enum("metric", "imperial"), "metric")),
 )
 
@@ -187,6 +192,20 @@ func (h handlers) putSettings(w http.ResponseWriter, r *http.Request) {
 		}
 		fail(err)
 		return
+	}
+	prev, err := h.wpi.Settings(r.Context(), userID)
+	if err != nil {
+		fail(err)
+		return
+	}
+	if prev == nil || !sameCell(prev.Lat, prev.Lon, in.Lat, in.Lon) {
+		if ok, wait := h.locations.take(userID, h.d.Clock()); !ok {
+			h.d.Log.Warn("Location change limit reached", "userId", userID)
+			w.Header().Set("Retry-After", strconv.Itoa(max(int(wait.Seconds()), 1)))
+			httpx.JSON(w, http.StatusTooManyRequests, httpx.O("error",
+				"You have changed your location too many times today. Please try again later.", "code", "LOCATION_CHANGE_LIMIT"))
+			return
+		}
 	}
 	s, err := h.wpi.UpsertSettings(r.Context(), userID, in.Lat, in.Lon, in.LocationLabel, in.Timezone, in.Units)
 	if err != nil {

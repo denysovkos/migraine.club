@@ -28,7 +28,7 @@ func (q *Queries) CompleteIdempotencyKey(ctx context.Context, responseStatus *in
 }
 
 const getIdempotentResponse = `-- name: GetIdempotentResponse :one
-SELECT response_status, response_body FROM idempotent_request
+SELECT response_status, response_body, route FROM idempotent_request
 WHERE user_id = $1 AND idempotency_key = $2
 LIMIT 1
 `
@@ -36,12 +36,13 @@ LIMIT 1
 type GetIdempotentResponseRow struct {
 	ResponseStatus *int32          `json:"responseStatus"`
 	ResponseBody   json.RawMessage `json:"responseBody"`
+	Route          string          `json:"route"`
 }
 
 func (q *Queries) GetIdempotentResponse(ctx context.Context, userID string, idempotencyKey string) (GetIdempotentResponseRow, error) {
 	row := q.db.QueryRow(ctx, getIdempotentResponse, userID, idempotencyKey)
 	var i GetIdempotentResponseRow
-	err := row.Scan(&i.ResponseStatus, &i.ResponseBody)
+	err := row.Scan(&i.ResponseStatus, &i.ResponseBody, &i.Route)
 	return i, err
 }
 

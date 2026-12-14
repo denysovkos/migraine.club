@@ -216,8 +216,9 @@ func (s *Service) now() time.Time {
 	return time.Now()
 }
 
-// HasHealthDataConsent is EpisodeService.hasHealthDataConsent (only the
-// health_data consent, unlike the shared helper).
+// HasHealthDataConsent is EpisodeService.hasHealthDataConsent. It uses the
+// same rule as consent.HasHealthDataConsent: health_data, terms and privacy
+// all active.
 func (s *Service) HasHealthDataConsent(ctx context.Context, userID string) (bool, error) {
 	return s.Q.HasHealthDataConsentRow(ctx, userID)
 }

@@ -11,7 +11,7 @@ WHERE user_id = @user_id AND local_date >= @from_date AND local_date <= @to_date
 -- name: PrepIntakeRows :many
 SELECT mi.taken_at, mi.medication_name, um.custom_name, mc.canonical_name
 FROM medication_intakes mi
-LEFT JOIN user_medications um ON mi.user_medication_id = um.id
+LEFT JOIN user_medications um ON mi.user_medication_id = um.id AND um.user_id = mi.user_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = @user_id AND mi.taken_at >= @from_ts AND mi.taken_at < @to_ts LIMIT 200;
 
@@ -58,7 +58,7 @@ WHERE user_id = @user_id AND local_date >= @from_date AND local_date <= @to_date
 -- name: ReportIntakes :many
 SELECT mi.episode_id, mi.taken_at, mi.medication_name, um.custom_name, mc.canonical_name
 FROM medication_intakes mi
-LEFT JOIN user_medications um ON mi.user_medication_id = um.id
+LEFT JOIN user_medications um ON mi.user_medication_id = um.id AND um.user_id = mi.user_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = @user_id AND mi.taken_at >= @from_ts AND mi.taken_at < @to_ts;
 

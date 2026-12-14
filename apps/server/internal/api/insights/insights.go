@@ -3,10 +3,12 @@
 package insights
 
 import (
+	"errors"
 	"net/http"
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5"
 
 	"github.com/denysovkos/migraine.club/internal/app"
 	"github.com/denysovkos/migraine.club/internal/auth"
@@ -252,6 +254,12 @@ func (h handlers) createPlan(w http.ResponseWriter, r *http.Request) {
 		reminder = v
 	}
 	id, err := h.d.Q.InsertInsightTestPlan(r.Context(), insightsInsert(uid, m, start, days, reminder, h.d.Clock()))
+	if errors.Is(err, pgx.ErrNoRows) {
+		// The factor does not exist or belongs to someone else: the same
+		// answer for both, so another user's factor ids cannot be probed.
+		httpx.JSON(w, http.StatusNotFound, httpx.O("error", "Factor not found"))
+		return
+	}
 	if err != nil {
 		httpx.Unhandled(w)
 		return

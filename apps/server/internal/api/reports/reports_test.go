@@ -104,7 +104,7 @@ func TestAppointmentPreps(t *testing.T) {
 	require.Equal(t, []any{"a"}, p["topConcerns"])
 	badID := e.Do(apitest.Request{Method: "PATCH", Path: "/api/appointment-preps/abc", User: "u", Body: map[string]any{}})
 	require.Equal(t, 500, badID.Status)
-	require.Contains(t, badID.Map(t)["error"], `Failed query: select "id", "appointment_date"`)
+	require.Equal(t, "Internal server error", badID.Map(t)["error"], "a failed query's SQL and params stay in the log")
 	require.Len(t, e.Do(apitest.Request{Path: "/api/appointment-preps", User: "u"}).Map(t)["drafts"], 1)
 	require.Equal(t, `{"ok":true}`, string(e.Do(apitest.Request{Method: "DELETE", Path: "/api/appointment-preps/" + id, User: "u"}).Body))
 	require.Empty(t, e.Do(apitest.Request{Path: "/api/appointment-preps", User: "u"}).Map(t)["drafts"])

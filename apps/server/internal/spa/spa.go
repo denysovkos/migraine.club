@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"io/fs"
 	"net/http"
+	"net/url"
 	"path"
 	"regexp"
 	"strings"
@@ -34,6 +35,9 @@ type Route struct {
 // Config is what the shell passes to the client (window.__APP_CONFIG__).
 type Config struct {
 	EnableInsights bool `json:"enableInsights"`
+	// AppURL (NEXT_PUBLIC_APP_URL) is the public origin links and redirects
+	// are built from. Empty falls back to the request's forwarded host.
+	AppURL string `json:"-"`
 }
 
 // Handler serves the SPA.
@@ -46,7 +50,9 @@ type Handler struct {
 	// apps/client/scripts/compress.mts), keyed by the original name.
 	brotli map[string][]byte
 	shell  string
-	heads  map[string]map[string]string
+	// appOrigin is scheme://host of Config.AppURL, or empty.
+	appOrigin string
+	heads     map[string]map[string]string
 	// bodies are the build's prerendered <body> HTML of the marketing pages
 	// (apps/client/scripts/prerender-bodies.mts), by pattern and locale.
 	bodies map[string]map[string]string
@@ -138,7 +144,7 @@ func New(dist fs.FS, cfg Config) (*Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	h := &Handler{shell: string(shell)}
+	h := &Handler{shell: string(shell), appOrigin: appOrigin(cfg.AppURL)}
 	if h.files, h.gzipped, h.brotli, err = loadFiles(dist); err != nil {
 		return nil, err
 	}
@@ -451,6 +457,16 @@ func withNonce(html, nonce string) string {
 // only authenticated.
 var skipsMiddleware = regexp.MustCompile(`^/(?:.+\.\w+$|_next|monitoring|share|\.well-known|sw\.js|manifest\.webmanifest|api|trpc)`)
 
+// origin is the configured public origin, else requestOrigin. The
+// forwarded host is client input wherever the proxy passes it through, so
+// it only counts when no APP_URL is set.
+func (h *Handler) origin(r *http.Request) string {
+	if h.appOrigin != "" {
+		return h.appOrigin
+	}
+	return requestOrigin(r)
+}
+
 // requestOrigin is the URL origin next-intl built its links from.
 func requestOrigin(r *http.Request) string {
 	host := r.Header.Get("X-Forwarded-Host")
@@ -504,7 +520,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.serveRoute(w, r, rt, p, DefaultLocale)
 		return
 	}
-	res, ok := nextIntl(r, requestOrigin(r))
+	res, ok := nextIntl(r, h.origin(r))
 	if !ok {
 		w.WriteHeader(http.StatusBadRequest)
 		return
@@ -524,4 +540,12 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.serveRoute(w, r, rt, res.internal, res.locale)
+}
+
+func appOrigin(appURL string) string {
+	u, err := url.Parse(strings.TrimSpace(appURL))
+	if err != nil || u.Scheme == "" || u.Host == "" {
+		return ""
+	}
+	return u.Scheme + "://" + u.Host
 }

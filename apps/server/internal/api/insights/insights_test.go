@@ -122,3 +122,37 @@ func TestTestPlans(t *testing.T) {
 	require.Empty(t, e.Do(apitest.Request{Path: "/api/insights/test-plans", User: "other"}).Map(t)["plans"])
 	require.Equal(t, 500, e.Do(apitest.Request{Path: "/api/insights/test-plans?status=done", User: "u"}).Status)
 }
+
+// A plan can only test one of the user's own factors, and listing plans never
+// reveals the name or type of a factor that belongs to someone else.
+func TestTestPlanRejectsAnotherUsersFactor(t *testing.T) {
+	e := newEnv(t, true)
+	seed(e)
+	body := map[string]any{"factorId": stress, "direction": "reduce", "startDate": "2026-02-01", "durationDays": 14}
+
+	res := e.Do(apitest.Request{Method: "POST", Path: "/api/insights/test-plans", User: "other", Body: body})
+	require.Equal(t, 404, res.Status)
+	require.JSONEq(t, `{"error":"Factor not found"}`, string(res.Body))
+	require.Equal(t, 0, e.Count(`SELECT count(*) FROM insight_test_plan WHERE user_id = 'other'`))
+
+	body["factorId"] = "00000000-0000-4000-8000-000000000000"
+	missing := e.Do(apitest.Request{Method: "POST", Path: "/api/insights/test-plans", User: "other", Body: body})
+	require.Equal(t, 404, missing.Status, "a missing factor answers like a foreign one")
+	require.Equal(t, string(res.Body), string(missing.Body))
+
+	// A plan stored before this check, pointing at u's protector, shows the
+	// generic placeholder rather than the factor's name and type.
+	e.Exec(`INSERT INTO insight_test_plan (user_id, factor_id, direction, start_date, duration_days, status, updated_at)
+		VALUES ('other', $1, 'increase', '2026-02-01', 14, 'active', now())`, walk)
+	plans := e.Do(apitest.Request{Path: "/api/insights/test-plans", User: "other"}).Map(t)["plans"].([]any)
+	require.Len(t, plans, 1)
+	p := plans[0].(map[string]any)
+	require.Equal(t, "Factor", p["factorName"])
+	require.Equal(t, "trigger", p["factorType"])
+
+	// The owner still sees the name and type.
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "POST", Path: "/api/insights/test-plans", User: "u", Body: map[string]any{"factorId": walk, "direction": "increase", "startDate": "2026-02-01"}}).Status)
+	own := e.Do(apitest.Request{Path: "/api/insights/test-plans", User: "u"}).Map(t)["plans"].([]any)
+	require.Equal(t, "Walk", own[0].(map[string]any)["factorName"])
+	require.Equal(t, "protector", own[0].(map[string]any)["factorType"])
+}

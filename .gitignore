@@ -55,6 +55,14 @@ local
 
 .env
 .env.production
+.env.*
+!.env.example
+!.env.*.example
+
+# keys and certificates
+*.key
+*.p12
+*.pfx
 
 .idea
 

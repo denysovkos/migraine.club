@@ -70,9 +70,14 @@ func nextNormalize(next http.Handler) http.Handler {
 }
 
 // externalRewrite proxies to an external URL the way a Next rewrite did:
-// the request's own query is kept next to the destination's.
+// the request's own query is kept next to the destination's. The
+// destinations are third parties, so the user's cookies and credentials are
+// never forwarded, and cookies they set are not passed back to our origin.
 func externalRewrite(target func(r *http.Request) *url.URL) http.Handler {
 	return &httputil.ReverseProxy{Rewrite: func(pr *httputil.ProxyRequest) {
+		for _, h := range []string{"Cookie", "Authorization", "Proxy-Authorization"} {
+			pr.Out.Header.Del(h)
+		}
 		u := target(pr.In)
 		q := u.Query()
 		for k, vs := range pr.In.URL.Query() {
@@ -83,6 +88,9 @@ func externalRewrite(target func(r *http.Request) *url.URL) http.Handler {
 		pr.Out.URL = &url.URL{Scheme: u.Scheme, Host: u.Host, Path: u.Path, RawQuery: q.Encode()}
 		pr.Out.Host = u.Host
 		pr.SetXForwarded()
+	}, ModifyResponse: func(res *http.Response) error {
+		res.Header.Del("Set-Cookie")
+		return nil
 	}, ErrorHandler: func(w http.ResponseWriter, _ *http.Request, _ error) {
 		// Next answered a failed external rewrite with its plain 500.
 		w.WriteHeader(http.StatusInternalServerError)

@@ -2002,7 +2002,11 @@
   "QuickSleep": {
     "saving": "Wird gespeichert …",
     "saved": "✓ Gespeichert",
-    "error_message": "Speichern fehlgeschlagen. Öffne Start und nutze die Karte „Schlafregelmäßigkeit“."
+    "error_message": "Speichern fehlgeschlagen. Öffne Start und nutze die Karte „Schlafregelmäßigkeit“.",
+    "confirm_on_target": "Letzte Nacht als im Zielbereich markieren?",
+    "confirm_skip": "Letzte Nacht nicht erfassen?",
+    "confirm": "Speichern",
+    "dismiss": "Nicht jetzt"
   },
   "AttackMode": {
     "meta_title": "Attackenmodus",

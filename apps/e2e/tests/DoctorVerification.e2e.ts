@@ -43,7 +43,7 @@ test.describe('doctor verification', () => {
     const download = await page.request.get(`/api/doctor-verification/files/${file.application.file.id}`);
 
     expect(await download.text()).toBe('%PDF-1.4 e2e');
-    expect(download.headers()['content-disposition']).toBe('attachment; filename="license.pdf"');
+    expect(download.headers()['content-disposition']).toBe('attachment; filename=license.pdf');
 
     expect((await page.request.get('/api/admin/doctor-verification/applications')).status()).toBe(403);
 
@@ -56,12 +56,14 @@ test.describe('doctor verification', () => {
 
     expect(await approved.json()).toEqual({ success: true });
 
-    const [after] = await query<{ status: string; role: string }>(
-      `SELECT a.status, u.role FROM doctor_verification_application a JOIN "user" u ON u.id = a.user_id WHERE a.id = $1`,
+    const [after] = await query<{ status: string; role: string; is_doctor_verified: boolean }>(
+      `SELECT a.status, u.role, u.is_doctor_verified FROM doctor_verification_application a JOIN "user" u ON u.id = a.user_id WHERE a.id = $1`,
       [app!.id],
     );
 
-    expect(after).toEqual({ status: 'approved', role: 'doctor_verified' });
+    // The applicant was made an admin above to review the application, and
+    // approval verifies them as a doctor without taking that role away.
+    expect(after).toEqual({ status: 'approved', role: 'admin', is_doctor_verified: true });
   });
 
   test('API validates submissions and uploads', async ({ page }) => {

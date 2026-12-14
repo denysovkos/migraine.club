@@ -123,7 +123,7 @@ func run() error {
 	opts := server.Options{}
 	if dist := os.Getenv("SPA_DIST"); dist != "" {
 		// The client build (apps/client/dist) serves every page.
-		pages, err := spa.New(os.DirFS(dist), spa.Config{EnableInsights: cfg.EnableInsights})
+		pages, err := spa.New(os.DirFS(dist), spa.Config{EnableInsights: cfg.EnableInsights, AppURL: cfg.AppURL})
 		if err != nil {
 			return err
 		}

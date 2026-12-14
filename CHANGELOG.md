@@ -1,3 +1,53 @@
+# [1.24.0](https://github.com/denysovkos/migraine.club/compare/v1.23.1...v1.24.0) (2026-12-14)
+
+### Features
+
+* **blog:** Holiday migraine triggers: what the studies found ([#65](https://github.com/denysovkos/migraine.club/issues/65)) ([78801b1](https://github.com/denysovkos/migraine.club/commit/78801b18ebcbeea30866f78927c8844f42f826b1))
+
+## [1.23.1](https://github.com/denysovkos/migraine.club/compare/v1.23.0...v1.23.1) (2026-12-13)
+
+### Bug Fixes
+
+* remaining security audit items ([#9](https://github.com/denysovkos/migraine.club/issues/9)-[#11](https://github.com/denysovkos/migraine.club/issues/11), validation items, hardening notes) ([#69](https://github.com/denysovkos/migraine.club/issues/69)) ([31b85e8](https://github.com/denysovkos/migraine.club/commit/31b85e846ecdde067c97da524ad455d51340fc56))
+
+# [1.23.0](https://github.com/denysovkos/migraine.club/compare/v1.22.5...v1.23.0) (2026-12-13)
+
+### Features
+
+* **install:** add the browser's <install> button to /install ([#68](https://github.com/denysovkos/migraine.club/issues/68)) ([e6cce31](https://github.com/denysovkos/migraine.club/commit/e6cce310e58ee304f9f6fe7b757c0db8a26f28e8))
+
+## [1.22.5](https://github.com/denysovkos/migraine.club/compare/v1.22.4...v1.22.5) (2026-12-13)
+
+### Bug Fixes
+
+* **insights:** only let test plans use the user's own factors ([#64](https://github.com/denysovkos/migraine.club/issues/64)) ([f42b7db](https://github.com/denysovkos/migraine.club/commit/f42b7db2e2e9f7e699e8f5e392ab93ec0a4eb10a))
+* **mcp:** require health-data consent before log_medication_dose writes ([#66](https://github.com/denysovkos/migraine.club/issues/66)) ([3f56e18](https://github.com/denysovkos/migraine.club/commit/3f56e187b9a76d5d47a488ccc57b1b2fca9e592e))
+
+## [1.22.4](https://github.com/denysovkos/migraine.club/compare/v1.22.3...v1.22.4) (2026-12-12)
+
+### Bug Fixes
+
+* **server:** stop forwarding session cookies to Umami and Sentry ([#63](https://github.com/denysovkos/migraine.club/issues/63)) ([a8e95a4](https://github.com/denysovkos/migraine.club/commit/a8e95a4ea64cd099d9ca1ebf1c90098889a4c3c7))
+
+## [1.22.3](https://github.com/denysovkos/migraine.club/compare/v1.22.2...v1.22.3) (2026-12-11)
+
+### Bug Fixes
+
+* **mcp:** stop cancelled legacy batches from leaking goroutines ([#62](https://github.com/denysovkos/migraine.club/issues/62)) ([75758f3](https://github.com/denysovkos/migraine.club/commit/75758f3e8ac45a9eb064d5cf9b61b90a963238b9))
+
+## [1.22.2](https://github.com/denysovkos/migraine.club/compare/v1.22.1...v1.22.2) (2026-12-11)
+
+### Bug Fixes
+
+* **build:** pin the Makefile toolchain to Go 1.27.5 ([#61](https://github.com/denysovkos/migraine.club/issues/61)) ([dd6f336](https://github.com/denysovkos/migraine.club/commit/dd6f336fcf93b75567e864a6a36ce275afffcbc6)), closes [#59](https://github.com/denysovkos/migraine.club/issues/59) [#59](https://github.com/denysovkos/migraine.club/issues/59)
+
+## [1.22.1](https://github.com/denysovkos/migraine.club/compare/v1.22.0...v1.22.1) (2026-12-11)
+
+### Bug Fixes
+
+* **auth:** stop forged key ids from forcing a JWKS fetch per request ([#59](https://github.com/denysovkos/migraine.club/issues/59)) ([ded12c4](https://github.com/denysovkos/migraine.club/commit/ded12c480ed8baf2c5f114b7eccb6e0d45a7c1ee))
+* **weather:** budget location changes and back off OpenWeatherMap failures ([#60](https://github.com/denysovkos/migraine.club/issues/60)) ([a39e1f6](https://github.com/denysovkos/migraine.club/commit/a39e1f6c2e9bc4a43c37a1dcb82bd0d3cf3e15ed))
+
 # [1.22.0](https://github.com/denysovkos/migraine.club/compare/v1.21.0...v1.22.0) (2026-12-10)
 
 ### Bug Fixes

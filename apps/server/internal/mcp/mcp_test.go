@@ -292,3 +292,14 @@ func TestListenStream(t *testing.T) {
 	require.Equal(t, ": keepalive\n", line, "the open subscription keeps the stream alive")
 	cancel()
 }
+
+// With APP_URL set, the challenge ignores a client-supplied forwarded host.
+func TestChallengeUsesAppURL(t *testing.T) {
+	h := NewHandler(nil, E2EVerifier, slog.New(slog.NewTextHandler(io.Discard, nil))).WithAppURL("https://migraine.club/")
+	r := httptest.NewRequest(http.MethodPost, "/api/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"ping"}`))
+	r.Header.Set("X-Forwarded-Host", "evil.example")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	require.Equal(t, 401, w.Code)
+	require.Contains(t, w.Header().Get("WWW-Authenticate"), `resource_metadata="https://migraine.club/.well-known/oauth-protected-resource/mcp"`)
+}

@@ -2002,7 +2002,11 @@
   "QuickSleep": {
     "saving": "Saving…",
     "saved": "✓ Saved",
-    "error_message": "Couldn't save. Open the dashboard and use the Sleep regularity card."
+    "error_message": "Couldn't save. Open the dashboard and use the Sleep regularity card.",
+    "confirm_on_target": "Mark last night as on target?",
+    "confirm_skip": "Skip logging last night?",
+    "confirm": "Save",
+    "dismiss": "Not now"
   },
   "AttackMode": {
     "meta_title": "Attack mode",

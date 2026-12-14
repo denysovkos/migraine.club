@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strconv"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -24,7 +25,12 @@ type fakeClerk struct {
 	key    *rsa.PrivateKey
 	srv    *httptest.Server
 	opaque map[string]map[string]any
-	jwks   int
+	jwks   atomic.Int32
+	// kid is the key id the JWKS endpoint serves ("kid1" unless a test
+	// rotates it). block, when set, holds each JWKS response until closed.
+	kid   atomic.Value
+	block chan struct{}
+	down  atomic.Bool // JWKS answers 503 while set
 }
 
 func newFakeClerk(t *testing.T) *fakeClerk {
@@ -32,12 +38,20 @@ func newFakeClerk(t *testing.T) *fakeClerk {
 	k, err := rsa.GenerateKey(rand.Reader, 2048)
 	require.NoError(t, err)
 	f := &fakeClerk{key: k, opaque: map[string]map[string]any{}}
+	f.kid.Store("kid1")
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /v1/jwks", func(w http.ResponseWriter, r *http.Request) {
 		require.Equal(t, "Bearer sk_test_secret", r.Header.Get("Authorization"))
-		f.jwks++
+		f.jwks.Add(1)
+		if f.block != nil {
+			<-f.block
+		}
+		if f.down.Load() {
+			w.WriteHeader(http.StatusServiceUnavailable)
+			return
+		}
 		_ = json.NewEncoder(w).Encode(map[string]any{"keys": []map[string]any{{
-			"kid": "kid1", "kty": "RSA", "alg": "RS256", "use": "sig",
+			"kid": f.kid.Load().(string), "kty": "RSA", "alg": "RS256", "use": "sig",
 			"n": base64.RawURLEncoding.EncodeToString(k.N.Bytes()),
 			"e": base64.RawURLEncoding.EncodeToString(big.NewInt(int64(k.E)).Bytes()),
 		}}})
@@ -187,7 +201,7 @@ func TestJWKSIsCached(t *testing.T) {
 	for range 3 {
 		require.Equal(t, "u", c.SessionUserID(req(nil, "Bearer "+tok)))
 	}
-	require.Equal(t, 1, f.jwks)
+	require.Equal(t, int32(1), f.jwks.Load())
 }
 
 func TestVerifyOAuthJWT(t *testing.T) {

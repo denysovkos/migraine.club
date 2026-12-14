@@ -41,9 +41,18 @@ type Clerk struct {
 	HTTP           *http.Client
 	Now            func() time.Time
 
-	mu        sync.Mutex
-	keys      map[string]*rsa.PublicKey
-	fetchedAt time.Time
+	// mu guards the fields below and is never held across a network call.
+	mu          sync.Mutex
+	keys        map[string]*rsa.PublicKey
+	fetchedAt   time.Time  // last successful fetch
+	attemptedAt time.Time  // last fetch started, successful or not
+	inflight    *jwksFetch // the fetch in progress, shared by every waiter
+}
+
+// jwksFetch is one JWKS request that concurrent callers wait on together.
+type jwksFetch struct {
+	done chan struct{}
+	err  error
 }
 
 // NewClerk returns a verifier for the instance behind the given keys.
@@ -67,34 +76,92 @@ func (c *Clerk) now() time.Time {
 // jwksTTL matches @clerk/backend's one-hour JWKS cache.
 const jwksTTL = time.Hour
 
+// jwksMinRefetch is how often a token with a key id the cache does not
+// know may trigger a refetch, as @clerk/backend's five-minute window. A kid
+// is attacker-chosen and checked before any rate limit, so without this
+// every forged token would cost a Clerk API call.
+const jwksMinRefetch = 5 * time.Minute
+
+// jwksRetryAfterFailure spaces out fetches while there is no usable cache,
+// so a Clerk outage is retried promptly without a fetch per request.
+const jwksRetryAfterFailure = 5 * time.Second
+
 func (c *Clerk) key(ctx context.Context, kid string) (*rsa.PublicKey, error) {
 	c.mu.Lock()
-	defer c.mu.Unlock()
-	if k, ok := c.keys[kid]; ok && c.now().Sub(c.fetchedAt) < jwksTTL {
+	now := c.now()
+	fresh := c.keys != nil && now.Sub(c.fetchedAt) < jwksTTL
+	if k, ok := c.keys[kid]; ok && fresh {
+		c.mu.Unlock()
 		return k, nil
 	}
-	if err := c.fetchJWKS(ctx); err != nil {
+	if f := c.inflight; f != nil {
+		c.mu.Unlock()
+		select {
+		case <-f.done:
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		}
+		if f.err != nil {
+			return nil, f.err
+		}
+		return c.cachedKey(kid)
+	}
+	wait := jwksRetryAfterFailure
+	if fresh {
+		wait = jwksMinRefetch
+	}
+	if !c.attemptedAt.IsZero() && now.Sub(c.attemptedAt) < wait {
+		c.mu.Unlock()
+		return nil, errUnknownKid(kid)
+	}
+	f := &jwksFetch{done: make(chan struct{})}
+	c.inflight, c.attemptedAt = f, now
+	c.mu.Unlock()
+
+	// Detached from the caller: waiters share this fetch, so one
+	// caller going away must not fail it for the rest.
+	fctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	keys, err := c.fetchJWKS(fctx)
+	cancel()
+	c.mu.Lock()
+	if err == nil {
+		c.keys, c.fetchedAt = keys, c.now()
+	}
+	f.err, c.inflight = err, nil
+	close(f.done)
+	c.mu.Unlock()
+	if err != nil {
 		return nil, err
 	}
+	return c.cachedKey(kid)
+}
+
+func (c *Clerk) cachedKey(kid string) (*rsa.PublicKey, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	if k, ok := c.keys[kid]; ok {
 		return k, nil
 	}
-	return nil, fmt.Errorf("unable to find a signing key in JWKS that matches the kid %q", kid)
+	return nil, errUnknownKid(kid)
 }
 
-func (c *Clerk) fetchJWKS(ctx context.Context) error {
+func errUnknownKid(kid string) error {
+	return fmt.Errorf("unable to find a signing key in JWKS that matches the kid %q", kid)
+}
+
+func (c *Clerk) fetchJWKS(ctx context.Context) (map[string]*rsa.PublicKey, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(c.APIURL, "/")+"/v1/jwks", nil)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	req.Header.Set("Authorization", "Bearer "+c.SecretKey)
 	res, err := c.HTTP.Do(req)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer res.Body.Close()
 	if res.StatusCode != http.StatusOK {
-		return fmt.Errorf("fetch JWKS: status %d", res.StatusCode)
+		return nil, fmt.Errorf("fetch JWKS: status %d", res.StatusCode)
 	}
 	var body struct {
 		Keys []struct {
@@ -105,7 +172,7 @@ func (c *Clerk) fetchJWKS(ctx context.Context) error {
 		} `json:"keys"`
 	}
 	if err := json.NewDecoder(res.Body).Decode(&body); err != nil {
-		return err
+		return nil, err
 	}
 	keys := map[string]*rsa.PublicKey{}
 	for _, k := range body.Keys {
@@ -122,9 +189,7 @@ func (c *Clerk) fetchJWKS(ctx context.Context) error {
 		}
 		keys[k.Kid] = &rsa.PublicKey{N: new(big.Int).SetBytes(n), E: int(new(big.Int).SetBytes(e).Int64())}
 	}
-	c.keys = keys
-	c.fetchedAt = c.now()
-	return nil
+	return keys, nil
 }
 
 // Claims are the parts of a verified Clerk JWT the server uses.

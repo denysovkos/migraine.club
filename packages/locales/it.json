@@ -2002,7 +2002,11 @@
   "QuickSleep": {
     "saving": "Salvataggio…",
     "saved": "✓ Salvato",
-    "error_message": "Impossibile salvare. Apri la Home e usa la scheda Regolarità del sonno."
+    "error_message": "Impossibile salvare. Apri la Home e usa la scheda Regolarità del sonno.",
+    "confirm_on_target": "Segnare la notte scorsa come nell'obiettivo?",
+    "confirm_skip": "Saltare la registrazione della notte scorsa?",
+    "confirm": "Salva",
+    "dismiss": "Non ora"
   },
   "AttackMode": {
     "meta_title": "Modalità attacco",
