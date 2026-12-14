@@ -1734,7 +1734,9 @@
     "delete_confirm_button": "Sim, excluir tudo",
     "deleting": "Excluindo...",
     "delete_error": "Não foi possível excluir a conta. Tente novamente ou fale com o suporte.",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "data_import_title": "Importar do Migraine Buddy",
+    "data_import_description": "Traga o seu histórico de crises de uma exportação CSV do Migraine Buddy. Nada é guardado até confirmar."
   },
   "ProfileSettings": {
     "display_name_label": "Nome de exibição",
@@ -2863,5 +2865,24 @@
     "not_found": "Esta dose não está mais no seu diário.",
     "save_error": "Não foi possível salvar. Tente novamente.",
     "load_error": "Não foi possível carregar esta dose."
+  },
+  "DataImport": {
+    "step_1": "No Migraine Buddy, abra o menu e escolha Export Reports, depois Listing Report, depois Other.",
+    "step_2": "Escolha o período, toque em ⋮ e escolha Export as CSV.",
+    "step_3": "Escolha esse ficheiro aqui. Verá o que contém antes de importar.",
+    "choose_file": "Escolher ficheiro CSV",
+    "checking": "A verificar o ficheiro…",
+    "preview_empty": "Nenhuma crise encontrada neste ficheiro.",
+    "preview_found": "Crises encontradas: {count}, de {from} a {to}.",
+    "preview_duplicates": "Já estão no seu diário, serão ignoradas: {count}.",
+    "preview_skipped": "Linhas que não foi possível ler: {count} (linha {rows}).",
+    "import_button": "Importar {count} crises",
+    "importing": "A importar…",
+    "cancel": "Cancelar",
+    "done": "Crises importadas: {count}. Os medicamentos e métodos de alívio estão nas notas de cada crise.",
+    "error_not_migraine_buddy": "Este ficheiro não é uma exportação CSV do Migraine Buddy. Exporte um Listing Report em CSV e tente novamente.",
+    "error_too_many_attacks": "O ficheiro tem demasiadas crises para uma importação. Exporte um período mais curto.",
+    "error_too_large": "O ficheiro é demasiado grande. Exporte um período mais curto.",
+    "error_failed": "A importação não funcionou. Tente novamente."
   }
 }

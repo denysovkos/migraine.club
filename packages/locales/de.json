@@ -1734,7 +1734,9 @@
     "delete_confirm_button": "Ja, alles löschen",
     "deleting": "Wird gelöscht …",
     "delete_error": "Das Konto konnte nicht gelöscht werden. Bitte versuch es noch einmal oder kontaktiere den Support.",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "data_import_title": "Import aus Migraine Buddy",
+    "data_import_description": "Übernimm deinen Attackenverlauf aus einem CSV-Export von Migraine Buddy. Gespeichert wird erst nach deiner Bestätigung."
   },
   "ProfileSettings": {
     "display_name_label": "Anzeigename",
@@ -2863,5 +2865,24 @@
     "not_found": "Diese Einnahme ist nicht mehr in deinem Tagebuch.",
     "save_error": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
     "load_error": "Diese Einnahme konnte nicht geladen werden."
+  },
+  "DataImport": {
+    "step_1": "Öffne in Migraine Buddy das Menü und wähle Export Reports, dann Listing Report, dann Other.",
+    "step_2": "Wähle den Zeitraum, tippe auf ⋮ und wähle Export as CSV.",
+    "step_3": "Wähle diese Datei hier aus. Vor dem Import siehst du, was sie enthält.",
+    "choose_file": "CSV-Datei wählen",
+    "checking": "Datei wird geprüft…",
+    "preview_empty": "In dieser Datei wurden keine Attacken gefunden.",
+    "preview_found": "Gefundene Attacken: {count}, vom {from} bis {to}.",
+    "preview_duplicates": "Schon im Tagebuch, werden übersprungen: {count}.",
+    "preview_skipped": "Nicht lesbare Zeilen: {count} (Zeile {rows}).",
+    "import_button": "{count} Attacken importieren",
+    "importing": "Wird importiert…",
+    "cancel": "Abbrechen",
+    "done": "Importierte Attacken: {count}. Medikamente und Linderungsmethoden stehen in den Notizen jeder Attacke.",
+    "error_not_migraine_buddy": "Diese Datei ist kein CSV-Export von Migraine Buddy. Exportiere einen Listing Report als CSV und versuche es erneut.",
+    "error_too_many_attacks": "Die Datei enthält zu viele Attacken für einen Import. Exportiere einen kürzeren Zeitraum.",
+    "error_too_large": "Die Datei ist zu groß. Exportiere einen kürzeren Zeitraum.",
+    "error_failed": "Der Import hat nicht geklappt. Bitte versuche es erneut."
   }
 }

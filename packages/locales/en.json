@@ -1734,7 +1734,9 @@
     "delete_confirm_button": "Yes, delete everything",
     "deleting": "Deleting...",
     "delete_error": "Failed to delete account. Please try again or contact support.",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "data_import_title": "Import from Migraine Buddy",
+    "data_import_description": "Bring your attack history over from a Migraine Buddy CSV export. Nothing is saved until you confirm."
   },
   "ProfileSettings": {
     "display_name_label": "Display Name",
@@ -2863,5 +2865,24 @@
     "not_found": "This dose is no longer in your diary.",
     "save_error": "Couldn't save. Please try again.",
     "load_error": "Couldn't load this dose."
+  },
+  "DataImport": {
+    "step_1": "In Migraine Buddy, open the menu and choose Export Reports, then Listing Report, then Other.",
+    "step_2": "Pick the date range, tap ⋮ and choose Export as CSV.",
+    "step_3": "Choose that file here. You will see what it contains before anything is imported.",
+    "choose_file": "Choose CSV file",
+    "checking": "Checking file…",
+    "preview_empty": "No attacks found in this file.",
+    "preview_found": "Attacks found: {count}, from {from} to {to}.",
+    "preview_duplicates": "Already in your diary, will be skipped: {count}.",
+    "preview_skipped": "Rows that could not be read: {count} (line {rows}).",
+    "import_button": "Import {count} attacks",
+    "importing": "Importing…",
+    "cancel": "Cancel",
+    "done": "Imported attacks: {count}. Medications and relief methods are kept in each attack's notes.",
+    "error_not_migraine_buddy": "This file is not a Migraine Buddy CSV export. Export a Listing Report as CSV and try again.",
+    "error_too_many_attacks": "This file has too many attacks for one import. Export a shorter date range.",
+    "error_too_large": "This file is too large. Export a shorter date range.",
+    "error_failed": "The import did not work. Please try again."
   }
 }

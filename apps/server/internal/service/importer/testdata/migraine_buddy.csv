@@ -1,0 +1,13 @@
+"Date","Time Period","Description","Notes"
+"No ongoing events recorded during this period.","","",""
+
+"#","Started","Lasted","Start UTC Offset (min)","End UTC Offset (min)","Geohash","Attack Types","Attack Location","Pain Level","Affected Activities","Potential Triggers","Symptoms","Most Bothersome Symptom","Premonitory Symptoms","Pain Positions","Helpful Medication","Somewhat Helpful Medication","Unhelpful Medication","Unsure Medication","Helpful Non Drug Relief Methods","Somewhat Helpful Non Drug Relief Methods","Unhelpful Non Drug Relief Methods","Unsure Non Drug Relief Methods","Notes"
+"1","11/16/24 13:12","01h 00m","60","60","","","","4","","Stress","Sensitivity to light, Throbbing pain","","","Right Back of Head (Lower), Left Back of Head (Lower)","","","","No medication","","","","",""
+"2","1/1/24 15:00","41h 05m","-300","-300","dr5r","Migraine","","7","Slower [at work]","Stress, Lack of sleep, Anxiety, Skipped meal, Neck pain","Nausea, Neck pain, Worse pain if moving","Nausea","Yawning","Left Eye, Left Temple","1x Nurtec abortive 75mg Oral, 1x Ondansetron 8mg Oral","1x Ibuprofen 200mg Oral","","","Dark room","","","","01/01/2024, 15:00: Attack started
+
+01/01/2024, 18:31: Pain increased to level: 8"
+"3","2/3/24 9:05","1d 02h 15m","0","0","","Headache","","0","","Red wine","","","","Forehead","","","Sumatriptan","","","","","",""
+"4","not a date","01h 00m","0","0","","","","5","","","","","","","","","","","","","","",""
+"5","2/4/24 10:00","01h 00m","0","0","","","","12","","","","","","","","","","","","","","",""
+"6","2/5/24 10:00","forever","0","0","","","","3","","","","","","","","","","","","","","",""
+

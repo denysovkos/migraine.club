@@ -1734,7 +1734,9 @@
     "delete_confirm_button": "Oui, tout supprimer",
     "deleting": "Suppression...",
     "delete_error": "Échec de la suppression. Veuillez réessayer ou contacter le support.",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "data_import_title": "Importer depuis Migraine Buddy",
+    "data_import_description": "Récupérez votre historique de crises depuis un export CSV de Migraine Buddy. Rien n'est enregistré avant votre confirmation."
   },
   "ProfileSettings": {
     "display_name_label": "Nom d'affichage",
@@ -2863,5 +2865,24 @@
     "not_found": "Cette prise ne figure plus dans votre journal.",
     "save_error": "Échec de l'enregistrement. Veuillez réessayer.",
     "load_error": "Impossible de charger cette prise."
+  },
+  "DataImport": {
+    "step_1": "Dans Migraine Buddy, ouvrez le menu et choisissez Export Reports, puis Listing Report, puis Other.",
+    "step_2": "Choisissez la période, touchez ⋮ puis Export as CSV.",
+    "step_3": "Choisissez ce fichier ici. Vous verrez son contenu avant tout import.",
+    "choose_file": "Choisir un fichier CSV",
+    "checking": "Vérification du fichier…",
+    "preview_empty": "Aucune crise trouvée dans ce fichier.",
+    "preview_found": "Crises trouvées : {count}, du {from} au {to}.",
+    "preview_duplicates": "Déjà dans votre journal, ignorées : {count}.",
+    "preview_skipped": "Lignes illisibles : {count} (ligne {rows}).",
+    "import_button": "Importer {count} crises",
+    "importing": "Import en cours…",
+    "cancel": "Annuler",
+    "done": "Crises importées : {count}. Les médicaments et méthodes de soulagement sont dans les notes de chaque crise.",
+    "error_not_migraine_buddy": "Ce fichier n'est pas un export CSV de Migraine Buddy. Exportez un Listing Report en CSV et réessayez.",
+    "error_too_many_attacks": "Ce fichier contient trop de crises pour un seul import. Exportez une période plus courte.",
+    "error_too_large": "Ce fichier est trop volumineux. Exportez une période plus courte.",
+    "error_failed": "L'import n'a pas fonctionné. Veuillez réessayer."
   }
 }

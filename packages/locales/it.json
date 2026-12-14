@@ -1734,7 +1734,9 @@
     "delete_confirm_button": "Sì, elimina tutto",
     "deleting": "Eliminazione...",
     "delete_error": "Impossibile eliminare l'account. Riprova o contatta l'assistenza.",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "data_import_title": "Importa da Migraine Buddy",
+    "data_import_description": "Porta qui la cronologia degli attacchi da un'esportazione CSV di Migraine Buddy. Nulla viene salvato finché non confermi."
   },
   "ProfileSettings": {
     "display_name_label": "Nome visualizzato",
@@ -2863,5 +2865,24 @@
     "not_found": "Questa assunzione non è più nel tuo diario.",
     "save_error": "Salvataggio non riuscito. Riprova.",
     "load_error": "Impossibile caricare questa assunzione."
+  },
+  "DataImport": {
+    "step_1": "In Migraine Buddy, apri il menu e scegli Export Reports, poi Listing Report, poi Other.",
+    "step_2": "Scegli il periodo, tocca ⋮ e scegli Export as CSV.",
+    "step_3": "Scegli quel file qui. Vedrai cosa contiene prima di importare.",
+    "choose_file": "Scegli file CSV",
+    "checking": "Controllo del file…",
+    "preview_empty": "Nessun attacco trovato in questo file.",
+    "preview_found": "Attacchi trovati: {count}, dal {from} al {to}.",
+    "preview_duplicates": "Già nel tuo diario, verranno saltati: {count}.",
+    "preview_skipped": "Righe non leggibili: {count} (riga {rows}).",
+    "import_button": "Importa {count} attacchi",
+    "importing": "Importazione…",
+    "cancel": "Annulla",
+    "done": "Attacchi importati: {count}. Farmaci e metodi di sollievo sono nelle note di ogni attacco.",
+    "error_not_migraine_buddy": "Questo file non è un'esportazione CSV di Migraine Buddy. Esporta un Listing Report in CSV e riprova.",
+    "error_too_many_attacks": "Il file contiene troppi attacchi per una sola importazione. Esporta un periodo più breve.",
+    "error_too_large": "Il file è troppo grande. Esporta un periodo più breve.",
+    "error_failed": "L'importazione non è riuscita. Riprova."
   }
 }

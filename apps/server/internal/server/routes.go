@@ -12,6 +12,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/api/doctors"
 	"github.com/denysovkos/migraine.club/internal/api/episodes"
 	"github.com/denysovkos/migraine.club/internal/api/factors"
+	"github.com/denysovkos/migraine.club/internal/api/imports"
 	"github.com/denysovkos/migraine.club/internal/api/insights"
 	"github.com/denysovkos/migraine.club/internal/api/intake"
 	"github.com/denysovkos/migraine.club/internal/api/mcpapi"
@@ -52,4 +53,5 @@ func mountAPI(r chi.Router, d *app.Deps) {
 	cron.Mount(r, d)
 	mcpapi.Mount(r, d)
 	blog.Mount(r, d)
+	imports.Mount(r, d)
 }
