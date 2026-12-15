@@ -1,3 +1,9 @@
+# [1.28.0](https://github.com/denysovkos/migraine.club/compare/v1.27.0...v1.28.0) (2026-12-15)
+
+### Features
+
+* **import:** import attacks from a Migraine Buddy CSV export ([#76](https://github.com/denysovkos/migraine.club/issues/76)) ([36b5637](https://github.com/denysovkos/migraine.club/commit/36b56377d428ef79e7b6aba77f517f41c2704c24))
+
 # [1.27.0](https://github.com/denysovkos/migraine.club/compare/v1.26.0...v1.27.0) (2026-12-14)
 
 ### Features
