@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   removeOutboxItem: vi.fn(async () => {}),
   recordReliefSession: vi.fn(),
   fetchActionPlan: vi.fn(),
+  fetchSupply: vi.fn(),
 }));
 
 const search = vi.hoisted(() => ({ value: new URLSearchParams() }));
@@ -31,6 +32,7 @@ vi.mock('@/features/quickAdd/quickAddApi', () => ({
 }));
 vi.mock('@/libs/offline/outbox', () => ({ removeOutboxItem: mocks.removeOutboxItem }));
 vi.mock('@/features/actionPlan/actionPlanApi', () => ({ fetchActionPlan: mocks.fetchActionPlan }));
+vi.mock('@/features/medications/supply/supplyApi', () => ({ fetchSupply: mocks.fetchSupply }));
 vi.mock('./relief/reliefApi', () => ({ recordReliefSession: mocks.recordReliefSession }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'en',
@@ -70,6 +72,7 @@ beforeEach(() => {
     m.mockReset();
   }
   mocks.fetchActionPlan.mockResolvedValue({ status: 'ok', plan: EMPTY_PLAN });
+  mocks.fetchSupply.mockResolvedValue(null);
   search.value = new URLSearchParams();
   window.history.replaceState(null, '', '/en/quick/attack');
 });
@@ -417,6 +420,31 @@ describe('AttackMode', () => {
       await userEvent.click(await screen.findByRole('button', { name: 'my_plan' }));
 
       expect(screen.getByTestId('attack-mode-plan')).toHaveTextContent('flag_SEIZURE');
+    });
+  });
+
+  describe('medication supply', () => {
+    it('shows what is left, and a reached monthly limit before the stock', async () => {
+      const RIZA = { ...SUMA, userMedicationId: '00000000-0000-0000-0000-000000000002', label: 'Rizatriptan' };
+      const PLAIN = { ...SUMA, userMedicationId: '00000000-0000-0000-0000-000000000003', label: 'Ibuprofen' };
+      ready({ meds: [SUMA, RIZA, PLAIN] });
+      mocks.fetchSupply.mockResolvedValue({
+        month: '2026-12',
+        medications: [
+          { userMedicationId: SUMA.userMedicationId, label: 'Sumatriptan', medicationClass: 'triptan', stock: { remaining: 3, counted: 6, countedAt: null, lowThreshold: null, low: false }, monthly: null },
+          { userMedicationId: RIZA.userMedicationId, label: 'Rizatriptan', medicationClass: 'triptan', stock: { remaining: 5, counted: 6, countedAt: null, lowThreshold: null, low: false }, monthly: { limit: 8, used: 8, remaining: 0, status: 'reached' } },
+        ],
+      });
+      render(<AttackMode />);
+
+      await userEvent.click(await screen.findByRole('button', { name: /took_medication/ }));
+
+      expect(screen.getByRole('button', { name: /Sumatriptan/ })).toHaveTextContent('left(3)');
+      expect(screen.getByRole('button', { name: /Rizatriptan/ })).toHaveTextContent('limit_reached(8,8)');
+      expect(screen.getByRole('button', { name: /Rizatriptan/ })).not.toHaveTextContent('left(');
+      expect(screen.getByRole('button', { name: /Ibuprofen/ })).not.toHaveTextContent(/left|limit/);
+      // Still tappable: the cap informs, it does not block logging.
+      expect(screen.getByRole('button', { name: /Rizatriptan/ })).toBeEnabled();
     });
   });
 });

@@ -504,6 +504,15 @@ export const userMedicationsSchema = pgTable(
       .default(MedicationClass.NON_OPIOID_SIMPLE_ANALGESIC),
     isAcute: boolean('is_acute').notNull().default(true),
     isPinned: boolean('is_pinned').notNull().default(false),
+    // Supply tracking, all optional. stockCount is what the user counted at
+    // stockCountedAt; what is left now is that minus the acute doses taken
+    // since, so undoing a dose gives it back.
+    stockCount: integer('stock_count'),
+    stockCountedAt: timestamp('stock_counted_at', { mode: 'date', withTimezone: true }),
+    lowStockThreshold: integer('low_stock_threshold'),
+    // At most this many doses per calendar month (a doctor's cap, or what a
+    // prescription covers).
+    monthlyDoseLimit: integer('monthly_dose_limit'),
     createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
   },
   (table) => {

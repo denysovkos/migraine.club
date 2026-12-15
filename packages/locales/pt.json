@@ -3018,5 +3018,22 @@
     "attack_back": "Voltar",
     "hours": "{count, plural, one {# hora} other {# horas}}",
     "attack_wait": "Sem alívio após {count, plural, one {# hora} other {# horas}}? Passe para o próximo passo."
+  },
+  "Supply": {
+    "title": "Stock e limite mensal",
+    "hint": "Opcional. Acompanhe quantas doses tem e um limite mensal do seu médico ou da receita.",
+    "stock_label": "Doses disponíveis agora",
+    "threshold_label": "Avisar com esta quantidade ou menos",
+    "limit_label": "Máx. doses por mês",
+    "stock_hint": "Introduza o que contou hoje. Cada dose registada depois é descontada. Deixe um campo vazio para deixar de o acompanhar.",
+    "save": "Guardar stock",
+    "saved": "Guardado",
+    "invalid": "Use números inteiros: até 9999 doses e um limite mensal de pelo menos 1.",
+    "failed": "Não foi possível guardar. Tente de novo.",
+    "left": "{count, plural, one {Resta # dose} other {Restam # doses}}",
+    "month_used": "{used} de {limit} doses este mês",
+    "limit_reached": "Limite mensal atingido ({used} de {limit})",
+    "banner_title": "Stock de medicação",
+    "banner_manage": "Gerir medicamentos"
   }
 }

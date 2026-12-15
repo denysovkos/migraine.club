@@ -3018,5 +3018,22 @@
     "attack_back": "Volver",
     "hours": "{count, plural, one {# hora} other {# horas}}",
     "attack_wait": "¿Sin alivio tras {count, plural, one {# hora} other {# horas}}? Pasa al siguiente paso."
+  },
+  "Supply": {
+    "title": "Existencias y límite mensual",
+    "hint": "Opcional. Registra cuántas dosis tienes y un límite mensual de tu médico o receta.",
+    "stock_label": "Dosis disponibles ahora",
+    "threshold_label": "Avisar con esta cantidad o menos",
+    "limit_label": "Máx. dosis al mes",
+    "stock_hint": "Introduce lo que has contado hoy. Cada dosis que registres después se descuenta. Deja un campo vacío para dejar de seguirlo.",
+    "save": "Guardar existencias",
+    "saved": "Guardado",
+    "invalid": "Usa números enteros: hasta 9999 dosis y un límite mensual de al menos 1.",
+    "failed": "No se pudo guardar. Inténtalo de nuevo.",
+    "left": "{count, plural, one {Queda # dosis} other {Quedan # dosis}}",
+    "month_used": "{used} de {limit} dosis este mes",
+    "limit_reached": "Límite mensual alcanzado ({used} de {limit})",
+    "banner_title": "Existencias de medicación",
+    "banner_manage": "Gestionar medicamentos"
   }
 }

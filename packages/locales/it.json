@@ -3018,5 +3018,22 @@
     "attack_back": "Indietro",
     "hours": "{count, plural, one {# ora} other {# ore}}",
     "attack_wait": "Nessun sollievo dopo {count, plural, one {# ora} other {# ore}}? Passa al passo successivo."
+  },
+  "Supply": {
+    "title": "Scorte e limite mensile",
+    "hint": "Facoltativo. Tieni traccia di quante dosi hai e di un limite mensile indicato dal medico o dalla ricetta.",
+    "stock_label": "Dosi disponibili ora",
+    "threshold_label": "Avvisa a partire da",
+    "limit_label": "Dosi max al mese",
+    "stock_hint": "Inserisci quante ne hai contate oggi. Ogni dose registrata dopo viene sottratta. Lascia un campo vuoto per smettere di seguirlo.",
+    "save": "Salva scorte",
+    "saved": "Salvato",
+    "invalid": "Usa numeri interi: fino a 9999 dosi, un limite mensile di almeno 1.",
+    "failed": "Salvataggio non riuscito. Riprova.",
+    "left": "{count, plural, one {# dose rimasta} other {# dosi rimaste}}",
+    "month_used": "{used} di {limit} dosi questo mese",
+    "limit_reached": "Limite mensile raggiunto ({used} di {limit})",
+    "banner_title": "Scorte di farmaci",
+    "banner_manage": "Gestisci i farmaci"
   }
 }

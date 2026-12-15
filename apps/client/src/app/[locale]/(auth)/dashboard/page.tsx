@@ -18,6 +18,7 @@ import { SleepRegularityCard } from '@/features/dashboard/migrennity/SleepRegula
 import { SolarActivityCard } from '@/features/dashboard/migrennity/SolarActivityCard';
 import { TodayTimeline } from '@/features/dashboard/migrennity/TodayTimeline';
 import { WeatherPainCard } from '@/features/dashboard/migrennity/WeatherPainCard';
+import { SupplyBanner } from '@/features/medications/supply/SupplyBanner';
 import { PressureOutlookCard } from '@/features/weather/PressureOutlookCard';
 import { useDataVersion } from '@/hooks/useDataVersion';
 
@@ -107,6 +108,8 @@ const DashboardIndexPage = () => {
         <QuickKitCard refreshToken={episodesRefreshToken} onDidLog={onDidLog} />
 
         <MohGuardrailBanner refreshToken={episodesRefreshToken} />
+
+        <SupplyBanner refreshToken={episodesRefreshToken} />
 
         {/* Conservative insight */}
         <ConservativeInsightCard refreshToken={episodesRefreshToken} />

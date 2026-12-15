@@ -3018,5 +3018,22 @@
     "attack_back": "Back",
     "hours": "{count, plural, one {# hour} other {# hours}}",
     "attack_wait": "No relief after {count, plural, one {# hour} other {# hours}}? Go to the next step."
+  },
+  "Supply": {
+    "title": "Supply and monthly limit",
+    "hint": "Optional. Track how many doses you have and a monthly cap from your doctor or prescription.",
+    "stock_label": "Doses on hand now",
+    "threshold_label": "Warn at or below",
+    "limit_label": "Max doses per month",
+    "stock_hint": "Enter what you counted today. Each dose you log afterwards is taken off. Leave a field empty to stop tracking it.",
+    "save": "Save supply",
+    "saved": "Saved",
+    "invalid": "Use whole numbers: up to 9999 doses, a monthly limit of at least 1.",
+    "failed": "Could not save. Try again.",
+    "left": "{count, plural, one {# dose left} other {# doses left}}",
+    "month_used": "{used} of {limit} doses this month",
+    "limit_reached": "Monthly limit reached ({used} of {limit})",
+    "banner_title": "Medication supply",
+    "banner_manage": "Manage medications"
   }
 }
