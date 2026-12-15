@@ -11,6 +11,8 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { fetchActionPlan } from '@/features/actionPlan/actionPlanApi';
 import { hasPlan } from '@/features/actionPlan/actionPlanLogic';
 import { AttackModePlan } from '@/features/actionPlan/AttackModePlan';
+import { fetchSupply } from '@/features/medications/supply/supplyApi';
+import { byMedication } from '@/features/medications/supply/supplyLogic';
 import {
   deleteEpisode,
   quickAddCreateIntake,
@@ -33,6 +35,7 @@ type View = 'home' | 'meds' | 'pain' | 'relief' | 'plan';
 
 export function AttackMode() {
   const t = useTranslations('AttackMode');
+  const tSupply = useTranslations('Supply');
   const locale = useLocale();
 
   const [loading, setLoading] = useState(true);
@@ -41,6 +44,7 @@ export function AttackMode() {
   const [meds, setMeds] = useState<QuickAddSuggestion[]>([]);
   const [view, setView] = useState<View>('home');
   const [plan, setPlan] = useState<ActionPlan | null>(null);
+  const [supply, setSupply] = useState<ReturnType<typeof byMedication>>(() => new Map());
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const busyRef = useRef(false);
@@ -54,6 +58,11 @@ export function AttackMode() {
     fetchActionPlan({ signal: controller.signal }).then((res) => {
       if (!controller.signal.aborted && res.status === 'ok' && hasPlan(res.plan)) {
         setPlan(res.plan);
+      }
+    });
+    fetchSupply({ signal: controller.signal }).then((list) => {
+      if (!controller.signal.aborted) {
+        setSupply(byMedication(list));
       }
     });
     return () => controller.abort();
@@ -361,6 +370,12 @@ export function AttackMode() {
             )}
             {meds.map((med) => {
               const dose = formatDose(med.suggestedDose, med.suggestedUnit);
+              const medSupply = supply.get(med.userMedicationId);
+              const supplyNote = medSupply?.monthly?.status === 'reached'
+                ? tSupply('limit_reached', { used: medSupply.monthly.used, limit: medSupply.monthly.limit })
+                : medSupply?.stock
+                  ? tSupply('left', { count: medSupply.stock.remaining })
+                  : null;
               return (
                 <button
                   key={med.userMedicationId}
@@ -371,6 +386,7 @@ export function AttackMode() {
                 >
                   <span className={bigLabel}>{med.label}</span>
                   {dose && <span className={bigSub}>{dose}</span>}
+                  {supplyNote && <span className={bigSub}>{supplyNote}</span>}
                 </button>
               );
             })}

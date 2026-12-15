@@ -598,6 +598,10 @@ type UserMedication struct {
 	LastUsedUnit         *string        `json:"lastUsedUnit"`
 	LastUsedUnitIsCustom bool           `json:"lastUsedUnitIsCustom"`
 	LastUsedAt           *jsontime.Time `json:"lastUsedAt"`
+	StockCount           *int32         `json:"stockCount"`
+	StockCountedAt       *jsontime.Time `json:"stockCountedAt"`
+	LowStockThreshold    *int32         `json:"lowStockThreshold"`
+	MonthlyDoseLimit     *int32         `json:"monthlyDoseLimit"`
 }
 
 type UserOutcomeSetting struct {

@@ -587,7 +587,11 @@ CREATE TABLE "user_medications" (
   "last_used_dose" text,
   "last_used_unit" text,
   "last_used_unit_is_custom" boolean NOT NULL,
-  "last_used_at" timestamp with time zone
+  "last_used_at" timestamp with time zone,
+  "stock_count" integer,
+  "stock_counted_at" timestamp with time zone,
+  "low_stock_threshold" integer,
+  "monthly_dose_limit" integer
 );
 
 CREATE TABLE "user_outcome_settings" (

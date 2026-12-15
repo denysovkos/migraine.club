@@ -3018,5 +3018,22 @@
     "attack_back": "Zurück",
     "hours": "{count, plural, one {# Stunde} other {# Stunden}}",
     "attack_wait": "Nach {count, plural, one {# Stunde} other {# Stunden}} keine Besserung? Weiter zum nächsten Schritt."
+  },
+  "Supply": {
+    "title": "Vorrat und Monatslimit",
+    "hint": "Optional. Erfasse, wie viele Dosen du hast und ein Monatslimit von Ärztin, Arzt oder Rezept.",
+    "stock_label": "Dosen jetzt vorrätig",
+    "threshold_label": "Warnen bei höchstens",
+    "limit_label": "Max. Dosen pro Monat",
+    "stock_hint": "Trag ein, was du heute gezählt hast. Jede danach erfasste Dosis wird abgezogen. Lass ein Feld leer, um es nicht mehr zu verfolgen.",
+    "save": "Vorrat speichern",
+    "saved": "Gespeichert",
+    "invalid": "Bitte ganze Zahlen: bis 9999 Dosen, ein Monatslimit von mindestens 1.",
+    "failed": "Speichern fehlgeschlagen. Versuch es erneut.",
+    "left": "{count, plural, one {# Dosis übrig} other {# Dosen übrig}}",
+    "month_used": "{used} von {limit} Dosen diesen Monat",
+    "limit_reached": "Monatslimit erreicht ({used} von {limit})",
+    "banner_title": "Medikamentenvorrat",
+    "banner_manage": "Medikamente verwalten"
   }
 }

@@ -1,13 +1,18 @@
 'use client';
 
+import type { SupplyEntry } from './supply/supplyLogic';
 import { Pin, Plus, Search } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
 
+import { useEffect, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { showSnackbar } from '@/features/snackbar';
 import { DoseUnitOptions } from '@/types/Medications';
+import { fetchSupply } from './supply/supplyApi';
+import { SupplyEditor } from './supply/SupplyEditor';
+import { byMedication } from './supply/supplyLogic';
+import { SupplySummary } from './supply/SupplySummary';
 
 type UserMedicationRow = {
   id: string;
@@ -83,6 +88,7 @@ export function MedicationsSettingsPage() {
   const [editUnit, setEditUnit] = useState('');
   const [editUnitIsCustom, setEditUnitIsCustom] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [supply, setSupply] = useState<Map<string, SupplyEntry>>(() => new Map());
 
   const [addOpen, setAddOpen] = useState(false);
   const addSearchRef = useRef<HTMLInputElement | null>(null);
@@ -99,9 +105,10 @@ export function MedicationsSettingsPage() {
     setLoading(true);
     setError(null);
     try {
-      const data = await fetchUserMedications();
+      const [data, supplyList] = await Promise.all([fetchUserMedications(), fetchSupply()]);
       setPinned(data.pinned);
       setRecentlyUsed(data.recentlyUsed);
+      setSupply(byMedication(supplyList));
     } catch (e: any) {
       setError(e.message || 'Failed');
     } finally {
@@ -269,6 +276,7 @@ export function MedicationsSettingsPage() {
                           <button type="button" className="min-h-11 min-w-0 flex-1 text-left" onClick={() => openEdit(m)}>
                             <div className="truncate font-medium">{m.label}</div>
                             {suffix && <div className="text-sm text-muted-foreground">{suffix}</div>}
+                            {supply.get(m.id) && <SupplySummary entry={supply.get(m.id)!} />}
                           </button>
                           <button
                             type="button"
@@ -299,6 +307,7 @@ export function MedicationsSettingsPage() {
                           <button type="button" className="min-h-11 min-w-0 flex-1 text-left" onClick={() => openEdit(m)}>
                             <div className="truncate font-medium">{m.label}</div>
                             {suffix && <div className="text-sm text-muted-foreground">{suffix}</div>}
+                            {supply.get(m.id) && <SupplySummary entry={supply.get(m.id)!} />}
                           </button>
                           <button
                             type="button"
@@ -434,6 +443,15 @@ export function MedicationsSettingsPage() {
           <Button className="h-12 w-full" onClick={saveDefaults} disabled={saving || !editRow}>
             {saving ? 'Saving…' : 'Save'}
           </Button>
+
+          {editRow && (
+            <SupplyEditor
+              key={editRow.id}
+              userMedicationId={editRow.id}
+              entry={supply.get(editRow.id)}
+              onSaved={entry => setSupply(prev => new Map(prev).set(entry.userMedicationId, entry))}
+            />
+          )}
         </div>
       </BottomSheet>
     </div>

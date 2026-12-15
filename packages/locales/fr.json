@@ -3018,5 +3018,22 @@
     "attack_back": "Retour",
     "hours": "{count, plural, one {# heure} other {# heures}}",
     "attack_wait": "Pas de soulagement après {count, plural, one {# heure} other {# heures}} ? Passez à l'étape suivante."
+  },
+  "Supply": {
+    "title": "Stock et limite mensuelle",
+    "hint": "Facultatif. Suivez combien de doses il vous reste et une limite mensuelle fixée par votre médecin ou l'ordonnance.",
+    "stock_label": "Doses disponibles maintenant",
+    "threshold_label": "Prévenir à partir de",
+    "limit_label": "Doses max. par mois",
+    "stock_hint": "Indiquez ce que vous avez compté aujourd'hui. Chaque dose notée ensuite est déduite. Laissez un champ vide pour arrêter de le suivre.",
+    "save": "Enregistrer le stock",
+    "saved": "Enregistré",
+    "invalid": "Utilisez des nombres entiers : jusqu'à 9999 doses, une limite mensuelle d'au moins 1.",
+    "failed": "Échec de l'enregistrement. Réessayez.",
+    "left": "{count, plural, one {# dose restante} other {# doses restantes}}",
+    "month_used": "{used} doses sur {limit} ce mois-ci",
+    "limit_reached": "Limite mensuelle atteinte ({used} sur {limit})",
+    "banner_title": "Stock de médicaments",
+    "banner_manage": "Gérer les médicaments"
   }
 }

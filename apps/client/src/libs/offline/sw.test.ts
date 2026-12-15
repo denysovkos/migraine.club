@@ -676,7 +676,7 @@ describe('service worker: caching', () => {
   it('caches the reads the dashboard home and the diary make, and nothing else', async () => {
     const sw = loadSw();
     sw.fetchMock.mockImplementation(async () => json(200, {}));
-    for (const path of ['/api/programs/settings', '/api/intake', '/api/action-plan', '/api/episodes/42', '/api/episodes/42/pain-readings', '/api/preventives/7/summary', '/api/weather-pain-index/current', '/api/diary/day?date=2026-11-29']) {
+    for (const path of ['/api/programs/settings', '/api/intake', '/api/action-plan', '/api/medication-supply', '/api/episodes/42', '/api/episodes/42/pain-readings', '/api/preventives/7/summary', '/api/weather-pain-index/current', '/api/diary/day?date=2026-11-29']) {
       expect(await sw.fetchEvent(path), path).toBeDefined();
     }
     for (const path of ['/api/user/export', '/api/share', '/api/community/posts', '/api/reports/clinician/preview', '/api/admin/feature-requests']) {

@@ -3018,5 +3018,22 @@
     "attack_back": "Wstecz",
     "hours": "{count, plural, one {# godzina} few {# godziny} many {# godzin} other {# godziny}}",
     "attack_wait": "Brak ulgi po {count, plural, one {# godzinie} few {# godzinach} many {# godzinach} other {# godzinach}}? Przejdź do następnego kroku."
+  },
+  "Supply": {
+    "title": "Zapas i limit miesięczny",
+    "hint": "Opcjonalnie. Śledź, ile dawek masz, i miesięczny limit od lekarza lub z recepty.",
+    "stock_label": "Dawki dostępne teraz",
+    "threshold_label": "Ostrzegaj przy",
+    "limit_label": "Maks. dawek na miesiąc",
+    "stock_hint": "Wpisz, ile policzyłeś dzisiaj. Każda później zapisana dawka zostanie odjęta. Zostaw pole puste, aby przestać je śledzić.",
+    "save": "Zapisz zapas",
+    "saved": "Zapisano",
+    "invalid": "Użyj liczb całkowitych: do 9999 dawek, limit miesięczny co najmniej 1.",
+    "failed": "Nie udało się zapisać. Spróbuj ponownie.",
+    "left": "{count, plural, one {Została # dawka} few {Zostały # dawki} many {Zostało # dawek} other {Zostało # dawki}}",
+    "month_used": "{used} z {limit} dawek w tym miesiącu",
+    "limit_reached": "Osiągnięto limit miesięczny ({used} z {limit})",
+    "banner_title": "Zapas leków",
+    "banner_manage": "Zarządzaj lekami"
   }
 }

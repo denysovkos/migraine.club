@@ -66,7 +66,7 @@ const LOCAL_FIRST_API_PATHS = [
 
 // The other reads of the dashboard home, the diary and an attack's page:
 // network-first, with the last copy when offline.
-const OFFLINE_API_RE = /^\/api\/(?:diary\/(?:range|day)|programs\/[\w/-]+|intake|action-plan|moderation\/role|preventives\/(?:due|\d+\/summary)|cycle\/settings|space-weather\/kp|weather\/pressure-outlook|weather-pain-index\/current|episodes\/\d+(?:\/pain-readings)?)$/;
+const OFFLINE_API_RE = /^\/api\/(?:diary\/(?:range|day)|programs\/[\w/-]+|intake|action-plan|medication-supply|moderation\/role|preventives\/(?:due|\d+\/summary)|cycle\/settings|space-weather\/kp|weather\/pressure-outlook|weather-pain-index\/current|episodes\/\d+(?:\/pain-readings)?)$/;
 
 // When the user last wrote anything, kept in the API cache too, because the
 // browser stops an idle service worker and this variable goes with it.
