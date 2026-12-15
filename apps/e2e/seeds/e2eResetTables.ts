@@ -45,6 +45,7 @@ export const RESET_TABLES: readonly ResetTable[] = [
   { table: schema.questionnaireResponseSchema, owner: schema.questionnaireResponseSchema.userId },
   { table: schema.featureRequestSchema, owner: schema.featureRequestSchema.userId },
   { table: schema.appointmentPrepSchema, owner: schema.appointmentPrepSchema.userId },
+  { table: schema.actionPlanSchema, owner: schema.actionPlanSchema.userId },
   { table: schema.doctorShareLinkSchema, owner: schema.doctorShareLinkSchema.userId },
   { table: schema.riskAlertRunSchema, owner: schema.riskAlertRunSchema.userId },
   { table: schema.insightsCacheSchema, owner: schema.insightsCacheSchema.userId },

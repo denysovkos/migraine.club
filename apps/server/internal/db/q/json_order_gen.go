@@ -2,6 +2,11 @@
 
 package q
 
+// MarshalJSON writes action_plan rows with Drizzle's key order.
+func (m ActionPlan) MarshalJSON() ([]byte, error) {
+	return marshalOrdered(m, []string{"userId", "steps", "redFlags", "customRedFlags", "doctorName", "doctorPhone", "emergencyPhone", "notes", "reviewedOn", "updatedAt", "createdAt"})
+}
+
 // MarshalJSON writes acute_doses rows with Drizzle's key order.
 func (m AcuteDose) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "userId", "medicationId", "attackId", "takenAt", "dose", "unit", "unitIsCustom", "notes", "outcomeReminderSentAt", "createdAt"})
@@ -248,12 +253,13 @@ func (m WeatherPainIndexSnapshot) MarshalJSON() ([]byte, error) {
 }
 
 func allModels() []any {
-	return []any{AcuteDose{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
+	return []any{ActionPlan{}, AcuteDose{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
 }
 
 // OnUpdateColumns lists, per table, the columns Drizzle refreshed on every
 // UPDATE ($onUpdate). Go queries must set them explicitly.
 var OnUpdateColumns = map[string][]string{
+	"action_plan":                     {"updated_at"},
 	"appointment_prep":                {"updated_at"},
 	"community_comment":               {"updated_at"},
 	"community_post":                  {"updated_at"},
@@ -285,6 +291,7 @@ var OnUpdateColumns = map[string][]string{
 // Drizzle keys and column names in schema order, and a scanner into the
 // table's sqlc model.
 var Tables = map[string]Table{
+	"action_plan":                      {Keys: []string{"userId", "steps", "redFlags", "customRedFlags", "doctorName", "doctorPhone", "emergencyPhone", "notes", "reviewedOn", "updatedAt", "createdAt"}, Columns: []string{"user_id", "steps", "red_flags", "custom_red_flags", "doctor_name", "doctor_phone", "emergency_phone", "notes", "reviewed_on", "updated_at", "created_at"}, Scan: scanAll[ActionPlan]},
 	"acute_doses":                      {Keys: []string{"id", "userId", "medicationId", "attackId", "takenAt", "dose", "unit", "unitIsCustom", "notes", "outcomeReminderSentAt", "createdAt"}, Columns: []string{"id", "user_id", "medication_id", "attack_id", "taken_at", "dose", "unit", "unit_is_custom", "notes", "outcome_reminder_sent_at", "created_at"}, Scan: scanAll[AcuteDose]},
 	"appointment_prep":                 {Keys: []string{"id", "userId", "appointmentDate", "visitLabel", "clinicianName", "visitReason", "topConcerns", "doctorQuestions", "personalNotes", "compareWindowDays", "generatedSnapshot", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "appointment_date", "visit_label", "clinician_name", "visit_reason", "top_concerns", "doctor_questions", "personal_notes", "compare_window_days", "generated_snapshot", "created_at", "updated_at"}, Scan: scanAll[AppointmentPrep]},
 	"community_comment":                {Keys: []string{"id", "postId", "authorId", "parentCommentId", "body", "isAnonymous", "visibility", "createdAt", "updatedAt"}, Columns: []string{"id", "post_id", "author_id", "parent_comment_id", "body", "is_anonymous", "visibility", "created_at", "updated_at"}, Scan: scanAll[CommunityComment]},

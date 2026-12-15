@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   deleteEpisode: vi.fn(async () => {}),
   removeOutboxItem: vi.fn(async () => {}),
   recordReliefSession: vi.fn(),
+  fetchActionPlan: vi.fn(),
 }));
 
 const search = vi.hoisted(() => ({ value: new URLSearchParams() }));
@@ -29,6 +30,7 @@ vi.mock('@/features/quickAdd/quickAddApi', () => ({
   deleteEpisode: mocks.deleteEpisode,
 }));
 vi.mock('@/libs/offline/outbox', () => ({ removeOutboxItem: mocks.removeOutboxItem }));
+vi.mock('@/features/actionPlan/actionPlanApi', () => ({ fetchActionPlan: mocks.fetchActionPlan }));
 vi.mock('./relief/reliefApi', () => ({ recordReliefSession: mocks.recordReliefSession }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'en',
@@ -50,12 +52,24 @@ function ready(over: Partial<{ ongoing: any; meds: any[] }> = {}) {
   mocks.fetchAttackModeState.mockResolvedValue({ status: 'ready', ongoing: null, meds: [SUMA], ...over });
 }
 
+const EMPTY_PLAN = {
+  steps: [],
+  redFlags: [],
+  customRedFlags: [],
+  doctorName: null,
+  doctorPhone: null,
+  emergencyPhone: null,
+  notes: null,
+  reviewedOn: null,
+};
+
 const ONGOING = { id: 7, startTime: '2026-11-17T08:00:00.000Z', intensity: 3 };
 
 beforeEach(() => {
   for (const m of Object.values(mocks)) {
     m.mockReset();
   }
+  mocks.fetchActionPlan.mockResolvedValue({ status: 'ok', plan: EMPTY_PLAN });
   search.value = new URLSearchParams();
   window.history.replaceState(null, '', '/en/quick/attack');
 });
@@ -340,6 +354,69 @@ describe('AttackMode', () => {
 
       expect(await screen.findByRole('button', { name: /start_attack/ })).toBeInTheDocument();
       expect(mocks.quickAddStartEpisodeNow).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('doctor\'s action plan', () => {
+    it('offers no plan button without a plan, or when the read fails', async () => {
+      ready();
+      const { unmount } = render(<AttackMode />);
+      await screen.findByRole('button', { name: /start_attack/ });
+
+      expect(screen.queryByRole('button', { name: 'my_plan' })).not.toBeInTheDocument();
+
+      unmount();
+      mocks.fetchActionPlan.mockResolvedValue({ status: 'error' });
+      render(<AttackMode />);
+      await screen.findByRole('button', { name: /start_attack/ });
+
+      expect(screen.queryByRole('button', { name: 'my_plan' })).not.toBeInTheDocument();
+    });
+
+    it('opens the plan with its steps, red flags and call links, and goes back home', async () => {
+      ready();
+      mocks.fetchActionPlan.mockResolvedValue({
+        status: 'ok',
+        plan: {
+          ...EMPTY_PLAN,
+          steps: [
+            { medication: 'Sumatriptan', dose: '50 mg', waitHours: 2, note: null },
+            { medication: 'Naproxen', dose: null, waitHours: null, note: 'with food' },
+          ],
+          redFlags: ['THUNDERCLAP'],
+          customRedFlags: ['Vomiting for hours'],
+          emergencyPhone: '112',
+          doctorName: 'Dr. Weber',
+          doctorPhone: '+49 30 123',
+        },
+      });
+      render(<AttackMode />);
+
+      await userEvent.click(await screen.findByRole('button', { name: 'my_plan' }));
+      const view = screen.getByTestId('attack-mode-plan');
+
+      expect(view).toHaveTextContent('Sumatriptan · 50 mg');
+      expect(view).toHaveTextContent('attack_wait(2)');
+      expect(view).toHaveTextContent('with food');
+      expect(view).toHaveTextContent('flag_THUNDERCLAP');
+      expect(view).toHaveTextContent('Vomiting for hours');
+      expect(screen.getByRole('link', { name: 'attack_call_emergency(112)' })).toHaveAttribute('href', 'tel:112');
+      expect(screen.getByRole('link', { name: 'attack_call_doctor_named(Dr. Weber)' })).toHaveAttribute('href', 'tel:+4930123');
+      expect(screen.queryByRole('button', { name: 'my_plan' })).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole('button', { name: 'attack_back' }));
+
+      expect(screen.getByRole('button', { name: /start_attack/ })).toBeInTheDocument();
+    });
+
+    it('still shows the plan when the rest of attack mode cannot load', async () => {
+      mocks.fetchAttackModeState.mockRejectedValue(new TypeError('offline'));
+      mocks.fetchActionPlan.mockResolvedValue({ status: 'ok', plan: { ...EMPTY_PLAN, redFlags: ['SEIZURE'] } });
+      render(<AttackMode />);
+
+      await userEvent.click(await screen.findByRole('button', { name: 'my_plan' }));
+
+      expect(screen.getByTestId('attack-mode-plan')).toHaveTextContent('flag_SEIZURE');
     });
   });
 });

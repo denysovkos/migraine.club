@@ -1753,6 +1753,38 @@ export const intakeResponseSchema = pgTable('intake_response', {
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
 });
 
+/** One rescue step of a personal attack action plan, in the order to try them. */
+export type ActionPlanStep = {
+  medication: string;
+  dose: string | null;
+  /** Hours to wait for relief before moving on to the next step. */
+  waitHours: number | null;
+  note: string | null;
+};
+
+/**
+ * The user's attack action plan: the rescue scheme agreed with their doctor
+ * and the red flags that mean urgent care. One row per user, shown in attack
+ * mode. Free text on purpose, so it matches what the doctor wrote down.
+ */
+export const actionPlanSchema = pgTable('action_plan', {
+  userId: text('user_id').primaryKey(),
+  steps: jsonb('steps').$type<ActionPlanStep[]>().notNull().default([]),
+  redFlags: jsonb('red_flags').$type<string[]>().notNull().default([]),
+  customRedFlags: jsonb('custom_red_flags').$type<string[]>().notNull().default([]),
+  doctorName: text('doctor_name'),
+  doctorPhone: text('doctor_phone'),
+  emergencyPhone: text('emergency_phone'),
+  notes: text('notes'),
+  /** YYYY-MM-DD the plan was last gone through with a doctor. */
+  reviewedOn: text('reviewed_on'),
+  updatedAt: timestamp('updated_at', { mode: 'date', withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+  createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+});
+
 /**
  * Idempotency ledger for client writes that may be replayed, e.g. entries
  * queued on a device while offline and synced later.

@@ -8,7 +8,7 @@ describe('settingsNav', () => {
   it('lists every settings page exactly once', () => {
     expect(new Set(items.map(i => i.key)).size).toBe(items.length);
     expect(new Set(items.map(i => i.href)).size).toBe(items.length);
-    expect(items).toHaveLength(13);
+    expect(items).toHaveLength(14);
   });
 
   it('has no empty group', () => {

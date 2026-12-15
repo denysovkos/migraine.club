@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Bell, CalendarDays, CircleHelp, ClipboardCheck, LayoutGrid, ListChecks, MapPin, Pill, Shield, Sparkles, Stethoscope, User, UserCircle } from 'lucide-react';
+import { Bell, CalendarDays, CircleHelp, ClipboardCheck, LayoutGrid, ListChecks, MapPin, Pill, Shield, ShieldAlert, Sparkles, Stethoscope, User, UserCircle } from 'lucide-react';
 
 export type SettingsItemKey
   = | 'profile'
@@ -7,6 +7,7 @@ export type SettingsItemKey
     | 'baseline'
     | 'medications'
     | 'treatments'
+    | 'action_plan'
     | 'cycle'
     | 'programs'
     | 'modules'
@@ -43,6 +44,7 @@ export const SETTINGS_GROUPS: SettingsGroup[] = [
     items: [
       { key: 'medications', href: '/dashboard/settings/medications', icon: Pill },
       { key: 'treatments', href: '/dashboard/settings/treatments', icon: Sparkles },
+      { key: 'action_plan', href: '/dashboard/settings/action-plan', icon: ShieldAlert },
       { key: 'cycle', href: '/dashboard/settings/cycle', icon: CalendarDays },
     ],
   },
