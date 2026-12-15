@@ -173,6 +173,32 @@ func (q *Queries) EpisodeMedicationIntakes(ctx context.Context, userID string, e
 	return items, nil
 }
 
+const episodeStartTimesBetween = `-- name: EpisodeStartTimesBetween :many
+SELECT start_time FROM episode WHERE user_id = $1 AND start_time >= $2 AND start_time <= $3
+`
+
+// Start times of the user's episodes in [@from_ts, @to_ts], for spotting
+// attacks an import already has.
+func (q *Queries) EpisodeStartTimesBetween(ctx context.Context, userID string, fromTs jsontime.Time, toTs jsontime.Time) ([]jsontime.Time, error) {
+	rows, err := q.db.Query(ctx, episodeStartTimesBetween, userID, fromTs, toTs)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []jsontime.Time{}
+	for rows.Next() {
+		var start_time jsontime.Time
+		if err := rows.Scan(&start_time); err != nil {
+			return nil, err
+		}
+		items = append(items, start_time)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const getEpisode = `-- name: GetEpisode :one
 SELECT id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at FROM episode WHERE id = $1 AND user_id = $2 LIMIT 1
 `

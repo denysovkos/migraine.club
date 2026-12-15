@@ -1734,7 +1734,9 @@
     "delete_confirm_button": "Tak, usuń wszystko",
     "deleting": "Usuwanie...",
     "delete_error": "Nie udało się usunąć konta. Spróbuj ponownie lub skontaktuj się z pomocą.",
-    "cancel": "Anuluj"
+    "cancel": "Anuluj",
+    "data_import_title": "Import z Migraine Buddy",
+    "data_import_description": "Przenieś historię napadów z eksportu CSV z Migraine Buddy. Nic nie zostanie zapisane, dopóki nie potwierdzisz."
   },
   "ProfileSettings": {
     "display_name_label": "Wyświetlana nazwa",
@@ -2863,5 +2865,24 @@
     "not_found": "Tej dawki nie ma już w dzienniku.",
     "save_error": "Nie udało się zapisać. Spróbuj ponownie.",
     "load_error": "Nie udało się wczytać tej dawki."
+  },
+  "DataImport": {
+    "step_1": "W Migraine Buddy otwórz menu i wybierz Export Reports, potem Listing Report, potem Other.",
+    "step_2": "Wybierz okres, dotknij ⋮ i wybierz Export as CSV.",
+    "step_3": "Wybierz ten plik tutaj. Przed importem zobaczysz, co zawiera.",
+    "choose_file": "Wybierz plik CSV",
+    "checking": "Sprawdzanie pliku…",
+    "preview_empty": "W tym pliku nie znaleziono napadów.",
+    "preview_found": "Znalezione napady: {count}, od {from} do {to}.",
+    "preview_duplicates": "Już w dzienniku, zostaną pominięte: {count}.",
+    "preview_skipped": "Wiersze, których nie udało się odczytać: {count} (wiersz {rows}).",
+    "import_button": "Importuj ({count})",
+    "importing": "Importowanie…",
+    "cancel": "Anuluj",
+    "done": "Zaimportowane napady: {count}. Leki i metody łagodzenia są w notatkach każdego napadu.",
+    "error_not_migraine_buddy": "Ten plik nie jest eksportem CSV z Migraine Buddy. Wyeksportuj Listing Report jako CSV i spróbuj ponownie.",
+    "error_too_many_attacks": "Plik zawiera zbyt wiele napadów na jeden import. Wyeksportuj krótszy okres.",
+    "error_too_large": "Plik jest za duży. Wyeksportuj krótszy okres.",
+    "error_failed": "Import się nie udał. Spróbuj ponownie."
   }
 }

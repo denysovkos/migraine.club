@@ -1734,7 +1734,9 @@
     "delete_confirm_button": "Sí, eliminar todo",
     "deleting": "Eliminando...",
     "delete_error": "No se pudo eliminar la cuenta. Inténtalo de nuevo o contacta con soporte.",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "data_import_title": "Importar desde Migraine Buddy",
+    "data_import_description": "Trae tu historial de crisis desde una exportación CSV de Migraine Buddy. No se guarda nada hasta que lo confirmes."
   },
   "ProfileSettings": {
     "display_name_label": "Nombre visible",
@@ -2863,5 +2865,24 @@
     "not_found": "Esta toma ya no está en tu diario.",
     "save_error": "No se pudo guardar. Inténtalo de nuevo.",
     "load_error": "No se pudo cargar esta toma."
+  },
+  "DataImport": {
+    "step_1": "En Migraine Buddy, abre el menú y elige Export Reports, luego Listing Report, luego Other.",
+    "step_2": "Elige el periodo, toca ⋮ y elige Export as CSV.",
+    "step_3": "Elige ese archivo aquí. Verás su contenido antes de importar nada.",
+    "choose_file": "Elegir archivo CSV",
+    "checking": "Comprobando archivo…",
+    "preview_empty": "No se encontraron crisis en este archivo.",
+    "preview_found": "Crisis encontradas: {count}, del {from} al {to}.",
+    "preview_duplicates": "Ya están en tu diario, se omitirán: {count}.",
+    "preview_skipped": "Filas que no se pudieron leer: {count} (línea {rows}).",
+    "import_button": "Importar {count} crisis",
+    "importing": "Importando…",
+    "cancel": "Cancelar",
+    "done": "Crisis importadas: {count}. Los medicamentos y métodos de alivio están en las notas de cada crisis.",
+    "error_not_migraine_buddy": "Este archivo no es una exportación CSV de Migraine Buddy. Exporta un Listing Report en CSV e inténtalo de nuevo.",
+    "error_too_many_attacks": "El archivo tiene demasiadas crisis para una importación. Exporta un periodo más corto.",
+    "error_too_large": "El archivo es demasiado grande. Exporta un periodo más corto.",
+    "error_failed": "La importación no funcionó. Inténtalo de nuevo."
   }
 }

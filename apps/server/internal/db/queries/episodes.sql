@@ -80,3 +80,8 @@ LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE d.user_id = @user_id
   AND ((d.taken_at >= @start_time AND d.taken_at < @effective_end) OR d.attack_id = @attack_id)
 ORDER BY d.taken_at ASC;
+
+-- name: EpisodeStartTimesBetween :many
+-- Start times of the user's episodes in [@from_ts, @to_ts], for spotting
+-- attacks an import already has.
+SELECT start_time FROM episode WHERE user_id = @user_id AND start_time >= @from_ts AND start_time <= @to_ts;

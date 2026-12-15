@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertTriangle, CheckCircle, Download, FileJson, FileSpreadsheet, FileText, Shield, Trash2 } from 'lucide-react';
+import { AlertTriangle, CheckCircle, Download, FileJson, FileSpreadsheet, FileText, FileUp, Shield, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { DashboardSection } from '@/features/dashboard/DashboardSection';
+import { MigraineBuddyImport } from '@/features/dataImport/MigraineBuddyImport';
 
 type ConsentRecord = {
   version: string;
@@ -323,6 +324,19 @@ export default function PrivacySettingsPage() {
         {exportError && (
           <p className="mt-2 text-sm text-destructive" role="alert">{exportError}</p>
         )}
+      </DashboardSection>
+
+      {/* Data Import */}
+      <DashboardSection
+        title={(
+          <span className="flex items-center gap-2">
+            <FileUp className="size-5" />
+            {t('data_import_title')}
+          </span>
+        )}
+        description={t('data_import_description')}
+      >
+        <MigraineBuddyImport />
       </DashboardSection>
 
       {/* Delete Account */}
