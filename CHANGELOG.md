@@ -1,3 +1,9 @@
+# [1.31.0](https://github.com/denysovkos/migraine.club/compare/v1.30.0...v1.31.0) (2026-12-15)
+
+### Features
+
+* **episodes:** log attack phases, prodrome and postdrome ([#80](https://github.com/denysovkos/migraine.club/issues/80)) ([ba9bb64](https://github.com/denysovkos/migraine.club/commit/ba9bb64ad3a99c732260f5eada8e7a3ff3b80a79))
+
 # [1.30.0](https://github.com/denysovkos/migraine.club/compare/v1.29.0...v1.30.0) (2026-12-15)
 
 ### Features
