@@ -13,6 +13,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/api/doctors"
 	"github.com/denysovkos/migraine.club/internal/api/episodes"
 	"github.com/denysovkos/migraine.club/internal/api/factors"
+	"github.com/denysovkos/migraine.club/internal/api/followup"
 	"github.com/denysovkos/migraine.club/internal/api/imports"
 	"github.com/denysovkos/migraine.club/internal/api/insights"
 	"github.com/denysovkos/migraine.club/internal/api/intake"
@@ -58,4 +59,5 @@ func mountAPI(r chi.Router, d *app.Deps) {
 	imports.Mount(r, d)
 	actionplan.Mount(r, d)
 	supply.Mount(r, d)
+	followup.Mount(r, d)
 }

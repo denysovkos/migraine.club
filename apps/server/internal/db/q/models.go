@@ -38,6 +38,18 @@ type AcuteDose struct {
 	OutcomeReminderSentAt *jsontime.Time `json:"outcomeReminderSentAt"`
 }
 
+type AppointmentFollowUp struct {
+	ID                string          `json:"id"`
+	UserID            string          `json:"userId"`
+	AppointmentPrepID string          `json:"appointmentPrepId"`
+	Changes           json.RawMessage `json:"changes"`
+	Recommendations   *string         `json:"recommendations"`
+	Monitor           json.RawMessage `json:"monitor"`
+	NextVisitDate     *string         `json:"nextVisitDate"`
+	CreatedAt         jsontime.Time   `json:"createdAt"`
+	UpdatedAt         jsontime.Time   `json:"updatedAt"`
+}
+
 type AppointmentPrep struct {
 	ID                string          `json:"id"`
 	UserID            string          `json:"userId"`

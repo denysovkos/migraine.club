@@ -3,6 +3,7 @@
 import type { Episode } from '@/types/Episode';
 import { useEffect, useMemo, useState } from 'react';
 
+import { FollowUpCard } from '@/features/appointmentFollowUp/FollowUpCard';
 import { HealthDataConsentGuard } from '@/features/consent';
 import { MohGuardrailBanner } from '@/features/dashboard/dailyMoment/components/MohGuardrailBanner';
 import { ProgramSuggestionTile } from '@/features/dashboard/dailyMoment/components/ProgramSuggestionTile';
@@ -110,6 +111,8 @@ const DashboardIndexPage = () => {
         <MohGuardrailBanner refreshToken={episodesRefreshToken} />
 
         <SupplyBanner refreshToken={episodesRefreshToken} />
+
+        <FollowUpCard />
 
         {/* Conservative insight */}
         <ConservativeInsightCard refreshToken={episodesRefreshToken} />
