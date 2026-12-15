@@ -14,6 +14,9 @@ const mocks = vi.hoisted(() => ({
   recordReliefSession: vi.fn(),
 }));
 
+const search = vi.hoisted(() => ({ value: new URLSearchParams() }));
+vi.mock('next/navigation', () => ({ useSearchParams: () => search.value }));
+
 vi.mock('./attackModeApi', () => ({
   fetchAttackModeState: mocks.fetchAttackModeState,
   endAttackNow: mocks.endAttackNow,
@@ -53,7 +56,14 @@ beforeEach(() => {
   for (const m of Object.values(mocks)) {
     m.mockReset();
   }
+  search.value = new URLSearchParams();
+  window.history.replaceState(null, '', '/en/quick/attack');
 });
+
+function openWith(action: string) {
+  search.value = new URLSearchParams({ action });
+  window.history.replaceState(null, '', `/en/quick/attack?action=${action}`);
+}
 
 describe('AttackMode', () => {
   it('offers the four actions with large tap targets and no ongoing attack', async () => {
@@ -265,5 +275,71 @@ describe('AttackMode', () => {
     render(<AttackMode />);
 
     expect(await screen.findByRole('button', { name: /start_attack/ })).toBeEnabled();
+  });
+
+  describe('home-screen shortcuts', () => {
+    it('starts an attack straight away and drops the action from the address bar', async () => {
+      ready();
+      mocks.quickAddStartEpisodeNow.mockResolvedValue({ queued: false, episodeId: 42 });
+      openWith('start');
+      render(<AttackMode />);
+
+      expect(await screen.findByRole('button', { name: /end_attack/ })).toBeEnabled();
+      expect(screen.getByRole('status')).toHaveTextContent(/status_started/);
+      expect(mocks.quickAddStartEpisodeNow).toHaveBeenCalledTimes(1);
+      expect(window.location.search).toBe('');
+      expect(window.location.pathname).toBe('/en/quick/attack');
+    });
+
+    it('does not start a second attack when one is already running', async () => {
+      ready({ ongoing: ONGOING });
+      openWith('start');
+      render(<AttackMode />);
+
+      expect(await screen.findByRole('button', { name: /end_attack/ })).toBeInTheDocument();
+
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('status_already_running'));
+
+      expect(mocks.quickAddStartEpisodeNow).not.toHaveBeenCalled();
+    });
+
+    it('starts the attack offline when the state cannot load', async () => {
+      mocks.fetchAttackModeState.mockRejectedValue(new TypeError('Failed to fetch'));
+      mocks.quickAddStartEpisodeNow.mockResolvedValue({ queued: true, outboxId: 'o1' });
+      openWith('start');
+      render(<AttackMode />);
+
+      expect(await screen.findByRole('button', { name: /end_attack/ })).toHaveTextContent('waiting_for_sync');
+      expect(screen.getByRole('status')).toHaveTextContent('status_started_offline');
+    });
+
+    it('opens the medication list for the took-medication shortcut', async () => {
+      ready();
+      openWith('med');
+      render(<AttackMode />);
+
+      expect(await screen.findByRole('heading', { name: 'meds_title' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /Sumatriptan/ })).toBeEnabled();
+      expect(mocks.quickAddStartEpisodeNow).not.toHaveBeenCalled();
+      expect(window.location.search).toBe('');
+    });
+
+    it('does nothing without consent', async () => {
+      mocks.fetchAttackModeState.mockResolvedValue({ status: 'consent_required' });
+      openWith('start');
+      render(<AttackMode />);
+
+      expect(await screen.findByText('consent_required')).toBeInTheDocument();
+      expect(mocks.quickAddStartEpisodeNow).not.toHaveBeenCalled();
+    });
+
+    it('ignores an unknown action', async () => {
+      ready();
+      openWith('explode');
+      render(<AttackMode />);
+
+      expect(await screen.findByRole('button', { name: /start_attack/ })).toBeInTheDocument();
+      expect(mocks.quickAddStartEpisodeNow).not.toHaveBeenCalled();
+    });
   });
 });

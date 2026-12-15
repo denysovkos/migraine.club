@@ -50,3 +50,13 @@ export const ATTACK_MODE_PATH = '/quick/attack';
 export function isAttackModePath(pathname: string | null | undefined): boolean {
   return !!pathname && /^(?:\/[a-z]{2})?\/quick\/attack\/?$/.test(pathname);
 }
+
+/**
+ * One-tap actions a home-screen shortcut opens attack mode with
+ * (`/quick/attack?action=start` or `?action=med`, see manifest.webmanifest).
+ */
+export type AttackModeAction = 'start' | 'med';
+
+export function parseAttackModeAction(value: string | null): AttackModeAction | null {
+  return value === 'start' || value === 'med' ? value : null;
+}
