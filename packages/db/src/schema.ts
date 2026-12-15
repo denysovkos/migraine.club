@@ -1762,6 +1762,39 @@ export const intakeResponseSchema = pgTable('intake_response', {
   createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
 });
 
+/** A change to treatment decided at a visit. */
+export type AppointmentFollowUpChange = {
+  action: 'STARTED' | 'STOPPED' | 'DOSE_CHANGED' | 'CONTINUED' | 'OTHER';
+  medication: string;
+  detail: string | null;
+};
+
+/**
+ * What came out of a doctor visit, written afterwards: treatment changes,
+ * recommendations, what to keep an eye on and when to come back. One per
+ * appointment prep, removed with it.
+ */
+export const appointmentFollowUpSchema = pgTable('appointment_follow_up', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: text('user_id').notNull(),
+  appointmentPrepId: uuid('appointment_prep_id')
+    .notNull()
+    .unique()
+    .references(() => appointmentPrepSchema.id, { onDelete: 'cascade' }),
+  changes: jsonb('changes').$type<AppointmentFollowUpChange[]>().notNull().default([]),
+  recommendations: text('recommendations'),
+  monitor: jsonb('monitor').$type<string[]>().notNull().default([]),
+  /** YYYY-MM-DD of the next visit, when one was agreed. */
+  nextVisitDate: text('next_visit_date'),
+  createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { mode: 'date', withTimezone: true })
+    .defaultNow()
+    .$onUpdate(() => new Date())
+    .notNull(),
+}, table => ({
+  userIdx: index('appointment_follow_up_user_idx').on(table.userId),
+}));
+
 /** One rescue step of a personal attack action plan, in the order to try them. */
 export type ActionPlanStep = {
   medication: string;

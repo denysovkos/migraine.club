@@ -67,6 +67,7 @@ var Tables = []Spec{
 	{"program_recommendation_dismissal", "user_id", nil},
 	{"program_notification_log", "user_id", nil},
 	{"appointment_prep", "user_id", nil},
+	{"appointment_follow_up", "user_id", nil},
 	{"action_plan", "user_id", nil},
 	{"doctor_share_link", "user_id", []string{"token"}},
 	{"push_subscription", "user_id", []string{"endpoint", "p256dh", "auth"}},

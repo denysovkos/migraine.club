@@ -28,6 +28,18 @@ CREATE TABLE "acute_doses" (
   "outcome_reminder_sent_at" timestamp with time zone
 );
 
+CREATE TABLE "appointment_follow_up" (
+  "id" uuid NOT NULL,
+  "user_id" text NOT NULL,
+  "appointment_prep_id" uuid NOT NULL,
+  "changes" jsonb NOT NULL,
+  "recommendations" text,
+  "monitor" jsonb NOT NULL,
+  "next_visit_date" text,
+  "created_at" timestamp with time zone NOT NULL,
+  "updated_at" timestamp with time zone NOT NULL
+);
+
 CREATE TABLE "appointment_prep" (
   "id" uuid NOT NULL,
   "user_id" text NOT NULL,
