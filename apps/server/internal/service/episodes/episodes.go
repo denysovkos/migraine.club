@@ -31,7 +31,14 @@ var (
 	Symptoms      = []string{"NAUSEA", "VOMITING", "PHOTOPHOBIA", "PHONOPHOBIA", "AURA", "DIZZINESS", "NECK_PAIN", "OTHER"}
 	Triggers      = []string{"STRESS", "SLEEP_ISSUE", "FOOD", "SKIPPED_MEAL", "DEHYDRATION", "CAFFEINE", "ALCOHOL", "HORMONES", "SCREEN_TIME", "WEATHER", "EXERCISE", "OTHER"}
 	Protectors    = []string{"GOOD_SLEEP", "HYDRATION", "REGULAR_MEALS", "REST", "EXERCISE", "SCREEN_BREAKS", "ACUTE_MED_EARLY", "PREVENTIVE_TAKEN", "CALM_LOW_STRESS", "OTHER"}
+	// Warning signs in the hours before the pain.
+	ProdromeSymptoms = []string{"YAWNING", "FATIGUE", "NECK_STIFFNESS", "FOOD_CRAVING", "MOOD_CHANGE", "CONCENTRATION", "FREQUENT_URINATION", "LIGHT_SENSITIVITY", "OTHER"}
+	// The "migraine hangover" after the pain.
+	PostdromeSymptoms = []string{"FATIGUE", "CONCENTRATION", "NECK_STIFFNESS", "DIZZINESS", "MOOD_CHANGE", "WEAKNESS", "BODY_ACHE", "OTHER"}
 )
+
+// MaxPhaseHours caps the rough "how many hours" of a prodrome or postdrome.
+const MaxPhaseHours = 72
 
 // Error is EpisodeError.
 type Error struct {
@@ -98,6 +105,10 @@ func detail(ep q.Episode, intakes []any, treatment any) *httpx.Object {
 		"painTypeOther", ep.PainTypeOther,
 		"symptoms", FilterAllowed(ep.Symptoms, Symptoms),
 		"symptomsOther", ep.SymptomsOther,
+		"prodromeSymptoms", FilterAllowed(ep.ProdromeSymptoms, ProdromeSymptoms),
+		"prodromeHoursBefore", ep.ProdromeHoursBefore,
+		"postdromeSymptoms", FilterAllowed(ep.PostdromeSymptoms, PostdromeSymptoms),
+		"postdromeHours", ep.PostdromeHours,
 		"medicationIntakes", intakes,
 	)
 	if treatment != nil {
@@ -122,6 +133,11 @@ func rawOrNull(r json.RawMessage) any {
 }
 
 // ---------- schemas ----------
+
+// phaseHours is an optional, clearable estimate of how long a phase lasted.
+func phaseHours() zod.Schema {
+	return zod.Optional(zod.Nullable(zod.Number().Int().Min(1).Max(MaxPhaseHours)))
+}
 
 func endTimeRefinements(s zod.Schema) zod.Schema {
 	s = zod.Refine(s, func(v any) bool {
@@ -170,6 +186,10 @@ var CreateSchema = endTimeRefinements(zod.Object(
 	zod.F("painTypeOther", zod.Optional(zod.String().Max(200))),
 	zod.F("symptoms", zod.Default(zod.Array(zod.Enum(Symptoms...)), []any{})),
 	zod.F("symptomsOther", zod.Optional(zod.String().Max(500))),
+	zod.F("prodromeSymptoms", zod.Default(zod.Array(zod.Enum(ProdromeSymptoms...)), []any{})),
+	zod.F("prodromeHoursBefore", phaseHours()),
+	zod.F("postdromeSymptoms", zod.Default(zod.Array(zod.Enum(PostdromeSymptoms...)), []any{})),
+	zod.F("postdromeHours", phaseHours()),
 	zod.F("triggers", zod.Default(zod.Array(zod.Enum(Triggers...)), []any{})),
 	zod.F("protectors", zod.Default(zod.Array(zod.Enum(Protectors...)), []any{})),
 	zod.F("triggersOther", zod.Optional(zod.String().Max(500))),
@@ -192,6 +212,10 @@ var UpdateSchema = endTimeRefinements(zod.Object(
 	zod.F("painTypeOther", zod.Optional(zod.String().Max(200))),
 	zod.F("symptoms", zod.Optional(zod.Array(zod.Enum(Symptoms...)))),
 	zod.F("symptomsOther", zod.Optional(zod.String().Max(500))),
+	zod.F("prodromeSymptoms", zod.Optional(zod.Array(zod.Enum(ProdromeSymptoms...)))),
+	zod.F("prodromeHoursBefore", phaseHours()),
+	zod.F("postdromeSymptoms", zod.Optional(zod.Array(zod.Enum(PostdromeSymptoms...)))),
+	zod.F("postdromeHours", phaseHours()),
 	zod.F("triggers", zod.Optional(zod.Array(zod.Enum(Triggers...)))),
 	zod.F("protectors", zod.Optional(zod.Array(zod.Enum(Protectors...)))),
 	zod.F("triggersOther", zod.Optional(zod.String().Max(500))),
@@ -399,6 +423,10 @@ type fullInput struct {
 	PainTypeOther     *string  `json:"painTypeOther"`
 	Symptoms          []string `json:"symptoms"`
 	SymptomsOther     *string  `json:"symptomsOther"`
+	ProdromeSymptoms  []string `json:"prodromeSymptoms"`
+	ProdromeHours     *int     `json:"prodromeHoursBefore"`
+	PostdromeSymptoms []string `json:"postdromeSymptoms"`
+	PostdromeHours    *int     `json:"postdromeHours"`
 	Triggers          []string `json:"triggers"`
 	Protectors        []string `json:"protectors"`
 	TriggersOther     *string  `json:"triggersOther"`
@@ -436,6 +464,8 @@ func (s *Service) createFull(ctx context.Context, userID string, body any) (q.Ep
 		Triggers: strArray(in.Triggers), Protectors: strArray(in.Protectors),
 		TriggersOther: in.TriggersOther, Notes: in.Notes,
 		WeatherPainIndexID: wpiID, WeatherContext: weather,
+		ProdromeSymptoms: strArray(in.ProdromeSymptoms), ProdromeHoursBefore: phaseHoursValue(in.ProdromeHours),
+		PostdromeSymptoms: strArray(in.PostdromeSymptoms), PostdromeHours: phaseHoursValue(in.PostdromeHours),
 	})
 	if err != nil {
 		return q.Episode{}, err
@@ -472,6 +502,10 @@ type updateInput struct {
 	PainTypeOther     *string   `json:"painTypeOther"`
 	Symptoms          *[]string `json:"symptoms"`
 	SymptomsOther     *string   `json:"symptomsOther"`
+	ProdromeSymptoms  *[]string `json:"prodromeSymptoms"`
+	ProdromeHours     *int      `json:"prodromeHoursBefore"`
+	PostdromeSymptoms *[]string `json:"postdromeSymptoms"`
+	PostdromeHours    *int      `json:"postdromeHours"`
 	Triggers          *[]string `json:"triggers"`
 	Protectors        *[]string `json:"protectors"`
 	TriggersOther     *string   `json:"triggersOther"`
@@ -544,6 +578,8 @@ func (s *Service) Update(ctx context.Context, userID string, id int32, body any)
 		Symptoms: existing.Symptoms, SymptomsOther: existing.SymptomsOther,
 		Triggers: existing.Triggers, Protectors: existing.Protectors,
 		TriggersOther: existing.TriggersOther, Notes: existing.Notes,
+		ProdromeSymptoms: existing.ProdromeSymptoms, ProdromeHoursBefore: existing.ProdromeHoursBefore,
+		PostdromeSymptoms: existing.PostdromeSymptoms, PostdromeHours: existing.PostdromeHours,
 		ID: id, UserID: userID,
 	}
 	// What the update sets explicitly (for the "final" values and refresh).
@@ -610,6 +646,19 @@ func (s *Service) Update(ctx context.Context, userID string, id int32, body any)
 	}
 	if in.SymptomsOther != nil {
 		next.SymptomsOther = in.SymptomsOther
+	}
+	if in.ProdromeSymptoms != nil {
+		next.ProdromeSymptoms = strArray(*in.ProdromeSymptoms)
+	}
+	if in.PostdromeSymptoms != nil {
+		next.PostdromeSymptoms = strArray(*in.PostdromeSymptoms)
+	}
+	// The hours are clearable: null clears, a missing key keeps.
+	if has(body, "prodromeHoursBefore") {
+		next.ProdromeHoursBefore = phaseHoursValue(in.ProdromeHours)
+	}
+	if has(body, "postdromeHours") {
+		next.PostdromeHours = phaseHoursValue(in.PostdromeHours)
 	}
 	if in.Triggers != nil {
 		next.Triggers = strArray(*in.Triggers)
@@ -691,3 +740,22 @@ func (s *Service) List(ctx context.Context, userID string, page, limit float64, 
 
 // TotalPages is Math.ceil(total / limit).
 func (r ListResult) TotalPages() float64 { return math.Ceil(float64(r.Total) / r.Limit) }
+
+// phaseHoursValue is the stored hours of a phase (nil when unknown).
+func phaseHoursValue(h *int) *int32 {
+	if h == nil {
+		return nil
+	}
+	v := int32(*h)
+	return &v
+}
+
+// has reports whether a JSON object body carries key, null included.
+func has(body any, key string) bool {
+	m, ok := body.(map[string]any)
+	if !ok {
+		return false
+	}
+	_, present := m[key]
+	return present
+}

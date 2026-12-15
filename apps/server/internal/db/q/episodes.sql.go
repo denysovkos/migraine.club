@@ -200,7 +200,7 @@ func (q *Queries) EpisodeStartTimesBetween(ctx context.Context, userID string, f
 }
 
 const getEpisode = `-- name: GetEpisode :one
-SELECT id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at FROM episode WHERE id = $1 AND user_id = $2 LIMIT 1
+SELECT id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at, prodrome_symptoms, prodrome_hours_before, postdrome_symptoms, postdrome_hours FROM episode WHERE id = $1 AND user_id = $2 LIMIT 1
 `
 
 func (q *Queries) GetEpisode(ctx context.Context, iD int32, userID string) (Episode, error) {
@@ -232,6 +232,10 @@ func (q *Queries) GetEpisode(ctx context.Context, iD int32, userID string) (Epis
 		&i.AttackType,
 		&i.Protectors,
 		&i.OnsetAt,
+		&i.ProdromeSymptoms,
+		&i.ProdromeHoursBefore,
+		&i.PostdromeSymptoms,
+		&i.PostdromeHours,
 	)
 	return i, err
 }
@@ -277,35 +281,42 @@ const insertEpisode = `-- name: InsertEpisode :one
 INSERT INTO episode (
   user_id, start_time, onset_at, end_time, is_ongoing, attack_type, intensity,
   pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other,
-  medications, triggers, protectors, triggers_other, notes, weather_pain_index_id, weather_context
+  medications, triggers, protectors, triggers_other, notes, weather_pain_index_id, weather_context,
+  prodrome_symptoms, prodrome_hours_before, postdrome_symptoms, postdrome_hours
 ) VALUES (
   $1, $2, $3, $4, $5, $6, $7,
   $8, $9, $10, $11, $12, $13,
-  '[]'::jsonb, $14, $15, $16, $17, $18, $19
+  '[]'::jsonb, $14, $15, $16, $17, $18, $19,
+  COALESCE($20::jsonb, '[]'::jsonb), $21,
+  COALESCE($22::jsonb, '[]'::jsonb), $23
 )
-RETURNING id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at
+RETURNING id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at, prodrome_symptoms, prodrome_hours_before, postdrome_symptoms, postdrome_hours
 `
 
 type InsertEpisodeParams struct {
-	UserID             string          `json:"userId"`
-	StartTime          jsontime.Time   `json:"startTime"`
-	OnsetAt            *jsontime.Time  `json:"onsetAt"`
-	EndTime            *jsontime.Time  `json:"endTime"`
-	IsOngoing          bool            `json:"isOngoing"`
-	AttackType         string          `json:"attackType"`
-	Intensity          int32           `json:"intensity"`
-	PainLocation       string          `json:"painLocation"`
-	PainLocationOther  *string         `json:"painLocationOther"`
-	PainType           string          `json:"painType"`
-	PainTypeOther      *string         `json:"painTypeOther"`
-	Symptoms           json.RawMessage `json:"symptoms"`
-	SymptomsOther      *string         `json:"symptomsOther"`
-	Triggers           json.RawMessage `json:"triggers"`
-	Protectors         json.RawMessage `json:"protectors"`
-	TriggersOther      *string         `json:"triggersOther"`
-	Notes              *string         `json:"notes"`
-	WeatherPainIndexID *string         `json:"weatherPainIndexId"`
-	WeatherContext     json.RawMessage `json:"weatherContext"`
+	UserID              string          `json:"userId"`
+	StartTime           jsontime.Time   `json:"startTime"`
+	OnsetAt             *jsontime.Time  `json:"onsetAt"`
+	EndTime             *jsontime.Time  `json:"endTime"`
+	IsOngoing           bool            `json:"isOngoing"`
+	AttackType          string          `json:"attackType"`
+	Intensity           int32           `json:"intensity"`
+	PainLocation        string          `json:"painLocation"`
+	PainLocationOther   *string         `json:"painLocationOther"`
+	PainType            string          `json:"painType"`
+	PainTypeOther       *string         `json:"painTypeOther"`
+	Symptoms            json.RawMessage `json:"symptoms"`
+	SymptomsOther       *string         `json:"symptomsOther"`
+	Triggers            json.RawMessage `json:"triggers"`
+	Protectors          json.RawMessage `json:"protectors"`
+	TriggersOther       *string         `json:"triggersOther"`
+	Notes               *string         `json:"notes"`
+	WeatherPainIndexID  *string         `json:"weatherPainIndexId"`
+	WeatherContext      json.RawMessage `json:"weatherContext"`
+	ProdromeSymptoms    json.RawMessage `json:"prodromeSymptoms"`
+	ProdromeHoursBefore *int32          `json:"prodromeHoursBefore"`
+	PostdromeSymptoms   json.RawMessage `json:"postdromeSymptoms"`
+	PostdromeHours      *int32          `json:"postdromeHours"`
 }
 
 func (q *Queries) InsertEpisode(ctx context.Context, arg InsertEpisodeParams) (Episode, error) {
@@ -329,6 +340,10 @@ func (q *Queries) InsertEpisode(ctx context.Context, arg InsertEpisodeParams) (E
 		arg.Notes,
 		arg.WeatherPainIndexID,
 		arg.WeatherContext,
+		arg.ProdromeSymptoms,
+		arg.ProdromeHoursBefore,
+		arg.PostdromeSymptoms,
+		arg.PostdromeHours,
 	)
 	var i Episode
 	err := row.Scan(
@@ -357,12 +372,16 @@ func (q *Queries) InsertEpisode(ctx context.Context, arg InsertEpisodeParams) (E
 		&i.AttackType,
 		&i.Protectors,
 		&i.OnsetAt,
+		&i.ProdromeSymptoms,
+		&i.ProdromeHoursBefore,
+		&i.PostdromeSymptoms,
+		&i.PostdromeHours,
 	)
 	return i, err
 }
 
 const listEpisodes = `-- name: ListEpisodes :many
-SELECT id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at FROM episode
+SELECT id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at, prodrome_symptoms, prodrome_hours_before, postdrome_symptoms, postdrome_hours FROM episode
 WHERE user_id = $1
   AND ($2::timestamp IS NULL OR start_time >= $2)
   AND ($3::timestamp IS NULL OR start_time <= $3)
@@ -419,6 +438,10 @@ func (q *Queries) ListEpisodes(ctx context.Context, arg ListEpisodesParams) ([]E
 			&i.AttackType,
 			&i.Protectors,
 			&i.OnsetAt,
+			&i.ProdromeSymptoms,
+			&i.ProdromeHoursBefore,
+			&i.PostdromeSymptoms,
+			&i.PostdromeHours,
 		); err != nil {
 			return nil, err
 		}
@@ -450,7 +473,7 @@ func (q *Queries) OngoingEpisode(ctx context.Context, userID string) (OngoingEpi
 }
 
 const recentEpisodes = `-- name: RecentEpisodes :many
-SELECT id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at FROM episode WHERE user_id = $1 ORDER BY start_time DESC LIMIT $2
+SELECT id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at, prodrome_symptoms, prodrome_hours_before, postdrome_symptoms, postdrome_hours FROM episode WHERE user_id = $1 ORDER BY start_time DESC LIMIT $2
 `
 
 func (q *Queries) RecentEpisodes(ctx context.Context, userID string, limit int32) ([]Episode, error) {
@@ -488,6 +511,10 @@ func (q *Queries) RecentEpisodes(ctx context.Context, userID string, limit int32
 			&i.AttackType,
 			&i.Protectors,
 			&i.OnsetAt,
+			&i.ProdromeSymptoms,
+			&i.ProdromeHoursBefore,
+			&i.PostdromeSymptoms,
+			&i.PostdromeHours,
 		); err != nil {
 			return nil, err
 		}
@@ -505,31 +532,38 @@ UPDATE episode SET
   is_ongoing = $5, intensity = $6, pain_location = $7,
   pain_location_other = $8, pain_type = $9, pain_type_other = $10,
   symptoms = $11, symptoms_other = $12, triggers = $13, protectors = $14,
-  triggers_other = $15, notes = $16, updated_at = $17
-WHERE id = $18 AND user_id = $19
-RETURNING id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at
+  triggers_other = $15, notes = $16,
+  prodrome_symptoms = $17, prodrome_hours_before = $18,
+  postdrome_symptoms = $19, postdrome_hours = $20,
+  updated_at = $21
+WHERE id = $22 AND user_id = $23
+RETURNING id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at, prodrome_symptoms, prodrome_hours_before, postdrome_symptoms, postdrome_hours
 `
 
 type UpdateEpisodeParams struct {
-	AttackType        string          `json:"attackType"`
-	StartTime         jsontime.Time   `json:"startTime"`
-	OnsetAt           *jsontime.Time  `json:"onsetAt"`
-	EndTime           *jsontime.Time  `json:"endTime"`
-	IsOngoing         bool            `json:"isOngoing"`
-	Intensity         int32           `json:"intensity"`
-	PainLocation      string          `json:"painLocation"`
-	PainLocationOther *string         `json:"painLocationOther"`
-	PainType          string          `json:"painType"`
-	PainTypeOther     *string         `json:"painTypeOther"`
-	Symptoms          json.RawMessage `json:"symptoms"`
-	SymptomsOther     *string         `json:"symptomsOther"`
-	Triggers          json.RawMessage `json:"triggers"`
-	Protectors        json.RawMessage `json:"protectors"`
-	TriggersOther     *string         `json:"triggersOther"`
-	Notes             *string         `json:"notes"`
-	Now               jsontime.Time   `json:"now"`
-	ID                int32           `json:"id"`
-	UserID            string          `json:"userId"`
+	AttackType          string          `json:"attackType"`
+	StartTime           jsontime.Time   `json:"startTime"`
+	OnsetAt             *jsontime.Time  `json:"onsetAt"`
+	EndTime             *jsontime.Time  `json:"endTime"`
+	IsOngoing           bool            `json:"isOngoing"`
+	Intensity           int32           `json:"intensity"`
+	PainLocation        string          `json:"painLocation"`
+	PainLocationOther   *string         `json:"painLocationOther"`
+	PainType            string          `json:"painType"`
+	PainTypeOther       *string         `json:"painTypeOther"`
+	Symptoms            json.RawMessage `json:"symptoms"`
+	SymptomsOther       *string         `json:"symptomsOther"`
+	Triggers            json.RawMessage `json:"triggers"`
+	Protectors          json.RawMessage `json:"protectors"`
+	TriggersOther       *string         `json:"triggersOther"`
+	Notes               *string         `json:"notes"`
+	ProdromeSymptoms    json.RawMessage `json:"prodromeSymptoms"`
+	ProdromeHoursBefore *int32          `json:"prodromeHoursBefore"`
+	PostdromeSymptoms   json.RawMessage `json:"postdromeSymptoms"`
+	PostdromeHours      *int32          `json:"postdromeHours"`
+	Now                 jsontime.Time   `json:"now"`
+	ID                  int32           `json:"id"`
+	UserID              string          `json:"userId"`
 }
 
 func (q *Queries) UpdateEpisode(ctx context.Context, arg UpdateEpisodeParams) (Episode, error) {
@@ -550,6 +584,10 @@ func (q *Queries) UpdateEpisode(ctx context.Context, arg UpdateEpisodeParams) (E
 		arg.Protectors,
 		arg.TriggersOther,
 		arg.Notes,
+		arg.ProdromeSymptoms,
+		arg.ProdromeHoursBefore,
+		arg.PostdromeSymptoms,
+		arg.PostdromeHours,
 		arg.Now,
 		arg.ID,
 		arg.UserID,
@@ -581,6 +619,10 @@ func (q *Queries) UpdateEpisode(ctx context.Context, arg UpdateEpisodeParams) (E
 		&i.AttackType,
 		&i.Protectors,
 		&i.OnsetAt,
+		&i.ProdromeSymptoms,
+		&i.ProdromeHoursBefore,
+		&i.PostdromeSymptoms,
+		&i.PostdromeHours,
 	)
 	return i, err
 }

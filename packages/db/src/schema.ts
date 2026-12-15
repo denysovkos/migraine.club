@@ -210,6 +210,12 @@ export const episodeSchema = pgTable(
     painTypeOther: text('pain_type_other'),
     symptoms: jsonb('symptoms').$type<string[]>().notNull().default([]),
     symptomsOther: text('symptoms_other'),
+    // Attack phases. Prodrome: warning signs in the hours before the pain.
+    // Postdrome: the "hangover" after it. Hours are the user's rough estimate.
+    prodromeSymptoms: jsonb('prodrome_symptoms').$type<string[]>().notNull().default([]),
+    prodromeHoursBefore: integer('prodrome_hours_before'),
+    postdromeSymptoms: jsonb('postdrome_symptoms').$type<string[]>().notNull().default([]),
+    postdromeHours: integer('postdrome_hours'),
     medications: jsonb('medications')
       .$type<Array<{ name: string; dose?: string; takenAt?: string }>>()
       .notNull()

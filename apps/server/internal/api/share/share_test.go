@@ -159,8 +159,10 @@ func TestView(t *testing.T) {
 		('u1', 'token-revoked-000000000', NULL, '2026-03-19', true),
 		('u1', 'token-expired-000000000', NULL, '2026-03-18 09:59:59', false)`)
 	e.Exec(`INSERT INTO user_consent (user_id, consent_type, version) VALUES ('u1', 'health_data', '1'), ('u1', 'terms', '1'), ('u1', 'privacy', '1')`)
-	e.Exec(`INSERT INTO episode (user_id, start_time, intensity, pain_location, pain_type, triggers) VALUES
-		('u1', '2026-03-17 08:00', 3, 'LEFT', 'PRESSURE', '["stress"]'), ('u2', '2026-03-17 08:00', 3, 'LEFT', 'PRESSURE', '[]')`)
+	e.Exec(`INSERT INTO episode (user_id, start_time, intensity, pain_location, pain_type, triggers,
+		prodrome_symptoms, prodrome_hours_before, postdrome_symptoms) VALUES
+		('u1', '2026-03-17 08:00', 3, 'LEFT', 'PRESSURE', '["stress"]', '["YAWNING", "bogus"]', 12, '["FATIGUE"]'),
+		('u2', '2026-03-17 08:00', 3, 'LEFT', 'PRESSURE', '[]', '[]', NULL, '[]')`)
 
 	require.Equal(t, 400, e.Do(apitest.Request{Path: "/api/share/short"}).Status)
 	require.Equal(t, 404, e.Do(apitest.Request{Path: "/api/share/token-unknown-000000000"}).Status)
@@ -175,6 +177,11 @@ func TestView(t *testing.T) {
 	require.Equal(t, "Pat", m["patientDisplayName"])
 	require.Equal(t, "de", m["patientPreferredLanguage"])
 	require.Len(t, m["episodes"], 1, "only the link owner's episodes")
+	shared := m["episodes"].([]any)[0].(map[string]any)
+	require.Equal(t, []any{"YAWNING"}, shared["prodromeSymptoms"], "known prodrome signs only")
+	require.InDelta(t, 12, shared["prodromeHoursBefore"], 0)
+	require.Equal(t, []any{"FATIGUE"}, shared["postdromeSymptoms"])
+	require.Nil(t, shared["postdromeHours"])
 	require.Equal(t, "stress", m["summary"].(map[string]any)["mostCommonTrigger"])
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM doctor_share_link WHERE token = 'token-active-0000000000' AND access_count = 1 AND last_accessed_at IS NOT NULL`))
 

@@ -213,7 +213,11 @@ CREATE TABLE "episode" (
   "stale_reminder_count" integer NOT NULL,
   "attack_type" text NOT NULL,
   "protectors" jsonb NOT NULL,
-  "onset_at" timestamp without time zone
+  "onset_at" timestamp without time zone,
+  "prodrome_symptoms" jsonb NOT NULL,
+  "prodrome_hours_before" integer,
+  "postdrome_symptoms" jsonb NOT NULL,
+  "postdrome_hours" integer
 );
 
 CREATE TABLE "episode_pain_reading" (
