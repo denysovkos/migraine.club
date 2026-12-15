@@ -8,6 +8,7 @@ import {
   isAttackModePath,
   limitMeds,
   painChoiceToIntensity,
+  parseAttackModeAction,
 } from './attackModeLogic';
 
 describe('painChoiceToIntensity', () => {
@@ -64,5 +65,15 @@ describe('isAttackModePath', () => {
 
   it.each([null, undefined, '', '/', '/dashboard', '/quick/sleep', '/quick/attack/x'])('does not match %s', (p) => {
     expect(isAttackModePath(p)).toBe(false);
+  });
+});
+
+describe('parseAttackModeAction', () => {
+  it('accepts the shortcut actions only', () => {
+    expect(parseAttackModeAction('start')).toBe('start');
+    expect(parseAttackModeAction('med')).toBe('med');
+    expect(parseAttackModeAction('end')).toBeNull();
+    expect(parseAttackModeAction('')).toBeNull();
+    expect(parseAttackModeAction(null)).toBeNull();
   });
 });

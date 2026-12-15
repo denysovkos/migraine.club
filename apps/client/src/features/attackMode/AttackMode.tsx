@@ -5,7 +5,8 @@ import type { AttackPainChoice } from './attackModeLogic';
 import type { QuickAddSuggestion } from '@/types/Medications';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   deleteEpisode,
   quickAddCreateIntake,
@@ -15,7 +16,7 @@ import {
 import { removeOutboxItem } from '@/libs/offline/outbox';
 import { cn } from '@/utils/Helpers';
 import { endAttackNow, fetchAttackModeState, setAttackPain } from './attackModeApi';
-import { ATTACK_PAIN_CHOICES, formatDose, intensityToPainChoice, painChoiceToIntensity } from './attackModeLogic';
+import { ATTACK_PAIN_CHOICES, formatDose, intensityToPainChoice, painChoiceToIntensity, parseAttackModeAction } from './attackModeLogic';
 import { bigButton, bigLabel, bigSub } from './attackModeStyles';
 import { ReliefTools } from './relief/ReliefTools';
 
@@ -38,6 +39,9 @@ export function AttackMode() {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const busyRef = useRef(false);
+  const params = useSearchParams();
+  const [action] = useState(() => parseAttackModeAction(params.get('action')));
+  const actionHandledRef = useRef(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -121,6 +125,35 @@ export function AttackMode() {
       }
     });
   }
+
+  // A shortcut's action runs once, after the state has loaded (or failed to
+  // load offline). It is dropped from the address bar so a reload or going
+  // back to the page never starts a second attack.
+  const runShortcutAction = useEffectEvent(() => {
+    if (!action || actionHandledRef.current) {
+      return;
+    }
+    actionHandledRef.current = true;
+    window.history.replaceState(window.history.state, '', window.location.pathname);
+    if (consentRequired) {
+      return;
+    }
+    if (action === 'med') {
+      setView('meds');
+      return;
+    }
+    if (ongoing) {
+      setStatus({ message: t('status_already_running') });
+      return;
+    }
+    void startAttack();
+  });
+
+  useEffect(() => {
+    if (!loading) {
+      runShortcutAction();
+    }
+  }, [loading]);
 
   function endAttack() {
     const id = ongoing?.id;
