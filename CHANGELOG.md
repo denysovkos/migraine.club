@@ -1,3 +1,9 @@
+# [1.29.0](https://github.com/denysovkos/migraine.club/compare/v1.28.0...v1.29.0) (2026-12-15)
+
+### Features
+
+* **pwa:** one-tap home-screen shortcuts for starting an attack and logging a dose ([#77](https://github.com/denysovkos/migraine.club/issues/77)) ([b12750f](https://github.com/denysovkos/migraine.club/commit/b12750f82e55ee4fe982ff23dfbe5c2ec4a2f5f5))
+
 # [1.28.0](https://github.com/denysovkos/migraine.club/compare/v1.27.0...v1.28.0) (2026-12-15)
 
 ### Features
