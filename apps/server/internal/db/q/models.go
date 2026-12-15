@@ -136,21 +136,23 @@ type DailyDiaryEntry struct {
 }
 
 type DoctorShareLink struct {
-	ID                 string         `json:"id"`
-	UserID             string         `json:"userId"`
-	Token              string         `json:"token"`
-	Label              *string        `json:"label"`
-	RecipientName      *string        `json:"recipientName"`
-	PatientDisplayName *string        `json:"patientDisplayName"`
-	ExpiresAt          jsontime.Time  `json:"expiresAt"`
-	DateRangeStart     *jsontime.Time `json:"dateRangeStart"`
-	DateRangeEnd       *jsontime.Time `json:"dateRangeEnd"`
-	AccessCount        int32          `json:"accessCount"`
-	LastAccessedAt     *jsontime.Time `json:"lastAccessedAt"`
-	IsRevoked          bool           `json:"isRevoked"`
-	CreatedAt          jsontime.Time  `json:"createdAt"`
-	UpdatedAt          jsontime.Time  `json:"updatedAt"`
-	AppointmentPrepID  *string        `json:"appointmentPrepId"`
+	ID                   string         `json:"id"`
+	UserID               string         `json:"userId"`
+	Token                string         `json:"token"`
+	Label                *string        `json:"label"`
+	RecipientName        *string        `json:"recipientName"`
+	PatientDisplayName   *string        `json:"patientDisplayName"`
+	ExpiresAt            jsontime.Time  `json:"expiresAt"`
+	DateRangeStart       *jsontime.Time `json:"dateRangeStart"`
+	DateRangeEnd         *jsontime.Time `json:"dateRangeEnd"`
+	AccessCount          int32          `json:"accessCount"`
+	LastAccessedAt       *jsontime.Time `json:"lastAccessedAt"`
+	IsRevoked            bool           `json:"isRevoked"`
+	CreatedAt            jsontime.Time  `json:"createdAt"`
+	UpdatedAt            jsontime.Time  `json:"updatedAt"`
+	AppointmentPrepID    *string        `json:"appointmentPrepId"`
+	ClaimedByClinicianID *string        `json:"claimedByClinicianId"`
+	ClaimedAt            *jsontime.Time `json:"claimedAt"`
 }
 
 type DoctorVerificationApplication struct {

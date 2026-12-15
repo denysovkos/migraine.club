@@ -1334,6 +1334,10 @@ export const doctorShareLinkSchema = pgTable(
     lastAccessedAt: timestamp('last_accessed_at', { mode: 'date' }),
     // Whether the link has been revoked
     isRevoked: boolean('is_revoked').notNull().default(false),
+    // Clinician portal: the verified doctor who added this link to their
+    // patient list. Access still ends when the link expires or is revoked.
+    claimedByClinicianId: text('claimed_by_clinician_id'),
+    claimedAt: timestamp('claimed_at', { mode: 'date' }),
     createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { mode: 'date' })
       .defaultNow()
@@ -1344,6 +1348,7 @@ export const doctorShareLinkSchema = pgTable(
     return {
       tokenIdx: uniqueIndex('doctor_share_link_token_idx').on(table.token),
       userIdIdx: index('doctor_share_link_user_id_idx').on(table.userId),
+      claimedByIdx: index('doctor_share_link_claimed_by_idx').on(table.claimedByClinicianId),
     };
   },
 );

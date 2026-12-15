@@ -1,5 +1,7 @@
-// Package share serves /api/share (the owner's doctor share links) and the
-// public /api/share/{token} view of the shared data.
+// Package share serves /api/share (the owner's doctor share links), the
+// public /api/share/{token} view of the shared data, and the clinician
+// portal (/api/clinician/*), where a verified doctor keeps the links patients
+// gave them in one list.
 package share
 
 import (
@@ -43,6 +45,11 @@ func Mount(r chi.Router, d *app.Deps) {
 	r.Get("/api/share", h.list)
 	r.Delete("/api/share", h.revoke)
 	r.Get("/api/share/{token}", h.view)
+	r.Post("/api/share/{token}/claim", h.claim)
+	r.Get("/api/clinician/me", h.clinicianMe)
+	r.Get("/api/clinician/patients", h.patients)
+	r.Get("/api/clinician/patients/{id}", h.patient)
+	r.Delete("/api/clinician/patients/{id}", h.removePatient)
 }
 
 // generateToken is crypto.randomBytes(32).toString('base64url').

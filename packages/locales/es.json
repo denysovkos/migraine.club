@@ -595,7 +595,8 @@
     "weather": "Ubicación",
     "community": "Comunidad",
     "share": "Compartir",
-    "programs": "Programas"
+    "programs": "Programas",
+    "clinician_portal": "Portal clínico"
   },
   "Diary": {
     "page_title": "Diario",
@@ -1479,7 +1480,9 @@
     "copied": "¡Copiado!",
     "copy": "Copiar",
     "open": "Abrir",
-    "revoke_confirm": "¿Seguro que quieres revocar este enlace? Tu médico ya no podrá acceder a tus datos."
+    "revoke_confirm": "¿Seguro que quieres revocar este enlace? Tu médico ya no podrá acceder a tus datos.",
+    "claimed_by": "{name} añadió este enlace a su portal clínico",
+    "claimed_by_unnamed": "Un médico verificado añadió este enlace a su portal clínico"
   },
   "Legal": {
     "terms_meta_title": "Condiciones de uso – Migraine Club",
@@ -2459,7 +2462,8 @@
     "error_load_failed": "No se pudo cargar la solicitud.",
     "error_save_failed": "No se pudo guardar el borrador.",
     "error_submit_failed": "No se pudo enviar la solicitud.",
-    "error_upload_failed": "No se pudo subir el archivo."
+    "error_upload_failed": "No se pudo subir el archivo.",
+    "open_clinician_portal": "Abrir el portal clínico"
   },
   "EpisodesList": {
     "loading": "Cargando crisis...",
@@ -2884,5 +2888,37 @@
     "error_too_many_attacks": "El archivo tiene demasiadas crisis para una importación. Exporta un periodo más corto.",
     "error_too_large": "El archivo es demasiado grande. Exporta un periodo más corto.",
     "error_failed": "La importación no funcionó. Inténtalo de nuevo."
+  },
+  "ClinicianPortal": {
+    "title": "Portal clínico",
+    "description": "Pacientes que comparten contigo sus datos de migraña. Solo lectura y solo mientras el enlace de cada paciente esté activo.",
+    "loading": "Cargando pacientes…",
+    "load_error": "No se pudieron cargar tus pacientes. Inténtalo de nuevo.",
+    "empty_title": "Aún no hay pacientes",
+    "empty_description": "Cuando un paciente te envíe un enlace, ábrelo con tu sesión iniciada y elige «Añadir a mis pacientes».",
+    "list_label": "Pacientes",
+    "date_range": "Datos del {from} al {to}",
+    "all_time": "Todos los datos registrados",
+    "access_until": "Acceso hasta el {date}",
+    "last_opened": "Abierto por última vez el {date}",
+    "open_report": "Abrir informe",
+    "remove": "Quitar",
+    "remove_label": "Quitar a {name} de tus pacientes",
+    "status_active": "Activo",
+    "status_paused": "Pausado por el paciente",
+    "status_expired": "Caducado",
+    "status_revoked": "Revocado",
+    "back_to_patients": "Volver a los pacientes",
+    "claim_hint": "Has iniciado sesión como médico verificado. Guarda este informe en tu portal clínico.",
+    "claim_button": "Añadir a mis pacientes",
+    "claim_done": "Añadido a tus pacientes.",
+    "open_portal": "Abrir el portal clínico",
+    "claim_error_ALREADY_CLAIMED": "Otro médico ya añadió este enlace. Pide uno nuevo al paciente.",
+    "claim_error_OWN_LINK": "Este es tu propio enlace.",
+    "claim_error_REVOKED": "El paciente revocó este enlace.",
+    "claim_error_EXPIRED": "Este enlace ha caducado.",
+    "claim_error_CONSENT_WITHDRAWN": "El paciente no está compartiendo datos ahora.",
+    "claim_error_NOT_VERIFIED_CLINICIAN": "Solo los médicos verificados pueden añadir pacientes.",
+    "claim_error_FAILED": "No se pudo añadir al paciente. Inténtalo de nuevo."
   }
 }

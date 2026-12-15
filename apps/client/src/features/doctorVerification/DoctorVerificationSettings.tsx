@@ -3,6 +3,7 @@
 import type { DoctorVerificationApplicationDto } from '@/types/DoctorVerification';
 import { Loader2, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -245,6 +246,11 @@ export function DoctorVerificationSettings() {
           •
           {' '}
           {specialtyLabel(form.specialty)}
+          <div className="mt-2">
+            <Link href="/dashboard/clinician" className="font-medium underline underline-offset-4">
+              {t('open_clinician_portal')}
+            </Link>
+          </div>
         </div>
       )}
 

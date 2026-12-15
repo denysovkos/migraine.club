@@ -32,6 +32,9 @@ type ShareLink = {
   lastAccessedAt: string | null;
   isRevoked: boolean;
   createdAt: string;
+  /** Set once a verified doctor added the link to their clinician portal. */
+  claimedAt: string | null;
+  clinicianName: string;
 };
 
 export default function ShareLinksPage() {
@@ -302,6 +305,13 @@ export default function ShareLinksPage() {
                               </span>
                             )}
                           </div>
+                          {link.claimedAt && (
+                            <div className="mt-1 text-sm" data-testid="share-link-clinician">
+                              {link.clinicianName
+                                ? t('claimed_by', { name: link.clinicianName })
+                                : t('claimed_by_unnamed')}
+                            </div>
+                          )}
                           <div className="mt-1 text-xs text-muted-foreground">
                             {t('expires')}
                             :

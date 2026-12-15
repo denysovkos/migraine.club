@@ -595,7 +595,8 @@
     "weather": "Standort",
     "community": "Community",
     "share": "Teilen",
-    "programs": "Programme"
+    "programs": "Programme",
+    "clinician_portal": "Ärzteportal"
   },
   "Diary": {
     "page_title": "Tagebuch",
@@ -1479,7 +1480,9 @@
     "copied": "Kopiert!",
     "copy": "Kopieren",
     "open": "Öffnen",
-    "revoke_confirm": "Möchtest du diesen Link wirklich widerrufen? Die Ärztin oder der Arzt kann dann nicht mehr auf deine Daten zugreifen."
+    "revoke_confirm": "Möchtest du diesen Link wirklich widerrufen? Die Ärztin oder der Arzt kann dann nicht mehr auf deine Daten zugreifen.",
+    "claimed_by": "{name} hat diesen Link in das Ärzteportal übernommen",
+    "claimed_by_unnamed": "Eine verifizierte Ärztin oder ein verifizierter Arzt hat diesen Link in das Ärzteportal übernommen"
   },
   "Legal": {
     "terms_meta_title": "Nutzungsbedingungen – Migraine Club",
@@ -2459,7 +2462,8 @@
     "error_load_failed": "Der Antrag konnte nicht geladen werden.",
     "error_save_failed": "Der Entwurf konnte nicht gespeichert werden.",
     "error_submit_failed": "Der Antrag konnte nicht eingereicht werden.",
-    "error_upload_failed": "Hochladen fehlgeschlagen."
+    "error_upload_failed": "Hochladen fehlgeschlagen.",
+    "open_clinician_portal": "Ärzteportal öffnen"
   },
   "EpisodesList": {
     "loading": "Attacken werden geladen …",
@@ -2884,5 +2888,37 @@
     "error_too_many_attacks": "Die Datei enthält zu viele Attacken für einen Import. Exportiere einen kürzeren Zeitraum.",
     "error_too_large": "Die Datei ist zu groß. Exportiere einen kürzeren Zeitraum.",
     "error_failed": "Der Import hat nicht geklappt. Bitte versuche es erneut."
+  },
+  "ClinicianPortal": {
+    "title": "Ärzteportal",
+    "description": "Patientinnen und Patienten, die ihre Migränedaten mit Ihnen teilen. Nur lesend und nur solange der jeweilige Link aktiv ist.",
+    "loading": "Patienten werden geladen…",
+    "load_error": "Ihre Patienten konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "empty_title": "Noch keine Patienten",
+    "empty_description": "Wenn Ihnen jemand einen Freigabelink schickt, öffnen Sie ihn angemeldet und wählen Sie „Zu meinen Patienten hinzufügen“.",
+    "list_label": "Patienten",
+    "date_range": "Daten vom {from} bis {to}",
+    "all_time": "Alle erfassten Daten",
+    "access_until": "Zugriff bis {date}",
+    "last_opened": "Zuletzt geöffnet am {date}",
+    "open_report": "Bericht öffnen",
+    "remove": "Entfernen",
+    "remove_label": "{name} aus Ihren Patienten entfernen",
+    "status_active": "Aktiv",
+    "status_paused": "Vom Patienten pausiert",
+    "status_expired": "Abgelaufen",
+    "status_revoked": "Widerrufen",
+    "back_to_patients": "Zurück zu den Patienten",
+    "claim_hint": "Sie sind als verifizierte Ärztin oder verifizierter Arzt angemeldet. Behalten Sie diesen Bericht in Ihrem Ärzteportal.",
+    "claim_button": "Zu meinen Patienten hinzufügen",
+    "claim_done": "Zu Ihren Patienten hinzugefügt.",
+    "open_portal": "Ärzteportal öffnen",
+    "claim_error_ALREADY_CLAIMED": "Dieser Link wurde bereits von einer anderen Ärztin oder einem anderen Arzt übernommen. Bitten Sie um einen neuen Link.",
+    "claim_error_OWN_LINK": "Das ist Ihr eigener Link.",
+    "claim_error_REVOKED": "Der Link wurde widerrufen.",
+    "claim_error_EXPIRED": "Dieser Link ist abgelaufen.",
+    "claim_error_CONSENT_WITHDRAWN": "Die Person teilt derzeit keine Daten.",
+    "claim_error_NOT_VERIFIED_CLINICIAN": "Nur verifizierte Ärztinnen und Ärzte können Patienten hinzufügen.",
+    "claim_error_FAILED": "Hinzufügen fehlgeschlagen. Bitte versuchen Sie es erneut."
   }
 }

@@ -595,7 +595,8 @@
     "weather": "Localisation",
     "community": "Communauté",
     "share": "Partager",
-    "programs": "Programmes"
+    "programs": "Programmes",
+    "clinician_portal": "Portail médecin"
   },
   "Diary": {
     "page_title": "Journal",
@@ -1479,7 +1480,9 @@
     "copied": "Copié !",
     "copy": "Copier",
     "open": "Ouvrir",
-    "revoke_confirm": "Êtes-vous sûr de vouloir révoquer ce lien ? Le médecin ne pourra plus accéder à vos données."
+    "revoke_confirm": "Êtes-vous sûr de vouloir révoquer ce lien ? Le médecin ne pourra plus accéder à vos données.",
+    "claimed_by": "{name} a ajouté ce lien à son portail médecin",
+    "claimed_by_unnamed": "Un médecin vérifié a ajouté ce lien à son portail médecin"
   },
   "Legal": {
     "terms_meta_title": "Conditions d’utilisation – Migraine Club",
@@ -2459,7 +2462,8 @@
     "error_load_failed": "Impossible de charger la demande.",
     "error_save_failed": "Impossible d’enregistrer le brouillon.",
     "error_submit_failed": "Impossible de soumettre la demande.",
-    "error_upload_failed": "Échec du téléversement."
+    "error_upload_failed": "Échec du téléversement.",
+    "open_clinician_portal": "Ouvrir le portail médecin"
   },
   "EpisodesList": {
     "loading": "Chargement des épisodes...",
@@ -2884,5 +2888,37 @@
     "error_too_many_attacks": "Ce fichier contient trop de crises pour un seul import. Exportez une période plus courte.",
     "error_too_large": "Ce fichier est trop volumineux. Exportez une période plus courte.",
     "error_failed": "L'import n'a pas fonctionné. Veuillez réessayer."
+  },
+  "ClinicianPortal": {
+    "title": "Portail médecin",
+    "description": "Les patients qui partagent avec vous leurs données de migraine. En lecture seule, et seulement tant que le lien de chaque patient est actif.",
+    "loading": "Chargement des patients…",
+    "load_error": "Impossible de charger vos patients. Veuillez réessayer.",
+    "empty_title": "Aucun patient pour l’instant",
+    "empty_description": "Quand un patient vous envoie un lien de partage, ouvrez-le en étant connecté et choisissez « Ajouter à mes patients ».",
+    "list_label": "Patients",
+    "date_range": "Données du {from} au {to}",
+    "all_time": "Toutes les données enregistrées",
+    "access_until": "Accès jusqu’au {date}",
+    "last_opened": "Dernière ouverture le {date}",
+    "open_report": "Ouvrir le rapport",
+    "remove": "Retirer",
+    "remove_label": "Retirer {name} de vos patients",
+    "status_active": "Actif",
+    "status_paused": "Mis en pause par le patient",
+    "status_expired": "Expiré",
+    "status_revoked": "Révoqué",
+    "back_to_patients": "Retour aux patients",
+    "claim_hint": "Vous êtes connecté en tant que médecin vérifié. Gardez ce rapport dans votre portail médecin.",
+    "claim_button": "Ajouter à mes patients",
+    "claim_done": "Ajouté à vos patients.",
+    "open_portal": "Ouvrir le portail médecin",
+    "claim_error_ALREADY_CLAIMED": "Un autre médecin a déjà ajouté ce lien. Demandez-en un nouveau au patient.",
+    "claim_error_OWN_LINK": "C’est votre propre lien.",
+    "claim_error_REVOKED": "Le patient a révoqué ce lien.",
+    "claim_error_EXPIRED": "Ce lien a expiré.",
+    "claim_error_CONSENT_WITHDRAWN": "Le patient ne partage pas de données pour le moment.",
+    "claim_error_NOT_VERIFIED_CLINICIAN": "Seuls les médecins vérifiés peuvent ajouter des patients.",
+    "claim_error_FAILED": "Impossible d’ajouter le patient. Veuillez réessayer."
   }
 }

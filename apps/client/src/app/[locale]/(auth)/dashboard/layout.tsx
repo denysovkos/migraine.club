@@ -57,6 +57,7 @@ export default async function DashboardLayout(props: {
     { href: '/dashboard/reports', label: 'Reports', icon: 'reports' },
     { href: '/dashboard/community', label: t('community'), icon: 'community' },
     { href: '/dashboard/share', label: t('share'), icon: 'share' },
+    { href: '/dashboard/clinician', label: t('clinician_portal'), clinicianOnly: true, icon: 'doctor_verifications' },
     {
       href: '/dashboard/moderation',
       label: tMod('nav_title'),
