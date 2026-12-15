@@ -8,6 +8,7 @@ import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { showSnackbar } from '@/features/snackbar';
+import { useDataVersion } from '@/hooks/useDataVersion';
 import { DoseUnitOptions } from '@/types/Medications';
 import { fetchSupply } from './supply/supplyApi';
 import { SupplyEditor } from './supply/SupplyEditor';
@@ -101,8 +102,10 @@ export function MedicationsSettingsPage() {
     window.requestAnimationFrame(() => addSearchRef.current?.focus());
   }, [addOpen]);
 
-  async function refresh() {
-    setLoading(true);
+  async function refresh(opts?: { quiet?: boolean }) {
+    if (!opts?.quiet) {
+      setLoading(true);
+    }
     setError(null);
     try {
       const [data, supplyList] = await Promise.all([fetchUserMedications(), fetchSupply()]);
@@ -119,6 +122,15 @@ export function MedicationsSettingsPage() {
   useEffect(() => {
     refresh();
   }, []);
+
+  // The worker answers the list from the device first: read it again when
+  // it reports a newer copy (a dose logged elsewhere, another device).
+  const dataVersion = useDataVersion('/api/user-medications');
+  useEffect(() => {
+    if (dataVersion > 0) {
+      refresh({ quiet: true });
+    }
+  }, [dataVersion]);
 
   useEffect(() => {
     const q = search.trim();
