@@ -2,11 +2,15 @@
 
 import type { AttackModeOngoing } from './attackModeApi';
 import type { AttackPainChoice } from './attackModeLogic';
+import type { ActionPlan } from '@/features/actionPlan/actionPlanLogic';
 import type { QuickAddSuggestion } from '@/types/Medications';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { fetchActionPlan } from '@/features/actionPlan/actionPlanApi';
+import { hasPlan } from '@/features/actionPlan/actionPlanLogic';
+import { AttackModePlan } from '@/features/actionPlan/AttackModePlan';
 import {
   deleteEpisode,
   quickAddCreateIntake,
@@ -25,7 +29,7 @@ type Ongoing = Omit<AttackModeOngoing, 'id'> & { id: number | null };
 
 type Status = { message: string; undo?: () => Promise<void> };
 
-type View = 'home' | 'meds' | 'pain' | 'relief';
+type View = 'home' | 'meds' | 'pain' | 'relief' | 'plan';
 
 export function AttackMode() {
   const t = useTranslations('AttackMode');
@@ -36,12 +40,24 @@ export function AttackMode() {
   const [ongoing, setOngoing] = useState<Ongoing | null>(null);
   const [meds, setMeds] = useState<QuickAddSuggestion[]>([]);
   const [view, setView] = useState<View>('home');
+  const [plan, setPlan] = useState<ActionPlan | null>(null);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const busyRef = useRef(false);
   const params = useSearchParams();
   const [action] = useState(() => parseAttackModeAction(params.get('action')));
   const actionHandledRef = useRef(false);
+
+  useEffect(() => {
+    // The doctor's plan loads on its own: a slow or failing read must not hold up the buttons.
+    const controller = new AbortController();
+    fetchActionPlan({ signal: controller.signal }).then((res) => {
+      if (!controller.signal.aborted && res.status === 'ok' && hasPlan(res.plan)) {
+        setPlan(res.plan);
+      }
+    });
+    return () => controller.abort();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -236,6 +252,15 @@ export function AttackMode() {
     >
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-base font-medium text-neutral-500">{t('title')}</h1>
+        {plan && !consentRequired && view !== 'plan' && (
+          <button
+            type="button"
+            onClick={() => setView('plan')}
+            className="ml-auto flex min-h-12 items-center rounded-2xl border border-neutral-800 px-4 text-base text-neutral-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-500"
+          >
+            {t('my_plan')}
+          </button>
+        )}
         <Link
           href="/dashboard"
           className="flex min-h-12 min-w-12 items-center justify-center rounded-2xl px-4 text-base text-neutral-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-neutral-500"
@@ -311,6 +336,10 @@ export function AttackMode() {
               <span className={bigSub}>{t('relax_sub')}</span>
             </button>
           </div>
+        )}
+
+        {!consentRequired && view === 'plan' && plan && (
+          <AttackModePlan plan={plan} onBack={() => setView('home')} />
         )}
 
         {!loading && !consentRequired && view === 'relief' && (

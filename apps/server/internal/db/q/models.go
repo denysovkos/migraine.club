@@ -10,6 +10,20 @@ import (
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 )
 
+type ActionPlan struct {
+	UserID         string          `json:"userId"`
+	Steps          json.RawMessage `json:"steps"`
+	RedFlags       json.RawMessage `json:"redFlags"`
+	CustomRedFlags json.RawMessage `json:"customRedFlags"`
+	DoctorName     *string         `json:"doctorName"`
+	DoctorPhone    *string         `json:"doctorPhone"`
+	EmergencyPhone *string         `json:"emergencyPhone"`
+	Notes          *string         `json:"notes"`
+	ReviewedOn     *string         `json:"reviewedOn"`
+	UpdatedAt      jsontime.Time   `json:"updatedAt"`
+	CreatedAt      jsontime.Time   `json:"createdAt"`
+}
+
 type AcuteDose struct {
 	ID                    string         `json:"id"`
 	UserID                string         `json:"userId"`

@@ -20,7 +20,7 @@ describe('SettingsHub', () => {
 
     expect(within(health).getByRole('link', { name: /Medications\s*Acute and preventive medicines/ })).toHaveAttribute('href', '/dashboard/settings/medications');
     expect(screen.getByRole('link', { name: /Baseline setup/ })).toHaveAttribute('href', '/onboarding');
-    expect(screen.getAllByRole('link')).toHaveLength(13);
+    expect(screen.getAllByRole('link')).toHaveLength(14);
   });
 
   it.each([['fr', fr], ['uk', uk]])('has every group and hint translated in %s', (_locale, messages) => {
