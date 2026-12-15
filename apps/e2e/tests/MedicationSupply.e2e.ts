@@ -1,5 +1,5 @@
-import type { APIRequestContext } from '@playwright/test';
-import { E2E_USER_ID, query } from './_db';
+import type { APIRequestContext, Page } from '@playwright/test';
+import { query } from './_db';
 import { expect, test } from './_fixtures';
 
 /**
@@ -23,8 +23,27 @@ async function createMed(request: APIRequestContext, name: string): Promise<stri
   return userMedicationId;
 }
 
-/** Logs a dose the way quick add does: an intake plus the acute dose. */
-async function logDose(medId: string, user = E2E_USER_ID) {
+/**
+ * Logs a dose the way quick add does, from the page: one request for the
+ * intake plus the acute dose. Going through the page's service worker
+ * matters: the medication list is answered local-first, and only a write
+ * made by the app tells the worker its copy is out of date.
+ */
+async function logDoseInApp(page: Page, userMedicationId: string) {
+  const status = await page.evaluate(async (id) => {
+    const res = await fetch('/api/quick-add/medication-intake', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userMedicationId: id, recordAcuteDose: true, takenAt: new Date().toISOString() }),
+    });
+    return res.status;
+  }, userMedicationId);
+
+  expect(status).toBe(201);
+}
+
+/** Another user's dose, written straight to the database. */
+async function logDose(medId: string, user: string) {
   await query(`insert into medication_intakes (user_id, user_medication_id, taken_at) values ($1, $2, now())`, [user, medId]);
   await query(`insert into acute_doses (user_id, medication_id, taken_at) values ($1, $2, now())`, [user, medId]);
 }
@@ -57,7 +76,7 @@ test('set a stock and a monthly cap, then see them count down', async ({ page })
   await expect(page.getByTestId('supply-banner')).toHaveCount(0);
 
   for (let i = 0; i < 4; i++) {
-    await logDose(med);
+    await logDoseInApp(page, med);
   }
   await page.reload();
   const banner = page.getByTestId('supply-banner');
