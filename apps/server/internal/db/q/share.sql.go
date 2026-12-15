@@ -12,12 +12,121 @@ import (
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 )
 
+const claimShareLink = `-- name: ClaimShareLink :many
+UPDATE doctor_share_link
+SET claimed_by_clinician_id = $1, claimed_at = COALESCE(claimed_at, $2), updated_at = $2
+WHERE id = $3 AND (claimed_by_clinician_id IS NULL OR claimed_by_clinician_id = $1)
+RETURNING id
+`
+
+// First verified doctor wins; claiming again as the same doctor is a no-op.
+func (q *Queries) ClaimShareLink(ctx context.Context, clinicianID *string, now jsontime.Time, iD string) ([]string, error) {
+	rows, err := q.db.Query(ctx, claimShareLink, clinicianID, now, iD)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const clinicianPatientLink = `-- name: ClinicianPatientLink :one
+SELECT id, user_id, token, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id, claimed_by_clinician_id, claimed_at FROM doctor_share_link WHERE id = $1 AND claimed_by_clinician_id = $2 LIMIT 1
+`
+
+func (q *Queries) ClinicianPatientLink(ctx context.Context, iD string, clinicianID *string) (DoctorShareLink, error) {
+	row := q.db.QueryRow(ctx, clinicianPatientLink, iD, clinicianID)
+	var i DoctorShareLink
+	err := row.Scan(
+		&i.ID,
+		&i.UserID,
+		&i.Token,
+		&i.Label,
+		&i.RecipientName,
+		&i.PatientDisplayName,
+		&i.ExpiresAt,
+		&i.DateRangeStart,
+		&i.DateRangeEnd,
+		&i.AccessCount,
+		&i.LastAccessedAt,
+		&i.IsRevoked,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+		&i.AppointmentPrepID,
+		&i.ClaimedByClinicianID,
+		&i.ClaimedAt,
+	)
+	return i, err
+}
+
+const clinicianPatients = `-- name: ClinicianPatients :many
+SELECT id, user_id, patient_display_name, label, recipient_name, expires_at, date_range_start, date_range_end,
+  claimed_at, last_accessed_at, is_revoked
+FROM doctor_share_link WHERE claimed_by_clinician_id = $1 ORDER BY claimed_at DESC, id
+`
+
+type ClinicianPatientsRow struct {
+	ID                 string         `json:"id"`
+	UserID             string         `json:"userId"`
+	PatientDisplayName *string        `json:"patientDisplayName"`
+	Label              *string        `json:"label"`
+	RecipientName      *string        `json:"recipientName"`
+	ExpiresAt          jsontime.Time  `json:"expiresAt"`
+	DateRangeStart     *jsontime.Time `json:"dateRangeStart"`
+	DateRangeEnd       *jsontime.Time `json:"dateRangeEnd"`
+	ClaimedAt          *jsontime.Time `json:"claimedAt"`
+	LastAccessedAt     *jsontime.Time `json:"lastAccessedAt"`
+	IsRevoked          bool           `json:"isRevoked"`
+}
+
+func (q *Queries) ClinicianPatients(ctx context.Context, claimedByClinicianID *string) ([]ClinicianPatientsRow, error) {
+	rows, err := q.db.Query(ctx, clinicianPatients, claimedByClinicianID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ClinicianPatientsRow{}
+	for rows.Next() {
+		var i ClinicianPatientsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.PatientDisplayName,
+			&i.Label,
+			&i.RecipientName,
+			&i.ExpiresAt,
+			&i.DateRangeStart,
+			&i.DateRangeEnd,
+			&i.ClaimedAt,
+			&i.LastAccessedAt,
+			&i.IsRevoked,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const insertShareLink = `-- name: InsertShareLink :one
 INSERT INTO doctor_share_link (user_id, token, label, recipient_name, patient_display_name, expires_at,
   date_range_start, date_range_end, appointment_prep_id)
 VALUES ($1, $2, $3, $4, $5, $6,
   $7, $8, $9)
-RETURNING id, user_id, token, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id
+RETURNING id, user_id, token, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id, claimed_by_clinician_id, claimed_at
 `
 
 type InsertShareLinkParams struct {
@@ -61,13 +170,33 @@ func (q *Queries) InsertShareLink(ctx context.Context, arg InsertShareLinkParams
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.AppointmentPrepID,
+		&i.ClaimedByClinicianID,
+		&i.ClaimedAt,
 	)
 	return i, err
 }
 
+const isVerifiedDoctor = `-- name: IsVerifiedDoctor :one
+SELECT is_doctor_verified FROM "user" WHERE id = $1 LIMIT 1
+`
+
+func (q *Queries) IsVerifiedDoctor(ctx context.Context, id string) (bool, error) {
+	row := q.db.QueryRow(ctx, isVerifiedDoctor, id)
+	var is_doctor_verified bool
+	err := row.Scan(&is_doctor_verified)
+	return is_doctor_verified, err
+}
+
 const listShareLinks = `-- name: ListShareLinks :many
-SELECT id, token, label, recipient_name, expires_at, access_count, last_accessed_at, is_revoked, created_at
-FROM doctor_share_link WHERE user_id = $1 ORDER BY created_at DESC
+SELECT l.id, l.token, l.label, l.recipient_name, l.expires_at, l.access_count, l.last_accessed_at, l.is_revoked,
+  l.created_at, l.claimed_at, COALESCE(c.full_name, '')::text AS clinician_name
+FROM doctor_share_link l
+LEFT JOIN LATERAL (
+  SELECT a.full_name FROM doctor_verification_application a
+  WHERE a.user_id = l.claimed_by_clinician_id AND a.status = 'approved'
+  ORDER BY a.reviewed_at DESC NULLS LAST LIMIT 1
+) c ON true
+WHERE l.user_id = $1 ORDER BY l.created_at DESC
 `
 
 type ListShareLinksRow struct {
@@ -80,8 +209,12 @@ type ListShareLinksRow struct {
 	LastAccessedAt *jsontime.Time `json:"lastAccessedAt"`
 	IsRevoked      bool           `json:"isRevoked"`
 	CreatedAt      jsontime.Time  `json:"createdAt"`
+	ClaimedAt      *jsontime.Time `json:"claimedAt"`
+	ClinicianName  string         `json:"clinicianName"`
 }
 
+// clinician_name is the name the doctor was verified under, so the patient
+// sees exactly who added the link to their clinician portal.
 func (q *Queries) ListShareLinks(ctx context.Context, userID string) ([]ListShareLinksRow, error) {
 	rows, err := q.db.Query(ctx, listShareLinks, userID)
 	if err != nil {
@@ -101,6 +234,8 @@ func (q *Queries) ListShareLinks(ctx context.Context, userID string) ([]ListShar
 			&i.LastAccessedAt,
 			&i.IsRevoked,
 			&i.CreatedAt,
+			&i.ClaimedAt,
+			&i.ClinicianName,
 		); err != nil {
 			return nil, err
 		}
@@ -239,7 +374,7 @@ func (q *Queries) ShareIntakes(ctx context.Context, userID string, episodeIds []
 }
 
 const shareLinkByToken = `-- name: ShareLinkByToken :one
-SELECT id, user_id, token, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id FROM doctor_share_link WHERE token = $1 LIMIT 1
+SELECT id, user_id, token, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id, claimed_by_clinician_id, claimed_at FROM doctor_share_link WHERE token = $1 LIMIT 1
 `
 
 func (q *Queries) ShareLinkByToken(ctx context.Context, token string) (DoctorShareLink, error) {
@@ -261,6 +396,8 @@ func (q *Queries) ShareLinkByToken(ctx context.Context, token string) (DoctorSha
 		&i.CreatedAt,
 		&i.UpdatedAt,
 		&i.AppointmentPrepID,
+		&i.ClaimedByClinicianID,
+		&i.ClaimedAt,
 	)
 	return i, err
 }
@@ -385,6 +522,31 @@ WHERE id = $2
 func (q *Queries) TouchShareLink(ctx context.Context, now *jsontime.Time, iD string) error {
 	_, err := q.db.Exec(ctx, touchShareLink, now, iD)
 	return err
+}
+
+const unclaimShareLink = `-- name: UnclaimShareLink :many
+UPDATE doctor_share_link SET claimed_by_clinician_id = NULL, claimed_at = NULL, updated_at = $1
+WHERE id = $2 AND claimed_by_clinician_id = $3 RETURNING id
+`
+
+func (q *Queries) UnclaimShareLink(ctx context.Context, now jsontime.Time, iD string, clinicianID *string) ([]string, error) {
+	rows, err := q.db.Query(ctx, unclaimShareLink, now, iD, clinicianID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
 }
 
 const userPreferredLanguage = `-- name: UserPreferredLanguage :one

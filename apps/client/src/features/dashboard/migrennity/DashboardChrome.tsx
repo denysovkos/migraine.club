@@ -30,6 +30,7 @@ import { usePathname, useRouter } from 'next/navigation';
 
 import { useState } from 'react';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
+import { useIsClinician } from '@/features/clinician/clinicianApi';
 import { useThemeMode } from '@/features/theme';
 import { useUserRole } from '@/hooks/useModeration';
 import { LogoMark } from '@/templates/LogoMark';
@@ -79,6 +80,7 @@ export function DashboardChrome({ menu, children }: { menu: MenuItem[]; children
   const pathname = usePathname();
   const router = useRouter();
   const { isAdmin, isModerator } = useUserRole();
+  const isClinician = useIsClinician();
   const { mounted, isDark, toggleTheme } = useThemeMode();
   const [expanded, setExpanded] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -89,6 +91,9 @@ export function DashboardChrome({ menu, children }: { menu: MenuItem[]; children
       return false;
     }
     if (item.moderatorOnly && !isModerator) {
+      return false;
+    }
+    if (item.clinicianOnly && !isClinician) {
       return false;
     }
     if (item.hideForAdmin && isAdmin) {

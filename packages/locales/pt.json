@@ -595,7 +595,8 @@
     "weather": "Localização",
     "community": "Comunidade",
     "share": "Compartilhar",
-    "programs": "Programas"
+    "programs": "Programas",
+    "clinician_portal": "Portal clínico"
   },
   "Diary": {
     "page_title": "Diário",
@@ -1479,7 +1480,9 @@
     "copied": "Copiado!",
     "copy": "Copiar",
     "open": "Abrir",
-    "revoke_confirm": "Tem certeza de que quer revogar este link? O médico não poderá mais acessar seus dados."
+    "revoke_confirm": "Tem certeza de que quer revogar este link? O médico não poderá mais acessar seus dados.",
+    "claimed_by": "{name} adicionou este link ao seu portal clínico",
+    "claimed_by_unnamed": "Um médico verificado adicionou este link ao seu portal clínico"
   },
   "Legal": {
     "terms_meta_title": "Termos de uso – Migraine Club",
@@ -2459,7 +2462,8 @@
     "error_load_failed": "Não foi possível carregar a solicitação.",
     "error_save_failed": "Não foi possível salvar o rascunho.",
     "error_submit_failed": "Não foi possível enviar a solicitação.",
-    "error_upload_failed": "Falha no envio."
+    "error_upload_failed": "Falha no envio.",
+    "open_clinician_portal": "Abrir o portal clínico"
   },
   "EpisodesList": {
     "loading": "Carregando crises...",
@@ -2884,5 +2888,37 @@
     "error_too_many_attacks": "O ficheiro tem demasiadas crises para uma importação. Exporte um período mais curto.",
     "error_too_large": "O ficheiro é demasiado grande. Exporte um período mais curto.",
     "error_failed": "A importação não funcionou. Tente novamente."
+  },
+  "ClinicianPortal": {
+    "title": "Portal clínico",
+    "description": "Pacientes que partilham consigo os seus dados de enxaqueca. Apenas leitura e só enquanto o link de cada paciente estiver ativo.",
+    "loading": "A carregar pacientes…",
+    "load_error": "Não foi possível carregar os seus pacientes. Tente novamente.",
+    "empty_title": "Ainda sem pacientes",
+    "empty_description": "Quando um paciente lhe enviar um link de partilha, abra-o com sessão iniciada e escolha «Adicionar aos meus pacientes».",
+    "list_label": "Pacientes",
+    "date_range": "Dados de {from} a {to}",
+    "all_time": "Todos os dados registados",
+    "access_until": "Acesso até {date}",
+    "last_opened": "Aberto pela última vez a {date}",
+    "open_report": "Abrir relatório",
+    "remove": "Remover",
+    "remove_label": "Remover {name} dos seus pacientes",
+    "status_active": "Ativo",
+    "status_paused": "Pausado pelo paciente",
+    "status_expired": "Expirado",
+    "status_revoked": "Revogado",
+    "back_to_patients": "Voltar aos pacientes",
+    "claim_hint": "Tem sessão iniciada como médico verificado. Guarde este relatório no seu portal clínico.",
+    "claim_button": "Adicionar aos meus pacientes",
+    "claim_done": "Adicionado aos seus pacientes.",
+    "open_portal": "Abrir o portal clínico",
+    "claim_error_ALREADY_CLAIMED": "Outro médico já adicionou este link. Peça um novo ao paciente.",
+    "claim_error_OWN_LINK": "Este é o seu próprio link.",
+    "claim_error_REVOKED": "O paciente revogou este link.",
+    "claim_error_EXPIRED": "Este link expirou.",
+    "claim_error_CONSENT_WITHDRAWN": "O paciente não está a partilhar dados neste momento.",
+    "claim_error_NOT_VERIFIED_CLINICIAN": "Só médicos verificados podem adicionar pacientes.",
+    "claim_error_FAILED": "Não foi possível adicionar o paciente. Tente novamente."
   }
 }

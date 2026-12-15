@@ -149,7 +149,16 @@ function renderAppointmentPrepMessage(
   return t(key);
 }
 
-export function ShareReportView({ token }: { token: string }) {
+export function ShareReportView({ token, source, toolbar, followPatientLanguage = true }: {
+  token?: string;
+  /** Where the report comes from; the public link by default. */
+  source?: string;
+  /** Shown above the report header, e.g. the clinician portal's actions. */
+  toolbar?: React.ReactNode;
+  /** The public link opens in the patient's language; the portal keeps the doctor's. */
+  followPatientLanguage?: boolean;
+}) {
+  const url = source ?? `/api/share/${token}`;
   const t = useTranslations('ShareReport');
   const tPrep = useTranslations('AppointmentPrep' as never) as (messageKey: string) => string;
   const { locale, setLocale } = useShareLocale();
@@ -161,7 +170,7 @@ export function ShareReportView({ token }: { token: string }) {
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await fetch(`/api/share/${token}`);
+        const response = await fetch(url);
         const result = await response.json();
 
         if (!response.ok) {
@@ -172,7 +181,7 @@ export function ShareReportView({ token }: { token: string }) {
         setData(result);
 
         // Set locale to patient's preferred language
-        if (result.patientPreferredLanguage) {
+        if (followPatientLanguage && result.patientPreferredLanguage) {
           setLocale(result.patientPreferredLanguage);
         }
       } catch {
@@ -183,7 +192,7 @@ export function ShareReportView({ token }: { token: string }) {
     }
 
     fetchData();
-  }, [token, setLocale]);
+  }, [url, setLocale, followPatientLanguage]);
 
   // End session handler
   const handleEndSession = () => {
@@ -209,6 +218,7 @@ export function ShareReportView({ token }: { token: string }) {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
+      {toolbar}
       {/* Header */}
       <ReportHeader
         patientName={data.patientDisplayName}

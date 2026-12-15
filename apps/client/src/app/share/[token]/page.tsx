@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { ClaimPatientButton } from '@/features/clinician/ClaimPatientButton';
 import { ShareReportView } from '@/features/share/ShareReportView';
 
 export const metadata: Metadata = {
@@ -29,5 +30,6 @@ export default async function ShareReportPage(
   },
 ) {
   const params = await props.params;
-  return <ShareReportView token={params.token} />;
+  // A verified doctor who is signed in can keep the link in their clinician portal.
+  return <ShareReportView token={params.token} toolbar={<ClaimPatientButton token={params.token} />} />;
 }

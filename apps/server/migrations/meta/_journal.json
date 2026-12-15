@@ -330,6 +330,13 @@
       "when": 1797288733214,
       "tag": "0046_moh_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1797294490503,
+      "tag": "0047_clinician_portal",
+      "breakpoints": true
     }
   ]
 }

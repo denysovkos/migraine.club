@@ -595,7 +595,8 @@
     "weather": "Location",
     "community": "Community",
     "share": "Share",
-    "programs": "Programs"
+    "programs": "Programs",
+    "clinician_portal": "Clinician portal"
   },
   "Diary": {
     "page_title": "Diary",
@@ -1479,7 +1480,9 @@
     "copied": "Copied!",
     "copy": "Copy",
     "open": "Open",
-    "revoke_confirm": "Are you sure you want to revoke this link? The doctor will no longer be able to access your data."
+    "revoke_confirm": "Are you sure you want to revoke this link? The doctor will no longer be able to access your data.",
+    "claimed_by": "{name} added this link to their clinician portal",
+    "claimed_by_unnamed": "A verified doctor added this link to their clinician portal"
   },
   "Legal": {
     "terms_meta_title": "Terms of Use – Migraine Club",
@@ -2459,7 +2462,8 @@
     "error_load_failed": "Failed to load application.",
     "error_save_failed": "Failed to save draft.",
     "error_submit_failed": "Failed to submit application.",
-    "error_upload_failed": "Upload failed."
+    "error_upload_failed": "Upload failed.",
+    "open_clinician_portal": "Open the clinician portal"
   },
   "EpisodesList": {
     "loading": "Loading attacks...",
@@ -2884,5 +2888,37 @@
     "error_too_many_attacks": "This file has too many attacks for one import. Export a shorter date range.",
     "error_too_large": "This file is too large. Export a shorter date range.",
     "error_failed": "The import did not work. Please try again."
+  },
+  "ClinicianPortal": {
+    "title": "Clinician portal",
+    "description": "Patients who shared their migraine data with you. Read-only, and only for as long as each patient's link is active.",
+    "loading": "Loading patients…",
+    "load_error": "Could not load your patients. Please try again.",
+    "empty_title": "No patients yet",
+    "empty_description": "When a patient sends you a share link, open it while signed in and choose “Add to my patients”.",
+    "list_label": "Patients",
+    "date_range": "Data from {from} to {to}",
+    "all_time": "All recorded data",
+    "access_until": "Access until {date}",
+    "last_opened": "Last opened {date}",
+    "open_report": "Open report",
+    "remove": "Remove",
+    "remove_label": "Remove {name} from your patients",
+    "status_active": "Active",
+    "status_paused": "Paused by patient",
+    "status_expired": "Expired",
+    "status_revoked": "Revoked",
+    "back_to_patients": "Back to patients",
+    "claim_hint": "You are signed in as a verified doctor. Keep this report in your clinician portal.",
+    "claim_button": "Add to my patients",
+    "claim_done": "Added to your patients.",
+    "open_portal": "Open the clinician portal",
+    "claim_error_ALREADY_CLAIMED": "Another doctor already added this link. Ask the patient for a new one.",
+    "claim_error_OWN_LINK": "This is your own link.",
+    "claim_error_REVOKED": "The patient revoked this link.",
+    "claim_error_EXPIRED": "This link has expired.",
+    "claim_error_CONSENT_WITHDRAWN": "The patient is not sharing data right now.",
+    "claim_error_NOT_VERIFIED_CLINICIAN": "Only verified doctors can add patients.",
+    "claim_error_FAILED": "Could not add the patient. Please try again."
   }
 }

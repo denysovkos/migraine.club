@@ -122,7 +122,8 @@ func TestCreateListRevoke(t *testing.T) {
 	e.Exec(`INSERT INTO doctor_share_link (user_id, token, label, expires_at) VALUES ('u2', 'other-users-token-0000000', 'theirs', now())`)
 	list := e.Do(apitest.Request{Path: "/api/share", User: "u1"}).JSON(t).([]any)
 	require.Len(t, list, 1)
-	require.Equal(t, []string{"id", "token", "label", "recipientName", "expiresAt", "accessCount", "lastAccessedAt", "isRevoked", "createdAt"},
+	require.Equal(t, []string{"id", "token", "label", "recipientName", "expiresAt", "accessCount", "lastAccessedAt", "isRevoked", "createdAt",
+		"claimedAt", "clinicianName"},
 		keys(e.Do(apitest.Request{Path: "/api/share", User: "u1"}).Body))
 
 	theirs := e.Do(apitest.Request{Path: "/api/share", User: "u2"}).JSON(t).([]any)[0].(map[string]any)["id"]

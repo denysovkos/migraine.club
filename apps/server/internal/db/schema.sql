@@ -140,7 +140,9 @@ CREATE TABLE "doctor_share_link" (
   "is_revoked" boolean NOT NULL,
   "created_at" timestamp without time zone NOT NULL,
   "updated_at" timestamp without time zone NOT NULL,
-  "appointment_prep_id" uuid
+  "appointment_prep_id" uuid,
+  "claimed_by_clinician_id" text,
+  "claimed_at" timestamp without time zone
 );
 
 CREATE TABLE "doctor_verification_application" (

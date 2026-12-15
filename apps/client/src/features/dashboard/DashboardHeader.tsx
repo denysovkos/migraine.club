@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
+import { useIsClinician } from '@/features/clinician/clinicianApi';
 import { ThemeToggleButton } from '@/features/theme/ThemeToggleButton';
 import { useUserRole } from '@/hooks/useModeration';
 import { Logo } from '@/templates/Logo';
@@ -54,6 +55,8 @@ export type MenuItem = {
   exact?: boolean;
   moderatorOnly?: boolean;
   adminOnly?: boolean;
+  /** Only for verified doctors (the clinician portal). */
+  clinicianOnly?: boolean;
   hideForAdmin?: boolean;
   icon?: MenuIconKey;
 };
@@ -63,6 +66,7 @@ export const DashboardHeader = (props: {
   variant?: 'top' | 'sidebar';
 }) => {
   const { isModerator, isAdmin } = useUserRole();
+  const isClinician = useIsClinician();
   const variant = props.variant ?? 'top';
 
   // Filter menu items based on user role
@@ -71,6 +75,9 @@ export const DashboardHeader = (props: {
       return false;
     }
     if (item.moderatorOnly && !isModerator) {
+      return false;
+    }
+    if (item.clinicianOnly && !isClinician) {
       return false;
     }
     if (item.hideForAdmin && isAdmin) {

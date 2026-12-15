@@ -595,7 +595,8 @@
     "weather": "Lokalizacja",
     "community": "Społeczność",
     "share": "Udostępnij",
-    "programs": "Programy"
+    "programs": "Programy",
+    "clinician_portal": "Portal lekarza"
   },
   "Diary": {
     "page_title": "Dzienniczek",
@@ -1479,7 +1480,9 @@
     "copied": "Skopiowano!",
     "copy": "Kopiuj",
     "open": "Otwórz",
-    "revoke_confirm": "Czy na pewno chcesz odwołać ten link? Lekarz nie będzie już miał dostępu do Twoich danych."
+    "revoke_confirm": "Czy na pewno chcesz odwołać ten link? Lekarz nie będzie już miał dostępu do Twoich danych.",
+    "claimed_by": "{name} dodał(a) ten link do swojego portalu lekarza",
+    "claimed_by_unnamed": "Zweryfikowany lekarz dodał ten link do swojego portalu lekarza"
   },
   "Legal": {
     "terms_meta_title": "Regulamin – Migraine Club",
@@ -2459,7 +2462,8 @@
     "error_load_failed": "Nie udało się załadować wniosku.",
     "error_save_failed": "Nie udało się zapisać wersji roboczej.",
     "error_submit_failed": "Nie udało się wysłać wniosku.",
-    "error_upload_failed": "Przesyłanie nie powiodło się."
+    "error_upload_failed": "Przesyłanie nie powiodło się.",
+    "open_clinician_portal": "Otwórz portal lekarza"
   },
   "EpisodesList": {
     "loading": "Ładowanie napadów...",
@@ -2884,5 +2888,37 @@
     "error_too_many_attacks": "Plik zawiera zbyt wiele napadów na jeden import. Wyeksportuj krótszy okres.",
     "error_too_large": "Plik jest za duży. Wyeksportuj krótszy okres.",
     "error_failed": "Import się nie udał. Spróbuj ponownie."
+  },
+  "ClinicianPortal": {
+    "title": "Portal lekarza",
+    "description": "Pacjenci, którzy udostępniają Ci dane o migrenie. Tylko do odczytu i tylko dopóki link danego pacjenta jest aktywny.",
+    "loading": "Wczytywanie pacjentów…",
+    "load_error": "Nie udało się wczytać pacjentów. Spróbuj ponownie.",
+    "empty_title": "Brak pacjentów",
+    "empty_description": "Gdy pacjent wyśle Ci link, otwórz go po zalogowaniu i wybierz „Dodaj do moich pacjentów”.",
+    "list_label": "Pacjenci",
+    "date_range": "Dane od {from} do {to}",
+    "all_time": "Wszystkie zapisane dane",
+    "access_until": "Dostęp do {date}",
+    "last_opened": "Ostatnio otwarto {date}",
+    "open_report": "Otwórz raport",
+    "remove": "Usuń",
+    "remove_label": "Usuń {name} z pacjentów",
+    "status_active": "Aktywny",
+    "status_paused": "Wstrzymany przez pacjenta",
+    "status_expired": "Wygasł",
+    "status_revoked": "Odwołany",
+    "back_to_patients": "Wróć do pacjentów",
+    "claim_hint": "Jesteś zalogowany jako zweryfikowany lekarz. Zachowaj ten raport w swoim portalu lekarza.",
+    "claim_button": "Dodaj do moich pacjentów",
+    "claim_done": "Dodano do Twoich pacjentów.",
+    "open_portal": "Otwórz portal lekarza",
+    "claim_error_ALREADY_CLAIMED": "Inny lekarz już dodał ten link. Poproś pacjenta o nowy.",
+    "claim_error_OWN_LINK": "To Twój własny link.",
+    "claim_error_REVOKED": "Pacjent odwołał ten link.",
+    "claim_error_EXPIRED": "Ten link wygasł.",
+    "claim_error_CONSENT_WITHDRAWN": "Pacjent obecnie nie udostępnia danych.",
+    "claim_error_NOT_VERIFIED_CLINICIAN": "Tylko zweryfikowani lekarze mogą dodawać pacjentów.",
+    "claim_error_FAILED": "Nie udało się dodać pacjenta. Spróbuj ponownie."
   }
 }

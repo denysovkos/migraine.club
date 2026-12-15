@@ -10,6 +10,7 @@
     "e2e:seed": "dotenv -e ../../.env -- tsx seeds/e2e-seed.ts",
     "e2e:seed:onboarding": "dotenv -e ../../.env -- tsx seeds/e2e-seed-onboarding.ts",
     "e2e:seed:attack-mode": "dotenv -e ../../.env -- tsx seeds/e2e-seed-attack-mode.ts",
+    "e2e:seed:clinician": "dotenv -e ../../.env -- tsx seeds/e2e-seed-clinician.ts",
     "e2e:seed:pain-timeline": "dotenv -e ../../.env -- tsx seeds/e2e-seed-pain-timeline.ts",
     "e2e:seed:relief": "dotenv -e ../../.env -- tsx seeds/e2e-seed-relief.ts",
     "e2e:reset": "dotenv -e ../../.env -- tsx seeds/e2e-reset.ts"

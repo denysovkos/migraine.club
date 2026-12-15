@@ -14,6 +14,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 
+	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/jsx"
@@ -207,20 +208,35 @@ func (h handlers) shared(ctx context.Context, token string) (*httpx.Object, erro
 	if err != nil {
 		return nil, err
 	}
+	return h.report(ctx, link)
+}
+
+// checkActive refuses a link that no longer shares anything: revoked,
+// expired, or its patient withdrew health-data consent.
+func (h handlers) checkActive(ctx context.Context, link q.DoctorShareLink, now time.Time) error {
 	if link.IsRevoked {
-		return nil, statusError{http.StatusForbidden, "This link has been revoked", "REVOKED"}
+		return statusError{http.StatusForbidden, "This link has been revoked", "REVOKED"}
 	}
-	now := h.d.Clock().Truncate(time.Millisecond)
 	if now.After(link.ExpiresAt.Time) {
-		return nil, statusError{http.StatusForbidden, "This link has expired", "EXPIRED"}
+		return statusError{http.StatusForbidden, "This link has expired", "EXPIRED"}
 	}
 	// A patient who withdrew health-data consent stops sharing it too.
 	ok, err := consent.HasHealthDataConsent(ctx, h.d.Q, link.UserID)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if !ok {
-		return nil, statusError{http.StatusForbidden, "This link is no longer active", "CONSENT_WITHDRAWN"}
+		return statusError{http.StatusForbidden, "This link is no longer active", "CONSENT_WITHDRAWN"}
+	}
+	return nil
+}
+
+// report builds the read-only data a share link shows, for the public link
+// and for the clinician portal alike, and counts the access.
+func (h handlers) report(ctx context.Context, link q.DoctorShareLink) (*httpx.Object, error) {
+	now := h.d.Clock().Truncate(time.Millisecond)
+	if err := h.checkActive(ctx, link, now); err != nil {
+		return nil, err
 	}
 	if err := h.d.Q.TouchShareLink(ctx, jsontime.Ptr(now), link.ID); err != nil {
 		return nil, err
