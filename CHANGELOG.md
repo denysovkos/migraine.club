@@ -1,3 +1,9 @@
+# [1.30.0](https://github.com/denysovkos/migraine.club/compare/v1.29.0...v1.30.0) (2026-12-15)
+
+### Features
+
+* **clinician:** clinician portal v1 for verified doctors ([#78](https://github.com/denysovkos/migraine.club/issues/78)) ([5bee0df](https://github.com/denysovkos/migraine.club/commit/5bee0df2c500b2b7da258e19f7b458b34477a02c))
+
 # [1.29.0](https://github.com/denysovkos/migraine.club/compare/v1.28.0...v1.29.0) (2026-12-15)
 
 ### Features
