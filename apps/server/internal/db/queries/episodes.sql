@@ -15,11 +15,14 @@ WHERE user_id = @user_id AND id = @id;
 INSERT INTO episode (
   user_id, start_time, onset_at, end_time, is_ongoing, attack_type, intensity,
   pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other,
-  medications, triggers, protectors, triggers_other, notes, weather_pain_index_id, weather_context
+  medications, triggers, protectors, triggers_other, notes, weather_pain_index_id, weather_context,
+  prodrome_symptoms, prodrome_hours_before, postdrome_symptoms, postdrome_hours
 ) VALUES (
   @user_id, @start_time, @onset_at, @end_time, @is_ongoing, @attack_type, @intensity,
   @pain_location, @pain_location_other, @pain_type, @pain_type_other, @symptoms, @symptoms_other,
-  '[]'::jsonb, @triggers, @protectors, @triggers_other, @notes, @weather_pain_index_id, @weather_context
+  '[]'::jsonb, @triggers, @protectors, @triggers_other, @notes, @weather_pain_index_id, @weather_context,
+  COALESCE(sqlc.narg('prodrome_symptoms')::jsonb, '[]'::jsonb), sqlc.narg('prodrome_hours_before'),
+  COALESCE(sqlc.narg('postdrome_symptoms')::jsonb, '[]'::jsonb), sqlc.narg('postdrome_hours')
 )
 RETURNING *;
 
@@ -35,7 +38,10 @@ UPDATE episode SET
   is_ongoing = @is_ongoing, intensity = @intensity, pain_location = @pain_location,
   pain_location_other = @pain_location_other, pain_type = @pain_type, pain_type_other = @pain_type_other,
   symptoms = @symptoms, symptoms_other = @symptoms_other, triggers = @triggers, protectors = @protectors,
-  triggers_other = @triggers_other, notes = @notes, updated_at = @now
+  triggers_other = @triggers_other, notes = @notes,
+  prodrome_symptoms = @prodrome_symptoms, prodrome_hours_before = sqlc.narg('prodrome_hours_before'),
+  postdrome_symptoms = @postdrome_symptoms, postdrome_hours = sqlc.narg('postdrome_hours'),
+  updated_at = @now
 WHERE id = @id AND user_id = @user_id
 RETURNING *;
 

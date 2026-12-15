@@ -2,6 +2,7 @@
 
 import type { AppointmentPrepSnapshot } from '@migraine/db/appointmentPrep';
 import type { SupportedLanguageType } from '@migraine/db/schema';
+import type { PostdromeSymptomType, ProdromeSymptomType } from '@/types/Episode';
 import {
   AlertTriangle,
   Calendar,
@@ -36,6 +37,8 @@ import {
 import { PainLevelBadge } from '@/components/PainLevelBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { AttackPhasesSummary } from '@/features/episodes/AttackPhases';
+import { phasesOf } from '@/features/episodes/attackPhases';
 import { AppConfig } from '@/utils/AppConfig';
 import { normalizeToPainLevel, painLevelDisplay } from '@/utils/painLevel';
 
@@ -57,6 +60,10 @@ type SharedEpisode = {
   painTypeOther: string | null;
   symptoms: string[];
   symptomsOther: string | null;
+  prodromeSymptoms?: ProdromeSymptomType[];
+  prodromeHoursBefore?: number | null;
+  postdromeSymptoms?: PostdromeSymptomType[];
+  postdromeHours?: number | null;
   medicationIntakes: Array<{ label: string; dose: string | null; unit: string | null; takenAt: string }>;
   triggers: string[];
   triggersOther: string | null;
@@ -1290,6 +1297,8 @@ function EpisodeCard({
                 </div>
               </div>
             )}
+
+            <AttackPhasesSummary phases={phasesOf(episode)} />
 
             {/* Triggers */}
             {episode.triggers.length > 0 && (

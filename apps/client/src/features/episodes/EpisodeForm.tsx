@@ -39,6 +39,8 @@ import {
 } from '@/types/Episode';
 
 import { normalizeToPainLevel } from '@/utils/painLevel';
+import { AttackPhasesFields } from './AttackPhases';
+import { phasesOf } from './attackPhases';
 import {
   PROTECTOR_KEY_TO_VALUE,
   PROTECTOR_VALUE_TO_KEY,
@@ -147,6 +149,7 @@ export function EpisodeForm({ episode, onSuccess, onRefreshEpisode, onDelete, is
           painTypeOther: episode.painTypeOther ?? undefined,
           symptoms: episode.symptoms,
           symptomsOther: episode.symptomsOther ?? undefined,
+          ...phasesOf(episode),
           triggers: episode.triggers,
           protectors: episode.protectors,
           triggersOther: episode.triggersOther ?? undefined,
@@ -159,6 +162,7 @@ export function EpisodeForm({ episode, onSuccess, onRefreshEpisode, onDelete, is
           painLocation: PainLocation.WHOLE_HEAD,
           painType: PainType.THROBBING,
           symptoms: [],
+          ...phasesOf({}),
           triggers: [],
           protectors: [],
           isOngoing: false,
@@ -169,6 +173,12 @@ export function EpisodeForm({ episode, onSuccess, onRefreshEpisode, onDelete, is
   const painLocation = form.watch('painLocation');
   const painType = form.watch('painType');
   const symptoms = form.watch('symptoms');
+  const phases = phasesOf({
+    prodromeSymptoms: form.watch('prodromeSymptoms'),
+    prodromeHoursBefore: form.watch('prodromeHoursBefore'),
+    postdromeSymptoms: form.watch('postdromeSymptoms'),
+    postdromeHours: form.watch('postdromeHours'),
+  });
   const hasOtherTriggerSelected = selectedTriggerKeys.includes('other');
 
   const onSubmit = async (data: CreateEpisodeInput) => {
@@ -551,6 +561,16 @@ export function EpisodeForm({ episode, onSuccess, onRefreshEpisode, onDelete, is
             />
           )}
         </div>
+
+        <AttackPhasesFields
+          value={phases}
+          onChange={(next) => {
+            form.setValue('prodromeSymptoms', next.prodromeSymptoms);
+            form.setValue('prodromeHoursBefore', next.prodromeHoursBefore);
+            form.setValue('postdromeSymptoms', next.postdromeSymptoms);
+            form.setValue('postdromeHours', next.postdromeHours);
+          }}
+        />
 
         {!episode?.isOngoing && (episode?.attackTreatment?.doses?.length ?? 0) > 0 && (
           <div className="space-y-2 rounded-lg border bg-card p-3">

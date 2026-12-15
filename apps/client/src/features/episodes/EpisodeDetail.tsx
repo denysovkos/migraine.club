@@ -12,6 +12,8 @@ import { Button } from '@/components/ui/button';
 import { fetchCycleContext } from '@/features/cycle/cycleApi';
 import { useEpisodeSharedStatus } from '@/hooks/useCommunity';
 
+import { AttackPhasesSummary } from './AttackPhases';
+import { hasPhases, phasesOf } from './attackPhases';
 import { AttackTypeBadge } from './components/AttackTypeBadge';
 import { EpisodeForm } from './EpisodeForm';
 import { PainTimeline } from './PainTimeline';
@@ -138,6 +140,11 @@ export function EpisodeDetail({ episodeId }: EpisodeDetailProps) {
           }
         }}
       />
+      {hasPhases(phasesOf(episode)) && (
+        <div className="rounded-lg border bg-card p-4">
+          <AttackPhasesSummary phases={phasesOf(episode)} />
+        </div>
+      )}
       {/* Community sharing section */}
       <div className="rounded-lg border bg-card p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">

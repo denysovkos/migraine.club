@@ -57,11 +57,43 @@ export const Protector = {
   OTHER: 'OTHER',
 } as const;
 
+// Attack phases: warning signs in the hours before the pain (prodrome) and the
+// "migraine hangover" after it (postdrome). Mirrors the server's enums.
+export const ProdromeSymptom = {
+  YAWNING: 'YAWNING',
+  FATIGUE: 'FATIGUE',
+  NECK_STIFFNESS: 'NECK_STIFFNESS',
+  FOOD_CRAVING: 'FOOD_CRAVING',
+  MOOD_CHANGE: 'MOOD_CHANGE',
+  CONCENTRATION: 'CONCENTRATION',
+  FREQUENT_URINATION: 'FREQUENT_URINATION',
+  LIGHT_SENSITIVITY: 'LIGHT_SENSITIVITY',
+  OTHER: 'OTHER',
+} as const;
+
+export const PostdromeSymptom = {
+  FATIGUE: 'FATIGUE',
+  CONCENTRATION: 'CONCENTRATION',
+  NECK_STIFFNESS: 'NECK_STIFFNESS',
+  DIZZINESS: 'DIZZINESS',
+  MOOD_CHANGE: 'MOOD_CHANGE',
+  WEAKNESS: 'WEAKNESS',
+  BODY_ACHE: 'BODY_ACHE',
+  OTHER: 'OTHER',
+} as const;
+
+/** The longest prodrome or postdrome the app records, in hours. */
+export const MAX_PHASE_HOURS = 72;
+
 export type PainLocationType = typeof PainLocation[keyof typeof PainLocation];
 export type PainTypeType = typeof PainType[keyof typeof PainType];
 export type SymptomType = typeof Symptom[keyof typeof Symptom];
 export type TriggerType = typeof Trigger[keyof typeof Trigger];
 export type ProtectorType = typeof Protector[keyof typeof Protector];
+export type ProdromeSymptomType = typeof ProdromeSymptom[keyof typeof ProdromeSymptom];
+export type PostdromeSymptomType = typeof PostdromeSymptom[keyof typeof PostdromeSymptom];
+
+const phaseHours = z.number().int().min(1).max(MAX_PHASE_HOURS).nullable().optional();
 
 export const MedicationIntakeEntrySchema = z.object({
   id: z.string().guid(),
@@ -111,6 +143,10 @@ export const CreateEpisodeSchema = z
     painTypeOther: z.string().max(200).optional(),
     symptoms: z.array(z.nativeEnum(Symptom)).default([]),
     symptomsOther: z.string().max(500).optional(),
+    prodromeSymptoms: z.array(z.nativeEnum(ProdromeSymptom)).default([]),
+    prodromeHoursBefore: phaseHours,
+    postdromeSymptoms: z.array(z.nativeEnum(PostdromeSymptom)).default([]),
+    postdromeHours: phaseHours,
     triggers: z.array(z.nativeEnum(Trigger)).default([]),
     protectors: z.array(z.nativeEnum(Protector)).default([]),
     triggersOther: z.string().max(500).optional(),
@@ -160,6 +196,10 @@ export const UpdateEpisodeSchema = z
     painTypeOther: z.string().max(200).optional(),
     symptoms: z.array(z.nativeEnum(Symptom)).optional(),
     symptomsOther: z.string().max(500).optional(),
+    prodromeSymptoms: z.array(z.nativeEnum(ProdromeSymptom)).optional(),
+    prodromeHoursBefore: phaseHours,
+    postdromeSymptoms: z.array(z.nativeEnum(PostdromeSymptom)).optional(),
+    postdromeHours: phaseHours,
     triggers: z.array(z.nativeEnum(Trigger)).optional(),
     protectors: z.array(z.nativeEnum(Protector)).optional(),
     triggersOther: z.string().max(500).optional(),
@@ -231,6 +271,11 @@ export type Episode = {
   painTypeOther: string | null;
   symptoms: SymptomType[];
   symptomsOther: string | null;
+  // Optional for older cached rows; the server always sends them.
+  prodromeSymptoms?: ProdromeSymptomType[];
+  prodromeHoursBefore?: number | null;
+  postdromeSymptoms?: PostdromeSymptomType[];
+  postdromeHours?: number | null;
   medicationIntakes: MedicationIntakeEntry[];
   attackTreatment?: {
     attackId: number;

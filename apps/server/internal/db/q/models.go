@@ -224,6 +224,10 @@ type Episode struct {
 	AttackType          string          `json:"attackType"`
 	Protectors          json.RawMessage `json:"protectors"`
 	OnsetAt             *jsontime.Time  `json:"onsetAt"`
+	ProdromeSymptoms    json.RawMessage `json:"prodromeSymptoms"`
+	ProdromeHoursBefore *int32          `json:"prodromeHoursBefore"`
+	PostdromeSymptoms   json.RawMessage `json:"postdromeSymptoms"`
+	PostdromeHours      *int32          `json:"postdromeHours"`
 }
 
 type EpisodePainReading struct {

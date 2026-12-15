@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"github.com/denysovkos/migraine.club/internal/service/consent"
+	"github.com/denysovkos/migraine.club/internal/service/episodes"
 	"net/http"
 	"net/url"
 	"sort"
@@ -158,7 +159,11 @@ func (h handlers) episodes(ctx context.Context, uid string, start, end *jsontime
 			"isOngoing", ep.IsOngoing, "intensity", intensity, "painLocation", ep.PainLocation,
 			"painLocationOther", ep.PainLocationOther, "painType", ep.PainType, "painTypeOther", ep.PainTypeOther,
 			"symptoms", symptoms, "symptomsOther", ep.SymptomsOther, "medicationIntakes", meds,
-			"triggers", triggers, "triggersOther", ep.TriggersOther, "notes", ep.Notes, "weatherContext", weather(ep.WeatherContext))
+			"triggers", triggers, "triggersOther", ep.TriggersOther, "notes", ep.Notes, "weatherContext", weather(ep.WeatherContext),
+			"prodromeSymptoms", episodes.FilterAllowed(ep.ProdromeSymptoms, episodes.ProdromeSymptoms),
+			"prodromeHoursBefore", ep.ProdromeHoursBefore,
+			"postdromeSymptoms", episodes.FilterAllowed(ep.PostdromeSymptoms, episodes.PostdromeSymptoms),
+			"postdromeHours", ep.PostdromeHours)
 		s, sOK := symptoms.([]any)
 		t, tOK := triggers.([]any)
 		if !sOK || !tOK {

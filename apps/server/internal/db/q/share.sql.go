@@ -273,7 +273,7 @@ func (q *Queries) RevokeShareLink(ctx context.Context, now jsontime.Time, iD str
 }
 
 const shareEpisodes = `-- name: ShareEpisodes :many
-SELECT id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at FROM episode
+SELECT id, user_id, start_time, end_time, is_ongoing, intensity, pain_location, pain_location_other, pain_type, pain_type_other, symptoms, symptoms_other, medications, triggers, triggers_other, notes, updated_at, created_at, weather_pain_index_id, weather_context, stale_reminder_sent_at, stale_reminder_count, attack_type, protectors, onset_at, prodrome_symptoms, prodrome_hours_before, postdrome_symptoms, postdrome_hours FROM episode
 WHERE user_id = $1
   AND ($2::timestamp IS NULL OR start_time >= $2)
   AND ($3::timestamp IS NULL OR start_time <= $3)
@@ -315,6 +315,10 @@ func (q *Queries) ShareEpisodes(ctx context.Context, userID string, start *jsont
 			&i.AttackType,
 			&i.Protectors,
 			&i.OnsetAt,
+			&i.ProdromeSymptoms,
+			&i.ProdromeHoursBefore,
+			&i.PostdromeSymptoms,
+			&i.PostdromeHours,
 		); err != nil {
 			return nil, err
 		}
