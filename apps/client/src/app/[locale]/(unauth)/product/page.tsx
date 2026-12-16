@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Fraunces } from 'next/font/google';
 import Link from 'next/link';
 import { StickyCtaBar } from '@/components/StickyCtaBar';
+import { FeatureHighlights } from '@/features/landing/FeatureHighlights';
 
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
@@ -150,6 +151,9 @@ async function ProductContent() {
           </div>
         </div>
       </section>
+
+      {/* ── NEW IN MIGRAINE CLUB ─────────────────────────────── */}
+      <FeatureHighlights />
 
       {/* ── SCIENCE ───────────────────────────────────────────── */}
       <section id="science" className="scroll-mt-20 border-t border-border bg-[var(--mk-surface)]">
