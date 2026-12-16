@@ -1282,7 +1282,8 @@
     "error_before_start": "Ta godzina jest wcześniejsza niż początek napadu.",
     "error_after_end": "Ta godzina jest późniejsza niż koniec napadu.",
     "error_in_future": "Ta godzina jest w przyszłości.",
-    "error_invalid_time": "Wybierz prawidłową godzinę."
+    "error_invalid_time": "Wybierz prawidłową godzinę.",
+    "cancel_add": "Zamknij"
   },
   "WeatherPainIndex": {
     "title": "Pogodowy indeks bólu",
@@ -3111,5 +3112,39 @@
     "already_ongoing": "Atak już trwał, więc lek został do niego dodany.",
     "log_another": "Zapisz coś jeszcze",
     "back_home": "Wróć na start"
+  },
+  "AttackEditor": {
+    "type_group": "Rodzaj ataku",
+    "peak_label": "Ból w najgorszym momencie",
+    "when_label": "Kiedy",
+    "started_label": "Początek",
+    "ended_label": "Koniec",
+    "still_going_label": "Nadal trwa",
+    "still_going_hint": "Wyłącz, gdy ból minie, i ustaw godzinę końca.",
+    "onset_add": "Ból zaczął się wcześniej",
+    "onset_label": "Początek bólu",
+    "onset_remove": "Usuń",
+    "end_missing": "Dodaj godzinę końca",
+    "so_far": "{duration} do teraz",
+    "row_pain": "Gdzie i jak boli",
+    "row_symptoms": "Objawy",
+    "row_triggers": "Możliwe wyzwalacze",
+    "row_protectors": "Co zrobiono, by się chronić",
+    "row_medication": "Leki",
+    "row_notes": "Notatki",
+    "add": "Dodaj",
+    "none_logged": "Brak wpisów",
+    "where_label": "Gdzie",
+    "feels_label": "Jak boli",
+    "meds_hint": "Dawki przyjęte podczas tego ataku.",
+    "outcome_title": "Czy pomogło?",
+    "save_changes": "Zapisz zmiany",
+    "delete_attack": "Usuń ten atak",
+    "context_label": "Wokół tego ataku",
+    "weather_none": "Brak danych pogodowych",
+    "cycle_day": "Dzień cyklu {day}",
+    "cycle_window": "okołomiesiączkowy",
+    "share": "Udostępnij społeczności",
+    "shared": "Udostępniono w społeczności"
   }
 }

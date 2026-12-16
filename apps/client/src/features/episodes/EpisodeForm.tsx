@@ -1,26 +1,27 @@
 'use client';
 
+import type { EditorSection } from './editor/editorSections';
 import type { EpisodeProtectorFactorKey, EpisodeTriggerFactorKey } from './episodeFactorMappings';
 import type { CreateEpisodeInput, Episode, SymptomType } from '@/types/Episode';
+import type { PainLevel } from '@/utils/painLevel';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslations } from 'next-intl';
+import { Activity, CalendarClock, CloudLightning, NotebookPen, Pill, Shield, Sparkles, Stethoscope, Sunrise, Trash2 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { PainLevelPicker } from '@/components/PainLevelPicker';
 import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { logFactorEvent } from '@/features/factors/factorsApi';
 import { fetchIntake } from '@/features/intake/intakeApi';
 import { upsertDoseOutcome } from '@/features/quickAdd/acuteMedsApi';
@@ -38,9 +39,15 @@ import {
   Symptom,
 } from '@/types/Episode';
 
-import { normalizeToPainLevel } from '@/utils/painLevel';
+import { cn } from '@/utils/Helpers';
+import { normalizeToPainLevel, painLevelDisplay } from '@/utils/painLevel';
 import { AttackPhasesFields } from './AttackPhases';
-import { phasesOf } from './attackPhases';
+import { phasesOf, phaseSymptomKey } from './attackPhases';
+import { attackTimeSummary } from './editor/attackTimeSummary';
+import { Chip, ChipGroup } from './editor/Chip';
+import { DetailRow } from './editor/DetailRow';
+import { sectionsWithErrors } from './editor/editorSections';
+import { PainMeter } from './editor/PainMeter';
 import {
   PROTECTOR_KEY_TO_VALUE,
   PROTECTOR_VALUE_TO_KEY,
@@ -67,7 +74,19 @@ type EpisodeFormProps = {
   onRefreshEpisode?: () => void;
   onDelete?: () => void;
   isDeleting?: boolean;
+  /** Rendered between the summary card and the detail rows (the pain timeline). */
+  afterSummary?: React.ReactNode;
+  /** Rendered under the detail rows (weather, cycle, community). */
+  context?: React.ReactNode;
 };
+
+function toInputValue(iso?: string): string {
+  return iso ? toLocalDateTimeString(new Date(iso)) : '';
+}
+
+function fromInputValue(value: string): string | undefined {
+  return value ? new Date(value).toISOString() : undefined;
+}
 
 function toLocalDate(isoLike?: string): string | undefined {
   const date = isoLike ? new Date(isoLike) : new Date();
@@ -81,8 +100,30 @@ function toLocalDate(isoLike?: string): string | undefined {
   return `${year}-${month}-${day}`;
 }
 
-export function EpisodeForm({ episode, onSuccess, onRefreshEpisode, onDelete, isDeleting }: EpisodeFormProps) {
+export function EpisodeForm({ episode, onSuccess, onRefreshEpisode, onDelete, isDeleting, afterSummary, context }: EpisodeFormProps) {
   const t = useTranslations('EpisodeForm');
+  const tEd = useTranslations('AttackEditor');
+  const tLevel = useTranslations('painLevel');
+  const tPhases = useTranslations('AttackPhases');
+  const locale = useLocale();
+  const [openSections, setOpenSections] = useState<Set<EditorSection>>(() => new Set());
+  // "Now" for the time summary, fixed per mount so rendering stays pure.
+  const [renderedAt] = useState(() => new Date());
+  // The server stores onset = start when none was given; only a real
+  // difference is worth showing as its own field.
+  const [showOnset, setShowOnset] = useState(() => {
+    const onset = (episode as any)?.onsetAt;
+    return !!onset && Math.abs(new Date(onset).getTime() - new Date(episode!.startTime).getTime()) >= 60_000;
+  });
+  const toggleSection = (section: EditorSection) => setOpenSections((prev) => {
+    const next = new Set(prev);
+    if (next.has(section)) {
+      next.delete(section);
+    } else {
+      next.add(section);
+    }
+    return next;
+  });
   const tDetail = useTranslations('EpisodeDetail');
   const tEpisodes = useTranslations('Episodes');
   const tOffline = useTranslations('OfflineSync');
@@ -169,7 +210,23 @@ export function EpisodeForm({ episode, onSuccess, onRefreshEpisode, onDelete, is
         },
   });
 
+  // A pain reading can raise the attack's peak on the server; follow it so a
+  // save never writes back a stale intensity. (The form stays mounted, so the
+  // pain timeline inside it keeps its state.)
+  const savedIntensity = episode ? normalizeToPainLevel(episode.intensity) : null;
+  useEffect(() => {
+    if (savedIntensity !== null) {
+      form.setValue('intensity', savedIntensity);
+    }
+  }, [savedIntensity, form]);
+
   const isOngoing = form.watch('isOngoing');
+  const attackType = form.watch('attackType') ?? 'migraine';
+  const intensity = normalizeToPainLevel(form.watch('intensity'));
+  const startTime = form.watch('startTime');
+  const onsetAt = form.watch('onsetAt');
+  const endTime = form.watch('endTime');
+  const notes = form.watch('notes');
   const painLocation = form.watch('painLocation');
   const painType = form.watch('painType');
   const symptoms = form.watch('symptoms');
@@ -286,545 +343,539 @@ export function EpisodeForm({ episode, onSuccess, onRefreshEpisode, onDelete, is
     }
   }
 
+  const intakes = episode?.medicationIntakes ?? [];
+  const optionLabel = (options: { key: string; translationKey: string }[], key: string) => {
+    const option = options.find(o => o.key === key);
+    return option ? tFactors(option.translationKey) : key;
+  };
+  const list = (items: (string | null | undefined)[]) => items.filter(Boolean).join(', ');
+
+  const time = attackTimeSummary({
+    start: startTime ? new Date(startTime) : renderedAt,
+    end: endTime ? new Date(endTime) : null,
+    isOngoing: !!isOngoing,
+    now: renderedAt,
+    locale,
+  });
+  const whenSummary = [
+    time.when,
+    time.duration ? (isOngoing ? tEd('so_far', { duration: time.duration }) : time.duration) : null,
+    !isOngoing && !endTime ? tEd('end_missing') : null,
+  ].filter(Boolean).join(', ');
+
+  const painSummary = list([
+    painLocation === PainLocation.OTHER && form.watch('painLocationOther')
+      ? form.watch('painLocationOther')
+      : t(`pain_location_${painLocation.toLowerCase()}` as any),
+    painType === PainType.OTHER && form.watch('painTypeOther')
+      ? form.watch('painTypeOther')
+      : t(`pain_type_${painType.toLowerCase()}` as any),
+  ]);
+  const symptomsSummary = list([
+    ...(symptoms ?? []).filter(s => s !== Symptom.OTHER).map(s => t(`symptom_${s.toLowerCase()}` as any)),
+    (symptoms ?? []).includes(Symptom.OTHER) ? (form.watch('symptomsOther') || t('symptom_other')) : null,
+  ]);
+  const triggersSummary = list(selectedTriggerKeys.map(key =>
+    key === 'other' && form.watch('triggersOther') ? form.watch('triggersOther') : optionLabel(triggerOptions, key)));
+  const protectorsSummary = list(selectedProtectorKeys.map(key => optionLabel(protectorOptions, key)));
+  const medicationSummary = list(intakes.map(mi => mi.label));
+  const phasePart = (phase: 'prodrome' | 'postdrome', signs: string[], hours: number | null) => {
+    const parts = [
+      signs.length > 0 ? signs.map(s => tPhases(phaseSymptomKey(phase, s))).join(', ') : null,
+      hours != null ? tPhases(phase === 'prodrome' ? 'prodrome_hours_value' : 'postdrome_hours_value', { hours }) : null,
+    ].filter(Boolean);
+    return parts.length > 0 ? parts.join(' · ') : null;
+  };
+  const phasesText = [
+    phasePart('prodrome', phases.prodromeSymptoms, phases.prodromeHoursBefore),
+    phasePart('postdrome', phases.postdromeSymptoms, phases.postdromeHours),
+  ].filter(Boolean).join('; ');
+
+  const setOngoing = (next: boolean) => {
+    form.setValue('isOngoing', next, { shouldDirty: true });
+    if (next) {
+      form.setValue('endTime', undefined, { shouldDirty: true });
+      form.clearErrors('endTime');
+    } else if (!form.getValues('endTime')) {
+      // An attack that is over needs an end: start from now, never before the start.
+      const start = new Date(form.getValues('startTime') ?? Date.now()).getTime();
+      form.setValue('endTime', new Date(Math.max(Date.now(), start)).toISOString(), { shouldDirty: true });
+    }
+  };
+
+  const openFailingSections = (errors: Record<string, unknown>) => {
+    const failing = sectionsWithErrors(errors);
+    if (failing.length > 0) {
+      setOpenSections(prev => new Set([...prev, ...failing]));
+    }
+  };
+
+  const dateTimeField = (name: 'startTime' | 'onsetAt' | 'endTime', label: string, extra?: React.ReactNode) => (
+    <FormField
+      control={form.control}
+      name={name}
+      render={({ field }) => (
+        <FormItem className="space-y-1.5">
+          <FormLabel className="text-sm font-medium">{label}</FormLabel>
+          <div className="flex items-center gap-2">
+            <FormControl>
+              <Input
+                type="datetime-local"
+                name={field.name}
+                ref={field.ref}
+                onBlur={field.onBlur}
+                value={toInputValue(field.value as string | undefined)}
+                onChange={e => field.onChange(fromInputValue(e.target.value))}
+                className="min-h-11 max-w-[16rem] rounded-xl bg-[var(--mc-surface)]"
+              />
+            </FormControl>
+            {extra}
+          </div>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const otherInput = (name: 'painLocationOther' | 'painTypeOther' | 'symptomsOther' | 'triggersOther', placeholder: string) => (
+    <FormField
+      control={form.control}
+      name={name}
+      render={({ field }) => (
+        <FormItem>
+          <FormControl>
+            <Input {...field} value={field.value ?? ''} placeholder={placeholder} aria-label={placeholder} className="min-h-11 rounded-xl bg-[var(--mc-surface)]" />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  );
+
+  const onsetRemove = (
+    <Button
+      type="button"
+      variant="ghost"
+      className="min-h-11"
+      onClick={() => {
+        form.setValue('onsetAt', undefined, { shouldDirty: true });
+        setShowOnset(false);
+      }}
+    >
+      {tEd('onset_remove')}
+    </Button>
+  );
+
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <form onSubmit={form.handleSubmit(onSubmit, openFailingSections)} className="mx-auto max-w-2xl space-y-4" noValidate>
         {error && (
-          <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+          <div role="alert" className="rounded-xl bg-destructive/15 p-3 text-sm text-destructive">
             {error}
           </div>
         )}
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="attackType"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{tEpisodes('type_label')}</FormLabel>
-                <FormControl>
-                  <select
-                    {...field}
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                    disabled={isSubmitting}
-                  >
-                    <option value="migraine">{tEpisodes('type_migraine')}</option>
-                    <option value="headache">{tEpisodes('type_headache')}</option>
-                  </select>
-                </FormControl>
-                <FormDescription>{tEpisodes('type_description')}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
+        <section className="mc-card space-y-5" data-testid="attack-summary" aria-label={tEd('peak_label')}>
+          <div role="radiogroup" aria-label={tEd('type_group')} className="inline-flex rounded-full bg-[var(--mc-bg-subtle)] p-1">
+            {(['migraine', 'headache'] as const).map((value) => {
+              const active = attackType === value;
+              const Icon = value === 'migraine' ? Sparkles : Activity;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  disabled={isSubmitting}
+                  onClick={() => form.setValue('attackType', value, { shouldDirty: true })}
+                  className={cn(
+                    'mc-ring inline-flex min-h-9 items-center gap-1.5 rounded-full px-4 text-sm font-medium motion-safe:transition-colors',
+                    active
+                      ? 'bg-[var(--mc-surface)] text-[var(--mc-fg)] shadow-[var(--mc-shadow-sm)]'
+                      : 'text-[var(--mc-fg-muted)] hover:text-[var(--mc-fg)]',
+                  )}
+                >
+                  <Icon className="size-3.5" aria-hidden="true" />
+                  {tEpisodes(`type_${value}` as any)}
+                </button>
+              );
+            })}
+          </div>
+
+          <div>
+            <div className="text-sm text-[var(--mc-fg-muted)]">{tEd('peak_label')}</div>
+            <div className="mt-1 flex items-baseline gap-3" aria-live="polite">
+              <span className="font-display text-[64px] font-light leading-none tabular-nums text-[var(--mc-fg)]" data-testid="attack-peak">
+                {intensity ? painLevelDisplay(intensity) : '–'}
+              </span>
+              {intensity && <span className="text-lg text-[var(--mc-fg)]">{tLevel(`level_${intensity}` as any)}</span>}
+            </div>
+          </div>
+
+          <PainMeter
+            value={intensity}
+            onChange={(level: PainLevel) => form.setValue('intensity', level, { shouldDirty: true })}
+            disabled={isSubmitting}
+            label={tEd('peak_label')}
           />
 
-          <FormField
-            control={form.control}
-            name="startTime"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('start_time_label')}</FormLabel>
-                <FormControl>
-                  <Input
-                    type="datetime-local"
-                    {...field}
-                    value={
-                      field.value
-                        ? toLocalDateTimeString(new Date(field.value))
-                        : ''
-                    }
-                    onChange={(e) => {
-                      const value = e.target.value
-                        ? new Date(e.target.value).toISOString()
-                        : undefined;
-                      field.onChange(value);
-                    }}
-                  />
-                </FormControl>
-                <FormDescription>{t('start_time_description')}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="onsetAt"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('onset_at_label')}</FormLabel>
-                <FormControl>
-                  <Input
-                    type="datetime-local"
-                    {...field}
-                    value={
-                      field.value
-                        ? toLocalDateTimeString(new Date(field.value))
-                        : ''
-                    }
-                    onChange={(e) => {
-                      const value = e.target.value
-                        ? new Date(e.target.value).toISOString()
-                        : undefined;
-                      field.onChange(value);
-                    }}
-                  />
-                </FormControl>
-                <FormDescription>{t('onset_at_description')}</FormDescription>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="isOngoing"
-            render={({ field }) => (
-              <FormItem className="flex flex-row items-center space-x-3 space-y-0">
-                <FormControl>
-                  <input
-                    type="checkbox"
-                    checked={field.value}
-                    onChange={field.onChange}
-                    className="size-4 rounded border-gray-300"
-                  />
-                </FormControl>
-                <div className="space-y-1 leading-none">
-                  <FormLabel>{t('is_ongoing_label')}</FormLabel>
-                  <FormDescription>{t('is_ongoing_description')}</FormDescription>
+          <div className="border-t border-[var(--mc-border)] pt-1">
+            <DetailRow
+              icon={CalendarClock}
+              label={tEd('when_label')}
+              summary={whenSummary}
+              placeholder={tEd('add')}
+              open={openSections.has('when')}
+              onToggle={() => toggleSection('when')}
+              testId="row-when"
+            >
+              <div className="space-y-4">
+                {dateTimeField('startTime', tEd('started_label'))}
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <label htmlFor="attack-ongoing" className="text-sm font-medium">{tEd('still_going_label')}</label>
+                    {isOngoing && <p className="text-sm text-muted-foreground">{tEd('still_going_hint')}</p>}
+                  </div>
+                  <Switch id="attack-ongoing" checked={!!isOngoing} onCheckedChange={setOngoing} />
                 </div>
-              </FormItem>
-            )}
-          />
+                {!isOngoing && dateTimeField('endTime', tEd('ended_label'))}
+                {showOnset
+                  ? dateTimeField('onsetAt', tEd('onset_label'), onsetRemove)
+                  : (
+                      <button
+                        type="button"
+                        className="mc-ring rounded text-sm font-medium text-[var(--mc-brand)] underline-offset-4 hover:underline"
+                        onClick={() => {
+                          setShowOnset(true);
+                          if (!onsetAt) {
+                            form.setValue('onsetAt', form.getValues('startTime'), { shouldDirty: true });
+                          }
+                        }}
+                      >
+                        {tEd('onset_add')}
+                      </button>
+                    )}
+              </div>
+            </DetailRow>
+          </div>
+        </section>
 
-          {!isOngoing && (
+        {afterSummary}
+
+        <section className="mc-card py-1 md:py-2" aria-label={t('symptoms_label')}>
+          <DetailRow
+            icon={Stethoscope}
+            label={tEd('row_pain')}
+            summary={painSummary}
+            placeholder={tEd('add')}
+            open={openSections.has('pain')}
+            onToggle={() => toggleSection('pain')}
+            testId="row-pain"
+          >
+            <div className="space-y-4">
+              <ChipGroup label={tEd('where_label')}>
+                {Object.values(PainLocation).map(location => (
+                  <Chip
+                    key={location}
+                    selected={painLocation === location}
+                    disabled={isSubmitting}
+                    onClick={() => form.setValue('painLocation', location, { shouldDirty: true })}
+                  >
+                    {t(`pain_location_${location.toLowerCase()}` as any)}
+                  </Chip>
+                ))}
+              </ChipGroup>
+              {painLocation === PainLocation.OTHER && otherInput('painLocationOther', t('pain_location_other_placeholder'))}
+              <ChipGroup label={tEd('feels_label')}>
+                {Object.values(PainType).map(type => (
+                  <Chip
+                    key={type}
+                    selected={painType === type}
+                    disabled={isSubmitting}
+                    onClick={() => form.setValue('painType', type, { shouldDirty: true })}
+                  >
+                    {t(`pain_type_${type.toLowerCase()}` as any)}
+                  </Chip>
+                ))}
+              </ChipGroup>
+              {painType === PainType.OTHER && otherInput('painTypeOther', t('pain_type_other_placeholder'))}
+            </div>
+          </DetailRow>
+
+          <DetailRow
+            icon={Activity}
+            label={tEd('row_symptoms')}
+            summary={symptomsSummary}
+            placeholder={tEd('add')}
+            open={openSections.has('symptoms')}
+            onToggle={() => toggleSection('symptoms')}
+            testId="row-symptoms"
+          >
+            <div className="space-y-3">
+              <ChipGroup>
+                {Object.values(Symptom).map(symptom => (
+                  <Chip
+                    key={symptom}
+                    selected={!!symptoms?.includes(symptom)}
+                    disabled={isSubmitting}
+                    onClick={() => toggleSymptom(symptom)}
+                  >
+                    {t(`symptom_${symptom.toLowerCase()}` as any)}
+                  </Chip>
+                ))}
+              </ChipGroup>
+              {symptoms?.includes(Symptom.OTHER) && otherInput('symptomsOther', t('symptoms_other_placeholder'))}
+            </div>
+          </DetailRow>
+
+          <DetailRow
+            icon={CloudLightning}
+            label={tEd('row_triggers')}
+            summary={triggersSummary}
+            placeholder={tEd('add')}
+            open={openSections.has('triggers')}
+            onToggle={() => toggleSection('triggers')}
+            testId="row-triggers"
+          >
+            <div className="space-y-3">
+              <ChipGroup>
+                {triggerOptions.map((trigger) => {
+                  const triggerKey = trigger.key as EpisodeTriggerFactorKey;
+                  return (
+                    <Chip
+                      key={trigger.key}
+                      selected={selectedTriggerKeys.includes(triggerKey)}
+                      disabled={isSubmitting}
+                      onClick={() => toggleFactorKey(selectedTriggerKeys, setSelectedTriggerKeys, triggerKey)}
+                    >
+                      {tFactors(trigger.translationKey)}
+                    </Chip>
+                  );
+                })}
+              </ChipGroup>
+              {hasOtherTriggerSelected && otherInput('triggersOther', t('triggers_other_placeholder'))}
+            </div>
+          </DetailRow>
+
+          <DetailRow
+            icon={Shield}
+            label={tEd('row_protectors')}
+            summary={protectorsSummary}
+            placeholder={tEd('add')}
+            open={openSections.has('protectors')}
+            onToggle={() => toggleSection('protectors')}
+            testId="row-protectors"
+          >
+            <ChipGroup>
+              {protectorOptions.map((protector) => {
+                const protectorKey = protector.key as EpisodeProtectorFactorKey;
+                return (
+                  <Chip
+                    key={protector.key}
+                    selected={selectedProtectorKeys.includes(protectorKey)}
+                    disabled={isSubmitting}
+                    onClick={() => toggleFactorKey(selectedProtectorKeys, setSelectedProtectorKeys, protectorKey)}
+                  >
+                    {tFactors(protector.translationKey)}
+                  </Chip>
+                );
+              })}
+            </ChipGroup>
+          </DetailRow>
+
+          {isEditing && (
+            <DetailRow
+              icon={Pill}
+              label={tEd('row_medication')}
+              summary={medicationSummary}
+              placeholder={tEd('none_logged')}
+              open={openSections.has('medication')}
+              onToggle={() => toggleSection('medication')}
+              testId="row-medication"
+            >
+              <div className="space-y-3">
+                <p className="text-sm text-muted-foreground">{tEd('meds_hint')}</p>
+                {intakes.length > 0 && (
+                  <ul className="divide-y divide-[var(--mc-border)]">
+                    {intakes.map((mi) => {
+                      const takenAt = new Date(mi.takenAt).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
+                      const suffix = [mi.dose, mi.unit].filter(Boolean).join(' ');
+                      return (
+                        <li key={mi.id} className="flex items-center justify-between gap-3 py-2">
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-medium">{mi.label}</div>
+                            <div className="text-sm text-muted-foreground tabular-nums">
+                              {[takenAt, suffix].filter(Boolean).join(', ')}
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              className="min-h-11"
+                              onClick={() => {
+                                setEditIntakeState({
+                                  intakeId: mi.id,
+                                  label: mi.label,
+                                  dose: mi.dose ?? null,
+                                  unit: mi.unit ?? null,
+                                  unitIsCustom: mi.unitIsCustom,
+                                });
+                                setEditIntakeOpen(true);
+                              }}
+                            >
+                              Edit
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              className="min-h-11 text-muted-foreground"
+                              onClick={async () => {
+                                try {
+                                  await quickAddUndoIntake(mi.id);
+                                  onRefreshEpisode?.();
+                                } catch (e: any) {
+                                  showSnackbar({ message: e?.message || 'Failed to remove intake' });
+                                }
+                              }}
+                            >
+                              Remove
+                            </Button>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <Button type="button" variant="outline" className="min-h-11 rounded-full" onClick={() => setTakeOpen(true)}>
+                  <Pill className="mr-1.5 size-4" aria-hidden="true" />
+                  {t('medication_intakes_add')}
+                </Button>
+
+                {!episode?.isOngoing && (episode?.attackTreatment?.doses?.length ?? 0) > 0 && (
+                  <div className="space-y-3 rounded-xl bg-[var(--mc-bg-subtle)] p-3" data-testid="dose-outcomes">
+                    <div className="text-sm font-medium">{tEd('outcome_title')}</div>
+                    {episode!.attackTreatment!.doses.map(dose => (
+                      <div key={dose.doseId} className="space-y-2">
+                        <div className="text-sm">{dose.medicationLabel}</div>
+                        <div className="flex flex-wrap gap-2">
+                          {(['yes', 'partly', 'no'] as const).map(helped => (
+                            <Chip
+                              key={helped}
+                              selected={dose.outcome?.helped === helped}
+                              disabled={savingDoseOutcomeId === dose.doseId}
+                              onClick={() => saveDoseOutcome({ doseId: dose.doseId, helped })}
+                            >
+                              {t(`acute_helped_${helped}`)}
+                            </Chip>
+                          ))}
+                          <Chip
+                            selected={dose.outcome?.backToNormalFunction === true}
+                            disabled={savingDoseOutcomeId === dose.doseId}
+                            onClick={() => saveDoseOutcome({
+                              doseId: dose.doseId,
+                              helped: dose.outcome?.helped ?? 'partly',
+                              backToNormalFunction: true,
+                            })}
+                          >
+                            {t('acute_back_to_function')}
+                          </Chip>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </DetailRow>
+          )}
+
+          <DetailRow
+            icon={Sunrise}
+            label={tPhases('section_title')}
+            summary={phasesText ? <span data-testid="attack-phases">{phasesText}</span> : undefined}
+            placeholder={tEd('add')}
+            open={openSections.has('phases')}
+            onToggle={() => toggleSection('phases')}
+            testId="row-phases"
+          >
+            <AttackPhasesFields
+              value={phases}
+              onChange={(next) => {
+                form.setValue('prodromeSymptoms', next.prodromeSymptoms, { shouldDirty: true });
+                form.setValue('prodromeHoursBefore', next.prodromeHoursBefore, { shouldDirty: true });
+                form.setValue('postdromeSymptoms', next.postdromeSymptoms, { shouldDirty: true });
+                form.setValue('postdromeHours', next.postdromeHours, { shouldDirty: true });
+              }}
+            />
+          </DetailRow>
+
+          <DetailRow
+            icon={NotebookPen}
+            label={tEd('row_notes')}
+            summary={notes}
+            placeholder={tEd('add')}
+            open={openSections.has('notes')}
+            onToggle={() => toggleSection('notes')}
+            testId="row-notes"
+          >
             <FormField
               control={form.control}
-              name="endTime"
+              name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('end_time_label')}</FormLabel>
                   <FormControl>
-                    <Input
-                      type="datetime-local"
+                    <textarea
                       {...field}
-                      value={
-                        field.value
-                          ? toLocalDateTimeString(new Date(field.value))
-                          : ''
-                      }
-                      onChange={(e) => {
-                        const value = e.target.value
-                          ? new Date(e.target.value).toISOString()
-                          : undefined;
-                        field.onChange(value);
-                      }}
+                      value={field.value ?? ''}
+                      rows={4}
+                      aria-label={tEd('row_notes')}
+                      className="mc-ring flex w-full rounded-xl border border-[var(--mc-border)] bg-[var(--mc-surface)] px-3 py-2 text-[15px] leading-relaxed"
+                      placeholder={t('notes_placeholder')}
                     />
                   </FormControl>
-                  <FormDescription>{t('end_time_description')}</FormDescription>
                   <FormMessage />
                 </FormItem>
               )}
             />
-          )}
-        </div>
+          </DetailRow>
+        </section>
 
-        <FormField
-          control={form.control}
-          name="intensity"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>
-                {t('intensity_label')}
-              </FormLabel>
-              <FormControl>
-                <PainLevelPicker
-                  value={normalizeToPainLevel(field.value)}
-                  onChange={field.onChange}
-                />
-              </FormControl>
-              <FormDescription>{t('intensity_description')}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {context}
 
-        <div className="grid gap-4 md:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="painLocation"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('pain_location_label')}</FormLabel>
-                <FormControl>
-                  <select
-                    {...field}
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                  >
-                    {Object.values(PainLocation).map(location => (
-                      <option key={location} value={location}>
-                        {t(`pain_location_${location.toLowerCase()}` as any)}
-                      </option>
-                    ))}
-                  </select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {painLocation === PainLocation.OTHER && (
-            <FormField
-              control={form.control}
-              name="painLocationOther"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('pain_location_other_label')}</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder={t('pain_location_other_placeholder')} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
-
-          <FormField
-            control={form.control}
-            name="painType"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('pain_type_label')}</FormLabel>
-                <FormControl>
-                  <select
-                    {...field}
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm"
-                  >
-                    {Object.values(PainType).map(type => (
-                      <option key={type} value={type}>
-                        {t(`pain_type_${type.toLowerCase()}` as any)}
-                      </option>
-                    ))}
-                  </select>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          {painType === PainType.OTHER && (
-            <FormField
-              control={form.control}
-              name="painTypeOther"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>{t('pain_type_other_label')}</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder={t('pain_type_other_placeholder')} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
-        </div>
-
-        <div>
-          <Label>{t('symptoms_label')}</Label>
-          <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-4">
-            {Object.values(Symptom).map(symptom => (
-              <label key={symptom} className="flex items-center space-x-2">
-                <input
-                  type="checkbox"
-                  checked={symptoms?.includes(symptom)}
-                  onChange={() => toggleSymptom(symptom)}
-                  className="size-4 rounded border-gray-300"
-                />
-                <span className="text-sm">
-                  {t(`symptom_${symptom.toLowerCase()}` as any)}
-                </span>
-              </label>
-            ))}
-          </div>
-          {symptoms?.includes(Symptom.OTHER) && (
-            <FormField
-              control={form.control}
-              name="symptomsOther"
-              render={({ field }) => (
-                <FormItem className="mt-2">
-                  <FormControl>
-                    <Input {...field} placeholder={t('symptoms_other_placeholder')} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
-        </div>
-
-        <AttackPhasesFields
-          value={phases}
-          onChange={(next) => {
-            form.setValue('prodromeSymptoms', next.prodromeSymptoms);
-            form.setValue('prodromeHoursBefore', next.prodromeHoursBefore);
-            form.setValue('postdromeSymptoms', next.postdromeSymptoms);
-            form.setValue('postdromeHours', next.postdromeHours);
-          }}
-        />
-
-        {!episode?.isOngoing && (episode?.attackTreatment?.doses?.length ?? 0) > 0 && (
-          <div className="space-y-2 rounded-lg border bg-card p-3">
-            <div className="text-sm font-semibold">{t('acute_end_section_title')}</div>
-            <div className="text-xs text-muted-foreground">{t('acute_end_section_description')}</div>
-            {episode!.attackTreatment!.doses.map(dose => (
-              <div key={dose.doseId} className="rounded-md border bg-background p-2">
-                <div className="mb-2 text-sm font-medium">{dose.medicationLabel}</div>
-                <div className="grid grid-cols-3 gap-2">
-                  <Button
-                    type="button"
-                    variant={dose.outcome?.helped === 'yes' ? 'default' : 'outline'}
-                    className="h-10"
-                    disabled={savingDoseOutcomeId === dose.doseId}
-                    onClick={() => saveDoseOutcome({ doseId: dose.doseId, helped: 'yes' })}
-                  >
-                    {t('acute_helped_yes')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={dose.outcome?.helped === 'partly' ? 'default' : 'outline'}
-                    className="h-10"
-                    disabled={savingDoseOutcomeId === dose.doseId}
-                    onClick={() => saveDoseOutcome({ doseId: dose.doseId, helped: 'partly' })}
-                  >
-                    {t('acute_helped_partly')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={dose.outcome?.helped === 'no' ? 'default' : 'outline'}
-                    className="h-10"
-                    disabled={savingDoseOutcomeId === dose.doseId}
-                    onClick={() => saveDoseOutcome({ doseId: dose.doseId, helped: 'no' })}
-                  >
-                    {t('acute_helped_no')}
-                  </Button>
-                </div>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-10"
-                    disabled={savingDoseOutcomeId === dose.doseId}
-                    onClick={() => saveDoseOutcome({
-                      doseId: dose.doseId,
-                      helped: dose.outcome?.helped ?? 'partly',
-                      backToNormalFunction: true,
-                    })}
-                  >
-                    {t('acute_back_to_function')}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="h-10"
-                    disabled={savingDoseOutcomeId === dose.doseId}
-                    onClick={() => saveDoseOutcome({
-                      doseId: dose.doseId,
-                      helped: dose.outcome?.helped ?? 'partly',
-                      timeToReliefMinutes: 60,
-                    })}
-                  >
-                    {t('acute_time_to_relief')}
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div>
-          <Label>{tFactors('trigger_title')}</Label>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {triggerOptions.map((trigger) => {
-              const triggerKey = trigger.key as EpisodeTriggerFactorKey;
-              const isSelected = selectedTriggerKeys.includes(triggerKey);
-              return (
-                <Button
-                  key={trigger.key}
-                  type="button"
-                  variant={isSelected ? 'default' : 'outline'}
-                  aria-pressed={isSelected}
-                  disabled={isSubmitting}
-                  onClick={() => toggleFactorKey(selectedTriggerKeys, setSelectedTriggerKeys, triggerKey)}
-                >
-                  {tFactors(trigger.translationKey)}
-                </Button>
-              );
-            })}
-          </div>
-          {hasOtherTriggerSelected && (
-            <FormField
-              control={form.control}
-              name="triggersOther"
-              render={({ field }) => (
-                <FormItem className="mt-2">
-                  <FormControl>
-                    <Input {...field} placeholder={t('triggers_other_placeholder')} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          )}
-        </div>
-
-        <div>
-          <Label>{tFactors('protector_title')}</Label>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {protectorOptions.map((protector) => {
-              const protectorKey = protector.key as EpisodeProtectorFactorKey;
-              const isSelected = selectedProtectorKeys.includes(protectorKey);
-              return (
-                <Button
-                  key={protector.key}
-                  type="button"
-                  variant={isSelected ? 'default' : 'outline'}
-                  aria-pressed={isSelected}
-                  disabled={isSubmitting}
-                  onClick={() => toggleFactorKey(selectedProtectorKeys, setSelectedProtectorKeys, protectorKey)}
-                >
-                  {tFactors(protector.translationKey)}
-                </Button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <Label>{t('medication_intakes_label')}</Label>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t('medication_intakes_description')}
-              </p>
-            </div>
+        <div className="sticky bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-20 pt-2 md:bottom-6">
+          <div className="mx-auto flex max-w-md items-center gap-1.5 rounded-full border border-[var(--mc-border)] bg-[var(--mc-surface)]/95 p-1.5 shadow-[var(--mc-shadow-lg)] backdrop-blur">
             <Button
               type="button"
-              variant="outline"
-              className="h-11"
-              onClick={() => setTakeOpen(true)}
-              disabled={!episode}
+              variant="ghost"
+              className="min-h-12 rounded-full px-5"
+              onClick={() => router.back()}
             >
-              {t('medication_intakes_add')}
+              {t('cancel_button')}
+            </Button>
+            <Button type="submit" disabled={isSubmitting} className="min-h-12 flex-1 rounded-full text-[15px] font-semibold">
+              {isSubmitting
+                ? t('saving')
+                : isEditing
+                  ? tEd('save_changes')
+                  : t('save_button')}
             </Button>
           </div>
-
-          <div className="mt-3 space-y-2">
-            {(episode?.medicationIntakes ?? []).length === 0 && (
-              <div className="rounded-lg border bg-muted p-3 text-xs text-muted-foreground">
-                {t('medication_intakes_empty')}
-              </div>
-            )}
-
-            {(episode?.medicationIntakes ?? []).map((mi) => {
-              const time = new Date(mi.takenAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-              const suffix = [mi.dose, mi.unit].filter(Boolean).join(' ');
-              return (
-                <div key={mi.id} className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2">
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-medium">{mi.label}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {time}
-                      {suffix ? ` • ${suffix}` : ''}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-11"
-                      onClick={() => {
-                        setEditIntakeState({
-                          intakeId: mi.id,
-                          label: mi.label,
-                          dose: mi.dose ?? null,
-                          unit: mi.unit ?? null,
-                          unitIsCustom: mi.unitIsCustom,
-                        });
-                        setEditIntakeOpen(true);
-                      }}
-                    >
-                      Edit
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-11"
-                      onClick={async () => {
-                        try {
-                          await quickAddUndoIntake(mi.id);
-                          onRefreshEpisode?.();
-                        } catch (e: any) {
-                          showSnackbar({ message: e?.message || 'Failed to remove intake' });
-                        }
-                      }}
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
         </div>
 
-        <FormField
-          control={form.control}
-          name="notes"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('notes_label')}</FormLabel>
-              <FormControl>
-                <textarea
-                  {...field}
-                  rows={4}
-                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm"
-                  placeholder={t('notes_placeholder')}
-                />
-              </FormControl>
-              <FormDescription>{t('notes_description')}</FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button type="submit" disabled={isSubmitting} className="min-h-11">
-            {isSubmitting
-              ? t('saving')
-              : isEditing
-                ? t('update_button')
-                : t('save_button')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className="min-h-11"
-            onClick={() => router.back()}
-          >
-            {t('cancel_button')}
-          </Button>
-          {isEditing && onDelete && (
+        {isEditing && onDelete && (
+          <div className="flex justify-center pb-2 pt-4">
             <Button
               type="button"
-              variant="destructive"
-              className="min-h-11"
+              variant="ghost"
+              className="min-h-11 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
               onClick={onDelete}
               disabled={!!isDeleting || isSubmitting}
             >
-              {isDeleting ? tDetail('deleting') : tDetail('delete_button')}
+              <Trash2 className="mr-1.5 size-4" aria-hidden="true" />
+              {isDeleting ? tDetail('deleting') : tEd('delete_attack')}
             </Button>
-          )}
-        </div>
+          </div>
+        )}
       </form>
       <TakeMedicationSheet
         open={takeOpen}

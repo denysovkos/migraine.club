@@ -1,20 +1,15 @@
 'use client';
 
 import type { Episode } from '@/types/Episode';
-import { MessageCircle, Share2 } from 'lucide-react';
+import { CloudSun, MessageCircle, Moon, Share2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useEffect, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { fetchCycleContext } from '@/features/cycle/cycleApi';
 import { useEpisodeSharedStatus } from '@/hooks/useCommunity';
 
-import { AttackPhasesSummary } from './AttackPhases';
-import { hasPhases, phasesOf } from './attackPhases';
-import { AttackTypeBadge } from './components/AttackTypeBadge';
 import { EpisodeForm } from './EpisodeForm';
 import { PainTimeline } from './PainTimeline';
 
@@ -25,7 +20,7 @@ type EpisodeDetailProps = {
 export function EpisodeDetail({ episodeId }: EpisodeDetailProps) {
   const router = useRouter();
   const t = useTranslations('EpisodeDetail');
-  const tCommunity = useTranslations('Community');
+  const tEd = useTranslations('AttackEditor');
   const tWpi = useTranslations('WeatherPainIndex');
   const [episode, setEpisode] = useState<Episode | null>(null);
   const [loading, setLoading] = useState(true);
@@ -121,126 +116,73 @@ export function EpisodeDetail({ episodeId }: EpisodeDetailProps) {
   }
 
   const wpi = episode.weatherContext;
+  const pill = 'mc-ring inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[var(--mc-bg-subtle)] px-3.5 text-sm text-[var(--mc-fg-muted)]';
+  const linkPill = `${pill} hover:bg-[var(--mc-border)] hover:text-[var(--mc-fg)]`;
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="text-sm text-muted-foreground">{t('title')}</div>
-        <AttackTypeBadge episode={episode} />
-      </div>
-      <PainTimeline
-        episodeId={episode.id}
-        startTime={episode.startTime}
-        onsetAt={episode.onsetAt ?? null}
-        endTime={episode.endTime ?? null}
-        isOngoing={episode.isOngoing}
-        onPeakChange={(peak) => {
-          if (peak !== episode.intensity) {
-            fetchEpisode();
-          }
-        }}
-      />
-      {hasPhases(phasesOf(episode)) && (
-        <div className="rounded-lg border bg-card p-4">
-          <AttackPhasesSummary phases={phasesOf(episode)} />
-        </div>
+  const context = (
+    <section aria-label={tEd('context_label')} className="flex flex-wrap gap-2" data-testid="attack-context">
+      <span
+        className={pill}
+        title={wpi
+          ? t('wpi_metrics', { deltaPressure: wpi.deltaPressure.toFixed(1), humidity: wpi.humidity.toFixed(0) })
+          : undefined}
+      >
+        <CloudSun className="size-4" aria-hidden="true" />
+        {wpi ? tWpi(`level_${wpi.wpiLevel}` as any) : tEd('weather_none')}
+      </span>
+      {cycleContext?.enabled && (
+        <Link href="/dashboard/diary" className={linkPill}>
+          <Moon className="size-4" aria-hidden="true" />
+          {cycleContext.cycleDay
+            ? tEd('cycle_day', { day: cycleContext.cycleDay })
+            : t('cycle_context_unknown')}
+          {cycleContext.withinPerimenstrualWindow ? `, ${tEd('cycle_window')}` : ''}
+        </Link>
       )}
-      {/* Community sharing section */}
-      <div className="rounded-lg border bg-card p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 className="text-sm font-medium">{tCommunity('nav_title')}</h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {isShared
-                ? tCommunity('already_shared')
-                : 'Share your experience with others who understand.'}
-            </p>
-          </div>
-          {!sharedLoading && (
-            isShared
-              ? (
-                  <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="gap-1.5">
-                      <MessageCircle className="size-3" />
-                      {tCommunity('already_shared')}
-                    </Badge>
-                    <Button size="sm" variant="outline" asChild>
-                      <Link href={`/dashboard/community/${sharedPostId}`}>
-                        <MessageCircle className="mr-1.5 size-4" />
-                        {tCommunity('view_community_discussion')}
-                      </Link>
-                    </Button>
-                  </div>
-                )
-              : (
-                  <Button size="sm" asChild>
-                    <Link href={`/dashboard/community/new?episodeId=${episodeId}`}>
-                      <Share2 className="mr-1.5 size-4" />
-                      {tCommunity('share_with_community')}
-                    </Link>
-                  </Button>
-                )
-          )}
-        </div>
-      </div>
-
-      {/* Weather context */}
-      <div className="space-y-3">
-        {cycleContext?.enabled && (
-          <div className="rounded-lg border bg-card p-4 text-sm">
-            <div className="font-medium">{t('cycle_context_title')}</div>
-            <div className="mt-1 text-muted-foreground">
-              {cycleContext.cycleDay
-                ? t('cycle_context_day', { day: cycleContext.cycleDay })
-                : t('cycle_context_unknown')}
-              {cycleContext.withinPerimenstrualWindow ? ` · ${t('cycle_context_window')}` : ''}
-            </div>
-            <div className="mt-2">
-              <Button asChild size="sm" variant="outline" className="min-h-11">
-                <Link href="/dashboard/diary">{t('cycle_context_edit')}</Link>
-              </Button>
-            </div>
-          </div>
-        )}
-        {wpi
+      {!sharedLoading && (
+        isShared
           ? (
-              <div className="rounded-lg border bg-card p-4 text-sm">
-                <div className="font-medium">
-                  {t('wpi_title')}
-                </div>
-                <div className="mt-1 text-muted-foreground">
-                  {t('wpi_value', {
-                    level: tWpi(`level_${wpi.wpiLevel}` as any),
-                    score: wpi.wpiScore.toFixed(1),
-                  })}
-                </div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  {t('wpi_metrics', {
-                    deltaPressure: wpi.deltaPressure.toFixed(1),
-                    humidity: wpi.humidity.toFixed(0),
-                  })}
-                </div>
-              </div>
+              <Link href={`/dashboard/community/${sharedPostId}`} className={linkPill}>
+                <MessageCircle className="size-4" aria-hidden="true" />
+                {tEd('shared')}
+              </Link>
             )
           : (
-              <div className="rounded-lg border bg-muted p-3 text-xs text-muted-foreground">
-                {t('wpi_no_data')}
-              </div>
-            )}
-      </div>
+              <Link href={`/dashboard/community/new?episodeId=${episodeId}`} className={linkPill}>
+                <Share2 className="size-4" aria-hidden="true" />
+                {tEd('share')}
+              </Link>
+            )
+      )}
+    </section>
+  );
 
-      {/* Re-mount when a pain reading raises the peak so the form never saves a stale intensity. */}
-      <EpisodeForm
-        key={`${episode.id}-${episode.intensity}`}
-        episode={episode}
-        onSuccess={() => {
-          router.push('/dashboard/episodes');
-          router.refresh();
-        }}
-        onRefreshEpisode={() => fetchEpisode()}
-        onDelete={handleDelete}
-        isDeleting={isDeleting}
-      />
-    </div>
+  return (
+    <EpisodeForm
+      key={episode.id}
+      episode={episode}
+      onSuccess={() => {
+        router.push('/dashboard/episodes');
+        router.refresh();
+      }}
+      onRefreshEpisode={() => fetchEpisode()}
+      onDelete={handleDelete}
+      isDeleting={isDeleting}
+      afterSummary={(
+        <PainTimeline
+          episodeId={episode.id}
+          startTime={episode.startTime}
+          onsetAt={episode.onsetAt ?? null}
+          endTime={episode.endTime ?? null}
+          isOngoing={episode.isOngoing}
+          onPeakChange={(peak) => {
+            if (peak !== episode.intensity) {
+              fetchEpisode();
+            }
+          }}
+        />
+      )}
+      context={context}
+    />
   );
 }

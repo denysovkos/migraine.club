@@ -1,8 +1,10 @@
 'use client';
 
 import type { AttackPhases } from './attackPhases';
+import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { PostdromeSymptom, ProdromeSymptom } from '@/types/Episode';
+import { cn } from '@/utils/Helpers';
 import { hasPhases, parseHours, PHASE_HOUR_OPTIONS, phaseSymptomKey, toggle } from './attackPhases';
 
 type Phase = 'prodrome' | 'postdrome';
@@ -14,7 +16,8 @@ const SIGNS: Record<Phase, readonly string[]> = {
 
 /**
  * Optional form section: warning signs before the pain and how the user felt
- * after it, each with a rough number of hours.
+ * after it, each with a rough number of hours. The host (the attack editor's
+ * "Before and after" row) provides the disclosure and the title.
  */
 export function AttackPhasesFields({ value, onChange }: { value: AttackPhases; onChange: (next: AttackPhases) => void }) {
   const t = useTranslations('AttackPhases');
@@ -33,18 +36,32 @@ export function AttackPhasesFields({ value, onChange }: { value: AttackPhases; o
       <fieldset className="space-y-2" data-testid={`${phase}-fields`}>
         <legend className="text-sm font-medium">{t(`${phase}_title`)}</legend>
         <p className="text-xs text-muted-foreground">{t(`${phase}_hint`)}</p>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-          {SIGNS[phase].map(sign => (
-            <label key={sign} className="flex min-h-11 items-center gap-2">
-              <input
-                type="checkbox"
-                checked={selected.includes(sign)}
-                onChange={() => setSigns(toggle(selected, sign))}
-                className="size-4 rounded border-gray-300"
-              />
-              <span className="text-sm">{t(phaseSymptomKey(phase, sign))}</span>
-            </label>
-          ))}
+        <div className="flex flex-wrap gap-2">
+          {SIGNS[phase].map((sign) => {
+            const checked = selected.includes(sign);
+            return (
+              <label
+                key={sign}
+                className={cn(
+                  'relative inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm motion-safe:transition-colors',
+                  'has-[:focus-visible]:shadow-[var(--mc-ring)]',
+                  checked
+                    ? 'border-transparent bg-[var(--mc-brand)] text-[var(--mc-brand-fg)]'
+                    : 'border-[var(--mc-border)] bg-[var(--mc-surface)] text-[var(--mc-fg)] hover:border-[var(--mc-border-strong)]',
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={() => setSigns(toggle(selected, sign))}
+                  // Invisible but covering the chip, so a tap anywhere toggles it.
+                  className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full opacity-0"
+                />
+                {checked && <Check className="-ml-0.5 size-3.5" aria-hidden="true" />}
+                {t(phaseSymptomKey(phase, sign))}
+              </label>
+            );
+          })}
         </div>
         {selected.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
@@ -53,7 +70,7 @@ export function AttackPhasesFields({ value, onChange }: { value: AttackPhases; o
               id={hoursId}
               value={hours ?? ''}
               onChange={e => setHours(parseHours(e.target.value))}
-              className="min-h-11 rounded-md border bg-background px-3 text-sm"
+              className="min-h-10 rounded-full border border-[var(--mc-border)] bg-[var(--mc-surface)] px-3 text-sm"
             >
               <option value="">{t('hours_unknown')}</option>
               {PHASE_HOUR_OPTIONS.map(h => (
@@ -67,14 +84,11 @@ export function AttackPhasesFields({ value, onChange }: { value: AttackPhases; o
   };
 
   return (
-    <details className="rounded-lg border p-3" open={hasPhases(value)}>
-      <summary className="cursor-pointer text-sm font-semibold">{t('section_title')}</summary>
-      <p className="mt-1 text-xs text-muted-foreground">{t('section_hint')}</p>
-      <div className="mt-3 space-y-4">
-        {group('prodrome')}
-        {group('postdrome')}
-      </div>
-    </details>
+    <div className="space-y-5">
+      <p className="text-sm text-muted-foreground">{t('section_hint')}</p>
+      {group('prodrome')}
+      {group('postdrome')}
+    </div>
   );
 }
 

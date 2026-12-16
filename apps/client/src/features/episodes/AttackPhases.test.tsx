@@ -25,14 +25,13 @@ function Harness({ initial, onChange }: { initial: AttackPhases; onChange: (p: A
 }
 
 describe('AttackPhasesFields', () => {
-  it('starts collapsed and asks for hours only once a sign is picked', async () => {
+  it('asks for hours only once a sign is picked', async () => {
     const onChange = vi.fn();
-    const { container } = render(<Harness initial={phasesOf({})} onChange={onChange} />);
+    render(<Harness initial={phasesOf({})} onChange={onChange} />);
 
-    expect(container.querySelector('details')).not.toHaveAttribute('open');
+    expect(screen.getByLabelText('prodrome_yawning')).not.toBeChecked();
     expect(screen.queryByLabelText('prodrome_hours_label')).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByText('section_title'));
     await userEvent.click(screen.getByLabelText('prodrome_yawning'));
     await userEvent.selectOptions(screen.getByLabelText('prodrome_hours_label'), '6');
 
@@ -48,13 +47,12 @@ describe('AttackPhasesFields', () => {
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ prodromeHoursBefore: null }));
   });
 
-  it('opens with logged phases and edits the after-effects on their own', async () => {
+  it('shows logged phases and edits the after-effects on their own', async () => {
     const onChange = vi.fn();
-    const { container } = render(
+    render(
       <Harness initial={phasesOf({ postdromeSymptoms: ['FATIGUE'], postdromeHours: 24 })} onChange={onChange} />,
     );
 
-    expect(container.querySelector('details')).toHaveAttribute('open');
     expect(screen.getByLabelText('postdrome_fatigue')).toBeChecked();
     expect(screen.getByLabelText('postdrome_hours_label')).toHaveValue('24');
 

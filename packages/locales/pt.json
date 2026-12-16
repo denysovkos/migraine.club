@@ -1282,7 +1282,8 @@
     "error_before_start": "Esse horário é anterior ao início da crise.",
     "error_after_end": "Esse horário é posterior ao fim da crise.",
     "error_in_future": "Esse horário está no futuro.",
-    "error_invalid_time": "Escolha um horário válido."
+    "error_invalid_time": "Escolha um horário válido.",
+    "cancel_add": "Fechar"
   },
   "WeatherPainIndex": {
     "title": "Índice de dor climática",
@@ -3111,5 +3112,39 @@
     "already_ongoing": "Já havia uma crise em curso, por isso o medicamento foi adicionado a ela.",
     "log_another": "Registar outra coisa",
     "back_home": "Voltar ao início"
+  },
+  "AttackEditor": {
+    "type_group": "Tipo de crise",
+    "peak_label": "Dor no pior momento",
+    "when_label": "Quando",
+    "started_label": "Começou",
+    "ended_label": "Terminou",
+    "still_going_label": "Ainda a decorrer",
+    "still_going_hint": "Desliga quando a dor passar e indica quando terminou.",
+    "onset_add": "A dor começou mais cedo",
+    "onset_label": "A dor começou",
+    "onset_remove": "Remover",
+    "end_missing": "Adiciona quando terminou",
+    "so_far": "{duration} até agora",
+    "row_pain": "Onde e como dói",
+    "row_symptoms": "Sintomas",
+    "row_triggers": "Possíveis gatilhos",
+    "row_protectors": "O que fizeste para te protegeres",
+    "row_medication": "Medicação",
+    "row_notes": "Notas",
+    "add": "Adicionar",
+    "none_logged": "Nada registado",
+    "where_label": "Onde",
+    "feels_label": "Como se sente",
+    "meds_hint": "Doses tomadas nesta crise.",
+    "outcome_title": "Ajudou?",
+    "save_changes": "Guardar alterações",
+    "delete_attack": "Eliminar esta crise",
+    "context_label": "À volta desta crise",
+    "weather_none": "Sem dados do tempo",
+    "cycle_day": "Dia {day} do ciclo",
+    "cycle_window": "perimenstrual",
+    "share": "Partilhar com a comunidade",
+    "shared": "Partilhado na comunidade"
   }
 }

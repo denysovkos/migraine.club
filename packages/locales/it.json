@@ -1282,7 +1282,8 @@
     "error_before_start": "Quest'ora è precedente all'inizio dell'attacco.",
     "error_after_end": "Quest'ora è successiva alla fine dell'attacco.",
     "error_in_future": "Quest'ora è nel futuro.",
-    "error_invalid_time": "Scegli un'ora valida."
+    "error_invalid_time": "Scegli un'ora valida.",
+    "cancel_add": "Chiudi"
   },
   "WeatherPainIndex": {
     "title": "Indice meteo del dolore",
@@ -3111,5 +3112,39 @@
     "already_ongoing": "Era già in corso un attacco, quindi il farmaco è stato aggiunto a quello.",
     "log_another": "Registra altro",
     "back_home": "Torna alla home"
+  },
+  "AttackEditor": {
+    "type_group": "Tipo di attacco",
+    "peak_label": "Dolore al massimo",
+    "when_label": "Quando",
+    "started_label": "Inizio",
+    "ended_label": "Fine",
+    "still_going_label": "Ancora in corso",
+    "still_going_hint": "Disattiva quando il dolore è passato, poi indica quando è finito.",
+    "onset_add": "Il dolore è iniziato prima",
+    "onset_label": "Inizio del dolore",
+    "onset_remove": "Rimuovi",
+    "end_missing": "Aggiungi quando è finito",
+    "so_far": "{duration} finora",
+    "row_pain": "Dove e come fa male",
+    "row_symptoms": "Sintomi",
+    "row_triggers": "Possibili fattori scatenanti",
+    "row_protectors": "Cosa hai fatto per proteggerti",
+    "row_medication": "Farmaci",
+    "row_notes": "Note",
+    "add": "Aggiungi",
+    "none_logged": "Niente registrato",
+    "where_label": "Dove",
+    "feels_label": "Com’è il dolore",
+    "meds_hint": "Le dosi prese per questo attacco.",
+    "outcome_title": "Ha aiutato?",
+    "save_changes": "Salva modifiche",
+    "delete_attack": "Elimina questo attacco",
+    "context_label": "Intorno a questo attacco",
+    "weather_none": "Nessun dato meteo",
+    "cycle_day": "Giorno {day} del ciclo",
+    "cycle_window": "perimestruale",
+    "share": "Condividi con la community",
+    "shared": "Condiviso nella community"
   }
 }

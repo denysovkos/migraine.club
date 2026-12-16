@@ -1,6 +1,5 @@
 import { getTranslations } from 'next-intl/server';
 
-import { DashboardSection } from '@/features/dashboard/DashboardSection';
 import { TitleBar } from '@/features/dashboard/TitleBar';
 import { EpisodeForm } from '@/features/episodes/EpisodeForm';
 
@@ -26,12 +25,7 @@ export default async function NewEpisodePage() {
         description={t('title_bar_description')}
       />
 
-      <DashboardSection
-        title={t('section_title')}
-        description={t('section_description')}
-      >
-        <EpisodeForm />
-      </DashboardSection>
+      <EpisodeForm />
     </>
   );
 }

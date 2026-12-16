@@ -1282,7 +1282,8 @@
     "error_before_start": "Diese Zeit liegt vor dem Beginn der Attacke.",
     "error_after_end": "Diese Zeit liegt nach dem Ende der Attacke.",
     "error_in_future": "Diese Zeit liegt in der Zukunft.",
-    "error_invalid_time": "Wähle eine gültige Uhrzeit."
+    "error_invalid_time": "Wähle eine gültige Uhrzeit.",
+    "cancel_add": "Schließen"
   },
   "WeatherPainIndex": {
     "title": "Wetter-Schmerz-Index",
@@ -3111,5 +3112,39 @@
     "already_ongoing": "Es lief bereits eine Attacke, das Medikament wurde ihr zugeordnet.",
     "log_another": "Noch etwas erfassen",
     "back_home": "Zur Startseite"
+  },
+  "AttackEditor": {
+    "type_group": "Art der Attacke",
+    "peak_label": "Schmerz am stärksten",
+    "when_label": "Wann",
+    "started_label": "Beginn",
+    "ended_label": "Ende",
+    "still_going_label": "Hält noch an",
+    "still_going_hint": "Schalte das aus, sobald der Schmerz weg ist, und trage das Ende ein.",
+    "onset_add": "Der Schmerz begann schon früher",
+    "onset_label": "Schmerzbeginn",
+    "onset_remove": "Entfernen",
+    "end_missing": "Ende eintragen",
+    "so_far": "bisher {duration}",
+    "row_pain": "Wo und wie es wehtut",
+    "row_symptoms": "Symptome",
+    "row_triggers": "Mögliche Auslöser",
+    "row_protectors": "Was du zum Schutz getan hast",
+    "row_medication": "Medikamente",
+    "row_notes": "Notizen",
+    "add": "Hinzufügen",
+    "none_logged": "Nichts eingetragen",
+    "where_label": "Wo",
+    "feels_label": "Wie es sich anfühlt",
+    "meds_hint": "Dosen, die du bei dieser Attacke genommen hast.",
+    "outcome_title": "Hat es geholfen?",
+    "save_changes": "Änderungen speichern",
+    "delete_attack": "Diese Attacke löschen",
+    "context_label": "Rund um diese Attacke",
+    "weather_none": "Keine Wetterdaten",
+    "cycle_day": "Zyklustag {day}",
+    "cycle_window": "perimenstruell",
+    "share": "Mit der Community teilen",
+    "shared": "In der Community geteilt"
   }
 }

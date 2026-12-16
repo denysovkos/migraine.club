@@ -2,15 +2,15 @@
 
 import type { PainReading, PainReadingError } from './painTimelineApi';
 import type { PainLevel } from '@/utils/painLevel';
-import { Trash2 } from 'lucide-react';
+import { Plus, Trash2, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PainLevelPicker } from '@/components/PainLevelPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { attackWindow } from '@/services/episodes/painTimeline';
 import { painLevelDisplay } from '@/utils/painLevel';
+import { PainMeter } from './editor/PainMeter';
 import { addPainReading, deletePainReading, fetchPainReadings } from './painTimelineApi';
 import {
   buildChartModel,
@@ -59,6 +59,7 @@ export function PainTimeline({ episodeId, startTime, onsetAt, endTime, isOngoing
   const [level, setLevel] = useState<PainLevel | null>(null);
   const [when, setWhen] = useState(() => toDateTimeLocalValue(defaultReadingTime(attack.end, new Date())));
   const [saving, setSaving] = useState(false);
+  const [adding, setAdding] = useState(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -123,6 +124,7 @@ export function PainTimeline({ episodeId, startTime, onsetAt, endTime, isOngoing
       }
       setLevel(null);
       setWhen(toDateTimeLocalValue(defaultReadingTime(attack.end, new Date())));
+      setAdding(false);
     } catch (e) {
       const reason = (e as PainReadingError).reason;
       setError(reason === 'before_start' || reason === 'after_end' || reason === 'in_future'
@@ -151,14 +153,11 @@ export function PainTimeline({ episodeId, startTime, onsetAt, endTime, isOngoing
   const shortDay = (d: Date) => d.toLocaleDateString(locale, { weekday: 'short', day: 'numeric' });
 
   return (
-    <section className="space-y-4 rounded-lg border bg-card p-4" aria-labelledby="pain-timeline-title" data-testid="pain-timeline">
+    <section className="mc-card space-y-4" aria-labelledby="pain-timeline-title" data-testid="pain-timeline">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div>
-          <h3 id="pain-timeline-title" className="text-sm font-medium">{t('title')}</h3>
-          <p className="mt-0.5 text-xs text-muted-foreground">{t('subtitle')}</p>
-        </div>
+        <h3 id="pain-timeline-title" className="text-[15px] font-medium">{t('title')}</h3>
         {peak !== null && (
-          <span className="text-xs text-muted-foreground" data-testid="pain-timeline-peak">
+          <span className="text-sm text-muted-foreground" data-testid="pain-timeline-peak">
             {t('peak', { level: levelLabel(peak) })}
           </span>
         )}
@@ -169,7 +168,7 @@ export function PainTimeline({ episodeId, startTime, onsetAt, endTime, isOngoing
         : loadFailed
           ? <p role="alert" className="text-sm text-destructive">{t('load_error')}</p>
           : readings.length === 0
-            ? <p className="text-sm text-muted-foreground">{t('empty')}</p>
+            ? <p className="text-sm leading-relaxed text-muted-foreground">{t('empty')}</p>
             : (
                 <figure className="m-0">
                   <svg
@@ -207,12 +206,12 @@ export function PainTimeline({ episodeId, startTime, onsetAt, endTime, isOngoing
               )}
 
       {readings.length > 0 && (
-        <ul className="divide-y rounded-md border text-sm" aria-label={t('readings_label')}>
+        <ul className="divide-y divide-[var(--mc-border)] text-sm" aria-label={t('readings_label')}>
           {model.points.map((p) => {
             const reading = readings.find(r => r.id === p.id)!;
             const pending = reading.id.startsWith('pending-');
             return (
-              <li key={p.id} className="flex items-center justify-between gap-3 px-3 py-2" data-testid="pain-reading-row">
+              <li key={p.id} className="flex items-center justify-between gap-3 py-1" data-testid="pain-reading-row">
                 <span className="shrink-0 whitespace-nowrap tabular-nums text-muted-foreground">{formatWhen(p.recordedAt)}</span>
                 <span className="min-w-0 flex-1 text-right font-medium">{levelLabel(p.intensity)}</span>
                 {!pending && (
@@ -233,30 +232,56 @@ export function PainTimeline({ episodeId, startTime, onsetAt, endTime, isOngoing
         </ul>
       )}
 
-      <div className="space-y-3 border-t pt-4">
-        <div className="text-sm font-medium">{t('add_title')}</div>
-        <PainLevelPicker value={level} onChange={setLevel} size="md" disabled={saving} />
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1">
-            <Label htmlFor="pain-reading-time">{t('time_label')}</Label>
-            <Input
-              id="pain-reading-time"
-              type="datetime-local"
-              value={when}
-              min={toDateTimeLocalValue(attack.start)}
-              max={attack.end ? toDateTimeLocalValue(attack.end) : undefined}
-              onChange={e => setWhen(e.target.value)}
-              disabled={saving}
-              className="min-h-11"
-            />
-          </div>
-          <Button type="button" className="min-h-11" onClick={handleAdd} disabled={level === null || saving}>
-            {saving ? t('saving') : t('add_button')}
-          </Button>
-        </div>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
-      </div>
+      {adding
+        ? (
+            <div className="space-y-3 rounded-xl bg-[var(--mc-bg-subtle)] p-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="text-sm font-medium">{t('add_title')}</div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="min-h-11 min-w-11"
+                  aria-label={t('cancel_add')}
+                  onClick={() => setAdding(false)}
+                >
+                  <X className="size-4" />
+                </Button>
+              </div>
+              <PainMeter value={level} onChange={setLevel} disabled={saving} label={t('add_title')} />
+              <div className="flex flex-wrap items-end gap-3">
+                <div className="space-y-1">
+                  <Label htmlFor="pain-reading-time">{t('time_label')}</Label>
+                  <Input
+                    id="pain-reading-time"
+                    type="datetime-local"
+                    value={when}
+                    min={toDateTimeLocalValue(attack.start)}
+                    max={attack.end ? toDateTimeLocalValue(attack.end) : undefined}
+                    onChange={e => setWhen(e.target.value)}
+                    disabled={saving}
+                    className="min-h-11 bg-[var(--mc-surface)]"
+                  />
+                </div>
+                <Button type="button" className="min-h-11 rounded-full px-5" onClick={handleAdd} disabled={level === null || saving}>
+                  {saving ? t('saving') : t('add_button')}
+                </Button>
+              </div>
+            </div>
+          )
+        : (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 rounded-full"
+              onClick={() => setAdding(true)}
+            >
+              <Plus className="mr-1.5 size-4" aria-hidden="true" />
+              {t('add_title')}
+            </Button>
+          )}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
     </section>
   );
 }

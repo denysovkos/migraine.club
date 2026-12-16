@@ -57,6 +57,10 @@ describe('EpisodeForm factors', () => {
       </NextIntlClientProvider>,
     );
 
+    // Triggers and protective habits sit in folded rows; open both.
+    await user.click(screen.getByRole('button', { name: 'Possible triggers' }));
+    await user.click(screen.getByRole('button', { name: 'What you did to protect yourself' }));
+
     const poorSleepButton = screen.getByRole('button', { name: 'Poor sleep' });
     const stressButton = screen.getByRole('button', { name: 'Stress' });
     const hydrationButton = screen.getByRole('button', { name: 'Hydration' });
@@ -99,6 +103,7 @@ describe('EpisodeForm factors', () => {
   });
 
   it('loads previously saved protectors when editing an episode', async () => {
+    const user = userEvent.setup();
     render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <EpisodeForm
@@ -129,6 +134,13 @@ describe('EpisodeForm factors', () => {
         />
       </NextIntlClientProvider>,
     );
+
+    // The folded rows summarise what is saved before they are opened.
+    expect(screen.getByRole('button', { name: 'What you did to protect yourself' })).toHaveAccessibleDescription('Hydration, Rest');
+    expect(screen.getByRole('button', { name: 'Possible triggers' })).toHaveAccessibleDescription('Stress');
+
+    await user.click(screen.getByRole('button', { name: 'Possible triggers' }));
+    await user.click(screen.getByRole('button', { name: 'What you did to protect yourself' }));
 
     expect(screen.getByRole('button', { name: 'Hydration' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'Rest' })).toHaveAttribute('aria-pressed', 'true');

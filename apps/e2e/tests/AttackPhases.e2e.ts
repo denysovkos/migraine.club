@@ -38,7 +38,7 @@ function attack(over: Record<string, unknown> = {}) {
 test('logs warning signs and after-effects on the attack form', async ({ page }) => {
   await page.goto('/en/dashboard/episodes/new');
 
-  await page.getByText('Before and after the attack').click();
+  await page.getByRole('button', { name: 'Before and after the attack' }).click();
   const before = page.getByTestId('prodrome-fields');
   await before.getByLabel('Yawning').check();
   await before.getByLabel('Food cravings').check();
@@ -66,9 +66,12 @@ test('shows the phases on the attack page and in the shared report', async ({ pa
 
   const { id } = await res.json();
   await page.goto(`/en/dashboard/episodes/${id}`);
+  // The editor's "Before and after the attack" row summarises the phases while folded.
+  const row = page.getByRole('button', { name: 'Before and after the attack' });
   const phases = page.getByTestId('attack-phases');
 
-  await expect(phases).toContainText('Warning signs before the pain');
+  await expect(row).toHaveAttribute('aria-expanded', 'false');
+  await expect(row).toHaveAccessibleDescription(/Yawning, Stiff neck · started 12 hours before/);
   await expect(phases).toContainText('Yawning, Stiff neck · started 12 hours before');
   await expect(phases).toContainText('Brain fog · lasted 24 hours');
 

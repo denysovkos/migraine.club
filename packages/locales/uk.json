@@ -1282,7 +1282,8 @@
     "error_before_start": "Цей час раніший за початок нападу.",
     "error_after_end": "Цей час пізніший за кінець нападу.",
     "error_in_future": "Цей час у майбутньому.",
-    "error_invalid_time": "Оберіть коректний час."
+    "error_invalid_time": "Оберіть коректний час.",
+    "cancel_add": "Закрити"
   },
   "WeatherPainIndex": {
     "title": "Індекс Погодного Болю",
@@ -3111,5 +3112,39 @@
     "already_ongoing": "Напад уже тривав, тож ліки додано до нього.",
     "log_another": "Записати ще щось",
     "back_home": "На головну"
+  },
+  "AttackEditor": {
+    "type_group": "Тип нападу",
+    "peak_label": "Біль у найгірший момент",
+    "when_label": "Коли",
+    "started_label": "Початок",
+    "ended_label": "Кінець",
+    "still_going_label": "Ще триває",
+    "still_going_hint": "Вимкніть, коли біль мине, і вкажіть, коли він скінчився.",
+    "onset_add": "Біль почався раніше",
+    "onset_label": "Біль почався",
+    "onset_remove": "Прибрати",
+    "end_missing": "Додайте час завершення",
+    "so_far": "{duration} наразі",
+    "row_pain": "Де і як болить",
+    "row_symptoms": "Симптоми",
+    "row_triggers": "Можливі тригери",
+    "row_protectors": "Що зроблено для захисту",
+    "row_medication": "Ліки",
+    "row_notes": "Нотатки",
+    "add": "Додати",
+    "none_logged": "Нічого не записано",
+    "where_label": "Де",
+    "feels_label": "Який біль",
+    "meds_hint": "Дози, прийняті під час цього нападу.",
+    "outcome_title": "Чи допомогло?",
+    "save_changes": "Зберегти зміни",
+    "delete_attack": "Видалити цей напад",
+    "context_label": "Довкола цього нападу",
+    "weather_none": "Немає даних про погоду",
+    "cycle_day": "День циклу {day}",
+    "cycle_window": "перименструальний",
+    "share": "Поділитися зі спільнотою",
+    "shared": "Опубліковано у спільноті"
   }
 }

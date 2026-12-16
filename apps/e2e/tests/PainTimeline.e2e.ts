@@ -72,6 +72,8 @@ test('records pain rising and falling over a multi-day attack', async ({ page })
 
   // Pain builds an hour after onset...
   const first = toMinute(start + HOUR) + 60_000;
+  // The add controls stay folded until asked for, and fold again after each save.
+  await timeline.getByRole('button', { name: 'Add a reading' }).click();
   await timeline.getByRole('button', { name: /Pain level 4/ }).click();
   await timeline.getByLabel('Time', { exact: true }).fill(berlinLocal(first));
   await timeline.getByRole('button', { name: 'Add reading' }).click();
@@ -84,6 +86,10 @@ test('records pain rising and falling over a multi-day attack', async ({ page })
 
   // ...eases the next day...
   const second = toMinute(start + 30 * HOUR);
+
+  await expect(timeline.getByRole('button', { name: 'Add reading' })).toBeHidden();
+
+  await timeline.getByRole('button', { name: 'Add a reading' }).click();
   await timeline.getByRole('button', { name: /Pain level 2/ }).click();
   await timeline.getByLabel('Time', { exact: true }).fill(berlinLocal(second));
   await timeline.getByRole('button', { name: 'Add reading' }).click();
@@ -116,6 +122,7 @@ test('refuses a reading outside the attack', async ({ page }) => {
 
   await page.goto(`/en/dashboard/episodes/${attack.id}`);
   const timeline = page.getByTestId('pain-timeline');
+  await timeline.getByRole('button', { name: 'Add a reading' }).click();
   await timeline.getByRole('button', { name: /Pain level 3/ }).click();
   await timeline.getByLabel('Time', { exact: true }).fill(berlinLocal(start - 3 * HOUR));
   await timeline.getByRole('button', { name: 'Add reading' }).click();
