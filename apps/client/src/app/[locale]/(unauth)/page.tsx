@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Fraunces } from 'next/font/google';
 import Link from 'next/link';
 import { StickyCtaBar } from '@/components/StickyCtaBar';
+import { FeatureHighlights } from '@/features/landing/FeatureHighlights';
 
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
@@ -273,6 +274,9 @@ async function HomeContent() {
           </div>
         </div>
       </section>
+
+      {/* ── NEW IN MIGRAINE CLUB ─────────────────────────────── */}
+      <FeatureHighlights showMoreLink />
 
       {/* ── HONEST INSIGHTS (ink world) ───────────────────────── */}
       <section id="science" className="mt-24 bg-[var(--mk-band)] text-[var(--mk-band-ink)] md:mt-36">
