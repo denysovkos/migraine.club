@@ -1075,7 +1075,8 @@
     "page_header_today": "Hoje",
     "page_header_greeting_named": "Olá, {name}.",
     "page_header_greeting": "Olá.",
-    "page_header_toggle_theme": "Alternar tema"
+    "page_header_toggle_theme": "Alternar tema",
+    "quickkit_text_log": "Ou escreva ou diga"
   },
   "DashboardNav": {
     "home_aria": "Início do {name}",
@@ -3081,5 +3082,34 @@
     "not_enough_hint": "São necessários também pelo menos {perGroup} dias com variação, {perGroup} dias estáveis e {attackDays} dias com crise. O tempo é registado nos dias em que abre a app com uma localização definida.",
     "set_location": "Definir localização",
     "disclaimer": "Uma associação nos seus próprios dados, não uma previsão nem uma causa. Fale com o seu médico antes de alterar o tratamento."
+  },
+  "TextLog": {
+    "title": "Escreva ou diga",
+    "description": "Descreva a crise ou o medicamento numa frase. Nada é guardado até confirmar.",
+    "input_label": "O que aconteceu?",
+    "placeholder": "Por exemplo: enxaqueca há 2 horas, dor 7/10, tomei sumatriptano 50 mg",
+    "check": "Verificar",
+    "speak": "Falar",
+    "stop_listening": "Parar",
+    "speech_error": "O microfone não funcionou. Pode escrever.",
+    "nothing_found": "Não foi encontrada nenhuma crise nem medicamento. Tente indicar a crise, uma hora e o medicamento.",
+    "understood": "Entendido:",
+    "migraine_started": "Crise de enxaqueca",
+    "headache_started": "Dor de cabeça",
+    "yesterday": "Ontem",
+    "intensity": "Dor {n}/5",
+    "intensity_unknown": "Dor não indicada",
+    "took": "Tomou {name}",
+    "new_medication": "Medicamento novo",
+    "time_now": "Agora",
+    "check_hint": "Verifique antes de guardar. Os detalhes podem ser alterados depois no diário.",
+    "confirm": "Guardar",
+    "saving": "A guardar…",
+    "save_error": "Não foi possível guardar. Tente novamente.",
+    "saved": "Guardado.",
+    "saved_offline": "Guardado neste dispositivo. Será sincronizado quando voltar a estar online.",
+    "already_ongoing": "Já havia uma crise em curso, por isso o medicamento foi adicionado a ela.",
+    "log_another": "Registar outra coisa",
+    "back_home": "Voltar ao início"
   }
 }

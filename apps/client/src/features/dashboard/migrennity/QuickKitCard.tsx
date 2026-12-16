@@ -1,7 +1,8 @@
 'use client';
 
-import { Plus, Search } from 'lucide-react';
+import { Mic, Plus, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { createAcuteDose, fetchMohStatus } from '@/features/quickAdd/acuteMedsApi';
@@ -186,6 +187,15 @@ export function QuickKitCard({ refreshToken, onDidLog }: { refreshToken?: number
             </button>
           </div>
         )}
+
+        <Link
+          href="/dashboard/log-text"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium"
+          style={{ color: 'var(--mc-fg-muted)' }}
+        >
+          <Mic className="size-3.5" />
+          {t('quickkit_text_log')}
+        </Link>
       </section>
 
       <TakeMedicationSheet

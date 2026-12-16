@@ -1075,7 +1075,8 @@
     "page_header_today": "Today",
     "page_header_greeting_named": "Hi, {name}.",
     "page_header_greeting": "Hi.",
-    "page_header_toggle_theme": "Toggle theme"
+    "page_header_toggle_theme": "Toggle theme",
+    "quickkit_text_log": "Type or say it instead"
   },
   "DashboardNav": {
     "home_aria": "{name} home",
@@ -3081,5 +3082,34 @@
     "not_enough_hint": "It also needs at least {perGroup} swing days, {perGroup} calmer days and {attackDays} attack days. Weather is recorded on the days you open the app with a location set.",
     "set_location": "Set your location",
     "disclaimer": "An association in your own data, not a forecast and not a cause. Talk to your doctor before changing treatment."
+  },
+  "TextLog": {
+    "title": "Type or say it",
+    "description": "Describe the attack or the medication in a sentence. Nothing is saved until you confirm.",
+    "input_label": "What happened?",
+    "placeholder": "For example: migraine since 2 hours, pain 7/10, took sumatriptan 50 mg",
+    "check": "Check",
+    "speak": "Speak",
+    "stop_listening": "Stop",
+    "speech_error": "The microphone did not work. You can type instead.",
+    "nothing_found": "Could not find an attack or a medication in that. Try naming the attack, a time and the medication.",
+    "understood": "Understood:",
+    "migraine_started": "Migraine attack",
+    "headache_started": "Headache",
+    "yesterday": "Yesterday",
+    "intensity": "Pain {n}/5",
+    "intensity_unknown": "Pain not given",
+    "took": "Took {name}",
+    "new_medication": "New medication",
+    "time_now": "Now",
+    "check_hint": "Check this before saving. Details can be changed later in the diary.",
+    "confirm": "Save",
+    "saving": "Saving…",
+    "save_error": "Could not save. Try again.",
+    "saved": "Saved.",
+    "saved_offline": "Saved on this device. It syncs when you are back online.",
+    "already_ongoing": "An attack was already in progress, so the medication was added to it.",
+    "log_another": "Log something else",
+    "back_home": "Back to home"
   }
 }

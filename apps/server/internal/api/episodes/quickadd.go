@@ -22,9 +22,11 @@ var quickEpisodeBody = zod.Object(
 	zod.F("localDate", zod.Optional(zod.String().Regex(`^\d{4}-\d{2}-\d{2}$`))),
 	zod.F("onsetAt", zod.Optional(zod.Nullable(zod.String().Datetime()))),
 	zod.F("startedAt", zod.Optional(zod.String().Datetime())),
+	// intensity defaults to 3 when the quick capture has no pain level.
+	zod.F("intensity", zod.Optional(zod.Number().Int().Min(1).Max(5))),
 )
 
-func placeholder(userID string, start time.Time, onset *time.Time, end *time.Time, ongoing bool, attackType string, wpiID *string, weather []byte) q.InsertEpisodeParams {
+func placeholder(userID string, start time.Time, onset *time.Time, end *time.Time, ongoing bool, attackType string, intensity int32, wpiID *string, weather []byte) q.InsertEpisodeParams {
 	unspecified := "unspecified"
 	o := start
 	if onset != nil {
@@ -36,7 +38,7 @@ func placeholder(userID string, start time.Time, onset *time.Time, end *time.Tim
 	}
 	return q.InsertEpisodeParams{
 		UserID: userID, StartTime: jsontime.New(start), OnsetAt: jsontime.Ptr(o), EndTime: e,
-		IsOngoing: ongoing, AttackType: attackType, Intensity: 3,
+		IsOngoing: ongoing, AttackType: attackType, Intensity: intensity,
 		PainLocation: "OTHER", PainLocationOther: &unspecified, PainType: "OTHER", PainTypeOther: &unspecified,
 		Symptoms: []byte("[]"), Triggers: []byte("[]"), Protectors: []byte("[]"),
 		WeatherPainIndexID: wpiID, WeatherContext: weather,
@@ -69,10 +71,15 @@ func (h handlers) quickEpisode(w http.ResponseWriter, r *http.Request) {
 			LocalDate  *string `json:"localDate"`
 			OnsetAt    *string `json:"onsetAt"`
 			StartedAt  *string `json:"startedAt"`
+			Intensity  *int    `json:"intensity"`
 		}
 		if err := zod.ParseInto(quickEpisodeBody, body, &in); err != nil {
 			httpx.ValidationError(w, err.(*zod.Error))
 			return
+		}
+		intensity := int32(3)
+		if in.Intensity != nil {
+			intensity = int32(*in.Intensity)
 		}
 		attackType := "migraine"
 		if in.AttackType != nil && *in.AttackType == "headache" {
@@ -86,7 +93,7 @@ func (h handlers) quickEpisode(w http.ResponseWriter, r *http.Request) {
 		}
 
 		if in.LocalDate != nil && *in.LocalDate != "" {
-			h.historical(w, r, userID, *in.LocalDate, attackType, onset)
+			h.historical(w, r, userID, *in.LocalDate, attackType, intensity, onset)
 			return
 		}
 
@@ -126,7 +133,7 @@ func (h handlers) quickEpisode(w http.ResponseWriter, r *http.Request) {
 			err = qtx.EndEpisodeAt(ctx, jsontime.Ptr(start), jsontime.New(h.d.Clock()), userID, existing.ID)
 			if err == nil {
 				var ep q.Episode
-				ep, err = qtx.InsertEpisode(ctx, placeholder(userID, start, onset, nil, true, "migraine", wpiID, weather))
+				ep, err = qtx.InsertEpisode(ctx, placeholder(userID, start, onset, nil, true, "migraine", intensity, wpiID, weather))
 				createdID = ep.ID
 			}
 			if err == nil {
@@ -157,7 +164,7 @@ func (h handlers) quickEpisode(w http.ResponseWriter, r *http.Request) {
 		}
 
 		wpiID, weather := h.svc.WeatherContext(ctx, userID, start)
-		ep, err := h.d.Q.InsertEpisode(ctx, placeholder(userID, start, onset, nil, true, attackType, wpiID, weather))
+		ep, err := h.d.Q.InsertEpisode(ctx, placeholder(userID, start, onset, nil, true, attackType, intensity, wpiID, weather))
 		if err != nil {
 			httpx.Unhandled(w)
 			return
@@ -174,7 +181,7 @@ func (h handlers) quickEpisode(w http.ResponseWriter, r *http.Request) {
 }
 
 // historical creates a finished one-hour attack at noon of a past local date.
-func (h handlers) historical(w http.ResponseWriter, r *http.Request, userID, ymd, attackType string, onset *time.Time) {
+func (h handlers) historical(w http.ResponseWriter, r *http.Request, userID, ymd, attackType string, intensity int32, onset *time.Time) {
 	ctx := r.Context()
 	fail := func(err error) {
 		h.d.Log.Error("Failed to create historical episode", "userId", userID, "error", err)
@@ -193,7 +200,7 @@ func (h handlers) historical(w http.ResponseWriter, r *http.Request, userID, ymd
 	start := day.Add(12 * time.Hour).UTC()
 	end := day.Add(13 * time.Hour).UTC()
 	wpiID, weather := h.svc.WeatherContext(ctx, userID, start)
-	ep, err := h.d.Q.InsertEpisode(ctx, placeholder(userID, start, onset, &end, false, attackType, wpiID, weather))
+	ep, err := h.d.Q.InsertEpisode(ctx, placeholder(userID, start, onset, &end, false, attackType, intensity, wpiID, weather))
 	if err != nil {
 		fail(err)
 		return

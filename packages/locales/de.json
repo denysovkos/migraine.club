@@ -1075,7 +1075,8 @@
     "page_header_today": "Heute",
     "page_header_greeting_named": "Hallo, {name}.",
     "page_header_greeting": "Hallo.",
-    "page_header_toggle_theme": "Design umschalten"
+    "page_header_toggle_theme": "Design umschalten",
+    "quickkit_text_log": "Lieber tippen oder sprechen"
   },
   "DashboardNav": {
     "home_aria": "{name} Startseite",
@@ -3081,5 +3082,34 @@
     "not_enough_hint": "Außerdem braucht es mindestens {perGroup} Tage mit Schwankung, {perGroup} ruhigere Tage und {attackDays} Attackentage. Das Wetter wird an den Tagen erfasst, an denen du die App mit gesetztem Standort öffnest.",
     "set_location": "Standort festlegen",
     "disclaimer": "Ein Zusammenhang in deinen eigenen Daten, keine Vorhersage und keine Ursache. Sprich mit deiner Ärztin oder deinem Arzt, bevor du die Behandlung änderst."
+  },
+  "TextLog": {
+    "title": "Tippen oder sprechen",
+    "description": "Beschreibe die Attacke oder das Medikament in einem Satz. Gespeichert wird erst, wenn du bestätigst.",
+    "input_label": "Was ist passiert?",
+    "placeholder": "Zum Beispiel: Migräne seit 2 Stunden, Schmerz 7/10, Sumatriptan 50 mg genommen",
+    "check": "Prüfen",
+    "speak": "Sprechen",
+    "stop_listening": "Stopp",
+    "speech_error": "Das Mikrofon hat nicht funktioniert. Du kannst stattdessen tippen.",
+    "nothing_found": "Darin wurde keine Attacke und kein Medikament gefunden. Nenne die Attacke, eine Uhrzeit und das Medikament.",
+    "understood": "Verstanden:",
+    "migraine_started": "Migräneattacke",
+    "headache_started": "Kopfschmerz",
+    "yesterday": "Gestern",
+    "intensity": "Schmerz {n}/5",
+    "intensity_unknown": "Schmerz nicht angegeben",
+    "took": "{name} genommen",
+    "new_medication": "Neues Medikament",
+    "time_now": "Jetzt",
+    "check_hint": "Prüfe das vor dem Speichern. Details lassen sich später im Tagebuch ändern.",
+    "confirm": "Speichern",
+    "saving": "Wird gespeichert…",
+    "save_error": "Speichern fehlgeschlagen. Versuche es erneut.",
+    "saved": "Gespeichert.",
+    "saved_offline": "Auf diesem Gerät gespeichert. Es wird synchronisiert, sobald du wieder online bist.",
+    "already_ongoing": "Es lief bereits eine Attacke, das Medikament wurde ihr zugeordnet.",
+    "log_another": "Noch etwas erfassen",
+    "back_home": "Zur Startseite"
   }
 }
