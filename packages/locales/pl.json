@@ -305,7 +305,7 @@
     "weather_note": "Dane z OpenWeatherMap. Tylko kontekst. Zależności są indywidualne.",
     "sharing_title": "Udostępnianie gotowe dla lekarza",
     "sharing_text": "Udostępniaj linki z dostępem przez token, terminem ważności i wybranym zakresem dat. Dostęp dla lekarzy obejmuje weryfikację.",
-    "sharing_note": "W planach: eksport PDF dla lekarzy.",
+    "sharing_note": "Albo wyeksportuj PDF dla lekarza z wynikami, lekami i podsumowaniem dziennika, gotowy do wydruku lub wysłania.",
     "community_title": "Wspierająca społeczność",
     "community_text": "Moderowane przestrzenie z anonimowymi wpisami i sesjami pytań do lekarzy, gdy potrzebujesz wsparcia.",
     "community_link": "Przejdź do społeczności",

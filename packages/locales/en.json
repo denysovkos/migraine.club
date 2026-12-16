@@ -305,7 +305,7 @@
     "weather_note": "Powered by OpenWeatherMap data. Context only. Correlations are personal.",
     "sharing_title": "Doctor-ready sharing",
     "sharing_text": "Share links with tokenized access, expiration windows, and selected date ranges. Clinician access includes verification.",
-    "sharing_note": "Planned: clinician PDF export.",
+    "sharing_note": "Or export a clinician PDF with outcomes, medications and a diary summary, ready to print or send.",
     "community_title": "Supportive community",
     "community_text": "Moderated spaces with anonymous posting and doctor Q&As when you want support.",
     "community_link": "Go to community",
