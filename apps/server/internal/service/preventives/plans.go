@@ -618,3 +618,32 @@ func timelineWeeks(p Plan, today string, diary []outcomes.DiaryDay, events []Int
 	}
 	return weeks[max(0, len(weeks)-12):]
 }
+
+// ErrNoCalendar is returned for a plan whose schedule has no calendar form:
+// it is stopped, or its schedule lists no day to take it.
+var ErrNoCalendar = errors.New("This plan has no upcoming doses to add to a calendar")
+
+// Calendar renders a plan as an iCalendar file in the user's timezone, and
+// returns the plan's name for the download's file name.
+func (s *Service) Calendar(ctx context.Context, uid, id string) (string, string, error) {
+	r, err := s.exists(ctx, uid, id, "select preventive plan")
+	if err != nil {
+		return "", "", err
+	}
+	if r.Status == "stopped" {
+		return "", r.Name, ErrNoCalendar
+	}
+	zone, _, err := s.timezone(ctx, uid)
+	if err != nil {
+		return "", "", err
+	}
+	out, ok := CalendarICS(CalendarPlan{
+		ID: r.ID, Name: r.Name, Kind: r.Kind, DoseText: r.DoseText,
+		ScheduleType: r.ScheduleType, Payload: DecodePayload(r.SchedulePayload),
+		StartDate: r.StartDate.YMD(), ReminderTimes: ReminderTimesOf(r.ReminderTimes),
+	}, zone, s.Now())
+	if !ok {
+		return "", r.Name, ErrNoCalendar
+	}
+	return out, r.Name, nil
+}

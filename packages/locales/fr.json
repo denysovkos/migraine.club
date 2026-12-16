@@ -2680,7 +2680,9 @@
     "three_month_na": "Aucun jour de migraine pendant la période de référence, rien à comparer.",
     "three_month_not_enough": "Encore {days} jours enregistrés nécessaires pour le résultat à 12 semaines.",
     "three_month_threshold_episodic": "Les médecins considèrent en général une baisse de 50 % des jours de migraine mensuels après 12 semaines comme une réponse pour décider de poursuivre un traitement de fond.",
-    "three_month_threshold_chronic": "Votre période de référence comptait 15 jours de céphalée ou plus, une baisse de 30 % compte donc comme une réponse, comme pour la migraine chronique."
+    "three_month_threshold_chronic": "Votre période de référence comptait 15 jours de céphalée ou plus, une baisse de 30 % compte donc comme une réponse, comme pour la migraine chronique.",
+    "add_to_calendar": "Ajouter au calendrier",
+    "add_to_calendar_hint": "Télécharge le programme en fichier calendrier avec un rappel pour chaque dose."
   },
   "Factors": {
     "trigger_title": "Déclencheurs",

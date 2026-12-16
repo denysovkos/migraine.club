@@ -2680,7 +2680,9 @@
     "three_month_na": "W okresie wyjściowym nie było dni z migreną, więc nie ma z czym porównać.",
     "three_month_not_enough": "Do wyniku po 12 tygodniach potrzeba jeszcze {days} zapisanych dni.",
     "three_month_threshold_episodic": "Lekarze zwykle uznają za odpowiedź spadek miesięcznej liczby dni z migreną o 50% po 12 tygodniach, decydując o kontynuacji profilaktyki.",
-    "three_month_threshold_chronic": "W okresie wyjściowym było 15 lub więcej dni z bólem głowy, więc za odpowiedź uznaje się spadek o 30%, jak w migrenie przewlekłej."
+    "three_month_threshold_chronic": "W okresie wyjściowym było 15 lub więcej dni z bólem głowy, więc za odpowiedź uznaje się spadek o 30%, jak w migrenie przewlekłej.",
+    "add_to_calendar": "Dodaj do kalendarza",
+    "add_to_calendar_hint": "Pobierz harmonogram jako plik kalendarza z przypomnieniem o każdej dawce."
   },
   "Factors": {
     "trigger_title": "Czynniki wyzwalające",

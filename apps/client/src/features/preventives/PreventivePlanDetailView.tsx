@@ -2,7 +2,7 @@
 
 import type { PreventivePlanSummary } from '@/features/preventives/preventivesApi';
 import type { PreventiveSchedulePayload, PreventiveSideEffectType, PreventiveStillTakingType, PreventiveStopReasonType } from '@/types/Preventives';
-import { Check, Pause, Play, Share2, Square } from 'lucide-react';
+import { CalendarPlus, Check, Pause, Play, Share2, Square } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useTranslations } from 'next-intl';
 
@@ -438,6 +438,20 @@ export function PreventivePlanDetailView(props: { planId: string }) {
         <Button type="button" variant="outline" className="min-h-11" onClick={() => setCheckInOpen(true)}>
           {t('weekly_checkin')}
         </Button>
+        {summary.plan.status !== 'stopped' && (
+          // A plain download: the browser saves the .ics and the calendar app imports it.
+          <Button asChild variant="outline" className="min-h-11">
+            <a
+              href={`/api/preventives/${encodeURIComponent(summary.plan.id)}/calendar.ics`}
+              download
+              title={t('add_to_calendar_hint')}
+              onClick={() => trackEvent('preventive_calendar_exported')}
+            >
+              <CalendarPlus className="mr-2 size-4" aria-hidden="true" />
+              {t('add_to_calendar')}
+            </a>
+          </Button>
+        )}
       </div>
 
       <BottomSheet open={editOpen} onOpenChange={setEditOpen} title={t('edit_schedule')}>

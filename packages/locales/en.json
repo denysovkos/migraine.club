@@ -2680,7 +2680,9 @@
     "three_month_na": "No migraine days in the baseline, so there is nothing to compare.",
     "three_month_not_enough": "{days} more recorded days needed for the 12-week result.",
     "three_month_threshold_episodic": "Doctors usually count a 50% fall in monthly migraine days after 12 weeks as a response when deciding whether to continue a preventive.",
-    "three_month_threshold_chronic": "Your baseline had 15 or more headache days, so a 30% fall counts as a response, as for chronic migraine."
+    "three_month_threshold_chronic": "Your baseline had 15 or more headache days, so a 30% fall counts as a response, as for chronic migraine.",
+    "add_to_calendar": "Add to calendar",
+    "add_to_calendar_hint": "Download the schedule as a calendar file with a reminder for each dose."
   },
   "Factors": {
     "trigger_title": "Triggers",

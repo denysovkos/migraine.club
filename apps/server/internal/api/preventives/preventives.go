@@ -4,7 +4,9 @@ package preventives
 import (
 	"errors"
 	"net/http"
+	"regexp"
 	"sort"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 
@@ -105,6 +107,7 @@ func Mount(r chi.Router, d *app.Deps) {
 	r.Post("/api/preventives/{id}/resume", h.status("active"))
 	r.Post("/api/preventives/{id}/stop", h.stop)
 	r.Get("/api/preventives/{id}/summary", h.summary)
+	r.Get("/api/preventives/{id}/calendar.ics", h.calendar)
 	r.Post("/api/preventives/{id}/weekly-checkin", h.checkIn)
 }
 
@@ -398,4 +401,43 @@ func (h handlers) checkIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, httpx.O("ok", true))
+}
+
+var unsafeFileChars = regexp.MustCompile(`[^A-Za-z0-9._-]+`)
+
+// calendarFileName is a plain-ASCII file name for the download.
+func calendarFileName(name string) string {
+	base := strings.Trim(unsafeFileChars.ReplaceAllString(name, "-"), "-.")
+	if base == "" {
+		base = "preventive"
+	}
+	if len(base) > 60 {
+		base = base[:60]
+	}
+	return base + ".ics"
+}
+
+// calendar answers the plan's schedule as an .ics file to import into a
+// calendar app.
+func (h handlers) calendar(w http.ResponseWriter, r *http.Request) {
+	uid, ok := h.gate(w, r)
+	if !ok {
+		return
+	}
+	body, name, err := h.svc.Calendar(r.Context(), uid, chi.URLParam(r, "id"))
+	switch {
+	case errors.Is(err, preventives.ErrNotFound):
+		httpx.Error(w, http.StatusNotFound, "Not found")
+		return
+	case errors.Is(err, preventives.ErrNoCalendar):
+		httpx.JSON(w, http.StatusConflict, httpx.O("error", err.Error(), "code", "NO_CALENDAR"))
+		return
+	case err != nil:
+		httpx.Unhandled(w)
+		return
+	}
+	w.Header().Set("Content-Type", "text/calendar; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="`+calendarFileName(name)+`"`)
+	w.Header().Set("Cache-Control", "no-store")
+	_, _ = w.Write([]byte(body))
 }
