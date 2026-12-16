@@ -275,3 +275,41 @@ func TestSummaryAndCheckIn(t *testing.T) {
 	require.Equal(t, 500, res.Status)
 	require.Contains(t, res.Map(t)["error"], `"path": [`)
 }
+
+func TestCalendarExport(t *testing.T) {
+	e := newEnv(t)
+	id := create(t, e, "u", map[string]any{
+		"name": "Ajovy (fremanezumab)", "kind": "injection", "doseText": "225 mg", "scheduleType": "every_n_weeks",
+		"schedulePayload": map[string]any{"n": 4}, "startDate": "2025-02-03", "reminderTimes": []any{"09:00"},
+	})
+	path := "/api/preventives/" + id + "/calendar.ics"
+
+	res := e.Do(apitest.Request{Path: path, User: "u"})
+	require.Equal(t, 200, res.Status, string(res.Body))
+	require.Equal(t, "text/calendar; charset=utf-8", res.Header.Get("Content-Type"))
+	require.Equal(t, `attachment; filename="Ajovy-fremanezumab.ics"`, res.Header.Get("Content-Disposition"))
+	body := string(res.Body)
+	require.Contains(t, body, "DTSTART;TZID=Europe/Berlin:20250203T090000\r\n")
+	require.Contains(t, body, "RRULE:FREQ=WEEKLY;INTERVAL=4\r\n")
+	require.Contains(t, body, "SUMMARY:Ajovy (fremanezumab) 225 mg\r\n")
+
+	// Another user's plan, an unknown plan, and no consent reveal nothing.
+	require.Equal(t, 404, e.Do(apitest.Request{Path: path, User: "other"}).Status)
+	require.Equal(t, 404, e.Do(apitest.Request{Path: "/api/preventives/00000000-0000-4000-8000-000000000000/calendar.ics", User: "u"}).Status)
+	require.Equal(t, 403, e.Do(apitest.Request{Path: path, User: "noconsent"}).Status)
+	require.Equal(t, 401, e.Do(apitest.Request{Path: path}).Status)
+
+	// A stopped plan has nothing to put in a calendar.
+	e.Do(apitest.Request{Method: "POST", Path: "/api/preventives/" + id + "/stop", User: "u", Body: map[string]any{"reason": "completed"}})
+	res = e.Do(apitest.Request{Path: path, User: "u"})
+	require.Equal(t, 409, res.Status)
+	require.Equal(t, "NO_CALENDAR", res.Map(t)["code"])
+}
+
+func TestCalendarFileName(t *testing.T) {
+	e := newEnv(t)
+	id := create(t, e, "u", map[string]any{"name": "Магній", "kind": "supplement", "scheduleType": "daily", "startDate": "2025-02-01"})
+	res := e.Do(apitest.Request{Path: "/api/preventives/" + id + "/calendar.ics", User: "u"})
+	require.Equal(t, `attachment; filename="preventive.ics"`, res.Header.Get("Content-Disposition"))
+	require.Contains(t, string(res.Body), "DTSTART;VALUE=DATE:20250201\r\n")
+}

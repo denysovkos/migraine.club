@@ -2680,7 +2680,9 @@
     "three_month_na": "Nessun giorno di emicrania nel periodo di riferimento, quindi nulla da confrontare.",
     "three_month_not_enough": "Servono ancora {days} giorni registrati per il risultato a 12 settimane.",
     "three_month_threshold_episodic": "I medici di solito considerano risposta un calo del 50% dei giorni di emicrania mensili dopo 12 settimane per decidere se continuare una profilassi.",
-    "three_month_threshold_chronic": "Il tuo periodo di riferimento aveva 15 o più giorni di cefalea, quindi un calo del 30% conta come risposta, come nell'emicrania cronica."
+    "three_month_threshold_chronic": "Il tuo periodo di riferimento aveva 15 o più giorni di cefalea, quindi un calo del 30% conta come risposta, come nell'emicrania cronica.",
+    "add_to_calendar": "Aggiungi al calendario",
+    "add_to_calendar_hint": "Scarica lo schema come file di calendario con un promemoria per ogni dose."
   },
   "Factors": {
     "trigger_title": "Fattori scatenanti",

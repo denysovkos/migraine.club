@@ -101,4 +101,24 @@ describe('PreventivePlanDetailView', () => {
 
     expect(await screen.findByText('three_month_title')).toBeInTheDocument();
   });
+
+  it('offers the schedule as a calendar file to download', async () => {
+    const { PreventivePlanDetailView } = await import('./PreventivePlanDetailView');
+    render(<PreventivePlanDetailView planId="plan-1" />);
+
+    const link = await screen.findByRole('link', { name: 'add_to_calendar' });
+
+    expect(link).toHaveAttribute('href', '/api/preventives/plan-1/calendar.ics');
+    expect(link).toHaveAttribute('download');
+  });
+
+  it('has no calendar file for a stopped plan', async () => {
+    const base = await fetchPreventiveSummaryMock();
+    fetchPreventiveSummaryMock.mockResolvedValueOnce({ ...base, plan: { ...base.plan, status: 'stopped' } } as any);
+    const { PreventivePlanDetailView } = await import('./PreventivePlanDetailView');
+    render(<PreventivePlanDetailView planId="plan-1" />);
+
+    expect(await screen.findByText('weekly_checkin')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'add_to_calendar' })).not.toBeInTheDocument();
+  });
 });

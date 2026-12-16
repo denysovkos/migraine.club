@@ -2680,7 +2680,9 @@
     "three_month_na": "Im Ausgangszeitraum gab es keine Migränetage, daher gibt es keinen Vergleich.",
     "three_month_not_enough": "Für das 12-Wochen-Ergebnis fehlen noch {days} erfasste Tage.",
     "three_month_threshold_episodic": "Ärztinnen und Ärzte werten nach 12 Wochen meist eine Abnahme der monatlichen Migränetage um 50 % als Ansprechen, wenn sie über die Fortsetzung einer Prophylaxe entscheiden.",
-    "three_month_threshold_chronic": "Im Ausgangszeitraum gab es 15 oder mehr Kopfschmerztage, daher gilt wie bei chronischer Migräne eine Abnahme um 30 % als Ansprechen."
+    "three_month_threshold_chronic": "Im Ausgangszeitraum gab es 15 oder mehr Kopfschmerztage, daher gilt wie bei chronischer Migräne eine Abnahme um 30 % als Ansprechen.",
+    "add_to_calendar": "Zum Kalender hinzufügen",
+    "add_to_calendar_hint": "Lade den Plan als Kalenderdatei mit einer Erinnerung für jede Dosis herunter."
   },
   "Factors": {
     "trigger_title": "Auslöser",

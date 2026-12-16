@@ -2680,7 +2680,9 @@
     "three_month_na": "Não houve dias de enxaqueca no período inicial, por isso não há com que comparar.",
     "three_month_not_enough": "Faltam {days} dias registados para o resultado das 12 semanas.",
     "three_month_threshold_episodic": "Os médicos costumam considerar resposta uma queda de 50% nos dias de enxaqueca por mês após 12 semanas ao decidir se continuam um preventivo.",
-    "three_month_threshold_chronic": "O seu período inicial teve 15 ou mais dias de cefaleia, por isso uma queda de 30% conta como resposta, como na enxaqueca crónica."
+    "three_month_threshold_chronic": "O seu período inicial teve 15 ou mais dias de cefaleia, por isso uma queda de 30% conta como resposta, como na enxaqueca crónica.",
+    "add_to_calendar": "Adicionar ao calendário",
+    "add_to_calendar_hint": "Descarrega o plano como ficheiro de calendário com um lembrete para cada dose."
   },
   "Factors": {
     "trigger_title": "Gatilhos",

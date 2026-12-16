@@ -2680,7 +2680,9 @@
     "three_month_na": "No hubo días de migraña en el periodo inicial, así que no hay con qué comparar.",
     "three_month_not_enough": "Faltan {days} días registrados para el resultado de 12 semanas.",
     "three_month_threshold_episodic": "Los médicos suelen considerar respuesta una bajada del 50 % de los días de migraña al mes tras 12 semanas al decidir si continuar un preventivo.",
-    "three_month_threshold_chronic": "Tu periodo inicial tuvo 15 o más días de cefalea, así que una bajada del 30 % cuenta como respuesta, como en la migraña crónica."
+    "three_month_threshold_chronic": "Tu periodo inicial tuvo 15 o más días de cefalea, así que una bajada del 30 % cuenta como respuesta, como en la migraña crónica.",
+    "add_to_calendar": "Añadir al calendario",
+    "add_to_calendar_hint": "Descarga la pauta como archivo de calendario con un aviso para cada dosis."
   },
   "Factors": {
     "trigger_title": "Desencadenantes",
