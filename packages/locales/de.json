@@ -3068,5 +3068,18 @@
     "card_title": "Von deinem letzten Termin",
     "card_next_visit": "Nächster Termin: {date}",
     "card_open": "Terminnotizen öffnen"
+  },
+  "WeatherSensitivity": {
+    "title": "Luftdruckschwankungen und deine Attacken",
+    "tile_detail": "Attacke an {attackDays} von {days} Tagen",
+    "swing_label": "Tage mit einer Druckschwankung ab {hpa} hPa",
+    "stable_label": "Ruhigere Tage",
+    "verdict_more_on_swing_days": "In deinen Daten begannen Attacken häufiger an Tagen mit starker Druckschwankung.",
+    "verdict_fewer_on_swing_days": "In deinen Daten begannen Attacken seltener an Tagen mit starker Druckschwankung.",
+    "verdict_no_clear_difference": "Bisher kein klarer Unterschied zwischen Tagen mit starker Druckschwankung und ruhigeren Tagen.",
+    "not_enough_data": "Noch nicht genug Daten: {days} von {needed} Tagen mit Wetterdaten.",
+    "not_enough_hint": "Außerdem braucht es mindestens {perGroup} Tage mit Schwankung, {perGroup} ruhigere Tage und {attackDays} Attackentage. Das Wetter wird an den Tagen erfasst, an denen du die App mit gesetztem Standort öffnest.",
+    "set_location": "Standort festlegen",
+    "disclaimer": "Ein Zusammenhang in deinen eigenen Daten, keine Vorhersage und keine Ursache. Sprich mit deiner Ärztin oder deinem Arzt, bevor du die Behandlung änderst."
   }
 }

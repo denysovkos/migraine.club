@@ -3068,5 +3068,18 @@
     "card_title": "De tu última consulta",
     "card_next_visit": "Próxima cita: {date}",
     "card_open": "Abrir notas de la consulta"
+  },
+  "WeatherSensitivity": {
+    "title": "Cambios de presión y tus ataques",
+    "tile_detail": "Ataque en {attackDays} de {days} días",
+    "swing_label": "Días con un cambio de presión de {hpa} hPa o más",
+    "stable_label": "Días más estables",
+    "verdict_more_on_swing_days": "En tus datos, los ataques empezaron con más frecuencia en días con un gran cambio de presión.",
+    "verdict_fewer_on_swing_days": "En tus datos, los ataques empezaron con menos frecuencia en días con un gran cambio de presión.",
+    "verdict_no_clear_difference": "Por ahora no hay una diferencia clara entre los días con un gran cambio de presión y los días más estables.",
+    "not_enough_data": "Aún no hay datos suficientes: {days} de {needed} días con datos del tiempo.",
+    "not_enough_hint": "También se necesitan al menos {perGroup} días con cambio, {perGroup} días estables y {attackDays} días con ataque. El tiempo se registra los días que abres la app con una ubicación configurada.",
+    "set_location": "Configurar ubicación",
+    "disclaimer": "Una asociación en tus propios datos, no una predicción ni una causa. Habla con tu médico antes de cambiar el tratamiento."
   }
 }

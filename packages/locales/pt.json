@@ -3068,5 +3068,18 @@
     "card_title": "Da sua última consulta",
     "card_next_visit": "Próxima consulta: {date}",
     "card_open": "Abrir notas da consulta"
+  },
+  "WeatherSensitivity": {
+    "title": "Variações de pressão e as suas crises",
+    "tile_detail": "Crise em {attackDays} de {days} dias",
+    "swing_label": "Dias com variação de pressão de {hpa} hPa ou mais",
+    "stable_label": "Dias mais estáveis",
+    "verdict_more_on_swing_days": "Nos seus dados, as crises começaram com mais frequência em dias com grande variação de pressão.",
+    "verdict_fewer_on_swing_days": "Nos seus dados, as crises começaram com menos frequência em dias com grande variação de pressão.",
+    "verdict_no_clear_difference": "Por enquanto não há diferença clara entre dias com grande variação de pressão e dias mais estáveis.",
+    "not_enough_data": "Ainda não há dados suficientes: {days} de {needed} dias com dados do tempo.",
+    "not_enough_hint": "São necessários também pelo menos {perGroup} dias com variação, {perGroup} dias estáveis e {attackDays} dias com crise. O tempo é registado nos dias em que abre a app com uma localização definida.",
+    "set_location": "Definir localização",
+    "disclaimer": "Uma associação nos seus próprios dados, não uma previsão nem uma causa. Fale com o seu médico antes de alterar o tratamento."
   }
 }

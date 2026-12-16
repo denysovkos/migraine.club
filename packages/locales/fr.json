@@ -3068,5 +3068,18 @@
     "card_title": "De votre dernière consultation",
     "card_next_visit": "Prochain rendez-vous : {date}",
     "card_open": "Ouvrir les notes de consultation"
+  },
+  "WeatherSensitivity": {
+    "title": "Variations de pression et vos crises",
+    "tile_detail": "Crise {attackDays} jours sur {days}",
+    "swing_label": "Jours avec une variation de pression d’au moins {hpa} hPa",
+    "stable_label": "Jours plus calmes",
+    "verdict_more_on_swing_days": "Dans vos données, les crises ont commencé plus souvent les jours de forte variation de pression.",
+    "verdict_fewer_on_swing_days": "Dans vos données, les crises ont commencé moins souvent les jours de forte variation de pression.",
+    "verdict_no_clear_difference": "Pas de différence nette pour l’instant entre les jours de forte variation de pression et les jours plus calmes.",
+    "not_enough_data": "Pas encore assez de données : {days} jours sur {needed} avec la météo.",
+    "not_enough_hint": "Il faut aussi au moins {perGroup} jours de variation, {perGroup} jours calmes et {attackDays} jours de crise. La météo est enregistrée les jours où vous ouvrez l’app avec une position définie.",
+    "set_location": "Définir votre position",
+    "disclaimer": "Une association dans vos propres données, ni une prévision ni une cause. Parlez-en à votre médecin avant de modifier un traitement."
   }
 }
