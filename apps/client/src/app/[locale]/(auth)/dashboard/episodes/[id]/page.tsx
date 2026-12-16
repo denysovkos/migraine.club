@@ -1,7 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import { DashboardSection } from '@/features/dashboard/DashboardSection';
 import { TitleBar } from '@/features/dashboard/TitleBar';
 import { EpisodeDetail } from '@/features/episodes/EpisodeDetail';
 
@@ -38,12 +37,7 @@ export default async function EditEpisodePage(props: {
         description={t('title_bar_description')}
       />
 
-      <DashboardSection
-        title={t('section_title')}
-        description={t('section_description')}
-      >
-        <EpisodeDetail episodeId={episodeId} />
-      </DashboardSection>
+      <EpisodeDetail episodeId={episodeId} />
     </>
   );
 }

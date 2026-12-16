@@ -1,6 +1,7 @@
 import type { Episode } from '@/types/Episode';
 import messages from '@migraine/locales/en.json';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { NextIntlClientProvider } from 'next-intl';
 import { vi } from 'vitest';
@@ -16,7 +17,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 describe('EpisodeForm (medication intakes)', () => {
-  it('renders Medication intakes section and does not render legacy medications description', () => {
+  it('renders the Medication row and does not render legacy medications description', async () => {
     const episode: Episode = {
       id: 1,
       userId: 'user_1',
@@ -56,15 +57,20 @@ describe('EpisodeForm (medication intakes)', () => {
       </NextIntlClientProvider>,
     );
 
-    expect(screen.getByText('Medication intakes')).toBeInTheDocument();
-    expect(screen.getByText('Sumatriptan')).toBeInTheDocument();
+    // Folded, the row names the medication taken.
+    const row = screen.getByRole('button', { name: 'Medication' });
+
+    expect(row).toHaveAccessibleDescription('Sumatriptan');
     expect(screen.queryByText(/legacy field/i)).not.toBeInTheDocument();
 
     // Acute medications section removed from UI
     expect(screen.queryByText('Medication taken')).not.toBeInTheDocument();
     expect(screen.queryByText(/Log acute medications taken during this episode/i)).not.toBeInTheDocument();
 
-    // Controls exist
+    await userEvent.click(row);
+
+    // Controls exist once the row is open
+    expect(screen.getByRole('button', { name: 'Add medication' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Edit' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Remove' })).toBeInTheDocument();
   });

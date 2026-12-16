@@ -71,12 +71,15 @@ async function renderForm() {
       </NextIntlClientProvider>,
     );
   });
+  // Trigger chips live in a folded row of the attack editor.
+  await act(async () => {
+    screen.getByRole('button', { name: 'Possible triggers' }).click();
+  });
 }
 
 function triggerChipLabels(): string[] {
-  const triggersLabel = screen.getByText('Triggers');
-  const container = triggersLabel.parentElement!;
-  return Array.from(container.querySelectorAll('button')).map(b => b.textContent ?? '');
+  const region = screen.getByRole('region', { name: 'Possible triggers' });
+  return Array.from(region.querySelectorAll('button')).map(b => b.textContent ?? '');
 }
 
 describe('EpisodeForm trigger chip ordering (intake priority)', () => {

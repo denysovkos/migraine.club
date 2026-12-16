@@ -1282,7 +1282,8 @@
     "error_before_start": "Esa hora es anterior al inicio de la crisis.",
     "error_after_end": "Esa hora es posterior al final de la crisis.",
     "error_in_future": "Esa hora está en el futuro.",
-    "error_invalid_time": "Elige una hora válida."
+    "error_invalid_time": "Elige una hora válida.",
+    "cancel_add": "Cerrar"
   },
   "WeatherPainIndex": {
     "title": "Índice de dolor por el tiempo",
@@ -3111,5 +3112,39 @@
     "already_ongoing": "Ya había un ataque en curso, así que el medicamento se añadió a él.",
     "log_another": "Registrar otra cosa",
     "back_home": "Volver al inicio"
+  },
+  "AttackEditor": {
+    "type_group": "Tipo de crisis",
+    "peak_label": "Dolor en su peor momento",
+    "when_label": "Cuándo",
+    "started_label": "Empezó",
+    "ended_label": "Terminó",
+    "still_going_label": "Sigue activa",
+    "still_going_hint": "Desactívalo cuando el dolor pase y elige cuándo terminó.",
+    "onset_add": "El dolor empezó antes",
+    "onset_label": "El dolor empezó",
+    "onset_remove": "Quitar",
+    "end_missing": "Añade cuándo terminó",
+    "so_far": "{duration} hasta ahora",
+    "row_pain": "Dónde y cómo duele",
+    "row_symptoms": "Síntomas",
+    "row_triggers": "Posibles desencadenantes",
+    "row_protectors": "Lo que hiciste para protegerte",
+    "row_medication": "Medicación",
+    "row_notes": "Notas",
+    "add": "Añadir",
+    "none_logged": "Nada registrado",
+    "where_label": "Dónde",
+    "feels_label": "Cómo se siente",
+    "meds_hint": "Dosis que tomaste para esta crisis.",
+    "outcome_title": "¿Te ayudó?",
+    "save_changes": "Guardar cambios",
+    "delete_attack": "Eliminar esta crisis",
+    "context_label": "En torno a esta crisis",
+    "weather_none": "Sin datos del tiempo",
+    "cycle_day": "Día {day} del ciclo",
+    "cycle_window": "perimenstrual",
+    "share": "Compartir con la comunidad",
+    "shared": "Compartido en la comunidad"
   }
 }

@@ -61,7 +61,16 @@ describe('PainTimeline', () => {
 
     expect(await screen.findByText('empty')).toBeInTheDocument();
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    // The add controls stay folded away until asked for.
+    expect(screen.queryByRole('button', { name: 'add_button' })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'add_title' }));
+
     expect(screen.getByRole('button', { name: 'add_button' })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'cancel_add' }));
+
+    expect(screen.queryByRole('button', { name: 'add_button' })).not.toBeInTheDocument();
   });
 
   it('marks each midnight of a multi-day attack', async () => {
@@ -85,6 +94,7 @@ describe('PainTimeline', () => {
     render(<PainTimeline {...ENDED} onPeakChange={onPeakChange} />);
 
     await screen.findByRole('img');
+    await user.click(screen.getByRole('button', { name: 'add_title' }));
     // Default time for an attack that is over is its end.
     const time = screen.getByLabelText('time_label') as HTMLInputElement;
 
@@ -103,6 +113,8 @@ describe('PainTimeline', () => {
     expect(mocks.addPainReading).toHaveBeenCalledWith(7, { intensity: 5, recordedAt: local });
     expect(onPeakChange).toHaveBeenCalledWith(5);
     expect(screen.getByTestId('pain-timeline-peak')).toHaveTextContent('level_5');
+    // Saving folds the controls away again.
+    expect(screen.queryByRole('button', { name: 'add_button' })).not.toBeInTheDocument();
   });
 
   it('snaps a time picked in the onset minute to the onset', async () => {
@@ -112,6 +124,7 @@ describe('PainTimeline', () => {
     render(<PainTimeline {...ENDED} startTime="2026-11-17T08:00:30.000Z" />);
 
     await screen.findByText('empty');
+    await user.click(screen.getByRole('button', { name: 'add_title' }));
     const time = screen.getByLabelText('time_label') as HTMLInputElement;
     fireEvent.change(time, { target: { value: time.min } });
     await user.click(screen.getByRole('button', { name: 'aria_label(4,level_4)' }));
@@ -129,6 +142,7 @@ describe('PainTimeline', () => {
     render(<PainTimeline {...ENDED} />);
 
     await screen.findByText('empty');
+    await user.click(screen.getByRole('button', { name: 'add_title' }));
     await user.click(screen.getByRole('button', { name: 'aria_label(3,level_3)' }));
     await user.click(screen.getByRole('button', { name: 'add_button' }));
 
@@ -142,6 +156,7 @@ describe('PainTimeline', () => {
     render(<PainTimeline {...ENDED} isOngoing endTime={null} />);
 
     await screen.findByText('empty');
+    await user.click(screen.getByRole('button', { name: 'add_title' }));
     await user.click(screen.getByRole('button', { name: 'aria_label(2,level_2)' }));
     await user.click(screen.getByRole('button', { name: 'add_button' }));
 

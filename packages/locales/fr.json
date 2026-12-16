@@ -1282,7 +1282,8 @@
     "error_before_start": "Cette heure est antérieure au début de la crise.",
     "error_after_end": "Cette heure est postérieure à la fin de la crise.",
     "error_in_future": "Cette heure est dans le futur.",
-    "error_invalid_time": "Choisissez une heure valide."
+    "error_invalid_time": "Choisissez une heure valide.",
+    "cancel_add": "Fermer"
   },
   "WeatherPainIndex": {
     "title": "Indice de Douleur Météo",
@@ -3111,5 +3112,39 @@
     "already_ongoing": "Une crise était déjà en cours, le médicament y a été ajouté.",
     "log_another": "Noter autre chose",
     "back_home": "Retour à l’accueil"
+  },
+  "AttackEditor": {
+    "type_group": "Type de crise",
+    "peak_label": "Douleur au plus fort",
+    "when_label": "Quand",
+    "started_label": "Début",
+    "ended_label": "Fin",
+    "still_going_label": "Toujours en cours",
+    "still_going_hint": "Désactive quand la douleur est partie, puis indique la fin.",
+    "onset_add": "La douleur a commencé plus tôt",
+    "onset_label": "Début de la douleur",
+    "onset_remove": "Retirer",
+    "end_missing": "Ajoute l’heure de fin",
+    "so_far": "{duration} jusqu’ici",
+    "row_pain": "Où et comment ça fait mal",
+    "row_symptoms": "Symptômes",
+    "row_triggers": "Déclencheurs possibles",
+    "row_protectors": "Ce que tu as fait pour te protéger",
+    "row_medication": "Médicaments",
+    "row_notes": "Notes",
+    "add": "Ajouter",
+    "none_logged": "Rien d’enregistré",
+    "where_label": "Où",
+    "feels_label": "Sensation",
+    "meds_hint": "Les doses prises pour cette crise.",
+    "outcome_title": "Est-ce que ça a aidé ?",
+    "save_changes": "Enregistrer",
+    "delete_attack": "Supprimer cette crise",
+    "context_label": "Autour de cette crise",
+    "weather_none": "Pas de données météo",
+    "cycle_day": "Jour {day} du cycle",
+    "cycle_window": "périmenstruel",
+    "share": "Partager avec la communauté",
+    "shared": "Partagé dans la communauté"
   }
 }

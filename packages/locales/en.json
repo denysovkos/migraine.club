@@ -1282,7 +1282,8 @@
     "error_before_start": "That time is before the attack started.",
     "error_after_end": "That time is after the attack ended.",
     "error_in_future": "That time is in the future.",
-    "error_invalid_time": "Pick a valid time."
+    "error_invalid_time": "Pick a valid time.",
+    "cancel_add": "Close"
   },
   "WeatherPainIndex": {
     "title": "Weather Pain Index",
@@ -3111,5 +3112,39 @@
     "already_ongoing": "An attack was already in progress, so the medication was added to it.",
     "log_another": "Log something else",
     "back_home": "Back to home"
+  },
+  "AttackEditor": {
+    "type_group": "Kind of attack",
+    "peak_label": "Pain at its worst",
+    "when_label": "When",
+    "started_label": "Started",
+    "ended_label": "Ended",
+    "still_going_label": "Still going",
+    "still_going_hint": "Turn off once the pain is gone, then set when it ended.",
+    "onset_add": "The pain began earlier than this",
+    "onset_label": "Pain began",
+    "onset_remove": "Remove",
+    "end_missing": "Add when it ended",
+    "so_far": "{duration} so far",
+    "row_pain": "Where and how it hurts",
+    "row_symptoms": "Symptoms",
+    "row_triggers": "Possible triggers",
+    "row_protectors": "What you did to protect yourself",
+    "row_medication": "Medication",
+    "row_notes": "Notes",
+    "add": "Add",
+    "none_logged": "None logged",
+    "where_label": "Where",
+    "feels_label": "How it feels",
+    "meds_hint": "Doses you took for this attack.",
+    "outcome_title": "Did it help?",
+    "save_changes": "Save changes",
+    "delete_attack": "Delete this attack",
+    "context_label": "Around this attack",
+    "weather_none": "No weather data",
+    "cycle_day": "Cycle day {day}",
+    "cycle_window": "perimenstrual",
+    "share": "Share with the community",
+    "shared": "Shared in the community"
   }
 }
