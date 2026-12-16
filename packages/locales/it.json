@@ -3068,5 +3068,18 @@
     "card_title": "Dalla tua ultima visita",
     "card_next_visit": "Prossima visita: {date}",
     "card_open": "Apri le note della visita"
+  },
+  "WeatherSensitivity": {
+    "title": "Sbalzi di pressione e i tuoi attacchi",
+    "tile_detail": "Attacco in {attackDays} giorni su {days}",
+    "swing_label": "Giorni con uno sbalzo di pressione di almeno {hpa} hPa",
+    "stable_label": "Giorni più stabili",
+    "verdict_more_on_swing_days": "Nei tuoi dati, gli attacchi sono iniziati più spesso nei giorni con un forte sbalzo di pressione.",
+    "verdict_fewer_on_swing_days": "Nei tuoi dati, gli attacchi sono iniziati meno spesso nei giorni con un forte sbalzo di pressione.",
+    "verdict_no_clear_difference": "Per ora nessuna differenza chiara tra i giorni con un forte sbalzo di pressione e i giorni più stabili.",
+    "not_enough_data": "Dati non ancora sufficienti: {days} giorni su {needed} con dati meteo.",
+    "not_enough_hint": "Servono anche almeno {perGroup} giorni con sbalzo, {perGroup} giorni stabili e {attackDays} giorni con attacco. Il meteo viene registrato nei giorni in cui apri l’app con una posizione impostata.",
+    "set_location": "Imposta la posizione",
+    "disclaimer": "Un’associazione nei tuoi dati, non una previsione né una causa. Parla con il medico prima di cambiare la terapia."
   }
 }

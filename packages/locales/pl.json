@@ -3068,5 +3068,18 @@
     "card_title": "Z ostatniej wizyty",
     "card_next_visit": "Następna wizyta: {date}",
     "card_open": "Otwórz notatki z wizyty"
+  },
+  "WeatherSensitivity": {
+    "title": "Wahania ciśnienia a Twoje napady",
+    "tile_detail": "Napad w {attackDays} z {days} dni",
+    "swing_label": "Dni z wahaniem ciśnienia co najmniej {hpa} hPa",
+    "stable_label": "Spokojniejsze dni",
+    "verdict_more_on_swing_days": "W Twoich danych napady zaczynały się częściej w dni z dużym wahaniem ciśnienia.",
+    "verdict_fewer_on_swing_days": "W Twoich danych napady zaczynały się rzadziej w dni z dużym wahaniem ciśnienia.",
+    "verdict_no_clear_difference": "Na razie brak wyraźnej różnicy między dniami z dużym wahaniem ciśnienia a spokojniejszymi dniami.",
+    "not_enough_data": "Za mało danych: {days} z {needed} dni z danymi pogodowymi.",
+    "not_enough_hint": "Potrzeba też co najmniej {perGroup} dni z wahaniem, {perGroup} spokojnych dni i {attackDays} dni z napadem. Pogoda jest zapisywana w dni, w które otwierasz aplikację z ustawioną lokalizacją.",
+    "set_location": "Ustaw lokalizację",
+    "disclaimer": "Związek w Twoich danych, a nie prognoza ani przyczyna. Porozmawiaj z lekarzem, zanim zmienisz leczenie."
   }
 }

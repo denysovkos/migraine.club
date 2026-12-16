@@ -3068,5 +3068,18 @@
     "card_title": "From your last visit",
     "card_next_visit": "Next visit: {date}",
     "card_open": "Open visit notes"
+  },
+  "WeatherSensitivity": {
+    "title": "Pressure swings and your attacks",
+    "tile_detail": "Attack on {attackDays} of {days} days",
+    "swing_label": "Days with a pressure swing of {hpa} hPa or more",
+    "stable_label": "Calmer days",
+    "verdict_more_on_swing_days": "In your data, attacks started more often on days with a large pressure swing.",
+    "verdict_fewer_on_swing_days": "In your data, attacks started less often on days with a large pressure swing.",
+    "verdict_no_clear_difference": "No clear difference so far between days with a large pressure swing and calmer days.",
+    "not_enough_data": "Not enough data yet: {days} of {needed} days with weather.",
+    "not_enough_hint": "It also needs at least {perGroup} swing days, {perGroup} calmer days and {attackDays} attack days. Weather is recorded on the days you open the app with a location set.",
+    "set_location": "Set your location",
+    "disclaimer": "An association in your own data, not a forecast and not a cause. Talk to your doctor before changing treatment."
   }
 }

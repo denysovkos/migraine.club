@@ -29,6 +29,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/api/supply"
 	"github.com/denysovkos/migraine.club/internal/api/user"
 	"github.com/denysovkos/migraine.club/internal/api/weather"
+	"github.com/denysovkos/migraine.club/internal/api/weathersensitivity"
 	"github.com/denysovkos/migraine.club/internal/app"
 )
 
@@ -60,4 +61,5 @@ func mountAPI(r chi.Router, d *app.Deps) {
 	actionplan.Mount(r, d)
 	supply.Mount(r, d)
 	followup.Mount(r, d)
+	weathersensitivity.Mount(r, d)
 }

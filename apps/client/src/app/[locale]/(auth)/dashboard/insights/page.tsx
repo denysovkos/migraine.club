@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { HealthDataConsentGuard } from '@/features/consent';
 import { TitleBar } from '@/features/dashboard/TitleBar';
 import { InsightsView } from '@/features/insights/InsightsView';
+import { WeatherSensitivityCard } from '@/features/weatherSensitivity/WeatherSensitivityCard';
 
 export default function InsightsPage() {
   const t = useTranslations('Insights');
@@ -17,6 +18,9 @@ export default function InsightsPage() {
       />
       <div className="mt-6">
         <InsightsView />
+      </div>
+      <div className="mt-6">
+        <WeatherSensitivityCard />
       </div>
     </HealthDataConsentGuard>
   );
