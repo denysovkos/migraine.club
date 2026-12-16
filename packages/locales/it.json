@@ -1075,7 +1075,8 @@
     "page_header_today": "Oggi",
     "page_header_greeting_named": "Ciao, {name}.",
     "page_header_greeting": "Ciao.",
-    "page_header_toggle_theme": "Cambia tema"
+    "page_header_toggle_theme": "Cambia tema",
+    "quickkit_text_log": "Oppure scrivilo o dillo"
   },
   "DashboardNav": {
     "home_aria": "Home di {name}",
@@ -3081,5 +3082,34 @@
     "not_enough_hint": "Servono anche almeno {perGroup} giorni con sbalzo, {perGroup} giorni stabili e {attackDays} giorni con attacco. Il meteo viene registrato nei giorni in cui apri l’app con una posizione impostata.",
     "set_location": "Imposta la posizione",
     "disclaimer": "Un’associazione nei tuoi dati, non una previsione né una causa. Parla con il medico prima di cambiare la terapia."
+  },
+  "TextLog": {
+    "title": "Scrivilo o dillo",
+    "description": "Descrivi l’attacco o il farmaco in una frase. Nulla viene salvato finché non confermi.",
+    "input_label": "Cosa è successo?",
+    "placeholder": "Per esempio: emicrania da 2 ore, dolore 7/10, preso sumatriptan 50 mg",
+    "check": "Controlla",
+    "speak": "Parla",
+    "stop_listening": "Ferma",
+    "speech_error": "Il microfono non ha funzionato. Puoi scrivere.",
+    "nothing_found": "Non è stato trovato nessun attacco né farmaco. Prova a indicare l’attacco, un orario e il farmaco.",
+    "understood": "Capito:",
+    "migraine_started": "Attacco di emicrania",
+    "headache_started": "Mal di testa",
+    "yesterday": "Ieri",
+    "intensity": "Dolore {n}/5",
+    "intensity_unknown": "Dolore non indicato",
+    "took": "Preso {name}",
+    "new_medication": "Nuovo farmaco",
+    "time_now": "Adesso",
+    "check_hint": "Controlla prima di salvare. I dettagli si possono modificare poi nel diario.",
+    "confirm": "Salva",
+    "saving": "Salvataggio…",
+    "save_error": "Impossibile salvare. Riprova.",
+    "saved": "Salvato.",
+    "saved_offline": "Salvato su questo dispositivo. Verrà sincronizzato quando tornerai online.",
+    "already_ongoing": "Era già in corso un attacco, quindi il farmaco è stato aggiunto a quello.",
+    "log_another": "Registra altro",
+    "back_home": "Torna alla home"
   }
 }

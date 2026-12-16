@@ -1075,7 +1075,8 @@
     "page_header_today": "Dziś",
     "page_header_greeting_named": "Cześć, {name}.",
     "page_header_greeting": "Cześć.",
-    "page_header_toggle_theme": "Przełącz motyw"
+    "page_header_toggle_theme": "Przełącz motyw",
+    "quickkit_text_log": "Albo wpisz lub powiedz"
   },
   "DashboardNav": {
     "home_aria": "{name}, strona główna",
@@ -3081,5 +3082,34 @@
     "not_enough_hint": "Potrzeba też co najmniej {perGroup} dni z wahaniem, {perGroup} spokojnych dni i {attackDays} dni z napadem. Pogoda jest zapisywana w dni, w które otwierasz aplikację z ustawioną lokalizacją.",
     "set_location": "Ustaw lokalizację",
     "disclaimer": "Związek w Twoich danych, a nie prognoza ani przyczyna. Porozmawiaj z lekarzem, zanim zmienisz leczenie."
+  },
+  "TextLog": {
+    "title": "Wpisz lub powiedz",
+    "description": "Opisz atak albo lek jednym zdaniem. Nic nie zostanie zapisane, dopóki nie potwierdzisz.",
+    "input_label": "Co się stało?",
+    "placeholder": "Na przykład: migrena od 2 godzin, ból 7/10, przyjęty sumatryptan 50 mg",
+    "check": "Sprawdź",
+    "speak": "Mów",
+    "stop_listening": "Zatrzymaj",
+    "speech_error": "Mikrofon nie zadziałał. Możesz to wpisać.",
+    "nothing_found": "Nie znaleziono ataku ani leku. Spróbuj podać atak, godzinę i lek.",
+    "understood": "Zrozumiano:",
+    "migraine_started": "Atak migreny",
+    "headache_started": "Ból głowy",
+    "yesterday": "Wczoraj",
+    "intensity": "Ból {n}/5",
+    "intensity_unknown": "Ból nie podany",
+    "took": "Wzięto {name}",
+    "new_medication": "Nowy lek",
+    "time_now": "Teraz",
+    "check_hint": "Sprawdź przed zapisaniem. Szczegóły można później zmienić w dzienniku.",
+    "confirm": "Zapisz",
+    "saving": "Zapisywanie…",
+    "save_error": "Nie udało się zapisać. Spróbuj ponownie.",
+    "saved": "Zapisano.",
+    "saved_offline": "Zapisano na tym urządzeniu. Zsynchronizuje się, gdy wrócisz online.",
+    "already_ongoing": "Atak już trwał, więc lek został do niego dodany.",
+    "log_another": "Zapisz coś jeszcze",
+    "back_home": "Wróć na start"
   }
 }

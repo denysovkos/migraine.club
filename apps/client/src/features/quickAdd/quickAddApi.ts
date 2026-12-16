@@ -63,14 +63,22 @@ export async function quickAddStartEpisodeNow(args?: {
   attackType?: 'migraine' | 'headache';
   /** Past local day (YYYY-MM-DD): log a finished attack on that day instead. */
   localDate?: string;
+  /** Pain level 1–5; the server keeps its quick-capture default without it. */
+  intensity?: number;
+  /** When the pain really began, if earlier than now (ISO). */
+  onsetAt?: string;
 }): Promise<{ queued: false; episodeId: number } | QueuedOffline> {
   const attackType = args?.attackType ?? getLastAttackType() ?? 'migraine';
+  const extra = {
+    ...(args?.intensity ? { intensity: args.intensity } : {}),
+    ...(args?.onsetAt ? { onsetAt: args.onsetAt } : {}),
+  };
   const result = await sendOrQueue({
     url: '/api/quick-add/episode',
     method: 'POST',
     body: args?.localDate
-      ? { attackType, localDate: args.localDate }
-      : { attackType, startedAt: new Date().toISOString() },
+      ? { attackType, localDate: args.localDate, ...extra }
+      : { attackType, startedAt: new Date().toISOString(), ...extra },
     kind: 'attack',
     signal: args?.signal,
   });

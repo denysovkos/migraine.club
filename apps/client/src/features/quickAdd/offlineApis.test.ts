@@ -44,6 +44,20 @@ describe('quickAddStartEpisodeNow', () => {
     expect(setLastAttackTypeMock).toHaveBeenCalledWith('migraine');
   });
 
+  it('passes a pain level and an earlier onset when given', async () => {
+    sendOrQueueMock.mockResolvedValue(sent(201, { episodeId: 5 }));
+    const { quickAddStartEpisodeNow } = await import('./quickAddApi');
+
+    await quickAddStartEpisodeNow({ attackType: 'migraine', intensity: 4, onsetAt: '2026-11-16T10:00:00.000Z' });
+
+    expect(sendOrQueueMock.mock.calls[0]![0].body).toEqual({
+      attackType: 'migraine',
+      startedAt: NOW.toISOString(),
+      intensity: 4,
+      onsetAt: '2026-11-16T10:00:00.000Z',
+    });
+  });
+
   it('falls back to the last attack type', async () => {
     sendOrQueueMock.mockResolvedValue(sent(201, { episodeId: 5 }));
     const { quickAddStartEpisodeNow } = await import('./quickAddApi');

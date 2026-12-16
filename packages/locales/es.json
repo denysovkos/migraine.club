@@ -1075,7 +1075,8 @@
     "page_header_today": "Hoy",
     "page_header_greeting_named": "Hola, {name}.",
     "page_header_greeting": "Hola.",
-    "page_header_toggle_theme": "Cambiar tema"
+    "page_header_toggle_theme": "Cambiar tema",
+    "quickkit_text_log": "O escríbelo o dilo"
   },
   "DashboardNav": {
     "home_aria": "Inicio de {name}",
@@ -3081,5 +3082,34 @@
     "not_enough_hint": "También se necesitan al menos {perGroup} días con cambio, {perGroup} días estables y {attackDays} días con ataque. El tiempo se registra los días que abres la app con una ubicación configurada.",
     "set_location": "Configurar ubicación",
     "disclaimer": "Una asociación en tus propios datos, no una predicción ni una causa. Habla con tu médico antes de cambiar el tratamiento."
+  },
+  "TextLog": {
+    "title": "Escríbelo o dilo",
+    "description": "Describe el ataque o el medicamento en una frase. No se guarda nada hasta que confirmes.",
+    "input_label": "¿Qué ha pasado?",
+    "placeholder": "Por ejemplo: migraña desde hace 2 horas, dolor 7/10, tomé sumatriptán 50 mg",
+    "check": "Comprobar",
+    "speak": "Hablar",
+    "stop_listening": "Parar",
+    "speech_error": "El micrófono no ha funcionado. Puedes escribirlo.",
+    "nothing_found": "No se ha encontrado ningún ataque ni medicamento. Prueba a nombrar el ataque, una hora y el medicamento.",
+    "understood": "Entendido:",
+    "migraine_started": "Ataque de migraña",
+    "headache_started": "Dolor de cabeza",
+    "yesterday": "Ayer",
+    "intensity": "Dolor {n}/5",
+    "intensity_unknown": "Dolor no indicado",
+    "took": "Tomé {name}",
+    "new_medication": "Medicamento nuevo",
+    "time_now": "Ahora",
+    "check_hint": "Revísalo antes de guardar. Los detalles se pueden cambiar luego en el diario.",
+    "confirm": "Guardar",
+    "saving": "Guardando…",
+    "save_error": "No se pudo guardar. Inténtalo de nuevo.",
+    "saved": "Guardado.",
+    "saved_offline": "Guardado en este dispositivo. Se sincronizará cuando vuelvas a tener conexión.",
+    "already_ongoing": "Ya había un ataque en curso, así que el medicamento se añadió a él.",
+    "log_another": "Registrar otra cosa",
+    "back_home": "Volver al inicio"
   }
 }

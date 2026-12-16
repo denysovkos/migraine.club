@@ -338,6 +338,27 @@ func TestQuickAddEpisode(t *testing.T) {
 	require.Equal(t, 401, e.Do(apitest.Request{Method: "POST", Path: "/api/quick-add/episode"}).Status)
 }
 
+func TestQuickAddEpisodeIntensity(t *testing.T) {
+	e := newEnv(t)
+	onset := time.Now().Add(-2 * time.Hour).UTC().Truncate(time.Second)
+	res := e.Do(apitest.Request{Method: "POST", Path: "/api/quick-add/episode", User: "u", Body: map[string]any{"intensity": 4, "onsetAt": iso(onset)}})
+	require.Equal(t, 201, res.Status, string(res.Body))
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'u' AND intensity = 4 AND is_ongoing AND onset_at = $1`, onset))
+
+	// Without one it stays the quick-capture default.
+	day := time.Now().UTC().AddDate(0, 0, -3).Format("2006-01-02")
+	require.Equal(t, 201, e.Do(apitest.Request{Method: "POST", Path: "/api/quick-add/episode", User: "u", Body: map[string]any{"localDate": day}}).Status)
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'u' AND intensity = 3 AND NOT is_ongoing`))
+	require.Equal(t, 201, e.Do(apitest.Request{Method: "POST", Path: "/api/quick-add/episode", User: "other", Body: map[string]any{"localDate": day, "intensity": 1}}).Status)
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'other' AND intensity = 1`))
+
+	for _, bad := range []any{0, 6, 2.5, "4"} {
+		res := e.Do(apitest.Request{Method: "POST", Path: "/api/quick-add/episode", User: "other", Body: map[string]any{"intensity": bad}})
+		require.Equal(t, 400, res.Status, "intensity %v", bad)
+	}
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'other'`))
+}
+
 func TestReliefSessions(t *testing.T) {
 	e := newEnv(t)
 	ep := create(t, e, "u", map[string]any{"mode": "quick", "intensity": 3})

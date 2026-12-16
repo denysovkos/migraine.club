@@ -1075,7 +1075,8 @@
     "page_header_today": "Aujourd'hui",
     "page_header_greeting_named": "Bonjour, {name}.",
     "page_header_greeting": "Bonjour.",
-    "page_header_toggle_theme": "Changer le thème"
+    "page_header_toggle_theme": "Changer le thème",
+    "quickkit_text_log": "Ou l’écrire ou le dire"
   },
   "DashboardNav": {
     "home_aria": "Accueil {name}",
@@ -3081,5 +3082,34 @@
     "not_enough_hint": "Il faut aussi au moins {perGroup} jours de variation, {perGroup} jours calmes et {attackDays} jours de crise. La météo est enregistrée les jours où vous ouvrez l’app avec une position définie.",
     "set_location": "Définir votre position",
     "disclaimer": "Une association dans vos propres données, ni une prévision ni une cause. Parlez-en à votre médecin avant de modifier un traitement."
+  },
+  "TextLog": {
+    "title": "L’écrire ou le dire",
+    "description": "Décrivez la crise ou le médicament en une phrase. Rien n’est enregistré avant votre confirmation.",
+    "input_label": "Que s’est-il passé ?",
+    "placeholder": "Par exemple : migraine depuis 2 heures, douleur 7/10, pris sumatriptan 50 mg",
+    "check": "Vérifier",
+    "speak": "Parler",
+    "stop_listening": "Arrêter",
+    "speech_error": "Le micro n’a pas fonctionné. Vous pouvez l’écrire.",
+    "nothing_found": "Aucune crise ni aucun médicament trouvé. Essayez de nommer la crise, une heure et le médicament.",
+    "understood": "Compris :",
+    "migraine_started": "Crise de migraine",
+    "headache_started": "Mal de tête",
+    "yesterday": "Hier",
+    "intensity": "Douleur {n}/5",
+    "intensity_unknown": "Douleur non indiquée",
+    "took": "Pris {name}",
+    "new_medication": "Nouveau médicament",
+    "time_now": "Maintenant",
+    "check_hint": "Vérifiez avant d’enregistrer. Les détails peuvent être modifiés ensuite dans le journal.",
+    "confirm": "Enregistrer",
+    "saving": "Enregistrement…",
+    "save_error": "Échec de l’enregistrement. Réessayez.",
+    "saved": "Enregistré.",
+    "saved_offline": "Enregistré sur cet appareil. La synchronisation se fera dès votre retour en ligne.",
+    "already_ongoing": "Une crise était déjà en cours, le médicament y a été ajouté.",
+    "log_another": "Noter autre chose",
+    "back_home": "Retour à l’accueil"
   }
 }
