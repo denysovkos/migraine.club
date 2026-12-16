@@ -305,7 +305,7 @@
     "weather_note": "Données OpenWeatherMap. Contexte uniquement. Corrélations personnelles.",
     "sharing_title": "Partage prêt pour le médecin",
     "sharing_text": "Liens de partage avec accès tokenisé, expiration et plages de dates. Accès clinicien avec vérification.",
-    "sharing_note": "Prévu : export PDF pour cliniciens.",
+    "sharing_note": "Ou exportez un PDF pour votre médecin avec les résultats, les médicaments et un résumé du journal, prêt à imprimer ou à envoyer.",
     "community_title": "Communauté de soutien",
     "community_text": "Espaces modérés avec publication anonyme et Q&R avec des médecins lorsque vous en avez besoin.",
     "community_link": "Aller à la communauté",

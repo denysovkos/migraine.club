@@ -305,7 +305,7 @@
     "weather_note": "Daten von OpenWeatherMap. Nur als Kontext. Zusammenhänge sind individuell.",
     "sharing_title": "Arztfertiges Teilen",
     "sharing_text": "Teile Links mit Zugangstoken, Ablaufzeit und ausgewähltem Zeitraum. Der Zugang für Ärztinnen und Ärzte wird verifiziert.",
-    "sharing_note": "Geplant: PDF-Export für Ärztinnen und Ärzte.",
+    "sharing_note": "Oder exportiere ein Arzt-PDF mit Kennzahlen, Medikamenten und Tagebuchübersicht, bereit zum Drucken oder Senden.",
     "community_title": "Unterstützende Community",
     "community_text": "Moderierte Bereiche mit anonymen Beiträgen und Fragerunden mit Ärztinnen und Ärzten, wenn du Unterstützung möchtest.",
     "community_link": "Zur Community",

@@ -305,7 +305,7 @@
     "weather_note": "Dados da OpenWeatherMap. Apenas contexto. As correlações são individuais.",
     "sharing_title": "Pronto para compartilhar com o médico",
     "sharing_text": "Compartilhe links com acesso por token, prazo de validade e o período que você escolher. O acesso de profissionais de saúde inclui verificação.",
-    "sharing_note": "Previsto: exportação em PDF para profissionais.",
+    "sharing_note": "Ou exporte um PDF para o seu médico com resultados, medicação e um resumo do diário, pronto para imprimir ou enviar.",
     "community_title": "Comunidade acolhedora",
     "community_text": "Espaços moderados com publicações anônimas e sessões de perguntas com médicos quando você quiser apoio.",
     "community_link": "Ir para a comunidade",
