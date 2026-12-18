@@ -1082,12 +1082,6 @@
     "acute_helper_logs_auto": "Записується автоматично, коли є напад і доза.",
     "acute_helper_no_daily": "Записується автоматично, коли є напад і доза. Щоденних дій не треба.",
     "acute_target_label": "Тайминг · ціль {minutes} хв",
-    "conservative_eyebrow": "Консервативний інсайт · 30 днів",
-    "conservative_lower": "Частота нападів знижується",
-    "conservative_higher": "Частота нападів зростає",
-    "conservative_steady": "Частота нападів стабільна",
-    "conservative_summary": "{thisCount} {thisCount, plural, one {день мігрені} few {дні мігрені} many {днів мігрені} other {днів мігрені}} у цьому вікні vs {priorCount} у попередні 30. Вище порогу достатності.",
-    "conservative_caveat": "Лише контекст — не медична порада.",
     "solar_subtitle": "Геомагнітний Kp · оновлено {time}",
     "solar_last_storm_peak": "Останній пік шторму:",
     "solar_storm_kp": "Kp {value}",
@@ -1096,7 +1090,28 @@
     "page_header_greeting_named": "Привіт, {name}.",
     "page_header_greeting": "Привіт.",
     "page_header_toggle_theme": "Перемкнути тему",
-    "quickkit_text_log": "Або напишіть чи скажіть"
+    "quickkit_text_log": "Або напишіть чи скажіть",
+    "next_title": "Далі",
+    "next_unlogged_title": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}} цього тижня без запису",
+    "next_unlogged_more": "{days} і ще {count}",
+    "next_unlogged_action": "Заповнити",
+    "next_summary_title": "Підсумок за {month} готовий",
+    "next_summary_detail": "Дні мігрені, ліки та закономірності за місяць",
+    "weather_line_setup_title": "Додайте місцезнаходження для сповіщень про тиск",
+    "weather_line_setup_detail": "Тиск, погода та сонячна активність тепер на сторінці «Погода»",
+    "weather_line_drop": "Тиск падає на {hpa} гПа: {day}",
+    "weather_line_drop_detail": "Контекст, не прогноз. Торкніться, щоб побачити все.",
+    "weather_line_steady": "Тиск стабільний {days} дн.",
+    "weather_line_steady_detail": "Торкніться для прогнозу, погоди та сонячної активності",
+    "shortcuts_label": "Більше",
+    "shortcut_attacks": "Напади",
+    "shortcut_attacks_sub": "Усі напади з пошуком",
+    "shortcut_insights": "Аналітика",
+    "shortcut_insights_sub": "Що супроводжує погані дні",
+    "shortcut_outcomes": "Результати",
+    "shortcut_outcomes_sub": "Чи працює лікування?",
+    "shortcut_reports": "Звіти",
+    "shortcut_reports_sub": "Для лікаря"
   },
   "DashboardNav": {
     "home_aria": "Головна {name}",
@@ -3332,5 +3347,10 @@
     "weeks_even": "Тижні були надто схожі або мають замало записів, щоб визначити найкращий і найважчий.",
     "week_headache": "{count, plural, one {# день з головним болем} few {# дні з головним болем} many {# днів з головним болем} other {# дня з головним болем}}",
     "week_detail": "Дні з мігренню: {migraine} · записано {recorded} з {days} днів"
+  },
+  "WeatherPage": {
+    "title": "Погода",
+    "description": "Тиск, погода та сонячна активність поруч із вашими нападами. Контекст, не прогноз.",
+    "settings_link": "Місцезнаходження та налаштування сповіщень"
   }
 }

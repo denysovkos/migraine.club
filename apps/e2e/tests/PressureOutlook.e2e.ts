@@ -26,8 +26,8 @@ test.describe('pressure-change outlook and alerts', () => {
     await query('DELETE FROM "user" WHERE id = $1', [OTHER_USER_ID]);
   });
 
-  test('dashboard shows the multi-day outlook and highlights falls at the default threshold', async ({ page }) => {
-    await page.goto('/en/dashboard');
+  test('weather page shows the multi-day outlook and highlights falls at the default threshold', async ({ page }) => {
+    await page.goto('/en/dashboard/weather');
 
     const card = page.getByTestId('pressure-outlook');
 
@@ -59,7 +59,7 @@ test.describe('pressure-change outlook and alerts', () => {
     await expect(page.getByLabel('Alert when pressure falls by')).toHaveValue('8');
 
     // A 7 hPa fall no longer meets an 8 hPa threshold.
-    await page.goto('/en/dashboard');
+    await page.goto('/en/dashboard/weather');
     const card = page.getByTestId('pressure-outlook');
 
     await expect(card.getByText('Alert on: falls of 8 hPa or more in a day.')).toBeVisible();
@@ -125,7 +125,7 @@ test.describe('pressure-change outlook and alerts', () => {
     expect((await page.request.get('/api/weather/pressure-outlook')).status()).toBe(404);
     expect((await page.request.put('/api/user/pressure-alert', { data: { thresholdHpa: 5 } })).status()).toBe(400);
 
-    await page.goto('/en/dashboard');
+    await page.goto('/en/dashboard/weather');
 
     await expect(page.getByText('Configure your location', { exact: false })).toBeVisible();
     await expect(page.getByTestId('pressure-outlook')).toHaveCount(0);

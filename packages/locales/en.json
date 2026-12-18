@@ -1082,12 +1082,6 @@
     "acute_helper_logs_auto": "Logs automatically when you record an attack and an acute dose.",
     "acute_helper_no_daily": "Logs automatically when you record an attack and an acute dose. No daily action needed.",
     "acute_target_label": "Acute med timing · target {minutes} min",
-    "conservative_eyebrow": "Conservative insight · last 30 days",
-    "conservative_lower": "Your attack rate is trending lower",
-    "conservative_higher": "Your attack rate is trending higher",
-    "conservative_steady": "Your attack rate is steady",
-    "conservative_summary": "{thisCount} migraine {thisCount, plural, one {day} other {days}} this window vs {priorCount} in the prior 30. Above data-sufficiency threshold.",
-    "conservative_caveat": "Context only — not medical advice.",
     "solar_subtitle": "Geomagnetic Kp · last updated {time}",
     "solar_last_storm_peak": "Last storm peak:",
     "solar_storm_kp": "Kp {value}",
@@ -1096,7 +1090,28 @@
     "page_header_greeting_named": "Hi, {name}.",
     "page_header_greeting": "Hi.",
     "page_header_toggle_theme": "Toggle theme",
-    "quickkit_text_log": "Type or say it instead"
+    "quickkit_text_log": "Type or say it instead",
+    "next_title": "Next up",
+    "next_unlogged_title": "{count, plural, one {# day} other {# days}} not logged this week",
+    "next_unlogged_more": "{days} and {count} more",
+    "next_unlogged_action": "Fill in",
+    "next_summary_title": "Your {month} summary is ready",
+    "next_summary_detail": "Monthly migraine days, meds and patterns",
+    "weather_line_setup_title": "Add your location for pressure alerts",
+    "weather_line_setup_detail": "Pressure, weather and solar context live on the Weather page",
+    "weather_line_drop": "Pressure falls {hpa} hPa on {day}",
+    "weather_line_drop_detail": "Context, not a prediction. Tap for the full outlook.",
+    "weather_line_steady": "Pressure looks steady for {days} days",
+    "weather_line_steady_detail": "Tap for the outlook, weather and solar activity",
+    "shortcuts_label": "More",
+    "shortcut_attacks": "Attacks",
+    "shortcut_attacks_sub": "Every attack, searchable",
+    "shortcut_insights": "Insights",
+    "shortcut_insights_sub": "What goes with your bad days",
+    "shortcut_outcomes": "Outcomes",
+    "shortcut_outcomes_sub": "Is your treatment working?",
+    "shortcut_reports": "Reports",
+    "shortcut_reports_sub": "For your doctor"
   },
   "DashboardNav": {
     "home_aria": "{name} home",
@@ -3332,5 +3347,10 @@
     "weeks_even": "The weeks were too even, or too sparsely logged, to pick a best and a hardest one.",
     "week_headache": "{count, plural, one {# headache day} other {# headache days}}",
     "week_detail": "Migraine days: {migraine} · logged {recorded} of {days} days"
+  },
+  "WeatherPage": {
+    "title": "Weather",
+    "description": "Pressure, weather and solar activity next to your attacks. Context, not a prediction.",
+    "settings_link": "Location and alert settings"
   }
 }

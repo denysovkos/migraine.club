@@ -1082,12 +1082,6 @@
     "acute_helper_logs_auto": "Registrado automaticamente quando você anota uma crise e uma dose aguda.",
     "acute_helper_no_daily": "Registrado automaticamente quando você anota uma crise e uma dose aguda. Não precisa fazer nada todo dia.",
     "acute_target_label": "Momento da medicação aguda · meta {minutes} min",
-    "conservative_eyebrow": "Análise cautelosa · últimos 30 dias",
-    "conservative_lower": "Sua taxa de crises está diminuindo",
-    "conservative_higher": "Sua taxa de crises está aumentando",
-    "conservative_steady": "Sua taxa de crises está estável",
-    "conservative_summary": "{thisCount} {thisCount, plural, one {dia} other {dias}} de enxaqueca neste período contra {priorCount} nos 30 anteriores. Acima do limite de dados suficientes.",
-    "conservative_caveat": "Apenas contexto, não é orientação médica.",
     "solar_subtitle": "Índice geomagnético Kp · atualizado {time}",
     "solar_last_storm_peak": "Último pico de tempestade:",
     "solar_storm_kp": "Kp {value}",
@@ -1096,7 +1090,28 @@
     "page_header_greeting_named": "Olá, {name}.",
     "page_header_greeting": "Olá.",
     "page_header_toggle_theme": "Alternar tema",
-    "quickkit_text_log": "Ou escreva ou diga"
+    "quickkit_text_log": "Ou escreva ou diga",
+    "next_title": "A seguir",
+    "next_unlogged_title": "{count, plural, one {# dia} other {# dias}} sem registro nesta semana",
+    "next_unlogged_more": "{days} e mais {count}",
+    "next_unlogged_action": "Preencher",
+    "next_summary_title": "Seu resumo de {month} está pronto",
+    "next_summary_detail": "Dias de enxaqueca, remédios e padrões do mês",
+    "weather_line_setup_title": "Adicione sua localização para alertas de pressão",
+    "weather_line_setup_detail": "Pressão, clima e atividade solar ficam na página Clima",
+    "weather_line_drop": "A pressão cai {hpa} hPa na {day}",
+    "weather_line_drop_detail": "Contexto, não uma previsão. Toque para ver tudo.",
+    "weather_line_steady": "Pressão estável por {days} dias",
+    "weather_line_steady_detail": "Toque para ver previsão, clima e atividade solar",
+    "shortcuts_label": "Mais",
+    "shortcut_attacks": "Crises",
+    "shortcut_attacks_sub": "Todas as crises, pesquisáveis",
+    "shortcut_insights": "Análises",
+    "shortcut_insights_sub": "O que acompanha seus dias ruins",
+    "shortcut_outcomes": "Resultados",
+    "shortcut_outcomes_sub": "Seu tratamento está funcionando?",
+    "shortcut_reports": "Relatórios",
+    "shortcut_reports_sub": "Para seu médico"
   },
   "DashboardNav": {
     "home_aria": "Início do {name}",
@@ -3332,5 +3347,10 @@
     "weeks_even": "As semanas foram demasiado parecidas ou têm poucos registos para escolher a melhor e a mais difícil.",
     "week_headache": "{count, plural, one {# dia de dor de cabeça} other {# dias de dor de cabeça}}",
     "week_detail": "Dias de enxaqueca: {migraine} · registados {recorded} de {days} dias"
+  },
+  "WeatherPage": {
+    "title": "Clima",
+    "description": "Pressão, clima e atividade solar ao lado das suas crises. Contexto, não uma previsão.",
+    "settings_link": "Localização e configurações de alertas"
   }
 }

@@ -1082,12 +1082,6 @@
     "acute_helper_logs_auto": "Wird automatisch erfasst, wenn du eine Attacke und eine Akutdosis einträgst.",
     "acute_helper_no_daily": "Wird automatisch erfasst, wenn du eine Attacke und eine Akutdosis einträgst. Keine tägliche Aktion nötig.",
     "acute_target_label": "Zeitpunkt der Akutmedikation · Ziel {minutes} Min.",
-    "conservative_eyebrow": "Vorsichtige Auswertung · letzte 30 Tage",
-    "conservative_lower": "Deine Attackenrate sinkt tendenziell",
-    "conservative_higher": "Deine Attackenrate steigt tendenziell",
-    "conservative_steady": "Deine Attackenrate ist stabil",
-    "conservative_summary": "{thisCount} {thisCount, plural, one {Migränetag} other {Migränetage}} in diesem Zeitraum gegenüber {priorCount} in den 30 Tagen davor. Über der Schwelle für ausreichende Daten.",
-    "conservative_caveat": "Nur Kontext, kein medizinischer Rat.",
     "solar_subtitle": "Geomagnetischer Kp-Index · aktualisiert {time}",
     "solar_last_storm_peak": "Letzter Sturmhöhepunkt:",
     "solar_storm_kp": "Kp {value}",
@@ -1096,7 +1090,28 @@
     "page_header_greeting_named": "Hallo, {name}.",
     "page_header_greeting": "Hallo.",
     "page_header_toggle_theme": "Design umschalten",
-    "quickkit_text_log": "Lieber tippen oder sprechen"
+    "quickkit_text_log": "Lieber tippen oder sprechen",
+    "next_title": "Als Nächstes",
+    "next_unlogged_title": "{count, plural, one {# Tag} other {# Tage}} diese Woche nicht eingetragen",
+    "next_unlogged_more": "{days} und {count} weitere",
+    "next_unlogged_action": "Nachtragen",
+    "next_summary_title": "Deine Zusammenfassung für {month} ist fertig",
+    "next_summary_detail": "Migränetage, Medikamente und Muster des Monats",
+    "weather_line_setup_title": "Standort für Luftdruck-Hinweise hinzufügen",
+    "weather_line_setup_detail": "Luftdruck, Wetter und Sonnenaktivität findest du auf der Wetterseite",
+    "weather_line_drop": "Luftdruck fällt um {hpa} hPa am {day}",
+    "weather_line_drop_detail": "Kontext, keine Vorhersage. Tippe für die ganze Übersicht.",
+    "weather_line_steady": "Luftdruck bleibt {days} Tage stabil",
+    "weather_line_steady_detail": "Tippe für Übersicht, Wetter und Sonnenaktivität",
+    "shortcuts_label": "Mehr",
+    "shortcut_attacks": "Attacken",
+    "shortcut_attacks_sub": "Jede Attacke, durchsuchbar",
+    "shortcut_insights": "Erkenntnisse",
+    "shortcut_insights_sub": "Was mit schlechten Tagen einhergeht",
+    "shortcut_outcomes": "Ergebnisse",
+    "shortcut_outcomes_sub": "Wirkt deine Behandlung?",
+    "shortcut_reports": "Berichte",
+    "shortcut_reports_sub": "Für deine Ärztin oder deinen Arzt"
   },
   "DashboardNav": {
     "home_aria": "{name} Startseite",
@@ -3332,5 +3347,10 @@
     "weeks_even": "Die Wochen waren zu ähnlich oder zu lückenhaft eingetragen, um eine beste und eine schwerste zu bestimmen.",
     "week_headache": "{count, plural, one {# Kopfschmerztag} other {# Kopfschmerztage}}",
     "week_detail": "Migränetage: {migraine} · {recorded} von {days} Tagen eingetragen"
+  },
+  "WeatherPage": {
+    "title": "Wetter",
+    "description": "Luftdruck, Wetter und Sonnenaktivität neben deinen Attacken. Kontext, keine Vorhersage.",
+    "settings_link": "Standort und Hinweis-Einstellungen"
   }
 }

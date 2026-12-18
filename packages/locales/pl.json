@@ -1082,12 +1082,6 @@
     "acute_helper_logs_auto": "Zapisuje się automatycznie, gdy wpiszesz napad i dawkę leku doraźnego.",
     "acute_helper_no_daily": "Zapisuje się automatycznie, gdy wpiszesz napad i dawkę leku doraźnego. Nie trzeba nic robić codziennie.",
     "acute_target_label": "Pora przyjęcia leku doraźnego · cel {minutes} min",
-    "conservative_eyebrow": "Ostrożna analiza · ostatnie 30 dni",
-    "conservative_lower": "Częstość Twoich napadów spada",
-    "conservative_higher": "Częstość Twoich napadów rośnie",
-    "conservative_steady": "Częstość Twoich napadów jest stabilna",
-    "conservative_summary": "{thisCount} {thisCount, plural, one {dzień} few {dni} many {dni} other {dnia}} z migreną w tym okresie wobec {priorCount} w poprzednich 30. Powyżej progu wystarczających danych.",
-    "conservative_caveat": "Tylko kontekst, nie porada medyczna.",
     "solar_subtitle": "Geomagnetyczny indeks Kp · aktualizacja {time}",
     "solar_last_storm_peak": "Ostatni szczyt burzy:",
     "solar_storm_kp": "Kp {value}",
@@ -1096,7 +1090,28 @@
     "page_header_greeting_named": "Cześć, {name}.",
     "page_header_greeting": "Cześć.",
     "page_header_toggle_theme": "Przełącz motyw",
-    "quickkit_text_log": "Albo wpisz lub powiedz"
+    "quickkit_text_log": "Albo wpisz lub powiedz",
+    "next_title": "Do zrobienia",
+    "next_unlogged_title": "{count, plural, one {# dzień bez wpisu} few {# dni bez wpisu} many {# dni bez wpisu} other {# dnia bez wpisu}} w tym tygodniu",
+    "next_unlogged_more": "{days} i {count} więcej",
+    "next_unlogged_action": "Uzupełnij",
+    "next_summary_title": "Podsumowanie za {month} jest gotowe",
+    "next_summary_detail": "Dni migreny, leki i wzorce z miesiąca",
+    "weather_line_setup_title": "Dodaj lokalizację, by dostawać alerty ciśnienia",
+    "weather_line_setup_detail": "Ciśnienie, pogoda i aktywność słoneczna są na stronie Pogoda",
+    "weather_line_drop": "Ciśnienie spada o {hpa} hPa w {day}",
+    "weather_line_drop_detail": "Kontekst, nie prognoza. Dotknij, by zobaczyć całość.",
+    "weather_line_steady": "Ciśnienie stabilne przez {days} dni",
+    "weather_line_steady_detail": "Dotknij, by zobaczyć prognozę, pogodę i aktywność słoneczną",
+    "shortcuts_label": "Więcej",
+    "shortcut_attacks": "Ataki",
+    "shortcut_attacks_sub": "Wszystkie ataki z wyszukiwaniem",
+    "shortcut_insights": "Analizy",
+    "shortcut_insights_sub": "Co towarzyszy gorszym dniom",
+    "shortcut_outcomes": "Wyniki",
+    "shortcut_outcomes_sub": "Czy leczenie działa?",
+    "shortcut_reports": "Raporty",
+    "shortcut_reports_sub": "Dla lekarza"
   },
   "DashboardNav": {
     "home_aria": "{name}, strona główna",
@@ -3332,5 +3347,10 @@
     "weeks_even": "Tygodnie były zbyt podobne lub miały za mało wpisów, by wskazać najlepszy i najtrudniejszy.",
     "week_headache": "{count, plural, one {# dzień z bólem głowy} few {# dni z bólem głowy} many {# dni z bólem głowy} other {# dnia z bólem głowy}}",
     "week_detail": "Dni z migreną: {migraine} · wpisy w {recorded} z {days} dni"
+  },
+  "WeatherPage": {
+    "title": "Pogoda",
+    "description": "Ciśnienie, pogoda i aktywność słoneczna obok twoich ataków. Kontekst, nie prognoza.",
+    "settings_link": "Lokalizacja i ustawienia alertów"
   }
 }
