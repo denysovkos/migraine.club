@@ -6,7 +6,7 @@ import type { Episode } from '@/types/Episode';
 import { formatDistanceToNow } from 'date-fns';
 import { ChevronRight, Clock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 import { useMemo } from 'react';
 import { PainLevelBadge } from '@/components/PainLevelBadge';
@@ -15,24 +15,14 @@ import { Badge } from '@/components/ui/badge';
 import { ClickableDataTable } from './ClickableDataTable';
 import { AttackTypeBadge } from './components/AttackTypeBadge';
 import { EpisodeFactorSummary } from './EpisodeFactorSummary';
+import { episodeHref } from './episodesPaging';
 
 type EpisodesTableProps = {
   episodes: Episode[];
-  sharedEpisodes?: Record<number, string>;
-  onRowClick?: (episodeId: number) => void;
 };
 
-export function EpisodesTable({ episodes, onRowClick }: EpisodesTableProps) {
+export function EpisodesTable({ episodes }: EpisodesTableProps) {
   const t = useTranslations('EpisodesTable');
-  const router = useRouter();
-
-  const handleRowClick = (episode: Episode) => {
-    if (onRowClick) {
-      onRowClick(episode.id);
-    } else {
-      router.push(`/dashboard/episodes/${episode.id}`);
-    }
-  };
 
   const columns = useMemo<ColumnDef<BasicTableFeatures, Episode, unknown>[]>(
     () => [
@@ -44,7 +34,7 @@ export function EpisodesTable({ episodes, onRowClick }: EpisodesTableProps) {
           const isToday = new Date().toDateString() === date.toDateString();
 
           return (
-            <div className="flex flex-col gap-0.5">
+            <Link href={episodeHref(row.original)} className="flex flex-col gap-0.5 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
               <span className="font-medium">
                 {isToday
                   ? date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -53,7 +43,7 @@ export function EpisodesTable({ episodes, onRowClick }: EpisodesTableProps) {
               <span className="text-xs text-muted-foreground">
                 {formatDistanceToNow(date, { addSuffix: true })}
               </span>
-            </div>
+            </Link>
           );
         },
       },
@@ -119,7 +109,7 @@ export function EpisodesTable({ episodes, onRowClick }: EpisodesTableProps) {
         id: 'actions',
         header: '',
         cell: () => (
-          <div className="flex size-8 items-center justify-center text-muted-foreground">
+          <div className="flex size-8 items-center justify-center text-muted-foreground" aria-hidden="true">
             <ChevronRight className="size-5" />
           </div>
         ),
@@ -132,7 +122,7 @@ export function EpisodesTable({ episodes, onRowClick }: EpisodesTableProps) {
     <ClickableDataTable
       columns={columns}
       data={episodes}
-      onRowClick={handleRowClick}
+      getRowHref={episodeHref}
     />
   );
 }

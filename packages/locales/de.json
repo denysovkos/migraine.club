@@ -2489,7 +2489,10 @@
     "log_first_episode": "Trag deine erste Attacke ein",
     "previous": "Zurück",
     "next": "Weiter",
-    "page_of": "Seite {page} von {total}"
+    "page_of": "Seite {page} von {total}",
+    "load_error": "Deine Attacken konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "pagination_label": "Seiten der Attacken"
   },
   "Moderation": {
     "page_title": "Moderations-Übersicht",

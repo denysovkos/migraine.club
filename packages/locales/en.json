@@ -2489,7 +2489,10 @@
     "log_first_episode": "Log your first attack",
     "previous": "Previous",
     "next": "Next",
-    "page_of": "Page {page} of {total}"
+    "page_of": "Page {page} of {total}",
+    "load_error": "Couldn't load your attacks.",
+    "retry": "Try again",
+    "pagination_label": "Attack pages"
   },
   "Moderation": {
     "page_title": "Moderation Dashboard",

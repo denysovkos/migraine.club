@@ -2489,7 +2489,10 @@
     "log_first_episode": "Записати перший напад",
     "previous": "Назад",
     "next": "Далі",
-    "page_of": "Сторінка {page} з {total}"
+    "page_of": "Сторінка {page} з {total}",
+    "load_error": "Не вдалося завантажити напади.",
+    "retry": "Спробувати ще раз",
+    "pagination_label": "Сторінки нападів"
   },
   "Moderation": {
     "page_title": "Панель модерації",
