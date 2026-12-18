@@ -2489,7 +2489,10 @@
     "log_first_episode": "Registra il tuo primo attacco",
     "previous": "Precedente",
     "next": "Successiva",
-    "page_of": "Pagina {page} di {total}"
+    "page_of": "Pagina {page} di {total}",
+    "load_error": "Impossibile caricare i tuoi attacchi.",
+    "retry": "Riprova",
+    "pagination_label": "Pagine degli attacchi"
   },
   "Moderation": {
     "page_title": "Pannello di moderazione",

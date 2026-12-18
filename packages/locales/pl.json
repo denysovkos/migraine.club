@@ -2489,7 +2489,10 @@
     "log_first_episode": "Zapisz swój pierwszy napad",
     "previous": "Poprzednia",
     "next": "Następna",
-    "page_of": "Strona {page} z {total}"
+    "page_of": "Strona {page} z {total}",
+    "load_error": "Nie udało się wczytać napadów.",
+    "retry": "Spróbuj ponownie",
+    "pagination_label": "Strony napadów"
   },
   "Moderation": {
     "page_title": "Panel moderacji",

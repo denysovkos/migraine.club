@@ -2489,7 +2489,10 @@
     "log_first_episode": "Registra tu primera crisis",
     "previous": "Anterior",
     "next": "Siguiente",
-    "page_of": "Página {page} de {total}"
+    "page_of": "Página {page} de {total}",
+    "load_error": "No se pudieron cargar tus crisis.",
+    "retry": "Reintentar",
+    "pagination_label": "Páginas de crisis"
   },
   "Moderation": {
     "page_title": "Panel de moderación",

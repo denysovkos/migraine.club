@@ -2489,7 +2489,10 @@
     "log_first_episode": "Enregistrer votre premier épisode",
     "previous": "Précédent",
     "next": "Suivant",
-    "page_of": "Page {page} sur {total}"
+    "page_of": "Page {page} sur {total}",
+    "load_error": "Impossible de charger vos attaques.",
+    "retry": "Réessayer",
+    "pagination_label": "Pages des attaques"
   },
   "Moderation": {
     "page_title": "Tableau de bord de modération",
