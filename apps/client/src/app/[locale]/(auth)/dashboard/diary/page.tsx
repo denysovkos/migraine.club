@@ -1,6 +1,7 @@
 import { CalendarDays } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { TodayTimelineSection } from '@/features/dashboard/home/TodayTimelineSection';
 import { TitleBar } from '@/features/dashboard/TitleBar';
 import { DiaryView } from '@/features/diary/DiaryView';
 
@@ -19,6 +20,9 @@ export default function DiaryPage() {
         description={t('page_description')}
       />
       <DiaryView />
+      <div className="mt-4">
+        <TodayTimelineSection />
+      </div>
     </>
   );
 }

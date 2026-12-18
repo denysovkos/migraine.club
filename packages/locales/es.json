@@ -1082,12 +1082,6 @@
     "acute_helper_logs_auto": "Se registra automáticamente cuando anotas una crisis y una dosis aguda.",
     "acute_helper_no_daily": "Se registra automáticamente cuando anotas una crisis y una dosis aguda. No hace falta hacer nada a diario.",
     "acute_target_label": "Momento de la medicación aguda · objetivo {minutes} min",
-    "conservative_eyebrow": "Análisis prudente · últimos 30 días",
-    "conservative_lower": "Tu tasa de crisis tiende a bajar",
-    "conservative_higher": "Tu tasa de crisis tiende a subir",
-    "conservative_steady": "Tu tasa de crisis se mantiene estable",
-    "conservative_summary": "{thisCount} {thisCount, plural, one {día} other {días}} de migraña en este periodo frente a {priorCount} en los 30 anteriores. Por encima del umbral de datos suficientes.",
-    "conservative_caveat": "Solo contexto, no es consejo médico.",
     "solar_subtitle": "Índice geomagnético Kp · actualizado {time}",
     "solar_last_storm_peak": "Último pico de tormenta:",
     "solar_storm_kp": "Kp {value}",
@@ -1096,7 +1090,28 @@
     "page_header_greeting_named": "Hola, {name}.",
     "page_header_greeting": "Hola.",
     "page_header_toggle_theme": "Cambiar tema",
-    "quickkit_text_log": "O escríbelo o dilo"
+    "quickkit_text_log": "O escríbelo o dilo",
+    "next_title": "A continuación",
+    "next_unlogged_title": "{count, plural, one {# día} other {# días}} sin registrar esta semana",
+    "next_unlogged_more": "{days} y {count} más",
+    "next_unlogged_action": "Completar",
+    "next_summary_title": "Tu resumen de {month} está listo",
+    "next_summary_detail": "Días de migraña, medicación y patrones del mes",
+    "weather_line_setup_title": "Añade tu ubicación para avisos de presión",
+    "weather_line_setup_detail": "Presión, tiempo y actividad solar están en la página Tiempo",
+    "weather_line_drop": "La presión baja {hpa} hPa el {day}",
+    "weather_line_drop_detail": "Contexto, no una predicción. Toca para ver el pronóstico completo.",
+    "weather_line_steady": "La presión se mantiene estable {days} días",
+    "weather_line_steady_detail": "Toca para ver pronóstico, tiempo y actividad solar",
+    "shortcuts_label": "Más",
+    "shortcut_attacks": "Crisis",
+    "shortcut_attacks_sub": "Todas las crisis, con búsqueda",
+    "shortcut_insights": "Análisis",
+    "shortcut_insights_sub": "Qué acompaña a tus días malos",
+    "shortcut_outcomes": "Resultados",
+    "shortcut_outcomes_sub": "¿Funciona tu tratamiento?",
+    "shortcut_reports": "Informes",
+    "shortcut_reports_sub": "Para tu médico"
   },
   "DashboardNav": {
     "home_aria": "Inicio de {name}",
@@ -3332,5 +3347,10 @@
     "weeks_even": "Las semanas fueron demasiado parecidas o tienen pocos registros para elegir la mejor y la más dura.",
     "week_headache": "{count, plural, one {# día de dolor de cabeza} other {# días de dolor de cabeza}}",
     "week_detail": "Días de migraña: {migraine} · registrados {recorded} de {days} días"
+  },
+  "WeatherPage": {
+    "title": "Tiempo",
+    "description": "Presión, tiempo y actividad solar junto a tus crisis. Contexto, no una predicción.",
+    "settings_link": "Ubicación y ajustes de avisos"
   }
 }

@@ -1082,12 +1082,6 @@
     "acute_helper_logs_auto": "Enregistré automatiquement quand vous notez une attaque et une dose.",
     "acute_helper_no_daily": "Enregistré automatiquement quand vous notez une attaque et une dose. Aucune action quotidienne.",
     "acute_target_label": "Timing aigu · cible {minutes} min",
-    "conservative_eyebrow": "Insight conservateur · 30 derniers jours",
-    "conservative_lower": "Votre taux d'attaques diminue",
-    "conservative_higher": "Votre taux d'attaques augmente",
-    "conservative_steady": "Votre taux d'attaques est stable",
-    "conservative_summary": "{thisCount} {thisCount, plural, one {jour de migraine} other {jours de migraine}} cette fenêtre vs {priorCount} dans les 30 précédents. Au-dessus du seuil de suffisance.",
-    "conservative_caveat": "Contexte uniquement — pas un avis médical.",
     "solar_subtitle": "Kp géomagnétique · mis à jour {time}",
     "solar_last_storm_peak": "Dernier pic de tempête :",
     "solar_storm_kp": "Kp {value}",
@@ -1096,7 +1090,28 @@
     "page_header_greeting_named": "Bonjour, {name}.",
     "page_header_greeting": "Bonjour.",
     "page_header_toggle_theme": "Changer le thème",
-    "quickkit_text_log": "Ou l’écrire ou le dire"
+    "quickkit_text_log": "Ou l’écrire ou le dire",
+    "next_title": "À faire",
+    "next_unlogged_title": "{count, plural, one {# jour non saisi} other {# jours non saisis}} cette semaine",
+    "next_unlogged_more": "{days} et {count} de plus",
+    "next_unlogged_action": "Compléter",
+    "next_summary_title": "Votre bilan de {month} est prêt",
+    "next_summary_detail": "Jours de migraine, médicaments et tendances du mois",
+    "weather_line_setup_title": "Ajoutez votre position pour les alertes de pression",
+    "weather_line_setup_detail": "Pression, météo et activité solaire sont sur la page Météo",
+    "weather_line_drop": "La pression baisse de {hpa} hPa {day}",
+    "weather_line_drop_detail": "Un contexte, pas une prédiction. Touchez pour les prévisions complètes.",
+    "weather_line_steady": "Pression stable pendant {days} jours",
+    "weather_line_steady_detail": "Touchez pour les prévisions, la météo et l’activité solaire",
+    "shortcuts_label": "Plus",
+    "shortcut_attacks": "Crises",
+    "shortcut_attacks_sub": "Toutes vos crises, consultables",
+    "shortcut_insights": "Analyses",
+    "shortcut_insights_sub": "Ce qui accompagne vos mauvais jours",
+    "shortcut_outcomes": "Résultats",
+    "shortcut_outcomes_sub": "Votre traitement fonctionne-t-il ?",
+    "shortcut_reports": "Rapports",
+    "shortcut_reports_sub": "Pour votre médecin"
   },
   "DashboardNav": {
     "home_aria": "Accueil {name}",
@@ -3332,5 +3347,10 @@
     "weeks_even": "Les semaines étaient trop semblables ou trop peu renseignées pour en désigner une meilleure et une plus difficile.",
     "week_headache": "{count, plural, one {# jour de céphalée} other {# jours de céphalée}}",
     "week_detail": "Jours de migraine : {migraine} · {recorded} jours notés sur {days}"
+  },
+  "WeatherPage": {
+    "title": "Météo",
+    "description": "Pression, météo et activité solaire à côté de vos crises. Un contexte, pas une prédiction.",
+    "settings_link": "Position et réglages des alertes"
   }
 }

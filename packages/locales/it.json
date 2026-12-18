@@ -1082,12 +1082,6 @@
     "acute_helper_logs_auto": "Si registra automaticamente quando inserisci un attacco e una dose per l'attacco.",
     "acute_helper_no_daily": "Si registra automaticamente quando inserisci un attacco e una dose per l'attacco. Non serve fare nulla ogni giorno.",
     "acute_target_label": "Tempistica del farmaco per l'attacco · obiettivo {minutes} min",
-    "conservative_eyebrow": "Analisi prudente · ultimi 30 giorni",
-    "conservative_lower": "La frequenza dei tuoi attacchi tende a scendere",
-    "conservative_higher": "La frequenza dei tuoi attacchi tende a salire",
-    "conservative_steady": "La frequenza dei tuoi attacchi è stabile",
-    "conservative_summary": "{thisCount} {thisCount, plural, one {giorno} other {giorni}} di emicrania in questo periodo rispetto a {priorCount} nei 30 precedenti. Sopra la soglia di dati sufficienti.",
-    "conservative_caveat": "Solo contesto, non è un consiglio medico.",
     "solar_subtitle": "Indice geomagnetico Kp · aggiornato {time}",
     "solar_last_storm_peak": "Ultimo picco di tempesta:",
     "solar_storm_kp": "Kp {value}",
@@ -1096,7 +1090,28 @@
     "page_header_greeting_named": "Ciao, {name}.",
     "page_header_greeting": "Ciao.",
     "page_header_toggle_theme": "Cambia tema",
-    "quickkit_text_log": "Oppure scrivilo o dillo"
+    "quickkit_text_log": "Oppure scrivilo o dillo",
+    "next_title": "Prossimi passi",
+    "next_unlogged_title": "{count, plural, one {# giorno non registrato} other {# giorni non registrati}} questa settimana",
+    "next_unlogged_more": "{days} e altri {count}",
+    "next_unlogged_action": "Completa",
+    "next_summary_title": "Il riepilogo di {month} è pronto",
+    "next_summary_detail": "Giorni di emicrania, farmaci e andamenti del mese",
+    "weather_line_setup_title": "Aggiungi la tua posizione per gli avvisi di pressione",
+    "weather_line_setup_detail": "Pressione, meteo e attività solare sono nella pagina Meteo",
+    "weather_line_drop": "La pressione scende di {hpa} hPa {day}",
+    "weather_line_drop_detail": "Contesto, non una previsione. Tocca per le previsioni complete.",
+    "weather_line_steady": "Pressione stabile per {days} giorni",
+    "weather_line_steady_detail": "Tocca per previsioni, meteo e attività solare",
+    "shortcuts_label": "Altro",
+    "shortcut_attacks": "Attacchi",
+    "shortcut_attacks_sub": "Tutti gli attacchi, ricercabili",
+    "shortcut_insights": "Analisi",
+    "shortcut_insights_sub": "Cosa accompagna i giorni peggiori",
+    "shortcut_outcomes": "Risultati",
+    "shortcut_outcomes_sub": "La terapia funziona?",
+    "shortcut_reports": "Report",
+    "shortcut_reports_sub": "Per il tuo medico"
   },
   "DashboardNav": {
     "home_aria": "Home di {name}",
@@ -3332,5 +3347,10 @@
     "weeks_even": "Le settimane erano troppo simili o poco registrate per indicarne una migliore e una più difficile.",
     "week_headache": "{count, plural, one {# giorno di mal di testa} other {# giorni di mal di testa}}",
     "week_detail": "Giorni di emicrania: {migraine} · registrati {recorded} giorni su {days}"
+  },
+  "WeatherPage": {
+    "title": "Meteo",
+    "description": "Pressione, meteo e attività solare accanto ai tuoi attacchi. Contesto, non una previsione.",
+    "settings_link": "Posizione e impostazioni degli avvisi"
   }
 }

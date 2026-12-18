@@ -8,31 +8,27 @@ import { HealthDataConsentGuard } from '@/features/consent';
 import { MohGuardrailBanner } from '@/features/dashboard/dailyMoment/components/MohGuardrailBanner';
 import { ProgramSuggestionTile } from '@/features/dashboard/dailyMoment/components/ProgramSuggestionTile';
 import { TodayActions } from '@/features/dashboard/dailyMoment/components/TodayActions';
-import { AcuteMedTimingCard } from '@/features/dashboard/migrennity/AcuteMedTimingCard';
-import { ConservativeInsightCard } from '@/features/dashboard/migrennity/ConservativeInsightCard';
+import { HomeShortcuts } from '@/features/dashboard/home/HomeShortcuts';
+import { NextUpCard } from '@/features/dashboard/home/NextUpCard';
+import { WeatherLine } from '@/features/dashboard/home/WeatherLine';
 import { fetchOngoingEpisode } from '@/features/dashboard/migrennity/dataHelpers';
 import { HeroCheckInCard } from '@/features/dashboard/migrennity/HeroCheckInCard';
 import { PageHeader } from '@/features/dashboard/migrennity/PageHeader';
 import { PreventivesCard } from '@/features/dashboard/migrennity/PreventivesCard';
 import { QuickKitCard } from '@/features/dashboard/migrennity/QuickKitCard';
 import { SleepRegularityCard } from '@/features/dashboard/migrennity/SleepRegularityCard';
-import { SolarActivityCard } from '@/features/dashboard/migrennity/SolarActivityCard';
 import { TodayTimeline } from '@/features/dashboard/migrennity/TodayTimeline';
-import { WeatherPainCard } from '@/features/dashboard/migrennity/WeatherPainCard';
 import { SupplyBanner } from '@/features/medications/supply/SupplyBanner';
-import { PressureOutlookCard } from '@/features/weather/PressureOutlookCard';
 import { useDataVersion } from '@/hooks/useDataVersion';
 
 const DashboardIndexPage = () => {
   const [episodesRefreshToken, setEpisodesRefreshToken] = useState(0);
   const [ongoing, setOngoing] = useState<Episode | null>(null);
-  const [loadingOngoing, setLoadingOngoing] = useState(true);
 
   // Fetched again when the service worker has a newer copy.
   const dataVersion = useDataVersion('/api/episodes/recent');
   useEffect(() => {
     let cancelled = false;
-    setLoadingOngoing(true);
     fetchOngoingEpisode()
       .then((ep) => {
         if (cancelled) {
@@ -40,12 +36,7 @@ const DashboardIndexPage = () => {
         }
         setOngoing(ep);
       })
-      .finally(() => {
-        if (cancelled) {
-          return;
-        }
-        setLoadingOngoing(false);
-      });
+      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -73,13 +64,16 @@ const DashboardIndexPage = () => {
           onDidLog={onDidLog}
         />
 
-        {/* Today timeline — sleep, meds, attack onset, live "Now" marker */}
-        <TodayTimeline
-          ongoing={ongoing}
-          loadingOngoing={loadingOngoing}
-          refreshToken={episodesRefreshToken}
-          onDidLog={onDidLog}
-        />
+        {/* During an attack its timeline (log a med, end it) stays on home;
+            otherwise the timeline lives on the diary page. */}
+        {ongoing && (
+          <TodayTimeline
+            ongoing={ongoing}
+            loadingOngoing={false}
+            refreshToken={episodesRefreshToken}
+            onDidLog={onDidLog}
+          />
+        )}
 
         <TodayActions
           refreshToken={episodesRefreshToken}
@@ -89,21 +83,16 @@ const DashboardIndexPage = () => {
           onDidLog={onDidLog}
         />
 
-        {/* Preventives + Sleep + Acute med timing */}
+        <NextUpCard refreshToken={episodesRefreshToken} />
+
+        {/* Daily routines */}
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
           <PreventivesCard refreshToken={episodesRefreshToken} onDidLog={onDidLog} />
           <SleepRegularityCard onDidLog={onDidLog} />
-          <AcuteMedTimingCard refreshToken={episodesRefreshToken} />
         </div>
 
-        {/* Environment — Weather pain index + Solar Kp */}
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
-          <WeatherPainCard />
-          <SolarActivityCard />
-        </div>
-
-        {/* Pressure outlook — multi-day forecast, context not prediction */}
-        <PressureOutlookCard />
+        {/* One line of weather context; the full cards live on /dashboard/weather */}
+        <WeatherLine />
 
         {/* Quick kit */}
         <QuickKitCard refreshToken={episodesRefreshToken} onDidLog={onDidLog} />
@@ -114,8 +103,7 @@ const DashboardIndexPage = () => {
 
         <FollowUpCard />
 
-        {/* Conservative insight */}
-        <ConservativeInsightCard refreshToken={episodesRefreshToken} />
+        <HomeShortcuts />
 
         {/* Disclaimer */}
         <p className="py-6 text-center text-[11.5px]" style={{ color: 'var(--mc-fg-faint)' }}>
