@@ -68,9 +68,12 @@ func (h handlers) consent(w http.ResponseWriter, r *http.Request, uid string) (b
 	return ok, true
 }
 
+// ready also names the minimums the engine needs before it shows patterns,
+// so the app can say how far away they are.
 func ready(windowDays int, payload any, computedAt, status string) *httpx.Object {
 	return httpx.O("state", "ready", "windowDays", windowDays, "methodVersion", insights.MethodVersion,
-		"payload", payload, "computedAt", computedAt, "status", status)
+		"payload", payload, "computedAt", computedAt, "status", status,
+		"minimums", httpx.O("diaryDays", insights.DefaultConfig.MinDiaryDays, "attackStarts", insights.DefaultConfig.MinAttackStarts))
 }
 
 func (h handlers) get(w http.ResponseWriter, r *http.Request) {

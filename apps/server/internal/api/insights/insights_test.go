@@ -70,6 +70,7 @@ func TestComputeCacheAndRecompute(t *testing.T) {
 	seed(e)
 	m := e.Do(apitest.Request{Path: "/api/insights", User: "u"}).Map(t)
 	require.Equal(t, "ok", m["status"])
+	require.Equal(t, map[string]any{"diaryDays": float64(45), "attackStarts": float64(6)}, m["minimums"])
 	p := m["payload"].(map[string]any)
 	require.Equal(t, "ready", p["status"])
 	buckets := p["buckets"].([]any)
