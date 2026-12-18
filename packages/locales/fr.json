@@ -571,6 +571,13 @@
       "approachingBody": "{medication} : {days} jours le mois dernier. À partir de {threshold} jours par mois, le traitement lui-même peut rendre les maux de tête plus fréquents. À aborder avec votre médecin.",
       "exceededTitle": "Traitements de crise : {days} jours le mois dernier",
       "exceededBody": "{medication} : {days} jours le mois dernier, soit au moins le seuil de {threshold} jours associé à la céphalée par abus médicamenteux. Parlez-en à votre médecin avant de modifier votre traitement."
+    },
+    "monthlySummary": {
+      "title": "Votre mois en bref",
+      "bodyFirst": "Le mois dernier : {migraine} jours de migraine et {headache} jours de céphalée. Comparez vos semaines.",
+      "bodyFewer": "Le mois dernier : {migraine} jours de migraine, {change} de moins que d'habitude ({baseline}).",
+      "bodyMore": "Le mois dernier : {migraine} jours de migraine, {change} de plus que d'habitude ({baseline}).",
+      "bodySame": "Le mois dernier : {migraine} jours de migraine, à peu près comme d'habitude ({baseline})."
     }
   },
   "ProtectFallback": {
@@ -1396,7 +1403,10 @@
     "appointment_prep_button": "Ouvrir la préparation",
     "evidence_title": "Rapport de suivi",
     "evidence_description": "Un relevé factuel mois par mois pour une demande de handicap, un employeur ou une assurance.",
-    "evidence_button": "Créer le rapport"
+    "evidence_button": "Créer le rapport",
+    "monthly_title": "Bilan mensuel",
+    "monthly_description": "Jours de migraine, de céphalée et de traitement du mois dernier comparés à votre mois habituel, semaine par semaine.",
+    "monthly_button": "Ouvrir le bilan"
   },
   "AppointmentPrep": {
     "title": "Préparation du prochain rendez-vous",
@@ -2572,7 +2582,10 @@
     "dose_checkin_error": "Impossible de modifier ce réglage.",
     "moh_alert_title": "Alertes d'abus médicamenteux",
     "moh_alert_description": "Quand les jours de traitement de crise du mois dernier approchent du seuil associé à la céphalée par abus médicamenteux, nous vous prévenons une fois.",
-    "moh_alert_error": "Impossible de modifier ce réglage."
+    "moh_alert_error": "Impossible de modifier ce réglage.",
+    "monthly_summary_title": "Bilan mensuel",
+    "monthly_summary_description": "Les premiers jours de chaque mois, une courte notification sur le mois écoulé comparé à d'habitude.",
+    "monthly_summary_error": "Impossible de modifier ce réglage."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effets secondaires",
@@ -3268,5 +3281,40 @@
     "kind_supplement": "Complément",
     "kind_other": "Autre",
     "footer": "Créé avec Migraine Club à partir des propres données de la personne."
+  },
+  "MonthlySummary": {
+    "meta_title": "Bilan mensuel",
+    "title": "Bilan mensuel",
+    "loading": "Chargement de votre mois…",
+    "load_failed": "Impossible de charger ce mois.",
+    "retry": "Réessayer",
+    "consent_required": "Le bilan nécessite votre consentement au traitement des données de santé.",
+    "consent_link": "Ouvrir les réglages de confidentialité",
+    "invalid_month": "Ce mois n'est pas disponible.",
+    "latest_month": "Afficher le mois dernier",
+    "previous_month": "Mois précédent",
+    "next_month": "Mois suivant",
+    "partial_month": "Ce mois n'est pas encore terminé, les chiffres vont donc encore changer.",
+    "no_data": "Rien de noté ce mois-ci",
+    "no_data_hint": "Remplissez votre journal et le bilan du mois prochain montrera comment ça s'est passé.",
+    "open_diary": "Ouvrir le journal",
+    "totals_label": "Jours de ce mois",
+    "migraine_days": "Jours de migraine",
+    "headache_days": "Jours de céphalée",
+    "acute_days": "Jours de traitement de crise",
+    "change_fewer": "{value} de moins que d'habitude ({baseline})",
+    "change_more": "{value} de plus que d'habitude ({baseline})",
+    "change_same": "À peu près comme d'habitude ({baseline})",
+    "change_none": "Rien d'antérieur à comparer pour l'instant",
+    "baseline_note": "{count, plural, one {« D'habitude » correspond au mois précédent, si vous y avez noté quelque chose.} other {« D'habitude » correspond à la moyenne des # mois précédents où vous avez noté quelque chose.}}",
+    "no_baseline": "Il n'y a pas encore de mois antérieurs avec des entrées à comparer.",
+    "coverage": "Journal rempli {recorded} jours sur {total}.",
+    "low_coverage": "Les jours sans entrée ne sont pas comptés, les chiffres réels peuvent donc être plus élevés.",
+    "weeks_title": "Semaine par semaine",
+    "best_week": "Meilleure semaine",
+    "worst_week": "Semaine la plus difficile",
+    "weeks_even": "Les semaines étaient trop semblables ou trop peu renseignées pour en désigner une meilleure et une plus difficile.",
+    "week_headache": "{count, plural, one {# jour de céphalée} other {# jours de céphalée}}",
+    "week_detail": "Jours de migraine : {migraine} · {recorded} jours notés sur {days}"
   }
 }

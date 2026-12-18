@@ -49,8 +49,10 @@ func TestGetDoseForCheckIn(t *testing.T) {
 	require.Equal(t, 403, e.Do(apitest.Request{Path: "/api/acute-doses/" + doseID, User: "u"}).Status)
 }
 
+var settingSwitchPaths = []string{"/api/user/dose-checkin", "/api/user/moh-alerts", "/api/user/monthly-summary"}
+
 func TestSettingSwitches(t *testing.T) {
-	for _, path := range []string{"/api/user/dose-checkin", "/api/user/moh-alerts"} {
+	for _, path := range settingSwitchPaths {
 		t.Run(path, func(t *testing.T) { testSettingSwitch(t, path) })
 	}
 }
@@ -72,9 +74,9 @@ func testSettingSwitch(t *testing.T, path string) {
 	require.Equal(t, false, get("u", path))
 	require.Equal(t, true, get("other", path), "one user's switch leaves another's alone")
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM user_outcome_settings WHERE user_id = 'u' AND preferred_window_days = 28`))
-	for _, other := range []string{"/api/user/dose-checkin", "/api/user/moh-alerts"} {
+	for _, other := range settingSwitchPaths {
 		if other != path {
-			require.Equal(t, true, get("u", other), "one switch leaves the other alone")
+			require.Equal(t, true, get("u", other), "one switch leaves the others alone")
 		}
 	}
 

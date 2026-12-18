@@ -266,6 +266,21 @@ When a user's acute medication days rise towards the level linked to medication-
 
 The alert is on by default (`user_outcome_settings.moh_alert_enabled`, no row counts as on). Users turn it off in Settings, Notifications, which calls `GET/PUT /api/user/moh-alerts`.
 
+## Monthly Summary
+
+On the first days of a month, users get one push with the month that just ended: migraine and headache days, compared with their usual month when there is a baseline. It opens the monthly summary page (`/dashboard/reports/monthly?month=YYYY-MM`), which shows migraine, headache and acute medication days, the change against the average of the three months before (months with nothing recorded are left out), and the best and worst Monday-to-Sunday week (weeks with at least four recorded days, ranked by headache days).
+
+### How It Works
+
+1. The scheduler calls `/api/cron/monthly-summary` hourly, with `x-cron-secret`.
+2. The job looks at users with the summary on, a push device, the health-data, terms and privacy consents, and a diary day in the last 45 days.
+3. It sends between 10:00 and 21:00 on days 1 to 3 of the month in the user's timezone, and only when the month has a recorded diary day.
+4. The month sent is stored in `user_outcome_settings.monthly_summary_sent_month` and claimed with a compare-and-set before the push goes out, so overlapping runs never send it twice.
+
+### User Settings
+
+The summary is on by default (`user_outcome_settings.monthly_summary_enabled`, no row counts as on). Users turn it off in Settings, Notifications, which calls `GET/PUT /api/user/monthly-summary`. The page itself is always available under Reports, `GET /api/reports/monthly-summary?month=YYYY-MM`.
+
 ## Security Considerations
 
 1. **Authentication**: All push API routes require Clerk authentication

@@ -571,6 +571,13 @@
       "approachingBody": "{medication}: {days} giorni nell'ultimo mese. Da {threshold} giorni al mese, il farmaco stesso può rendere il mal di testa più frequente. Meglio parlarne con il medico.",
       "exceededTitle": "Farmaci per l'attacco: {days} giorni nell'ultimo mese",
       "exceededBody": "{medication}: {days} giorni nell'ultimo mese, pari o oltre la soglia di {threshold} giorni associata alla cefalea da uso eccessivo di farmaci. Parla con il medico prima di cambiare la terapia."
+    },
+    "monthlySummary": {
+      "title": "Il tuo mese in sintesi",
+      "bodyFirst": "Il mese scorso: {migraine} giorni di emicrania e {headache} giorni di mal di testa. Confronta le tue settimane.",
+      "bodyFewer": "Il mese scorso: {migraine} giorni di emicrania, {change} in meno del solito ({baseline}).",
+      "bodyMore": "Il mese scorso: {migraine} giorni di emicrania, {change} in più del solito ({baseline}).",
+      "bodySame": "Il mese scorso: {migraine} giorni di emicrania, più o meno come al solito ({baseline})."
     }
   },
   "ProtectFallback": {
@@ -1396,7 +1403,10 @@
     "appointment_prep_button": "Apri la preparazione",
     "evidence_title": "Report documentale",
     "evidence_description": "Un riepilogo oggettivo mese per mese per una domanda di invalidità, il datore di lavoro o l'assicurazione.",
-    "evidence_button": "Crea report"
+    "evidence_button": "Crea report",
+    "monthly_title": "Riepilogo mensile",
+    "monthly_description": "Giorni di emicrania, mal di testa e farmaci del mese scorso rispetto al tuo mese abituale, settimana per settimana.",
+    "monthly_button": "Apri riepilogo"
   },
   "AppointmentPrep": {
     "title": "Preparazione alla prossima visita",
@@ -2572,7 +2582,10 @@
     "dose_checkin_error": "Impossibile modificare questa impostazione.",
     "moh_alert_title": "Avvisi di uso eccessivo di farmaci",
     "moh_alert_description": "Quando i giorni con farmaci per l'attacco dell'ultimo mese si avvicinano alla soglia associata alla cefalea da uso eccessivo di farmaci, ti avvisiamo una volta.",
-    "moh_alert_error": "Impossibile modificare questa impostazione."
+    "moh_alert_error": "Impossibile modificare questa impostazione.",
+    "monthly_summary_title": "Riepilogo mensile",
+    "monthly_summary_description": "Nei primi giorni di ogni mese, una breve notifica su com'è andato il mese scorso rispetto al solito.",
+    "monthly_summary_error": "Impossibile aggiornare questa impostazione."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effetti collaterali",
@@ -3268,5 +3281,40 @@
     "kind_supplement": "Integratore",
     "kind_other": "Altro",
     "footer": "Creato con Migraine Club a partire dai dati registrati dalla persona."
+  },
+  "MonthlySummary": {
+    "meta_title": "Riepilogo mensile",
+    "title": "Riepilogo mensile",
+    "loading": "Caricamento del tuo mese…",
+    "load_failed": "Impossibile caricare questo mese.",
+    "retry": "Riprova",
+    "consent_required": "Il riepilogo richiede il tuo consenso al trattamento dei dati sanitari.",
+    "consent_link": "Apri le impostazioni privacy",
+    "invalid_month": "Questo mese non è disponibile.",
+    "latest_month": "Mostra il mese scorso",
+    "previous_month": "Mese precedente",
+    "next_month": "Mese successivo",
+    "partial_month": "Questo mese non è ancora finito, quindi i numeri cambieranno ancora.",
+    "no_data": "Niente registrato questo mese",
+    "no_data_hint": "Compila il diario e il riepilogo del prossimo mese mostrerà com'è andata.",
+    "open_diary": "Apri il diario",
+    "totals_label": "Giorni di questo mese",
+    "migraine_days": "Giorni di emicrania",
+    "headache_days": "Giorni di mal di testa",
+    "acute_days": "Giorni con farmaci per l'attacco",
+    "change_fewer": "{value} in meno del solito ({baseline})",
+    "change_more": "{value} in più del solito ({baseline})",
+    "change_same": "Più o meno come al solito ({baseline})",
+    "change_none": "Ancora niente di precedente con cui confrontare",
+    "baseline_note": "{count, plural, one {Il «solito» è il mese precedente, se ci hai registrato qualcosa.} other {Il «solito» è la media dei # mesi precedenti in cui hai registrato qualcosa.}}",
+    "no_baseline": "Non ci sono ancora mesi precedenti con registrazioni da confrontare.",
+    "coverage": "Diario compilato in {recorded} giorni su {total}.",
+    "low_coverage": "I giorni senza registrazione non vengono contati, quindi i numeri reali potrebbero essere più alti.",
+    "weeks_title": "Settimana per settimana",
+    "best_week": "Settimana migliore",
+    "worst_week": "Settimana più difficile",
+    "weeks_even": "Le settimane erano troppo simili o poco registrate per indicarne una migliore e una più difficile.",
+    "week_headache": "{count, plural, one {# giorno di mal di testa} other {# giorni di mal di testa}}",
+    "week_detail": "Giorni di emicrania: {migraine} · registrati {recorded} giorni su {days}"
   }
 }

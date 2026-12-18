@@ -571,6 +571,13 @@
       "approachingBody": "{medication}: {days} días en el último mes. A partir de {threshold} días al mes, la propia medicación puede hacer que los dolores de cabeza sean más frecuentes. Conviene hablarlo con tu médico.",
       "exceededTitle": "Medicación para crisis: {days} días en el último mes",
       "exceededBody": "{medication}: {days} días en el último mes, igual o por encima del nivel de {threshold} días asociado a la cefalea por abuso de medicación. Habla con tu médico antes de cambiar el tratamiento."
+    },
+    "monthlySummary": {
+      "title": "Tu mes en resumen",
+      "bodyFirst": "El mes pasado: {migraine} días de migraña y {headache} días de dolor de cabeza. Mira cómo se comparan tus semanas.",
+      "bodyFewer": "El mes pasado: {migraine} días de migraña, {change} menos que lo habitual ({baseline}).",
+      "bodyMore": "El mes pasado: {migraine} días de migraña, {change} más que lo habitual ({baseline}).",
+      "bodySame": "El mes pasado: {migraine} días de migraña, más o menos lo habitual ({baseline})."
     }
   },
   "ProtectFallback": {
@@ -1396,7 +1403,10 @@
     "appointment_prep_button": "Abrir preparación",
     "evidence_title": "Informe de evidencias",
     "evidence_description": "Un registro objetivo mes a mes para una solicitud de discapacidad, la empresa o la aseguradora.",
-    "evidence_button": "Crear informe"
+    "evidence_button": "Crear informe",
+    "monthly_title": "Resumen mensual",
+    "monthly_description": "Días de migraña, dolor de cabeza y medicación del mes pasado comparados con tu mes habitual, semana a semana.",
+    "monthly_button": "Abrir resumen"
   },
   "AppointmentPrep": {
     "title": "Preparar la próxima cita",
@@ -2572,7 +2582,10 @@
     "dose_checkin_error": "No se pudo cambiar este ajuste.",
     "moh_alert_title": "Avisos de abuso de medicación",
     "moh_alert_description": "Cuando los días con medicación para crisis del último mes se acercan al nivel asociado a la cefalea por abuso de medicación, te avisamos una vez.",
-    "moh_alert_error": "No se pudo cambiar este ajuste."
+    "moh_alert_error": "No se pudo cambiar este ajuste.",
+    "monthly_summary_title": "Resumen mensual",
+    "monthly_summary_description": "Los primeros días de cada mes, un aviso breve con cómo fue el mes pasado comparado con lo habitual.",
+    "monthly_summary_error": "No se pudo actualizar este ajuste."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efectos secundarios",
@@ -3268,5 +3281,40 @@
     "kind_supplement": "Suplemento",
     "kind_other": "Otro",
     "footer": "Creado con Migraine Club a partir de los registros de la propia persona."
+  },
+  "MonthlySummary": {
+    "meta_title": "Resumen mensual",
+    "title": "Resumen mensual",
+    "loading": "Cargando tu mes…",
+    "load_failed": "No se pudo cargar este mes.",
+    "retry": "Reintentar",
+    "consent_required": "El resumen necesita tu consentimiento para tratar datos de salud.",
+    "consent_link": "Abrir ajustes de privacidad",
+    "invalid_month": "Este mes no está disponible.",
+    "latest_month": "Ver el mes pasado",
+    "previous_month": "Mes anterior",
+    "next_month": "Mes siguiente",
+    "partial_month": "Este mes aún no ha terminado, así que las cifras todavía cambiarán.",
+    "no_data": "No registraste nada este mes",
+    "no_data_hint": "Rellena tu diario y el resumen del próximo mes mostrará cómo fue.",
+    "open_diary": "Abrir diario",
+    "totals_label": "Días de este mes",
+    "migraine_days": "Días de migraña",
+    "headache_days": "Días de dolor de cabeza",
+    "acute_days": "Días con medicación aguda",
+    "change_fewer": "{value} menos que lo habitual ({baseline})",
+    "change_more": "{value} más que lo habitual ({baseline})",
+    "change_same": "Más o menos lo habitual ({baseline})",
+    "change_none": "Aún no hay nada anterior con qué comparar",
+    "baseline_note": "{count, plural, one {Lo habitual es el mes anterior, si registraste algo en él.} other {Lo habitual es la media de los # meses anteriores en los que registraste algo.}}",
+    "no_baseline": "Aún no hay meses anteriores con registros para comparar.",
+    "coverage": "Diario rellenado {recorded} de {total} días.",
+    "low_coverage": "Los días sin registro no se cuentan, así que las cifras reales pueden ser más altas.",
+    "weeks_title": "Semana a semana",
+    "best_week": "Mejor semana",
+    "worst_week": "Semana más dura",
+    "weeks_even": "Las semanas fueron demasiado parecidas o tienen pocos registros para elegir la mejor y la más dura.",
+    "week_headache": "{count, plural, one {# día de dolor de cabeza} other {# días de dolor de cabeza}}",
+    "week_detail": "Días de migraña: {migraine} · registrados {recorded} de {days} días"
   }
 }

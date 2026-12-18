@@ -25,6 +25,8 @@ func mountDoseCheckIn(r chi.Router, h handlers) {
 	r.Put("/api/user/dose-checkin", h.putSwitch(doseCheckInSwitch))
 	r.Get("/api/user/moh-alerts", h.getSwitch(mohAlertSwitch))
 	r.Put("/api/user/moh-alerts", h.putSwitch(mohAlertSwitch))
+	r.Get("/api/user/monthly-summary", h.getSwitch(monthlySummarySwitch))
+	r.Put("/api/user/monthly-summary", h.putSwitch(monthlySummarySwitch))
 }
 
 // getDose returns one of the caller's own acute doses with its outcome, if
@@ -77,6 +79,11 @@ var (
 		read: func(s q.UserOutcomeSetting) bool { return s.MohAlertEnabled },
 		set: func(ctx context.Context, qs *q.Queries, uid string, on bool) error {
 			return qs.SetMohAlertEnabled(ctx, uid, on)
+		}}
+	monthlySummarySwitch = settingSwitch{name: "monthly summary",
+		read: func(s q.UserOutcomeSetting) bool { return s.MonthlySummaryEnabled },
+		set: func(ctx context.Context, qs *q.Queries, uid string, on bool) error {
+			return qs.SetMonthlySummaryEnabled(ctx, uid, on)
 		}}
 )
 

@@ -1,0 +1,2 @@
+ALTER TABLE "user_outcome_settings" ADD COLUMN "monthly_summary_enabled" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+ALTER TABLE "user_outcome_settings" ADD COLUMN "monthly_summary_sent_month" text;

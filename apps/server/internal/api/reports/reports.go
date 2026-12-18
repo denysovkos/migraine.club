@@ -17,6 +17,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/service/appointmentprep"
 	"github.com/denysovkos/migraine.club/internal/service/consent"
 	"github.com/denysovkos/migraine.club/internal/service/evidence"
+	"github.com/denysovkos/migraine.club/internal/service/monthsummary"
 	"github.com/denysovkos/migraine.club/internal/service/reports"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
@@ -54,15 +55,17 @@ type handlers struct {
 	rep      *reports.Service
 	preps    *appointmentprep.Service
 	evidence *evidence.Service
+	monthly  *monthsummary.Service
 }
 
 // Mount registers the routes.
 func Mount(r chi.Router, d *app.Deps) {
 	h := handlers{d: d, rep: &reports.Service{Q: d.Q, Now: d.Clock}, preps: &appointmentprep.Service{Q: d.Q, Now: d.Clock},
-		evidence: &evidence.Service{Q: d.Q, Now: d.Clock}}
+		evidence: &evidence.Service{Q: d.Q, Now: d.Clock}, monthly: &monthsummary.Service{Q: d.Q, Now: d.Clock}}
 	r.Get("/api/reports/clinician/preview", h.preview)
 	r.Post("/api/reports/clinician/model", h.model)
 	r.Get("/api/reports/evidence", h.evidenceReport)
+	r.Get("/api/reports/monthly-summary", h.monthlySummary)
 	r.Get("/api/moh-status", h.moh)
 	r.Get("/api/acute-meds-report", h.acuteReport)
 	r.Get("/api/appointment-preps", h.listDrafts)
@@ -176,6 +179,35 @@ func (h handlers) evidenceReport(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	httpx.JSON(w, http.StatusOK, rep)
+}
+
+// monthlySummary is GET /api/reports/monthly-summary?month=YYYY-MM (default
+// the previous month in the user's timezone).
+func (h handlers) monthlySummary(w http.ResponseWriter, r *http.Request) {
+	uid, ok := h.gate(w, r)
+	if !ok {
+		return
+	}
+	month, present := r.URL.Query()["month"]
+	m := ""
+	if present {
+		m = month[0]
+		if m == "" {
+			m = "invalid"
+		}
+	}
+	sum, err := h.monthly.Build(r.Context(), uid, m)
+	if errors.Is(err, monthsummary.ErrInvalidMonth) {
+		httpx.JSON(w, http.StatusBadRequest, httpx.O("error", "month must be YYYY-MM, from 2000-01 to the current month"))
+		return
+	}
+	if err != nil {
+		h.d.Log.Error("Failed to build monthly summary", "userId", uid, "error", err)
+		httpx.Unhandled(w)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	httpx.JSON(w, http.StatusOK, sum)
 }
 
 // gate is auth plus health-data consent.
