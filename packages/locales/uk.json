@@ -615,7 +615,6 @@
     "missing_not_good": "Немає запису = відсутні дані, а не «без болю».",
     "prev_month": "Попередній місяць",
     "next_month": "Наступний місяць",
-    "coverage_label": "Записані дні: {recorded}/{total} · Пропущені: {missing}",
     "legend_migraine_day": "День мігрені",
     "legend_headache_day": "День головного болю",
     "legend_headache_free": "Без болю",
@@ -668,7 +667,17 @@
     "cycle_context_edit": "Редагувати календар циклу",
     "test_mode_banner": "Тестовий режим активний ({count}). Зосередьтеся на факторі «{factor}» протягом {days} дн.",
     "test_mode_cta": "Переглянути тест",
-    "test_mode_generic_factor": "цей фактор"
+    "test_mode_generic_factor": "цей фактор",
+    "summary_logged": "Заповнено {logged} з {total} днів",
+    "missing_title": "{count, plural, one {# день} few {# дні} many {# днів} other {# дня}} без запису",
+    "missing_detail": "Близько 10 секунд на день",
+    "fill_cta": "Заповнити",
+    "summary_title": "Місяць коротко",
+    "fill_progress": "{index} з {total} без запису",
+    "fill_day_type": "Яким був цей день?",
+    "fill_more": "Більше деталей",
+    "fill_next": "Зберегти, наступний день",
+    "fill_finish": "Зберегти й завершити"
   },
   "Insights": {
     "title": "Інсайти",
