@@ -246,6 +246,36 @@ func (q *Queries) ClaimMohAlertLevel(ctx context.Context, userID string, level s
 	return items, nil
 }
 
+const claimMonthlySummary = `-- name: ClaimMonthlySummary :many
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, monthly_summary_sent_month)
+VALUES ($1, 28, $2::text)
+ON CONFLICT (user_id) DO UPDATE SET monthly_summary_sent_month = EXCLUDED.monthly_summary_sent_month, updated_at = now()
+WHERE user_outcome_settings.monthly_summary_sent_month IS NULL OR user_outcome_settings.monthly_summary_sent_month < EXCLUDED.monthly_summary_sent_month
+RETURNING user_id
+`
+
+// Records that the summary for @month is being sent; returns no row when an
+// overlapping run already claimed it.
+func (q *Queries) ClaimMonthlySummary(ctx context.Context, userID string, month string) ([]string, error) {
+	rows, err := q.db.Query(ctx, claimMonthlySummary, userID, month)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var user_id string
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const claimStaleEpisodes = `-- name: ClaimStaleEpisodes :many
 UPDATE episode SET stale_reminder_sent_at = $1, stale_reminder_count = stale_reminder_count + 1, updated_at = $2
 WHERE episode.end_time IS NULL AND episode.start_time < $3 AND episode.stale_reminder_sent_at IS NULL
@@ -403,6 +433,48 @@ func (q *Queries) MohAlertCandidates(ctx context.Context, since jsontime.Time) (
 			&i.HasDevice,
 			&i.HasConsent,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const monthlySummaryCandidates = `-- name: MonthlySummaryCandidates :many
+SELECT u.id AS user_id, s.monthly_summary_sent_month AS sent_month
+FROM "user" u
+LEFT JOIN user_outcome_settings s ON s.user_id = u.id
+WHERE COALESCE(s.monthly_summary_enabled, true)
+  AND (s.monthly_summary_sent_month IS NULL OR s.monthly_summary_sent_month < $1::text)
+  AND EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = u.id)
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = u.id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
+  AND EXISTS (SELECT 1 FROM daily_diary_entry d WHERE d.user_id = u.id AND d.local_date >= $2::date)
+ORDER BY u.id
+`
+
+type MonthlySummaryCandidatesRow struct {
+	UserID    string  `json:"userId"`
+	SentMonth *string `json:"sentMonth"`
+}
+
+// Users who may be due the monthly summary push: the switch is on (no
+// settings row means on), they have a device and consent, they have not been
+// sent the summary for @month (the latest month any timezone has finished)
+// or later, and they logged a diary day since @since.
+func (q *Queries) MonthlySummaryCandidates(ctx context.Context, month string, since jsontime.YMD) ([]MonthlySummaryCandidatesRow, error) {
+	rows, err := q.db.Query(ctx, monthlySummaryCandidates, month, since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []MonthlySummaryCandidatesRow{}
+	for rows.Next() {
+		var i MonthlySummaryCandidatesRow
+		if err := rows.Scan(&i.UserID, &i.SentMonth); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

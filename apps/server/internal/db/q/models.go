@@ -628,6 +628,8 @@ type UserOutcomeSetting struct {
 	MohAlertEnabled             bool           `json:"mohAlertEnabled"`
 	MohAlertLevel               string         `json:"mohAlertLevel"`
 	MohAlertNotifiedAt          *jsontime.Time `json:"mohAlertNotifiedAt"`
+	MonthlySummaryEnabled       bool           `json:"monthlySummaryEnabled"`
+	MonthlySummarySentMonth     *string        `json:"monthlySummarySentMonth"`
 }
 
 type UserWeatherSetting struct {

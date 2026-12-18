@@ -1,4 +1,4 @@
-import { CalendarCheck2, FileText, Scale } from 'lucide-react';
+import { CalendarCheck2, CalendarRange, FileText, Scale } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
@@ -15,6 +15,23 @@ export default async function ReportsPage() {
         description={t('description')}
       />
       <div className="space-y-4">
+        <div className="rounded-lg border bg-card p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-base font-semibold">
+                <CalendarRange className="size-5" />
+                {t('monthly_title')}
+              </div>
+              <div className="mt-1 text-sm text-muted-foreground">
+                {t('monthly_description')}
+              </div>
+            </div>
+            <Button asChild className="min-h-11">
+              <Link href="/dashboard/reports/monthly">{t('monthly_button')}</Link>
+            </Button>
+          </div>
+        </div>
+
         <div className="rounded-lg border bg-card p-4">
           <div className="flex items-start justify-between gap-3">
             <div>

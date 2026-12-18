@@ -571,6 +571,13 @@
       "approachingBody": "{medication}: {days} days in the last month. From {threshold} days a month, the medication itself can make headaches more frequent. Worth discussing with your doctor.",
       "exceededTitle": "Acute medication: {days} days in the last month",
       "exceededBody": "{medication}: {days} days in the last month, at or above the {threshold}-day level linked to medication-overuse headache. Talk to your doctor before changing your treatment."
+    },
+    "monthlySummary": {
+      "title": "Your month in review",
+      "bodyFirst": "{migraine} migraine days and {headache} headache days last month. See how your weeks compare.",
+      "bodyFewer": "{migraine} migraine days last month, {change} fewer than your usual {baseline}.",
+      "bodyMore": "{migraine} migraine days last month, {change} more than your usual {baseline}.",
+      "bodySame": "{migraine} migraine days last month, about the same as your usual {baseline}."
     }
   },
   "ProtectFallback": {
@@ -1396,7 +1403,10 @@
     "appointment_prep_button": "Open prep",
     "evidence_title": "Evidence report",
     "evidence_description": "A factual month-by-month record for a disability (GdB) application, an employer or an insurer.",
-    "evidence_button": "Create report"
+    "evidence_button": "Create report",
+    "monthly_title": "Monthly summary",
+    "monthly_description": "Last month's migraine, headache and medication days compared with your usual month, week by week.",
+    "monthly_button": "Open summary"
   },
   "AppointmentPrep": {
     "title": "Next appointment prep",
@@ -2572,7 +2582,10 @@
     "dose_checkin_error": "Couldn't update this setting.",
     "moh_alert_title": "Medication-overuse alerts",
     "moh_alert_description": "When acute medication days in the last month approach the level linked to medication-overuse headache, we let you know once.",
-    "moh_alert_error": "Couldn't update this setting."
+    "moh_alert_error": "Couldn't update this setting.",
+    "monthly_summary_title": "Monthly summary",
+    "monthly_summary_description": "On the first days of each month, a short push with how last month went compared with your usual.",
+    "monthly_summary_error": "Couldn't update this setting."
   },
   "Preventives": {
     "stop_reason_side_effects": "Side effects",
@@ -3268,5 +3281,40 @@
     "kind_supplement": "Supplement",
     "kind_other": "Other",
     "footer": "Created with Migraine Club from the person's own records."
+  },
+  "MonthlySummary": {
+    "meta_title": "Monthly summary",
+    "title": "Monthly summary",
+    "loading": "Loading your month…",
+    "load_failed": "Couldn't load this month.",
+    "retry": "Try again",
+    "consent_required": "The summary needs your consent to process health data.",
+    "consent_link": "Open privacy settings",
+    "invalid_month": "This month isn't available.",
+    "latest_month": "Show last month",
+    "previous_month": "Previous month",
+    "next_month": "Next month",
+    "partial_month": "This month isn't over yet, so the numbers will still change.",
+    "no_data": "Nothing logged this month",
+    "no_data_hint": "Fill in your diary and next month's summary will show how it went.",
+    "open_diary": "Open diary",
+    "totals_label": "Days this month",
+    "migraine_days": "Migraine days",
+    "headache_days": "Headache days",
+    "acute_days": "Acute medication days",
+    "change_fewer": "{value} fewer than your usual {baseline}",
+    "change_more": "{value} more than your usual {baseline}",
+    "change_same": "About your usual {baseline}",
+    "change_none": "Nothing earlier to compare with yet",
+    "baseline_note": "{count, plural, one {Your usual is the month before, if you logged anything in it.} other {Your usual is the average of the # months before in which you logged anything.}}",
+    "no_baseline": "There are no earlier months with entries to compare with yet.",
+    "coverage": "Diary filled in on {recorded} of {total} days.",
+    "low_coverage": "Days without an entry aren't counted, so the real numbers may be higher.",
+    "weeks_title": "Week by week",
+    "best_week": "Best week",
+    "worst_week": "Hardest week",
+    "weeks_even": "The weeks were too even, or too sparsely logged, to pick a best and a hardest one.",
+    "week_headache": "{count, plural, one {# headache day} other {# headache days}}",
+    "week_detail": "Migraine days: {migraine} · logged {recorded} of {days} days"
   }
 }

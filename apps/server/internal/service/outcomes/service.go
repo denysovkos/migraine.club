@@ -261,6 +261,7 @@ type MonthTotals struct {
 	Month    string // YYYY-MM
 	From, To string // first and last local date
 	Totals   Totals
+	Daily    []DailyPoint
 }
 
 // MonthRange computes `months` consecutive calendar months starting at the
@@ -298,7 +299,7 @@ func (s *Service) MonthRange(ctx context.Context, uid, zone string, first time.T
 			}
 		}
 		c := ComputeForRange(zone, 0, from, to, monthDiary, monthMeds)
-		out = append(out, MonthTotals{Month: ms.Format("2006-01"), From: from, To: to, Totals: c.Totals})
+		out = append(out, MonthTotals{Month: ms.Format("2006-01"), From: from, To: to, Totals: c.Totals, Daily: c.Daily})
 	}
 	return out, nil
 }

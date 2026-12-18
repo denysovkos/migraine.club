@@ -901,6 +901,10 @@ export const userOutcomeSettingsSchema = pgTable(
     mohAlertEnabled: boolean('moh_alert_enabled').notNull().default(true),
     mohAlertLevel: text('moh_alert_level').notNull().default('ok'),
     mohAlertNotifiedAt: timestamp('moh_alert_notified_at', { mode: 'date', withTimezone: true }),
+    // Monthly summary push: the switch and the last month (YYYY-MM) it was
+    // sent for.
+    monthlySummaryEnabled: boolean('monthly_summary_enabled').notNull().default(true),
+    monthlySummarySentMonth: text('monthly_summary_sent_month'),
     timezone: text('timezone'),
     updatedAt: timestamp('updated_at', { mode: 'date' })
       .defaultNow()

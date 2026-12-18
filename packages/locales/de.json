@@ -571,6 +571,13 @@
       "approachingBody": "{medication}: {days} Tage im letzten Monat. Ab {threshold} Tagen im Monat können die Medikamente selbst Kopfschmerzen häufiger machen. Sprich am besten mit deiner Ärztin oder deinem Arzt.",
       "exceededTitle": "Akutmedikamente: {days} Tage im letzten Monat",
       "exceededBody": "{medication}: {days} Tage im letzten Monat, auf oder über der Grenze von {threshold} Tagen, die mit Kopfschmerz durch Medikamentenübergebrauch verbunden ist. Sprich mit deiner Ärztin oder deinem Arzt, bevor du etwas an der Behandlung änderst."
+    },
+    "monthlySummary": {
+      "title": "Dein Monat im Rückblick",
+      "bodyFirst": "Letzter Monat: {migraine} Migränetage und {headache} Kopfschmerztage. Sieh dir deine Wochen im Vergleich an.",
+      "bodyFewer": "Letzter Monat: {migraine} Migränetage, {change} weniger als sonst ({baseline}).",
+      "bodyMore": "Letzter Monat: {migraine} Migränetage, {change} mehr als sonst ({baseline}).",
+      "bodySame": "Letzter Monat: {migraine} Migränetage, etwa so viele wie sonst ({baseline})."
     }
   },
   "ProtectFallback": {
@@ -1396,7 +1403,10 @@
     "appointment_prep_button": "Vorbereitung öffnen",
     "evidence_title": "Nachweisbericht",
     "evidence_description": "Eine sachliche Übersicht Monat für Monat für einen GdB-Antrag, den Arbeitgeber oder die Versicherung.",
-    "evidence_button": "Bericht erstellen"
+    "evidence_button": "Bericht erstellen",
+    "monthly_title": "Monatsübersicht",
+    "monthly_description": "Migräne-, Kopfschmerz- und Medikamententage des letzten Monats im Vergleich zu sonst, Woche für Woche.",
+    "monthly_button": "Übersicht öffnen"
   },
   "AppointmentPrep": {
     "title": "Vorbereitung auf den nächsten Termin",
@@ -2572,7 +2582,10 @@
     "dose_checkin_error": "Die Einstellung konnte nicht geändert werden.",
     "moh_alert_title": "Hinweise auf Medikamentenübergebrauch",
     "moh_alert_description": "Wenn sich die Tage mit Akutmedikamenten im letzten Monat der Grenze für Kopfschmerz durch Medikamentenübergebrauch nähern, sagen wir dir einmal Bescheid.",
-    "moh_alert_error": "Die Einstellung konnte nicht geändert werden."
+    "moh_alert_error": "Die Einstellung konnte nicht geändert werden.",
+    "monthly_summary_title": "Monatsübersicht",
+    "monthly_summary_description": "An den ersten Tagen jedes Monats eine kurze Mitteilung, wie der letzte Monat im Vergleich zu sonst lief.",
+    "monthly_summary_error": "Diese Einstellung konnte nicht geändert werden."
   },
   "Preventives": {
     "stop_reason_side_effects": "Nebenwirkungen",
@@ -3268,5 +3281,40 @@
     "kind_supplement": "Nahrungsergänzung",
     "kind_other": "Anderes",
     "footer": "Erstellt mit Migraine Club aus den eigenen Aufzeichnungen der Person."
+  },
+  "MonthlySummary": {
+    "meta_title": "Monatsübersicht",
+    "title": "Monatsübersicht",
+    "loading": "Dein Monat wird geladen…",
+    "load_failed": "Dieser Monat konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "consent_required": "Für die Übersicht brauchen wir deine Einwilligung zur Verarbeitung von Gesundheitsdaten.",
+    "consent_link": "Datenschutz-Einstellungen öffnen",
+    "invalid_month": "Dieser Monat ist nicht verfügbar.",
+    "latest_month": "Letzten Monat anzeigen",
+    "previous_month": "Vorheriger Monat",
+    "next_month": "Nächster Monat",
+    "partial_month": "Dieser Monat ist noch nicht vorbei, die Zahlen ändern sich also noch.",
+    "no_data": "In diesem Monat nichts eingetragen",
+    "no_data_hint": "Füll dein Tagebuch aus, dann zeigt die nächste Übersicht, wie es lief.",
+    "open_diary": "Tagebuch öffnen",
+    "totals_label": "Tage in diesem Monat",
+    "migraine_days": "Migränetage",
+    "headache_days": "Kopfschmerztage",
+    "acute_days": "Tage mit Akutmedikation",
+    "change_fewer": "{value} weniger als sonst ({baseline})",
+    "change_more": "{value} mehr als sonst ({baseline})",
+    "change_same": "Etwa wie sonst ({baseline})",
+    "change_none": "Noch nichts Früheres zum Vergleichen",
+    "baseline_note": "{count, plural, one {„Sonst“ ist der Vormonat, wenn du darin etwas eingetragen hast.} other {„Sonst“ ist der Durchschnitt der # Monate davor, in denen du etwas eingetragen hast.}}",
+    "no_baseline": "Es gibt noch keine früheren Monate mit Einträgen zum Vergleichen.",
+    "coverage": "Tagebuch an {recorded} von {total} Tagen ausgefüllt.",
+    "low_coverage": "Tage ohne Eintrag werden nicht gezählt, die tatsächlichen Zahlen können also höher sein.",
+    "weeks_title": "Woche für Woche",
+    "best_week": "Beste Woche",
+    "worst_week": "Schwerste Woche",
+    "weeks_even": "Die Wochen waren zu ähnlich oder zu lückenhaft eingetragen, um eine beste und eine schwerste zu bestimmen.",
+    "week_headache": "{count, plural, one {# Kopfschmerztag} other {# Kopfschmerztage}}",
+    "week_detail": "Migränetage: {migraine} · {recorded} von {days} Tagen eingetragen"
   }
 }

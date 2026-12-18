@@ -133,3 +133,28 @@ ON CONFLICT (user_id) DO UPDATE SET moh_alert_level = EXCLUDED.moh_alert_level,
   updated_at = now()
 WHERE user_outcome_settings.moh_alert_level = @previous
 RETURNING user_id;
+
+-- name: MonthlySummaryCandidates :many
+-- Users who may be due the monthly summary push: the switch is on (no
+-- settings row means on), they have a device and consent, they have not been
+-- sent the summary for @month (the latest month any timezone has finished)
+-- or later, and they logged a diary day since @since.
+SELECT u.id AS user_id, s.monthly_summary_sent_month AS sent_month
+FROM "user" u
+LEFT JOIN user_outcome_settings s ON s.user_id = u.id
+WHERE COALESCE(s.monthly_summary_enabled, true)
+  AND (s.monthly_summary_sent_month IS NULL OR s.monthly_summary_sent_month < @month::text)
+  AND EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = u.id)
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = u.id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
+  AND EXISTS (SELECT 1 FROM daily_diary_entry d WHERE d.user_id = u.id AND d.local_date >= @since::date)
+ORDER BY u.id;
+
+-- name: ClaimMonthlySummary :many
+-- Records that the summary for @month is being sent; returns no row when an
+-- overlapping run already claimed it.
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, monthly_summary_sent_month)
+VALUES (@user_id, 28, @month::text)
+ON CONFLICT (user_id) DO UPDATE SET monthly_summary_sent_month = EXCLUDED.monthly_summary_sent_month, updated_at = now()
+WHERE user_outcome_settings.monthly_summary_sent_month IS NULL OR user_outcome_settings.monthly_summary_sent_month < EXCLUDED.monthly_summary_sent_month
+RETURNING user_id;

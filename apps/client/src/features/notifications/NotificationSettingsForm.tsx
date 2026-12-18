@@ -11,6 +11,7 @@ import { Env } from '@/libs/Env';
 
 import { DoseCheckInSetting } from './DoseCheckInSetting';
 import { MohAlertSetting } from './MohAlertSetting';
+import { MonthlySummarySetting } from './MonthlySummarySetting';
 
 type NotificationStatus
   = | 'loading'
@@ -671,6 +672,11 @@ export function NotificationSettingsForm() {
       {status === 'enabled' && (
         <div className="border-t pt-6">
           <MohAlertSetting />
+        </div>
+      )}
+      {status === 'enabled' && (
+        <div className="border-t pt-6">
+          <MonthlySummarySetting />
         </div>
       )}
 

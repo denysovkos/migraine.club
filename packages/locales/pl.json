@@ -571,6 +571,13 @@
       "approachingBody": "{medication}: {days} dni w ostatnim miesiącu. Od {threshold} dni w miesiącu same leki mogą nasilać częstość bólu głowy. Warto omówić to z lekarzem.",
       "exceededTitle": "Leki doraźne: {days} dni w ostatnim miesiącu",
       "exceededBody": "{medication}: {days} dni w ostatnim miesiącu, czyli co najmniej próg {threshold} dni związany z bólem głowy z nadużywania leków. Porozmawiaj z lekarzem, zanim zmienisz leczenie."
+    },
+    "monthlySummary": {
+      "title": "Podsumowanie miesiąca",
+      "bodyFirst": "Ostatni miesiąc: dni z migreną: {migraine}, dni z bólem głowy: {headache}. Zobacz, jak wypadają Twoje tygodnie.",
+      "bodyFewer": "Ostatni miesiąc: dni z migreną: {migraine}, o {change} mniej niż zwykle ({baseline}).",
+      "bodyMore": "Ostatni miesiąc: dni z migreną: {migraine}, o {change} więcej niż zwykle ({baseline}).",
+      "bodySame": "Ostatni miesiąc: dni z migreną: {migraine}, mniej więcej tyle co zwykle ({baseline})."
     }
   },
   "ProtectFallback": {
@@ -1396,7 +1403,10 @@
     "appointment_prep_button": "Otwórz przygotowanie",
     "evidence_title": "Raport dowodowy",
     "evidence_description": "Rzeczowe zestawienie miesiąc po miesiącu do wniosku o niepełnosprawność, dla pracodawcy lub ubezpieczyciela.",
-    "evidence_button": "Utwórz raport"
+    "evidence_button": "Utwórz raport",
+    "monthly_title": "Podsumowanie miesiąca",
+    "monthly_description": "Dni z migreną, bólem głowy i lekami w poprzednim miesiącu w porównaniu ze zwykłym miesiącem, tydzień po tygodniu.",
+    "monthly_button": "Otwórz podsumowanie"
   },
   "AppointmentPrep": {
     "title": "Przygotowanie do kolejnej wizyty",
@@ -2572,7 +2582,10 @@
     "dose_checkin_error": "Nie udało się zmienić tego ustawienia.",
     "moh_alert_title": "Ostrzeżenia o nadużywaniu leków",
     "moh_alert_description": "Gdy liczba dni z lekami doraźnymi w ostatnim miesiącu zbliża się do progu związanego z bólem głowy z nadużywania leków, powiadomimy Cię raz.",
-    "moh_alert_error": "Nie udało się zmienić tego ustawienia."
+    "moh_alert_error": "Nie udało się zmienić tego ustawienia.",
+    "monthly_summary_title": "Podsumowanie miesiąca",
+    "monthly_summary_description": "W pierwszych dniach każdego miesiąca krótkie powiadomienie, jak minął poprzedni miesiąc w porównaniu ze zwykłym.",
+    "monthly_summary_error": "Nie udało się zmienić tego ustawienia."
   },
   "Preventives": {
     "stop_reason_side_effects": "Działania niepożądane",
@@ -3268,5 +3281,40 @@
     "kind_supplement": "Suplement",
     "kind_other": "Inne",
     "footer": "Utworzono w Migraine Club na podstawie własnych zapisów tej osoby."
+  },
+  "MonthlySummary": {
+    "meta_title": "Podsumowanie miesiąca",
+    "title": "Podsumowanie miesiąca",
+    "loading": "Wczytywanie miesiąca…",
+    "load_failed": "Nie udało się wczytać tego miesiąca.",
+    "retry": "Spróbuj ponownie",
+    "consent_required": "Podsumowanie wymaga Twojej zgody na przetwarzanie danych o zdrowiu.",
+    "consent_link": "Otwórz ustawienia prywatności",
+    "invalid_month": "Ten miesiąc jest niedostępny.",
+    "latest_month": "Pokaż poprzedni miesiąc",
+    "previous_month": "Poprzedni miesiąc",
+    "next_month": "Następny miesiąc",
+    "partial_month": "Ten miesiąc jeszcze trwa, więc liczby mogą się zmienić.",
+    "no_data": "Brak wpisów w tym miesiącu",
+    "no_data_hint": "Uzupełniaj dziennik, a podsumowanie następnego miesiąca pokaże, jak było.",
+    "open_diary": "Otwórz dziennik",
+    "totals_label": "Dni w tym miesiącu",
+    "migraine_days": "Dni z migreną",
+    "headache_days": "Dni z bólem głowy",
+    "acute_days": "Dni z lekami doraźnymi",
+    "change_fewer": "O {value} mniej niż zwykle ({baseline})",
+    "change_more": "O {value} więcej niż zwykle ({baseline})",
+    "change_same": "Mniej więcej jak zwykle ({baseline})",
+    "change_none": "Nie ma jeszcze z czym porównać",
+    "baseline_note": "{count, plural, one {„Zwykle” to poprzedni miesiąc, jeśli był w nim jakiś wpis.} few {„Zwykle” to średnia z # poprzednich miesięcy z wpisami.} many {„Zwykle” to średnia z # poprzednich miesięcy z wpisami.} other {„Zwykle” to średnia z # poprzednich miesięcy z wpisami.}}",
+    "no_baseline": "Nie ma jeszcze wcześniejszych miesięcy z wpisami do porównania.",
+    "coverage": "Dziennik uzupełniony w {recorded} z {total} dni.",
+    "low_coverage": "Dni bez wpisu nie są liczone, więc faktyczne liczby mogą być wyższe.",
+    "weeks_title": "Tydzień po tygodniu",
+    "best_week": "Najlepszy tydzień",
+    "worst_week": "Najtrudniejszy tydzień",
+    "weeks_even": "Tygodnie były zbyt podobne lub miały za mało wpisów, by wskazać najlepszy i najtrudniejszy.",
+    "week_headache": "{count, plural, one {# dzień z bólem głowy} few {# dni z bólem głowy} many {# dni z bólem głowy} other {# dnia z bólem głowy}}",
+    "week_detail": "Dni z migreną: {migraine} · wpisy w {recorded} z {days} dni"
   }
 }

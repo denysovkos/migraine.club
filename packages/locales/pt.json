@@ -571,6 +571,13 @@
       "approachingBody": "{medication}: {days} dias no último mês. A partir de {threshold} dias por mês, o próprio medicamento pode deixar as dores de cabeça mais frequentes. Vale conversar com seu médico.",
       "exceededTitle": "Medicação para crise: {days} dias no último mês",
       "exceededBody": "{medication}: {days} dias no último mês, no limite ou acima do nível de {threshold} dias associado à cefaleia por uso excessivo de medicamentos. Fale com seu médico antes de mudar o tratamento."
+    },
+    "monthlySummary": {
+      "title": "O seu mês em resumo",
+      "bodyFirst": "No mês passado: {migraine} dias de enxaqueca e {headache} dias de dor de cabeça. Veja como as suas semanas se comparam.",
+      "bodyFewer": "No mês passado: {migraine} dias de enxaqueca, {change} a menos do que o habitual ({baseline}).",
+      "bodyMore": "No mês passado: {migraine} dias de enxaqueca, {change} a mais do que o habitual ({baseline}).",
+      "bodySame": "No mês passado: {migraine} dias de enxaqueca, mais ou menos o habitual ({baseline})."
     }
   },
   "ProtectFallback": {
@@ -1396,7 +1403,10 @@
     "appointment_prep_button": "Abrir preparação",
     "evidence_title": "Relatório de evidências",
     "evidence_description": "Um registo factual mês a mês para um pedido de incapacidade, a entidade patronal ou a seguradora.",
-    "evidence_button": "Criar relatório"
+    "evidence_button": "Criar relatório",
+    "monthly_title": "Resumo mensal",
+    "monthly_description": "Dias de enxaqueca, dor de cabeça e medicação do mês passado comparados com o seu mês habitual, semana a semana.",
+    "monthly_button": "Abrir resumo"
   },
   "AppointmentPrep": {
     "title": "Preparação para a próxima consulta",
@@ -2572,7 +2582,10 @@
     "dose_checkin_error": "Não foi possível alterar esta configuração.",
     "moh_alert_title": "Alertas de uso excessivo de medicamentos",
     "moh_alert_description": "Quando os dias com medicação para crise no último mês se aproximam do nível associado à cefaleia por uso excessivo de medicamentos, avisamos você uma vez.",
-    "moh_alert_error": "Não foi possível alterar esta configuração."
+    "moh_alert_error": "Não foi possível alterar esta configuração.",
+    "monthly_summary_title": "Resumo mensal",
+    "monthly_summary_description": "Nos primeiros dias de cada mês, uma notificação curta sobre como correu o mês passado em relação ao habitual.",
+    "monthly_summary_error": "Não foi possível atualizar esta definição."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efeitos colaterais",
@@ -3268,5 +3281,40 @@
     "kind_supplement": "Suplemento",
     "kind_other": "Outro",
     "footer": "Criado com o Migraine Club a partir dos registos da própria pessoa."
+  },
+  "MonthlySummary": {
+    "meta_title": "Resumo mensal",
+    "title": "Resumo mensal",
+    "loading": "A carregar o seu mês…",
+    "load_failed": "Não foi possível carregar este mês.",
+    "retry": "Tentar novamente",
+    "consent_required": "O resumo precisa do seu consentimento para tratar dados de saúde.",
+    "consent_link": "Abrir definições de privacidade",
+    "invalid_month": "Este mês não está disponível.",
+    "latest_month": "Ver o mês passado",
+    "previous_month": "Mês anterior",
+    "next_month": "Mês seguinte",
+    "partial_month": "Este mês ainda não terminou, por isso os números ainda vão mudar.",
+    "no_data": "Nada registado este mês",
+    "no_data_hint": "Preencha o diário e o resumo do próximo mês vai mostrar como correu.",
+    "open_diary": "Abrir diário",
+    "totals_label": "Dias deste mês",
+    "migraine_days": "Dias de enxaqueca",
+    "headache_days": "Dias de dor de cabeça",
+    "acute_days": "Dias com medicação de crise",
+    "change_fewer": "{value} a menos do que o habitual ({baseline})",
+    "change_more": "{value} a mais do que o habitual ({baseline})",
+    "change_same": "Mais ou menos o habitual ({baseline})",
+    "change_none": "Ainda não há nada anterior para comparar",
+    "baseline_note": "{count, plural, one {O habitual é o mês anterior, se registou algo nele.} other {O habitual é a média dos # meses anteriores em que registou algo.}}",
+    "no_baseline": "Ainda não há meses anteriores com registos para comparar.",
+    "coverage": "Diário preenchido em {recorded} de {total} dias.",
+    "low_coverage": "Os dias sem registo não são contados, por isso os números reais podem ser mais altos.",
+    "weeks_title": "Semana a semana",
+    "best_week": "Melhor semana",
+    "worst_week": "Semana mais difícil",
+    "weeks_even": "As semanas foram demasiado parecidas ou têm poucos registos para escolher a melhor e a mais difícil.",
+    "week_headache": "{count, plural, one {# dia de dor de cabeça} other {# dias de dor de cabeça}}",
+    "week_detail": "Dias de enxaqueca: {migraine} · registados {recorded} de {days} dias"
   }
 }
