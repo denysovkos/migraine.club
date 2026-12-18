@@ -115,7 +115,7 @@ export function DashboardChrome({ menu, children }: { menu: MenuItem[]; children
   return (
     <div className="mc-app min-h-screen" style={{ ['--mc-rail-w' as any]: `${railWidth}px` }}>
       <aside
-        className={`mc-rail fixed inset-y-0 left-0 z-30 hidden flex-col md:flex ${expanded ? 'mc-rail--expanded' : ''}`}
+        className={`mc-rail fixed inset-y-0 left-0 z-30 hidden flex-col md:flex print:!hidden ${expanded ? 'mc-rail--expanded' : ''}`}
         style={{ background: 'var(--mc-surface)', borderRight: '1px solid var(--mc-border)' }}
       >
         <div className={`flex h-[64px] items-center py-5 ${expanded ? 'gap-3 px-4' : 'justify-center px-2'}`}>
@@ -197,12 +197,12 @@ export function DashboardChrome({ menu, children }: { menu: MenuItem[]; children
         </div>
       </aside>
 
-      <main className="flex min-w-0 flex-col pb-28 transition-[margin-left] duration-200 md:ml-[var(--mc-rail-w)] md:pb-12">
+      <main className="flex min-w-0 flex-col pb-28 transition-[margin-left] duration-200 md:ml-[var(--mc-rail-w)] md:pb-12 print:!ml-0 print:pb-0">
         {children}
       </main>
 
       <nav
-        className="mc-bn-blur safe-bottom fixed inset-x-0 bottom-0 z-30 md:hidden"
+        className="mc-bn-blur safe-bottom fixed inset-x-0 bottom-0 z-30 md:hidden print:hidden"
         style={{ paddingTop: 6 }}
       >
         <ul className="grid grid-cols-5 px-2">

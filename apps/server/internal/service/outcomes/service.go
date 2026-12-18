@@ -232,7 +232,8 @@ func (s *Service) Compute(ctx context.Context, uid, from, to string, windowDays 
 	return out, nil
 }
 
-// Monthly is computeMonthly.
+// Monthly is computeMonthly: the last `months` calendar months, the current
+// one included.
 func (s *Service) Monthly(ctx context.Context, uid string, months int) (*httpx.Object, error) {
 	zone, err := usertz.Get(ctx, s.Q, uid)
 	if err != nil {
@@ -241,23 +242,48 @@ func (s *Service) Monthly(ctx context.Context, uid string, months int) (*httpx.O
 	loc := tz.LoadOrUTC(zone)
 	months = max(1, min(36, months))
 	now := s.Now().In(loc)
-	monthStart := func(offset int) time.Time {
-		return time.Date(now.Year(), now.Month()+time.Month(offset), 1, 0, 0, 0, 0, loc)
-	}
-	first := monthStart(-(months - 1))
-	meds, err := s.intakes(ctx, uid, first, monthStart(1))
+	first := time.Date(now.Year(), now.Month()-time.Month(months-1), 1, 0, 0, 0, 0, loc)
+	rows, err := s.MonthRange(ctx, uid, zone, first, months)
 	if err != nil {
 		return nil, err
 	}
-	lastDay := monthStart(1).AddDate(0, 0, -1)
-	diary, err := s.diary(ctx, uid, first.Format(localdate.Layout), lastDay.Format(localdate.Layout))
+	out := make([]any, len(rows))
+	for i, m := range rows {
+		out[i] = httpx.O("month", m.Month, "mmd", m.Totals.MmdMin, "mmdMax", m.Totals.MmdMax,
+			"mhd", m.Totals.MhdMin, "mhdMax", m.Totals.MhdMax, "acuteMedicationDays", m.Totals.AcuteMedicationDays,
+			"coverage", m.Totals.Coverage)
+	}
+	return httpx.O("timezone", zone, "months", out), nil
+}
+
+// MonthTotals is one calendar month's outcome totals.
+type MonthTotals struct {
+	Month    string // YYYY-MM
+	From, To string // first and last local date
+	Totals   Totals
+}
+
+// MonthRange computes `months` consecutive calendar months starting at the
+// month of first (in zone), with one diary and one intake query in all.
+func (s *Service) MonthRange(ctx context.Context, uid, zone string, first time.Time, months int) ([]MonthTotals, error) {
+	loc := tz.LoadOrUTC(zone)
+	first = first.In(loc)
+	monthStart := func(offset int) time.Time {
+		return time.Date(first.Year(), first.Month()+time.Month(offset), 1, 0, 0, 0, 0, loc)
+	}
+	meds, err := s.intakes(ctx, uid, monthStart(0), monthStart(months))
+	if err != nil {
+		return nil, err
+	}
+	lastDay := monthStart(months).AddDate(0, 0, -1)
+	diary, err := s.diary(ctx, uid, monthStart(0).Format(localdate.Layout), lastDay.Format(localdate.Layout))
 	if err != nil {
 		return nil, err
 	}
 
-	out := []any{}
+	out := make([]MonthTotals, 0, months)
 	for i := 0; i < months; i++ {
-		ms, next := monthStart(-(months-1)+i), monthStart(-(months-1)+i+1)
+		ms, next := monthStart(i), monthStart(i+1)
 		from, to := ms.Format(localdate.Layout), next.AddDate(0, 0, -1).Format(localdate.Layout)
 		var monthMeds []MedicationIntake
 		for _, m := range meds {
@@ -272,11 +298,9 @@ func (s *Service) Monthly(ctx context.Context, uid string, months int) (*httpx.O
 			}
 		}
 		c := ComputeForRange(zone, 0, from, to, monthDiary, monthMeds)
-		out = append(out, httpx.O("month", ms.Format("2006-01"), "mmd", c.Totals.MmdMin, "mmdMax", c.Totals.MmdMax,
-			"mhd", c.Totals.MhdMin, "mhdMax", c.Totals.MhdMax, "acuteMedicationDays", c.Totals.AcuteMedicationDays,
-			"coverage", c.Totals.Coverage))
+		out = append(out, MonthTotals{Month: ms.Format("2006-01"), From: from, To: to, Totals: c.Totals})
 	}
-	return httpx.O("timezone", zone, "months", out), nil
+	return out, nil
 }
 
 // RangeTotals is computeOutcomes for an explicit valid from..to window,
