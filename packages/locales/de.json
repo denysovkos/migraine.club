@@ -615,7 +615,6 @@
     "missing_not_good": "Kein Eintrag bedeutet fehlende Daten, nicht kopfschmerzfrei.",
     "prev_month": "Vorheriger Monat",
     "next_month": "Nächster Monat",
-    "coverage_label": "Erfasste Tage: {recorded}/{total} · Fehlend: {missing}",
     "legend_migraine_day": "Migränetag",
     "legend_headache_day": "Kopfschmerztag",
     "legend_headache_free": "Kopfschmerzfrei",
@@ -668,7 +667,17 @@
     "cycle_context_edit": "Zykluskalender bearbeiten",
     "test_mode_banner": "Testmodus aktiv ({count}). Konzentrier dich {days} Tage lang auf {factor}.",
     "test_mode_cta": "Test ansehen",
-    "test_mode_generic_factor": "diesen Faktor"
+    "test_mode_generic_factor": "diesen Faktor",
+    "summary_logged": "{logged} von {total} Tagen eingetragen",
+    "missing_title": "{count, plural, one {# Tag} other {# Tage}} nicht eingetragen",
+    "missing_detail": "Etwa 10 Sekunden pro Tag",
+    "fill_cta": "Nachtragen",
+    "summary_title": "Monat im Überblick",
+    "fill_progress": "{index} von {total} nicht eingetragen",
+    "fill_day_type": "Wie war dieser Tag?",
+    "fill_more": "Mehr Details",
+    "fill_next": "Speichern, nächster Tag",
+    "fill_finish": "Speichern und fertig"
   },
   "Insights": {
     "title": "Auswertungen",

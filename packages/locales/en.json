@@ -615,7 +615,6 @@
     "missing_not_good": "No entry means missing data, not headache-free.",
     "prev_month": "Previous month",
     "next_month": "Next month",
-    "coverage_label": "Recorded days: {recorded}/{total} · Missing: {missing}",
     "legend_migraine_day": "Migraine day",
     "legend_headache_day": "Headache day",
     "legend_headache_free": "Headache-free",
@@ -668,7 +667,17 @@
     "cycle_context_edit": "Edit cycle calendar",
     "test_mode_banner": "Test mode active ({count}). Focus on {factor} for {days} days.",
     "test_mode_cta": "View test",
-    "test_mode_generic_factor": "this factor"
+    "test_mode_generic_factor": "this factor",
+    "summary_logged": "{logged} of {total} days logged",
+    "missing_title": "{count, plural, one {# day} other {# days}} not logged",
+    "missing_detail": "About 10 seconds a day",
+    "fill_cta": "Fill in",
+    "summary_title": "Month at a glance",
+    "fill_progress": "{index} of {total} not logged",
+    "fill_day_type": "How was this day?",
+    "fill_more": "More details",
+    "fill_next": "Save, next day",
+    "fill_finish": "Save and finish"
   },
   "Insights": {
     "title": "Insights",

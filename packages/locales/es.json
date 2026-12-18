@@ -615,7 +615,6 @@
     "missing_not_good": "Sin registro significa datos que faltan, no un día sin dolor.",
     "prev_month": "Mes anterior",
     "next_month": "Mes siguiente",
-    "coverage_label": "Días registrados: {recorded}/{total} · Faltan: {missing}",
     "legend_migraine_day": "Día de migraña",
     "legend_headache_day": "Día de dolor de cabeza",
     "legend_headache_free": "Sin dolor de cabeza",
@@ -668,7 +667,17 @@
     "cycle_context_edit": "Editar calendario del ciclo",
     "test_mode_banner": "Modo prueba activo ({count}). Céntrate en {factor} durante {days} días.",
     "test_mode_cta": "Ver prueba",
-    "test_mode_generic_factor": "este factor"
+    "test_mode_generic_factor": "este factor",
+    "summary_logged": "{logged} de {total} días registrados",
+    "missing_title": "{count, plural, one {# día sin registrar} other {# días sin registrar}}",
+    "missing_detail": "Unos 10 segundos por día",
+    "fill_cta": "Completar",
+    "summary_title": "El mes de un vistazo",
+    "fill_progress": "{index} de {total} sin registrar",
+    "fill_day_type": "¿Cómo fue este día?",
+    "fill_more": "Más detalles",
+    "fill_next": "Guardar, día siguiente",
+    "fill_finish": "Guardar y terminar"
   },
   "Insights": {
     "title": "Análisis",

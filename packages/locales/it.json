@@ -615,7 +615,6 @@
     "missing_not_good": "Nessuna voce significa dati mancanti, non un giorno senza mal di testa.",
     "prev_month": "Mese precedente",
     "next_month": "Mese successivo",
-    "coverage_label": "Giorni registrati: {recorded}/{total} · Mancanti: {missing}",
     "legend_migraine_day": "Giorno di emicrania",
     "legend_headache_day": "Giorno di mal di testa",
     "legend_headache_free": "Senza mal di testa",
@@ -668,7 +667,17 @@
     "cycle_context_edit": "Modifica calendario del ciclo",
     "test_mode_banner": "Modalità test attiva ({count}). Concentrati su {factor} per {days} giorni.",
     "test_mode_cta": "Vedi test",
-    "test_mode_generic_factor": "questo fattore"
+    "test_mode_generic_factor": "questo fattore",
+    "summary_logged": "{logged} giorni registrati su {total}",
+    "missing_title": "{count, plural, one {# giorno non registrato} other {# giorni non registrati}}",
+    "missing_detail": "Circa 10 secondi al giorno",
+    "fill_cta": "Completa",
+    "summary_title": "Il mese in breve",
+    "fill_progress": "{index} di {total} non registrati",
+    "fill_day_type": "Com’è andato questo giorno?",
+    "fill_more": "Altri dettagli",
+    "fill_next": "Salva, giorno dopo",
+    "fill_finish": "Salva e chiudi"
   },
   "Insights": {
     "title": "Analisi",

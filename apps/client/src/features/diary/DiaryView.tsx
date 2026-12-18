@@ -1,11 +1,12 @@
 'use client';
 
 import type { DiaryDayDetailResponse, DiaryRangeResponse } from './diaryApi';
+import type { DayType } from './diaryMonth';
 import type { AttackType } from '@/features/episodes/attackTypePrefs';
 import type { EpisodeProtectorFactorKey, EpisodeTriggerFactorKey } from '@/features/episodes/episodeFactorMappings';
-import { Brain, Check, ChevronLeft, ChevronRight, Circle, CircleAlert, CircleDot, Droplets, Pencil, Pill } from 'lucide-react';
-import { DateTime } from 'luxon';
-import { useTranslations } from 'next-intl';
+import { CalendarPlus, ChevronLeft, ChevronRight, Droplets, Pencil } from 'lucide-react';
+import { DateTime, Info } from 'luxon';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { useSearchParams } from 'next/navigation';
@@ -33,6 +34,8 @@ import { isEditableLocalDate } from '@/services/localDate';
 
 import { cn } from '@/utils/Helpers';
 import { applyQueuedDiaryPatch, fetchDiaryDayDetail, fetchDiaryRange, fetchTodayDiary, upsertDiaryEntry } from './diaryApi';
+import { missingEditableDays, summarizeMonth } from './diaryMonth';
+import { QuickFillSheet } from './QuickFillSheet';
 
 type Entry = NonNullable<DiaryRangeResponse['entries'][number]>;
 
@@ -59,21 +62,16 @@ function buildMonthGrid(args: { monthStart: DateTime }): DateTime[] {
   return out;
 }
 
-function renderDayTypeIcon(dayType: string) {
-  if (dayType === 'migraine_day') {
-    return <Brain className="size-3.5 text-rose-500" aria-hidden />;
-  }
-  if (dayType === 'headache_day') {
-    return <CircleAlert className="size-3.5 text-amber-500" aria-hidden />;
-  }
-  if (dayType === 'headache_free') {
-    return <Check className="size-3.5 text-emerald-500" aria-hidden />;
-  }
-  return <Circle className="size-3.5 text-muted-foreground" aria-hidden />;
-}
+const DAY_TONE: Record<string, { bg: string; fg: string } | null> = {
+  headache_free: { bg: 'var(--mc-good-bg)', fg: 'var(--mc-good-fg)' },
+  headache_day: { bg: 'var(--mc-warn-bg)', fg: 'var(--mc-warn-fg)' },
+  migraine_day: { bg: 'var(--mc-attack-bg)', fg: 'var(--mc-attack-fg)' },
+  missing: null,
+};
 
 export function DiaryView() {
   const t = useTranslations('Diary');
+  const locale = useLocale();
   const tCycle = useTranslations('CycleSettings');
   const tFactors = useTranslations('Factors' as never) as (key: string) => string;
   const tSleep = useTranslations('DiarySleepSection');
@@ -313,6 +311,67 @@ export function DiaryView() {
 
   const canGoPrev = true;
   const canGoNext = true;
+
+  const [fillOpen, setFillOpen] = useState(false);
+  // One pass over the days missing when Fill in was tapped.
+  const [fillPass, setFillPass] = useState<{ key: number; days: string[] }>({ key: 0, days: [] });
+  const weekdayNames = useMemo(() => Info.weekdays('short', { locale }).map(w => w.slice(0, 2)), [locale]);
+
+  const dayTypesByDate = useMemo(() => {
+    const map = new Map<string, DayType>();
+    for (const [date, e] of entriesByDate) {
+      if (e.dayType) {
+        map.set(date, e.dayType);
+      }
+    }
+    return map;
+  }, [entriesByDate]);
+
+  const summary = useMemo(() => {
+    if (!monthStart || !todayLocalDate) {
+      return null;
+    }
+    return summarizeMonth(dayTypesByDate, monthStart.toISODate()!, todayLocalDate);
+  }, [dayTypesByDate, monthStart, todayLocalDate]);
+
+  const missingDays = useMemo(() => {
+    if (!monthStart || !todayLocalDate || !timezone) {
+      return [];
+    }
+    return missingEditableDays(
+      dayTypesByDate,
+      monthStart.toISODate()!,
+      todayLocalDate,
+      d => isEditableLocalDate(d as any, new Date(), timezone),
+    );
+  }, [dayTypesByDate, monthStart, todayLocalDate, timezone]);
+
+  const startFill = () => {
+    setFillPass(p => ({ key: p.key + 1, days: missingDays }));
+    setFillOpen(true);
+  };
+
+  const onQuickFillSaved = (
+    localDate: string,
+    patch: { dayType: DayType; impact: number | null },
+    entry: Entry | null,
+  ) => {
+    setRange((prev) => {
+      if (!prev) {
+        return prev;
+      }
+      const saved = entry ?? applyQueuedDiaryPatch(
+        (prev.entries ?? []).find(e => e?.localDate === localDate),
+        localDate,
+        patch,
+      );
+      if (!saved) {
+        return prev;
+      }
+      const without = (prev.entries ?? []).filter(e => e && e.localDate !== saved.localDate);
+      return { ...prev, entries: [...without, saved].sort((x, y) => x!.localDate.localeCompare(y!.localDate)) };
+    });
+  };
 
   const openDay = (ymd: string) => setEditor({ open: true, localDate: ymd });
 
@@ -597,77 +656,62 @@ export function DiaryView() {
           </div>
         </div>
       )}
-      <div className="rounded-xl border bg-card p-4">
+      <section className="mc-card" aria-label={monthTitle}>
         <div className="flex items-center justify-between gap-3">
-          <Button
+          <button
             type="button"
-            variant="outline"
-            size="lg"
-            className="min-h-12 min-w-12 px-3"
+            className="mc-ring flex size-11 items-center justify-center rounded-full border disabled:opacity-40"
+            style={{ borderColor: 'var(--mc-border)', color: 'var(--mc-fg)' }}
             onClick={() => setMonthStart(m => (m ?? DateTime.now()).minus({ months: 1 }))}
             disabled={!canGoPrev || loading}
             aria-label={t('prev_month')}
           >
             <ChevronLeft className="size-5" />
-          </Button>
+          </button>
 
           <div className="min-w-0 text-center">
-            <div className="text-sm font-medium">{monthTitle}</div>
-            {range && (
-              <div className="mt-0.5 text-xs text-muted-foreground">
-                {t('coverage_label', { recorded: range.coverage.recordedDays, total: range.coverage.totalDays, missing: range.coverage.missingDays })}
+            <h2 className="text-lg font-bold" style={{ color: 'var(--mc-fg)' }}>{monthTitle}</h2>
+            {summary && summary.elapsedDays > 0 && (
+              <div className="mc-tnum mt-0.5 text-[13px]" style={{ color: 'var(--mc-fg-muted)' }} data-testid="diary-coverage">
+                {t('summary_logged', { logged: summary.loggedDays, total: summary.elapsedDays })}
               </div>
             )}
           </div>
 
-          <Button
+          <button
             type="button"
-            variant="outline"
-            size="lg"
-            className="min-h-12 min-w-12 px-3"
+            className="mc-ring flex size-11 items-center justify-center rounded-full border disabled:opacity-40"
+            style={{ borderColor: 'var(--mc-border)', color: 'var(--mc-fg)' }}
             onClick={() => setMonthStart(m => (m ?? DateTime.now()).plus({ months: 1 }))}
             disabled={!canGoNext || loading}
             aria-label={t('next_month')}
           >
             <ChevronRight className="size-5" />
-          </Button>
+          </button>
         </div>
+      </section>
 
-        <div className="mt-4 grid grid-cols-2 gap-2 text-xs text-muted-foreground sm:grid-cols-4 lg:grid-cols-7">
-          <div className="flex items-center gap-2">
-            <Brain className="size-3.5 text-rose-500" />
-            {t('legend_migraine_day')}
+      {!loading && missingDays.length > 0 && (
+        <div
+          className="flex items-center gap-3 rounded-2xl px-4 py-3"
+          style={{ background: 'var(--mc-warn-bg)', color: 'var(--mc-warn-fg)' }}
+          data-testid="diary-missing"
+        >
+          <CalendarPlus className="size-5 flex-none" aria-hidden />
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold">{t('missing_title', { count: missingDays.length })}</div>
+            <div className="text-[13px]">{t('missing_detail')}</div>
           </div>
-          <div className="flex items-center gap-2">
-            <CircleAlert className="size-3.5 text-amber-500" />
-            {t('legend_headache_day')}
-          </div>
-          <div className="flex items-center gap-2">
-            <Check className="size-3.5 text-emerald-500" />
-            {t('legend_headache_free')}
-          </div>
-          <div className="flex items-center gap-2">
-            <Circle className="size-3.5" />
-            {t('legend_missing')}
-          </div>
-          <div className="flex items-center gap-2">
-            <Droplets className="size-3.5 text-rose-300" />
-            {t('legend_bleeding')}
-          </div>
-          <div className="flex items-center gap-2">
-            <CircleDot className="size-3.5 text-sky-500" />
-            {t('attack_indicator')}
-          </div>
-          <div className="flex items-center gap-2">
-            <Pill className="size-3.5 text-violet-500" />
-            {t('medication_indicator')}
-          </div>
+          <button
+            type="button"
+            onClick={startFill}
+            className="mc-ring min-h-11 rounded-xl px-4 text-sm font-semibold"
+            style={{ background: 'var(--mc-surface)', color: 'var(--mc-fg)' }}
+          >
+            {t('fill_cta')}
+          </button>
         </div>
-
-        <div className="mt-2 text-xs text-muted-foreground">
-          {t('missing_not_good')}
-        </div>
-      </div>
+      )}
 
       {loading && (
         <div className="rounded-xl border bg-card p-4">
@@ -682,14 +726,14 @@ export function DiaryView() {
       )}
 
       {!loading && !error && timezone && monthStart && (
-        <div className="rounded-xl border bg-card p-3">
-          <div className="grid grid-cols-7 gap-2 px-1 pb-2 text-center text-xs font-medium text-muted-foreground">
-            {['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => (
+        <section className="mc-card px-3 md:px-4">
+          <div className="grid grid-cols-7 gap-1.5 pb-2 text-center text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--mc-fg-faint)' }} aria-hidden>
+            {weekdayNames.map(d => (
               <div key={d}>{d}</div>
             ))}
           </div>
 
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-1.5">
             {gridDays.map((d) => {
               const ymd = d.toISODate()!;
               const inMonth = d.month === monthStart.month;
@@ -705,36 +749,106 @@ export function DiaryView() {
               // - Past days older than the editable window are not clickable *when missing* (no backfill).
               // - Existing entries can still be opened (read-only) even if older than window.
               const isFuture = todayLocalDate ? ymd > todayLocalDate : true;
+              const isToday = ymd === todayLocalDate;
               const isEditable = !isFuture && isEditableLocalDate(ymd as any, new Date(), timezone);
               const canOpen = !isFuture && (isEditable || hasEntry);
+              const tone = DAY_TONE[dayType];
 
               return (
                 <button
                   key={ymd}
                   type="button"
+                  data-day-type={dayType}
                   className={cn(
-                    'relative flex min-h-12 flex-col items-center justify-center rounded-xl border px-2 py-2 text-sm',
-                    'hover:bg-muted active:scale-[0.98]',
-                    !inMonth && 'opacity-40',
-                    !canOpen && 'cursor-not-allowed bg-muted/30 text-muted-foreground hover:bg-muted/30 active:scale-100',
+                    'mc-ring relative flex aspect-square min-h-11 flex-col items-center justify-center rounded-xl text-sm font-semibold',
+                    'active:scale-[0.97]',
+                    !inMonth && 'opacity-35',
+                    !canOpen && 'cursor-not-allowed active:scale-100',
                   )}
+                  style={tone
+                    ? { background: tone.bg, color: tone.fg, boxShadow: isToday ? '0 0 0 2px var(--mc-brand)' : undefined }
+                    : {
+                        background: 'transparent',
+                        color: isFuture ? 'var(--mc-fg-faint)' : 'var(--mc-fg-muted)',
+                        border: !isFuture && isEditable ? '1.5px dashed var(--mc-border-strong)' : '1px solid transparent',
+                        boxShadow: isToday ? '0 0 0 2px var(--mc-brand)' : undefined,
+                      }}
                   disabled={!canOpen}
                   onClick={() => openDay(ymd)}
                   aria-label={ymd}
                 >
-                  <div className="text-sm tabular-nums">{d.day}</div>
-                  <div className="mt-1">{renderDayTypeIcon(dayType)}</div>
-                  <div className="mt-1 flex items-center gap-1.5 text-muted-foreground">
-                    {hasAttack && <CircleDot className="size-3 text-sky-500" aria-label={t('attack_indicator')} />}
-                    {hasMeds && <Pill className="size-3 text-violet-500" aria-label={t('medication_indicator')} />}
-                    {isBleeding && <Droplets className="size-3 text-rose-400" aria-label={t('legend_bleeding')} />}
-                  </div>
+                  <span className="mc-tnum">{d.day}</span>
+                  {(hasAttack || hasMeds || isBleeding) && (
+                    <span className="absolute bottom-1 flex items-center gap-0.5" aria-hidden>
+                      {hasAttack && <span className="size-1.5 rounded-full" style={{ background: 'var(--mc-attack-strong)' }} />}
+                      {hasMeds && <span className="size-1.5 rounded-full" style={{ background: 'var(--mc-med-fg)' }} />}
+                      {isBleeding && <Droplets className="size-2.5" style={{ color: 'var(--mc-attack-fg)' }} />}
+                    </span>
+                  )}
                 </button>
               );
             })}
           </div>
-        </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px]" style={{ color: 'var(--mc-fg-muted)' }}>
+            {(['headache_free', 'headache_day', 'migraine_day'] as const).map(k => (
+              <span key={k} className="flex items-center gap-1.5">
+                <span className="size-3 rounded" style={{ background: DAY_TONE[k]!.bg, border: `1px solid ${DAY_TONE[k]!.fg}` }} />
+                {t(`legend_${k}`)}
+              </span>
+            ))}
+            <span className="flex items-center gap-1.5">
+              <span className="size-3 rounded" style={{ border: '1.5px dashed var(--mc-border-strong)' }} />
+              {t('legend_missing')}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full" style={{ background: 'var(--mc-attack-strong)' }} />
+              {t('attack_indicator')}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full" style={{ background: 'var(--mc-med-fg)' }} />
+              {t('medication_indicator')}
+            </span>
+            {cycleEnabled && (
+              <span className="flex items-center gap-1.5">
+                <Droplets className="size-3" style={{ color: 'var(--mc-attack-fg)' }} />
+                {t('legend_bleeding')}
+              </span>
+            )}
+          </div>
+          <p className="mt-2 text-[12px]" style={{ color: 'var(--mc-fg-faint)' }}>{t('missing_not_good')}</p>
+        </section>
       )}
+
+      {!loading && !error && summary && summary.loggedDays > 0 && (
+        <section className="mc-card" data-testid="diary-summary">
+          <div className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'var(--mc-fg-muted)' }}>{t('summary_title')}</div>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {([
+              ['headache_free', summary.clear],
+              ['headache_day', summary.headache],
+              ['migraine_day', summary.migraine],
+            ] as const).map(([k, n]) => (
+              <div key={k} className="rounded-xl px-3 py-2.5" style={{ background: DAY_TONE[k]!.bg, color: DAY_TONE[k]!.fg }}>
+                <div className="mc-tnum text-2xl font-bold">{n}</div>
+                <div className="text-[12px] font-semibold">{t(`day_type_${k}_short`)}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <QuickFillSheet
+        key={fillPass.key}
+        open={fillOpen}
+        days={fillPass.days}
+        onOpenChange={setFillOpen}
+        onSaved={onQuickFillSaved}
+        onMoreDetails={(date) => {
+          setFillOpen(false);
+          openDay(date);
+        }}
+      />
 
       <BottomSheet
         open={!!editor?.open}

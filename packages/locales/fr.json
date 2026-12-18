@@ -615,7 +615,6 @@
     "missing_not_good": "Aucune entrée = données manquantes, pas « sans douleur ».",
     "prev_month": "Mois précédent",
     "next_month": "Mois suivant",
-    "coverage_label": "Jours enregistrés : {recorded}/{total} · Manquants : {missing}",
     "legend_migraine_day": "Jour migraineux",
     "legend_headache_day": "Jour de céphalée",
     "legend_headache_free": "Sans céphalée",
@@ -668,7 +667,17 @@
     "cycle_context_edit": "Modifier le calendrier du cycle",
     "test_mode_banner": "Mode test actif ({count}). Concentrez-vous sur {factor} pendant {days} jours.",
     "test_mode_cta": "Voir le test",
-    "test_mode_generic_factor": "ce facteur"
+    "test_mode_generic_factor": "ce facteur",
+    "summary_logged": "{logged} jours saisis sur {total}",
+    "missing_title": "{count, plural, one {# jour non saisi} other {# jours non saisis}}",
+    "missing_detail": "Environ 10 secondes par jour",
+    "fill_cta": "Compléter",
+    "summary_title": "Le mois en bref",
+    "fill_progress": "{index} sur {total} non saisis",
+    "fill_day_type": "Comment s’est passée cette journée ?",
+    "fill_more": "Plus de détails",
+    "fill_next": "Enregistrer, jour suivant",
+    "fill_finish": "Enregistrer et terminer"
   },
   "Insights": {
     "title": "Analyses",

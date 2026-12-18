@@ -615,7 +615,6 @@
     "missing_not_good": "Brak wpisu oznacza brak danych, a nie dzień bez bólu.",
     "prev_month": "Poprzedni miesiąc",
     "next_month": "Następny miesiąc",
-    "coverage_label": "Zapisane dni: {recorded}/{total} · Brak: {missing}",
     "legend_migraine_day": "Dzień z migreną",
     "legend_headache_day": "Dzień z bólem głowy",
     "legend_headache_free": "Bez bólu głowy",
@@ -668,7 +667,17 @@
     "cycle_context_edit": "Edytuj kalendarz cyklu",
     "test_mode_banner": "Tryb testu aktywny ({count}). Skup się na czynniku {factor} przez {days} dni.",
     "test_mode_cta": "Zobacz test",
-    "test_mode_generic_factor": "tym czynniku"
+    "test_mode_generic_factor": "tym czynniku",
+    "summary_logged": "Uzupełniono {logged} z {total} dni",
+    "missing_title": "{count, plural, one {# dzień bez wpisu} few {# dni bez wpisu} many {# dni bez wpisu} other {# dnia bez wpisu}}",
+    "missing_detail": "Około 10 sekund na dzień",
+    "fill_cta": "Uzupełnij",
+    "summary_title": "Miesiąc w skrócie",
+    "fill_progress": "{index} z {total} bez wpisu",
+    "fill_day_type": "Jak minął ten dzień?",
+    "fill_more": "Więcej szczegółów",
+    "fill_next": "Zapisz, następny dzień",
+    "fill_finish": "Zapisz i zakończ"
   },
   "Insights": {
     "title": "Analizy",
