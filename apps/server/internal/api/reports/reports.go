@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"regexp"
+	"strconv"
 
 	"github.com/go-chi/chi/v5"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/service/acutemeds"
 	"github.com/denysovkos/migraine.club/internal/service/appointmentprep"
 	"github.com/denysovkos/migraine.club/internal/service/consent"
+	"github.com/denysovkos/migraine.club/internal/service/evidence"
 	"github.com/denysovkos/migraine.club/internal/service/reports"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
@@ -48,16 +50,19 @@ var (
 )
 
 type handlers struct {
-	d     *app.Deps
-	rep   *reports.Service
-	preps *appointmentprep.Service
+	d        *app.Deps
+	rep      *reports.Service
+	preps    *appointmentprep.Service
+	evidence *evidence.Service
 }
 
 // Mount registers the routes.
 func Mount(r chi.Router, d *app.Deps) {
-	h := handlers{d: d, rep: &reports.Service{Q: d.Q, Now: d.Clock}, preps: &appointmentprep.Service{Q: d.Q, Now: d.Clock}}
+	h := handlers{d: d, rep: &reports.Service{Q: d.Q, Now: d.Clock}, preps: &appointmentprep.Service{Q: d.Q, Now: d.Clock},
+		evidence: &evidence.Service{Q: d.Q, Now: d.Clock}}
 	r.Get("/api/reports/clinician/preview", h.preview)
 	r.Post("/api/reports/clinician/model", h.model)
+	r.Get("/api/reports/evidence", h.evidenceReport)
 	r.Get("/api/moh-status", h.moh)
 	r.Get("/api/acute-meds-report", h.acuteReport)
 	r.Get("/api/appointment-preps", h.listDrafts)
@@ -142,6 +147,35 @@ func (h handlers) model(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	httpx.JSON(w, http.StatusOK, model)
+}
+
+// evidenceReport is GET /api/reports/evidence?months=6|12|24 (default 12):
+// the factual record for a GdB application, an employer or an insurer.
+func (h handlers) evidenceReport(w http.ResponseWriter, r *http.Request) {
+	uid, ok := h.gate(w, r)
+	if !ok {
+		return
+	}
+	months := 12
+	if raw := r.URL.Query().Get("months"); raw != "" {
+		months = 0
+		for _, p := range evidence.Periods {
+			if raw == strconv.Itoa(p) {
+				months = p
+			}
+		}
+		if months == 0 {
+			httpx.JSON(w, http.StatusBadRequest, httpx.O("error", "months must be 6, 12 or 24"))
+			return
+		}
+	}
+	rep, err := h.evidence.Build(r.Context(), uid, months)
+	if err != nil {
+		httpx.Unhandled(w)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	httpx.JSON(w, http.StatusOK, rep)
 }
 
 // gate is auth plus health-data consent.
