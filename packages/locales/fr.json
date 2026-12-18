@@ -1839,7 +1839,7 @@
     },
     "location": {
       "title": "Localisation et météo",
-      "description": "Configurez votre emplacement pour des prédictions de migraine personnalisées basées sur la météo",
+      "description": "Ta ville détermine les prévisions météo et de pression que tu vois et pour lesquelles tu reçois des alertes.",
       "meta_title": "Paramètres de localisation - Migraine Club",
       "meta_description": "Configurez votre emplacement pour les prédictions et alertes de migraine basées sur la météo"
     },
@@ -2388,11 +2388,11 @@
     "settings_description": "Recevez une notification lorsque la prévision indique une baisse de pression d’au moins cette valeur d’un jour à l’autre, jusqu’à deux jours à l’avance. C’est un repère pour s’organiser, pas une prédiction de crise.",
     "settings_label": "Alerter quand la pression baisse de",
     "option_off": "Désactivée",
-    "option_hpa": "{value} hPa ou plus",
     "settings_saved": "Enregistré",
     "settings_error": "Impossible d’enregistrer le réglage. Veuillez réessayer.",
-    "settings_no_location": "Définissez votre position ci-dessus pour utiliser les alertes de baisse de pression.",
-    "settings_push_hint": "Les alertes arrivent en notifications push : activez-les dans Notifications sur cet appareil."
+    "settings_no_location": "Choisis ta ville ci-dessus pour utiliser les alertes de baisse de pression.",
+    "settings_push_hint": "Les alertes arrivent en notifications push : activez-les dans Notifications sur cet appareil.",
+    "chip_hpa": "{value} hPa"
   },
   "WpiCard": {
     "title": "Indice de Douleur Météo",
@@ -2435,14 +2435,9 @@
     "spread": "Écart : {spread}"
   },
   "WeatherSettingsForm": {
-    "use_current_location": "Utiliser la position actuelle",
-    "auto_detect_description": "Détecter automatiquement votre position via votre navigateur",
     "detecting": "Détection...",
-    "detect_location": "Détecter la position",
-    "or_enter_manually": "Ou entrer manuellement",
     "location_name_label": "Nom du lieu",
     "location_name_placeholder": "ex., Paris, FR",
-    "location_name_description": "Un nom convivial pour votre emplacement (optionnel)",
     "latitude_label": "Latitude",
     "latitude_placeholder": "48.8566",
     "longitude_label": "Longitude",
@@ -2453,14 +2448,28 @@
     "units_label": "Unités",
     "units_metric": "Métrique (°C, m/s)",
     "units_imperial": "Impérial (°F, mph)",
-    "success_message": "Paramètres de localisation enregistrés !",
     "save_button": "Enregistrer les paramètres",
     "saving": "Enregistrement...",
     "error_geolocation_unsupported": "La géolocalisation n'est pas supportée par votre navigateur",
     "error_permission_denied": "Permission de localisation refusée. Activez l'accès dans les paramètres du navigateur.",
     "error_position_unavailable": "Les informations de localisation ne sont pas disponibles.",
     "error_timeout": "La demande de localisation a expiré.",
-    "error_generic": "Une erreur s'est produite lors de la détection de votre position."
+    "error_generic": "Une erreur s'est produite lors de la détection de votre position.",
+    "city_title": "Ta ville",
+    "city_none": "Aucune ville choisie",
+    "city_none_detail": "Cherche ci-dessous ou utilise ta position actuelle.",
+    "city_timezone": "Fuseau horaire {timezone}, d’après ta ville.",
+    "city_search_label": "Rechercher ta ville",
+    "city_search_placeholder": "Commence à taper une ville",
+    "city_searching": "Recherche en cours",
+    "city_no_results": "Aucune ville correspondante. Essaie une autre orthographe ou saisis des coordonnées ci-dessous.",
+    "city_search_error": "La recherche de ville est indisponible pour le moment. Utilise ta position actuelle ou saisis des coordonnées.",
+    "use_my_location": "Utiliser ma position actuelle",
+    "manual_title": "Saisir des coordonnées",
+    "manual_detail": "Pour les lieux que la recherche ne connaît pas.",
+    "saved": "Enregistré",
+    "autosave_hint": "Ta ville, ta position et les unités sont enregistrées dès que tu les choisis.",
+    "error_save": "Impossible d’enregistrer ta position. Réessaie."
   },
   "DoctorVerification": {
     "important_title": "Important",

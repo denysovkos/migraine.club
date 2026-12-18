@@ -1839,7 +1839,7 @@
     },
     "location": {
       "title": "Ubicación y tiempo",
-      "description": "Configura tu ubicación para avisos de migraña personalizados según el tiempo",
+      "description": "Tu ciudad define el pronóstico del tiempo y de la presión que ves y sobre el que recibes alertas.",
       "meta_title": "Ajustes de ubicación - Migraine Club",
       "meta_description": "Configura tu ubicación para avisos de migraña basados en el tiempo"
     },
@@ -2388,11 +2388,11 @@
     "settings_description": "Recibe una notificación push cuando la previsión muestre que la presión atmosférica baja al menos esto de un día para otro, con hasta dos días de antelación. Es contexto para planificar, no una predicción de una crisis.",
     "settings_label": "Avisar cuando la presión baje",
     "option_off": "Desactivado",
-    "option_hpa": "{value} hPa o más",
     "settings_saved": "Guardado",
     "settings_error": "No se pudo guardar el ajuste del aviso. Inténtalo de nuevo.",
-    "settings_no_location": "Configura tu ubicación arriba para usar los avisos de bajada de presión.",
-    "settings_push_hint": "Los avisos llegan como notificaciones push, así que actívalas en Notificaciones en este dispositivo."
+    "settings_no_location": "Elige tu ciudad arriba para usar las alertas de bajada de presión.",
+    "settings_push_hint": "Los avisos llegan como notificaciones push, así que actívalas en Notificaciones en este dispositivo.",
+    "chip_hpa": "{value} hPa"
   },
   "WpiCard": {
     "title": "Índice de dolor por el tiempo",
@@ -2435,14 +2435,9 @@
     "spread": "Dispersión: {spread}"
   },
   "WeatherSettingsForm": {
-    "use_current_location": "Usar ubicación actual",
-    "auto_detect_description": "Detecta tu ubicación automáticamente con el navegador",
     "detecting": "Detectando...",
-    "detect_location": "Detectar ubicación",
-    "or_enter_manually": "O introdúcela a mano",
     "location_name_label": "Nombre de la ubicación",
     "location_name_placeholder": "p. ej., Madrid, ES",
-    "location_name_description": "Un nombre para tu ubicación (opcional)",
     "latitude_label": "Latitud",
     "latitude_placeholder": "52.5200",
     "longitude_label": "Longitud",
@@ -2453,14 +2448,28 @@
     "units_label": "Unidades",
     "units_metric": "Métricas (°C, m/s)",
     "units_imperial": "Imperiales (°F, mph)",
-    "success_message": "¡Ajustes de ubicación guardados!",
     "save_button": "Guardar ajustes de ubicación",
     "saving": "Guardando...",
     "error_geolocation_unsupported": "Tu navegador no admite la geolocalización",
     "error_permission_denied": "Permiso de ubicación denegado. Activa el acceso a la ubicación en los ajustes del navegador.",
     "error_position_unavailable": "La información de ubicación no está disponible.",
     "error_timeout": "La solicitud de ubicación ha tardado demasiado.",
-    "error_generic": "Se produjo un error al obtener tu ubicación."
+    "error_generic": "Se produjo un error al obtener tu ubicación.",
+    "city_title": "Tu ciudad",
+    "city_none": "Aún no has elegido ciudad",
+    "city_none_detail": "Busca abajo o usa tu ubicación actual.",
+    "city_timezone": "Zona horaria {timezone}, según tu ciudad.",
+    "city_search_label": "Busca tu ciudad",
+    "city_search_placeholder": "Empieza a escribir una ciudad",
+    "city_searching": "Buscando",
+    "city_no_results": "No hay ninguna ciudad que coincida. Prueba otra grafía o introduce coordenadas abajo.",
+    "city_search_error": "La búsqueda de ciudades no está disponible ahora. Usa tu ubicación actual o introduce coordenadas.",
+    "use_my_location": "Usar mi ubicación actual",
+    "manual_title": "Introducir coordenadas",
+    "manual_detail": "Para lugares que la búsqueda no conoce.",
+    "saved": "Guardado",
+    "autosave_hint": "Tu ciudad, ubicación y unidades se guardan en cuanto las eliges.",
+    "error_save": "No se pudo guardar tu ubicación. Inténtalo de nuevo."
   },
   "DoctorVerification": {
     "important_title": "Importante",

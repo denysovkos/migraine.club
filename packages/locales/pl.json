@@ -1839,7 +1839,7 @@
     },
     "location": {
       "title": "Lokalizacja i pogoda",
-      "description": "Ustaw lokalizację, aby otrzymywać spersonalizowane ostrzeżenia o migrenie zależne od pogody",
+      "description": "Twoje miasto wyznacza prognozę pogody i ciśnienia, którą widzisz i dla której dostajesz alerty.",
       "meta_title": "Ustawienia lokalizacji - Migraine Club",
       "meta_description": "Ustaw lokalizację, aby otrzymywać ostrzeżenia o migrenie zależne od pogody"
     },
@@ -2388,11 +2388,11 @@
     "settings_description": "Otrzymaj powiadomienie push, gdy prognoza pokaże spadek ciśnienia o co najmniej tyle z dnia na dzień, do dwóch dni wcześniej. To kontekst do planowania, a nie prognoza napadu.",
     "settings_label": "Ostrzegaj, gdy ciśnienie spadnie o",
     "option_off": "Wyłączone",
-    "option_hpa": "{value} hPa lub więcej",
     "settings_saved": "Zapisano",
     "settings_error": "Nie udało się zapisać ustawienia ostrzeżenia. Spróbuj ponownie.",
-    "settings_no_location": "Ustaw lokalizację powyżej, aby korzystać z ostrzeżeń o spadku ciśnienia.",
-    "settings_push_hint": "Ostrzeżenia przychodzą jako powiadomienia push, więc włącz je w sekcji Powiadomienia na tym urządzeniu."
+    "settings_no_location": "Wybierz miasto powyżej, aby korzystać z alertów o spadku ciśnienia.",
+    "settings_push_hint": "Ostrzeżenia przychodzą jako powiadomienia push, więc włącz je w sekcji Powiadomienia na tym urządzeniu.",
+    "chip_hpa": "{value} hPa"
   },
   "WpiCard": {
     "title": "Wskaźnik bólu pogodowego",
@@ -2435,14 +2435,9 @@
     "spread": "Rozrzut: {spread}"
   },
   "WeatherSettingsForm": {
-    "use_current_location": "Użyj bieżącej lokalizacji",
-    "auto_detect_description": "Automatycznie wykryj lokalizację za pomocą przeglądarki",
     "detecting": "Wykrywanie...",
-    "detect_location": "Wykryj lokalizację",
-    "or_enter_manually": "Albo wpisz ręcznie",
     "location_name_label": "Nazwa lokalizacji",
     "location_name_placeholder": "np. Warszawa, PL",
-    "location_name_description": "Nazwa Twojej lokalizacji (opcjonalnie)",
     "latitude_label": "Szerokość geograficzna",
     "latitude_placeholder": "52.5200",
     "longitude_label": "Długość geograficzna",
@@ -2453,14 +2448,28 @@
     "units_label": "Jednostki",
     "units_metric": "Metryczne (°C, m/s)",
     "units_imperial": "Imperialne (°F, mph)",
-    "success_message": "Ustawienia lokalizacji zapisane!",
     "save_button": "Zapisz ustawienia lokalizacji",
     "saving": "Zapisywanie...",
     "error_geolocation_unsupported": "Twoja przeglądarka nie obsługuje geolokalizacji",
     "error_permission_denied": "Odmówiono dostępu do lokalizacji. Zezwól na dostęp do lokalizacji w ustawieniach przeglądarki.",
     "error_position_unavailable": "Informacje o lokalizacji są niedostępne.",
     "error_timeout": "Upłynął limit czasu żądania lokalizacji.",
-    "error_generic": "Wystąpił błąd podczas pobierania lokalizacji."
+    "error_generic": "Wystąpił błąd podczas pobierania lokalizacji.",
+    "city_title": "Twoje miasto",
+    "city_none": "Nie wybrano jeszcze miasta",
+    "city_none_detail": "Wyszukaj poniżej lub użyj bieżącej lokalizacji.",
+    "city_timezone": "Strefa czasowa {timezone}, ustawiona według miasta.",
+    "city_search_label": "Wyszukaj swoje miasto",
+    "city_search_placeholder": "Zacznij wpisywać miasto",
+    "city_searching": "Wyszukiwanie",
+    "city_no_results": "Brak pasującego miasta. Spróbuj innej pisowni lub wpisz współrzędne poniżej.",
+    "city_search_error": "Wyszukiwanie miast jest teraz niedostępne. Użyj bieżącej lokalizacji lub wpisz współrzędne.",
+    "use_my_location": "Użyj mojej bieżącej lokalizacji",
+    "manual_title": "Wpisz współrzędne",
+    "manual_detail": "Dla miejsc, których wyszukiwarka nie zna.",
+    "saved": "Zapisano",
+    "autosave_hint": "Miasto, lokalizacja i jednostki zapisują się od razu po wybraniu.",
+    "error_save": "Nie udało się zapisać lokalizacji. Spróbuj ponownie."
   },
   "DoctorVerification": {
     "important_title": "Ważne",
