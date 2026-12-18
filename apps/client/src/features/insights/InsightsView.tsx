@@ -1,23 +1,26 @@
 'use client';
 
+import type { Minimums } from './insightsProgress';
 import { DateTime } from 'luxon';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
 
+import { useEffect, useMemo, useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { showSnackbar } from '@/features/snackbar';
 import { trackEvent } from '@/utils/analytics';
+import { DEFAULT_MINIMUMS } from './insightsProgress';
+import { InsightsProgress } from './InsightsProgress';
 
 type WindowDays = 60 | 90 | 180;
 
 type ApiResponse
   = | { state: 'disabled'; message?: string }
     | { state: 'consent_required'; message?: string }
-    | { state: 'ready'; windowDays: number; methodVersion: string; payload: any; computedAt: string; status?: string };
+    | { state: 'ready'; windowDays: number; methodVersion: string; payload: any; computedAt: string; status?: string; minimums?: Minimums };
 
 type InsightCard = {
   id: string;
@@ -147,6 +150,7 @@ export function InsightsView() {
   const [planSaving, setPlanSaving] = useState(false);
   const [planUpdating, setPlanUpdating] = useState<string | null>(null);
   const [cycleInsights, setCycleInsights] = useState<CycleInsights | null>(null);
+  const [minimums, setMinimums] = useState<Minimums>(DEFAULT_MINIMUMS);
 
   const load = async () => {
     setState('loading');
@@ -168,6 +172,7 @@ export function InsightsView() {
       if (data.state === 'ready') {
         setState('ready');
         setPayload(data.payload as InsightPayload);
+        setMinimums(data.minimums ?? DEFAULT_MINIMUMS);
         const cardCount = (data.payload?.buckets ?? []).reduce((sum: number, b: any) => sum + (b.items?.length ?? 0), 0);
         trackEvent('insights_cards_shown_count', { count: cardCount, windowDays });
         return;
@@ -248,6 +253,7 @@ export function InsightsView() {
   }, [payload, hiddenIds]);
 
   const readiness = payload?.dataReadiness ?? null;
+  const insufficient = state === 'ready' && payload?.status === 'insufficient_data';
   const weeklyTrend = payload?.trends?.weeklyAttackStarts ?? [];
   const sampleDays = readiness?.diaryDaysRecorded ?? 0;
 
@@ -344,58 +350,65 @@ export function InsightsView() {
 
   return (
     <div className="max-w-full space-y-4">
-      <div className="flex max-w-full flex-col gap-3 rounded-lg border bg-card p-4 md:flex-row md:items-center md:justify-between">
-        <div className="min-w-0 space-y-1">
-          <div className="text-sm font-medium">{t('controls_title')}</div>
-          <div className="text-xs text-muted-foreground">
-            {t('controls_subtitle')}
+      {/* The window and refresh only matter once there are results. */}
+      {!insufficient && (
+        <div className="mc-card flex max-w-full flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0 space-y-1">
+            <div className="text-sm font-medium">{t('controls_title')}</div>
+            <div className="text-xs text-muted-foreground">
+              {t('controls_subtitle')}
+            </div>
+          </div>
+
+          <div className="flex max-w-full flex-wrap items-center gap-2">
+            <Button variant="outline" asChild className="h-9">
+              <Link href="/dashboard/reports/clinician">{t('export_for_doctor')}</Link>
+            </Button>
+            <div className="mc-seg-track grid grid-cols-3" role="radiogroup" aria-label={t('window_label')}>
+              {([60, 90, 180] as const).map(d => (
+                <button
+                  key={d}
+                  type="button"
+                  role="radio"
+                  aria-checked={windowDays === d}
+                  data-active={windowDays === d}
+                  onClick={() => setWindowDays(d)}
+                  className="mc-seg-btn min-h-9 whitespace-nowrap rounded-xl px-3 text-[13px] data-[active=true]:bg-[var(--mc-surface)] data-[active=true]:shadow-sm"
+                >
+                  {t('window_days', { days: d })}
+                </button>
+              ))}
+            </div>
+            <Button
+              variant="outline"
+              className="h-9"
+              onClick={async () => {
+                try {
+                  const res = await fetch('/api/insights/recompute', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ windowDays }),
+                  });
+                  if (!res.ok) {
+                    const data = await res.json().catch(() => ({}));
+                    throw new Error(data?.error || 'Failed');
+                  }
+                  showSnackbar({ message: t('refresh_started') });
+                  await load();
+                } catch (e: any) {
+                  showSnackbar({ message: e?.message || t('refresh_error') });
+                }
+              }}
+            >
+              {t('refresh')}
+            </Button>
           </div>
         </div>
+      )}
 
-        <div className="flex max-w-full flex-wrap items-center gap-2">
-          <Button variant="outline" asChild className="h-9">
-            <Link href="/dashboard/reports/clinician">Export for doctor</Link>
-          </Button>
-          <label className="text-xs text-muted-foreground">{t('window_label')}</label>
-          <select
-            className="h-9 max-w-full rounded-md border bg-background px-3 text-sm"
-            value={windowDays}
-            onChange={e => setWindowDays(Number(e.target.value) as WindowDays)}
-          >
-            <option value={60}>60</option>
-            <option value={90}>90</option>
-            <option value={180}>180</option>
-          </select>
-          <span className="text-xs text-muted-foreground">{t('days')}</span>
-          <Button
-            variant="outline"
-            className="h-9"
-            onClick={async () => {
-              try {
-                const res = await fetch('/api/insights/recompute', {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify({ windowDays }),
-                });
-                if (!res.ok) {
-                  const data = await res.json().catch(() => ({}));
-                  throw new Error(data?.error || 'Failed');
-                }
-                showSnackbar({ message: t('refresh_started') });
-                await load();
-              } catch (e: any) {
-                showSnackbar({ message: e?.message || t('refresh_error') });
-              }
-            }}
-          >
-            {t('refresh')}
-          </Button>
-        </div>
-      </div>
-
-      <div className="max-w-full break-words rounded-lg border bg-muted p-3 text-xs text-muted-foreground">
+      <p className="max-w-full break-words px-1 text-[12px]" style={{ color: 'var(--mc-fg-faint)' }}>
         {t('disclaimer')}
-      </div>
+      </p>
 
       {state === 'disabled' && (
         <div className="max-w-full break-words rounded-lg border bg-card p-4 text-sm">
@@ -423,35 +436,18 @@ export function InsightsView() {
         </div>
       )}
 
-      {state === 'ready' && readiness && (
-        <div className="rounded-lg border bg-card p-4">
-          <div className="text-sm font-medium">{t('readiness_title')}</div>
-          <div className="mt-3 grid gap-2 md:grid-cols-4">
-            <div className="rounded-md bg-muted p-2 text-xs">
-              <div className="text-muted-foreground">{t('readiness_coverage')}</div>
-              <div className="mt-0.5 font-medium">{fmtPct(readiness.diaryCoveragePct)}</div>
-            </div>
-            <div className="rounded-md bg-muted p-2 text-xs">
-              <div className="text-muted-foreground">{t('readiness_attacks')}</div>
-              <div className="mt-0.5 font-medium">{readiness.attackStarts}</div>
-            </div>
-            <div className="rounded-md bg-muted p-2 text-xs">
-              <div className="text-muted-foreground">{t('readiness_computed')}</div>
-              <div className="mt-0.5 font-medium">
-                {DateTime.fromISO(readiness.lastComputedAt).toLocaleString(DateTime.DATE_MED)}
-              </div>
-            </div>
-            <div className="rounded-md bg-muted p-2 text-xs">
-              <div className="text-muted-foreground">{t('readiness_missing')}</div>
-              <div className="mt-0.5 font-medium">
-                {readiness.missing.length > 0 ? readiness.missing.join(', ') : t('readiness_good')}
-              </div>
-            </div>
-          </div>
-        </div>
+      {state === 'ready' && readiness && payload?.status !== 'insufficient_data' && (
+        <p className="mc-tnum px-1 text-[13px]" style={{ color: 'var(--mc-fg-muted)' }} data-testid="insights-based-on">
+          {t('based_on', {
+            logged: readiness.diaryDaysRecorded,
+            total: readiness.diaryDaysTotal,
+            attacks: readiness.attackStarts,
+            date: DateTime.fromISO(readiness.lastComputedAt).toLocaleString(DateTime.DATE_MED),
+          })}
+        </p>
       )}
 
-      {state === 'ready' && weeklyTrend.length > 0 && (
+      {state === 'ready' && !insufficient && weeklyTrend.length > 0 && (
         <div className="rounded-lg border bg-card p-4">
           <div className="text-sm font-medium">{t('trend_title')}</div>
           <div className="mt-3 grid grid-cols-4 gap-2 text-xs md:grid-cols-8">
@@ -467,16 +463,8 @@ export function InsightsView() {
         </div>
       )}
 
-      {state === 'ready' && payload?.status === 'insufficient_data' && (
-        <div className="rounded-lg border bg-card p-4 text-sm">
-          <div className="font-medium">{t('insufficient_title')}</div>
-          <div className="mt-1 text-muted-foreground">{t('insufficient_body', { days: windowDays })}</div>
-          <ul className="mt-3 list-disc space-y-1 pl-5 text-muted-foreground">
-            <li>{t('insufficient_tip_1')}</li>
-            <li>{t('insufficient_tip_2')}</li>
-            <li>{t('insufficient_tip_3')}</li>
-          </ul>
-        </div>
+      {state === 'ready' && payload?.status === 'insufficient_data' && readiness && (
+        <InsightsProgress windowDays={windowDays} readiness={readiness} minimums={minimums} />
       )}
 
       {state === 'ready' && payload?.status !== 'insufficient_data' && (
@@ -647,7 +635,7 @@ export function InsightsView() {
         </>
       )}
 
-      <div className="rounded-lg border bg-card p-4">
+      <div id="log-factor" className="mc-card scroll-mt-20">
         <div className="text-sm font-medium">{t('log_title')}</div>
         <div className="mt-1 break-words text-xs text-muted-foreground">{t('log_subtitle')}</div>
         <div className="mt-3 grid gap-2 md:grid-cols-3">
