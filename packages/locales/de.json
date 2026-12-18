@@ -1869,7 +1869,7 @@
     },
     "location": {
       "title": "Standort und Wetter",
-      "description": "Lege deinen Standort für persönliche, wetterbasierte Migräne-Hinweise fest",
+      "description": "Deine Stadt bestimmt die Wetter- und Luftdruckprognose, die du siehst und für die du Warnungen bekommst.",
       "meta_title": "Standorteinstellungen - Migraine Club",
       "meta_description": "Richte deinen Standort für wetterbasierte Migräne-Hinweise und Warnungen ein"
     },
@@ -2418,11 +2418,11 @@
     "settings_description": "Erhalte eine Push-Benachrichtigung, wenn die Vorhersage zeigt, dass der Luftdruck von einem Tag zum nächsten mindestens so stark fällt, bis zu zwei Tage im Voraus. Das ist Kontext für die Planung, keine Vorhersage einer Attacke.",
     "settings_label": "Warnen, wenn der Druck fällt um",
     "option_off": "Aus",
-    "option_hpa": "{value} hPa oder mehr",
     "settings_saved": "Gespeichert",
     "settings_error": "Die Warnungseinstellung konnte nicht gespeichert werden. Bitte versuch es noch einmal.",
-    "settings_no_location": "Lege oben deinen Standort fest, um Warnungen bei Druckabfall zu nutzen.",
-    "settings_push_hint": "Warnungen kommen als Push-Benachrichtigungen, schalte diese also unter Benachrichtigungen auf diesem Gerät ein."
+    "settings_no_location": "Wähle oben deine Stadt, um Luftdruck-Warnungen zu nutzen.",
+    "settings_push_hint": "Warnungen kommen als Push-Benachrichtigungen, schalte diese also unter Benachrichtigungen auf diesem Gerät ein.",
+    "chip_hpa": "{value} hPa"
   },
   "WpiCard": {
     "title": "Wetter-Schmerz-Index",
@@ -2465,14 +2465,9 @@
     "spread": "Streuung: {spread}"
   },
   "WeatherSettingsForm": {
-    "use_current_location": "Aktuellen Standort verwenden",
-    "auto_detect_description": "Standort automatisch über den Browser ermitteln",
     "detecting": "Wird ermittelt …",
-    "detect_location": "Standort ermitteln",
-    "or_enter_manually": "Oder manuell eingeben",
     "location_name_label": "Name des Standorts",
     "location_name_placeholder": "z. B. Berlin, DE",
-    "location_name_description": "Ein Name für deinen Standort (optional)",
     "latitude_label": "Breitengrad",
     "latitude_placeholder": "52.5200",
     "longitude_label": "Längengrad",
@@ -2483,14 +2478,28 @@
     "units_label": "Einheiten",
     "units_metric": "Metrisch (°C, m/s)",
     "units_imperial": "Imperial (°F, mph)",
-    "success_message": "Standorteinstellungen gespeichert!",
     "save_button": "Standorteinstellungen speichern",
     "saving": "Wird gespeichert …",
     "error_geolocation_unsupported": "Dein Browser unterstützt keine Standortermittlung",
     "error_permission_denied": "Standortzugriff verweigert. Bitte erlaube den Standortzugriff in deinen Browser-Einstellungen.",
     "error_position_unavailable": "Standortinformationen sind nicht verfügbar.",
     "error_timeout": "Die Standortabfrage hat zu lange gedauert.",
-    "error_generic": "Beim Ermitteln deines Standorts ist ein Fehler aufgetreten."
+    "error_generic": "Beim Ermitteln deines Standorts ist ein Fehler aufgetreten.",
+    "city_title": "Deine Stadt",
+    "city_none": "Noch keine Stadt festgelegt",
+    "city_none_detail": "Suche unten oder nutze deinen aktuellen Standort.",
+    "city_timezone": "Zeitzone {timezone}, aus deiner Stadt übernommen.",
+    "city_search_label": "Nach deiner Stadt suchen",
+    "city_search_placeholder": "Stadt eingeben",
+    "city_searching": "Suche läuft",
+    "city_no_results": "Keine passende Stadt. Versuche eine andere Schreibweise oder gib unten Koordinaten ein.",
+    "city_search_error": "Die Stadtsuche ist gerade nicht verfügbar. Nutze deinen aktuellen Standort oder gib Koordinaten ein.",
+    "use_my_location": "Aktuellen Standort verwenden",
+    "manual_title": "Stattdessen Koordinaten eingeben",
+    "manual_detail": "Für Orte, die die Suche nicht kennt.",
+    "saved": "Gespeichert",
+    "autosave_hint": "Stadt, Standort und Einheiten werden sofort nach der Auswahl gespeichert.",
+    "error_save": "Dein Standort konnte nicht gespeichert werden. Bitte versuche es erneut."
   },
   "DoctorVerification": {
     "important_title": "Wichtig",

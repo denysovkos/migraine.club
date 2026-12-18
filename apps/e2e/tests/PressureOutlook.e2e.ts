@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { DateTime } from 'luxon';
 
 import { E2E_USER_ID, query } from './_db';
@@ -18,6 +19,10 @@ async function ownThreshold(): Promise<number | null> {
     [E2E_USER_ID],
   );
   return row!.t;
+}
+
+function thresholdChip(page: Page, name: string) {
+  return page.getByRole('radiogroup', { name: 'Alert when pressure falls by' }).getByRole('radio', { name, exact: true });
 }
 
 test.describe('pressure-change outlook and alerts', () => {
@@ -45,18 +50,16 @@ test.describe('pressure-change outlook and alerts', () => {
   test('user sets a threshold in settings; it persists and drives the outlook', async ({ page }) => {
     await page.goto(SETTINGS_PATH);
 
-    const select = page.getByLabel('Alert when pressure falls by');
+    await expect(thresholdChip(page, 'Off')).toHaveAttribute('aria-checked', 'true');
 
-    await expect(select).toHaveValue('off');
-
-    await select.selectOption('8');
+    await thresholdChip(page, '8 hPa').click();
 
     await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
     expect(await ownThreshold()).toBe(8);
 
     await page.reload();
 
-    await expect(page.getByLabel('Alert when pressure falls by')).toHaveValue('8');
+    await expect(thresholdChip(page, '8 hPa')).toHaveAttribute('aria-checked', 'true');
 
     // A 7 hPa fall no longer meets an 8 hPa threshold.
     await page.goto('/en/dashboard/weather');
@@ -66,7 +69,7 @@ test.describe('pressure-change outlook and alerts', () => {
     await expect(card.getByTestId(`pressure-day-${kyivDay(2)}`)).toHaveAttribute('data-drop', 'false');
 
     await page.goto(SETTINGS_PATH);
-    await page.getByLabel('Alert when pressure falls by').selectOption('off');
+    await thresholdChip(page, 'Off').click();
 
     await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
     expect(await ownThreshold()).toBeNull();
@@ -132,6 +135,6 @@ test.describe('pressure-change outlook and alerts', () => {
 
     await page.goto(SETTINGS_PATH);
 
-    await expect(page.getByText('Set your location above to use pressure-drop alerts.')).toBeVisible();
+    await expect(page.getByText('Pick your city above to use pressure-drop alerts.')).toBeVisible();
   });
 });

@@ -1869,7 +1869,7 @@
     },
     "location": {
       "title": "Location & Weather",
-      "description": "Configure your location for personalized weather-based migraine predictions",
+      "description": "Your city sets the weather and pressure forecast you see and get alerts for.",
       "meta_title": "Location Settings - Migraine Club",
       "meta_description": "Set up your location for weather-based migraine predictions and alerts"
     },
@@ -2418,11 +2418,11 @@
     "settings_description": "Get a push when the forecast shows air pressure falling at least this much from one day to the next, up to two days ahead. It is context for planning, not a prediction of an attack.",
     "settings_label": "Alert when pressure falls by",
     "option_off": "Off",
-    "option_hpa": "{value} hPa or more",
     "settings_saved": "Saved",
     "settings_error": "Could not save the alert setting. Please try again.",
-    "settings_no_location": "Set your location above to use pressure-drop alerts.",
-    "settings_push_hint": "Alerts arrive as push notifications, so turn those on under Notifications on this device."
+    "settings_no_location": "Pick your city above to use pressure-drop alerts.",
+    "settings_push_hint": "Alerts arrive as push notifications, so turn those on under Notifications on this device.",
+    "chip_hpa": "{value} hPa"
   },
   "WpiCard": {
     "title": "Weather Pain Index",
@@ -2465,14 +2465,9 @@
     "spread": "Spread: {spread}"
   },
   "WeatherSettingsForm": {
-    "use_current_location": "Use Current Location",
-    "auto_detect_description": "Automatically detect your location using your browser",
     "detecting": "Detecting...",
-    "detect_location": "Detect Location",
-    "or_enter_manually": "Or enter manually",
     "location_name_label": "Location Name",
     "location_name_placeholder": "e.g., Berlin, DE",
-    "location_name_description": "A friendly name for your location (optional)",
     "latitude_label": "Latitude",
     "latitude_placeholder": "52.5200",
     "longitude_label": "Longitude",
@@ -2483,14 +2478,28 @@
     "units_label": "Units",
     "units_metric": "Metric (°C, m/s)",
     "units_imperial": "Imperial (°F, mph)",
-    "success_message": "Location settings saved successfully!",
     "save_button": "Save Location Settings",
     "saving": "Saving...",
     "error_geolocation_unsupported": "Geolocation is not supported by your browser",
     "error_permission_denied": "Location permission denied. Please enable location access in your browser settings.",
     "error_position_unavailable": "Location information is unavailable.",
     "error_timeout": "Location request timed out.",
-    "error_generic": "An error occurred while getting your location."
+    "error_generic": "An error occurred while getting your location.",
+    "city_title": "Your city",
+    "city_none": "No city set yet",
+    "city_none_detail": "Search below or use your current location.",
+    "city_timezone": "Time zone {timezone}, set from your city.",
+    "city_search_label": "Search for your city",
+    "city_search_placeholder": "Start typing a city",
+    "city_searching": "Searching",
+    "city_no_results": "No matching city. Try another spelling or enter coordinates below.",
+    "city_search_error": "City search is unavailable right now. Use your current location or enter coordinates.",
+    "use_my_location": "Use my current location",
+    "manual_title": "Enter coordinates instead",
+    "manual_detail": "For places the search does not know.",
+    "saved": "Saved",
+    "autosave_hint": "Your city, location and units save as soon as you pick them.",
+    "error_save": "Could not save your location. Please try again."
   },
   "DoctorVerification": {
     "important_title": "Important",

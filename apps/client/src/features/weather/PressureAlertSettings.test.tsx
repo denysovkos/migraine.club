@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -28,31 +28,43 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const group = () => screen.findByRole('radiogroup', { name: 'settings_label' });
+const chip = (value: number | 'off') =>
+  screen.getByRole('radio', { name: value === 'off' ? 'option_off' : `chip_hpa:${JSON.stringify({ value })}` });
+
 describe('PressureAlertSettings', () => {
-  it('shows the saved threshold and offers Off plus the preset values', async () => {
+  it('shows the saved threshold checked among Off and the preset values', async () => {
     mockApi({ hasLocation: true, thresholdHpa: 8 });
     render(<PressureAlertSettings />);
 
-    const select = await screen.findByLabelText('settings_label');
+    const radios = within(await group()).getAllByRole('radio');
 
-    expect(select).toHaveValue('8');
-    expect(Array.from((select as HTMLSelectElement).options).map(o => o.value)).toEqual(['off', '3', '5', '8', '10']);
+    expect(radios.map(r => r.textContent)).toEqual([
+      'option_off',
+      ...[3, 5, 8, 10].map(value => `chip_hpa:${JSON.stringify({ value })}`),
+    ]);
+    expect(chip(8)).toHaveAttribute('aria-checked', 'true');
+    expect(chip('off')).toHaveAttribute('aria-checked', 'false');
   });
 
   it('keeps a non-preset threshold selectable', async () => {
     mockApi({ hasLocation: true, thresholdHpa: 6.5 });
     render(<PressureAlertSettings />);
 
-    expect(await screen.findByLabelText('settings_label')).toHaveValue('6.5');
+    await group();
+
+    expect(chip(6.5)).toHaveAttribute('aria-checked', 'true');
   });
 
   it('saves a new threshold and confirms', async () => {
     const calls = mockApi({ hasLocation: true, thresholdHpa: null });
     render(<PressureAlertSettings />);
 
-    await userEvent.selectOptions(await screen.findByLabelText('settings_label'), '5');
+    await group();
+    await userEvent.click(chip(5));
 
     expect(await screen.findByRole('status')).toHaveTextContent('settings_saved');
+    expect(chip(5)).toHaveAttribute('aria-checked', 'true');
 
     const put = calls.find(c => c.init?.method === 'PUT')!;
 
@@ -64,7 +76,8 @@ describe('PressureAlertSettings', () => {
     const calls = mockApi({ hasLocation: true, thresholdHpa: 5 });
     render(<PressureAlertSettings />);
 
-    await userEvent.selectOptions(await screen.findByLabelText('settings_label'), 'off');
+    await group();
+    await userEvent.click(chip('off'));
 
     await screen.findByRole('status');
 
@@ -75,7 +88,8 @@ describe('PressureAlertSettings', () => {
     mockApi({ hasLocation: true, thresholdHpa: null }, { status: 400, body: { error: 'x' } });
     render(<PressureAlertSettings />);
 
-    await userEvent.selectOptions(await screen.findByLabelText('settings_label'), '3');
+    await group();
+    await userEvent.click(chip(3));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('settings_error');
   });
@@ -85,6 +99,6 @@ describe('PressureAlertSettings', () => {
     render(<PressureAlertSettings />);
 
     expect(await screen.findByText('settings_no_location')).toBeInTheDocument();
-    expect(screen.queryByLabelText('settings_label')).not.toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
   });
 });

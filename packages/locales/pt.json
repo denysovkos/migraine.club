@@ -1869,7 +1869,7 @@
     },
     "location": {
       "title": "Localização e tempo",
-      "description": "Defina sua localização para avisos de enxaqueca personalizados com base no tempo",
+      "description": "A tua cidade define a previsão do tempo e da pressão que vês e para a qual recebes alertas.",
       "meta_title": "Configurações de localização - Migraine Club",
       "meta_description": "Configure sua localização para avisos de enxaqueca com base no tempo"
     },
@@ -2418,11 +2418,11 @@
     "settings_description": "Receba uma notificação push quando a previsão mostrar a pressão atmosférica caindo pelo menos esse tanto de um dia para o outro, com até dois dias de antecedência. É contexto para planejar, não uma previsão de crise.",
     "settings_label": "Alertar quando a pressão cair",
     "option_off": "Desativado",
-    "option_hpa": "{value} hPa ou mais",
     "settings_saved": "Salvo",
     "settings_error": "Não foi possível salvar a configuração do alerta. Tente novamente.",
-    "settings_no_location": "Defina sua localização acima para usar os alertas de queda de pressão.",
-    "settings_push_hint": "Os alertas chegam como notificações push, então ative-as em Notificações neste dispositivo."
+    "settings_no_location": "Escolhe a tua cidade acima para usar os alertas de queda de pressão.",
+    "settings_push_hint": "Os alertas chegam como notificações push, então ative-as em Notificações neste dispositivo.",
+    "chip_hpa": "{value} hPa"
   },
   "WpiCard": {
     "title": "Índice de dor pelo tempo",
@@ -2465,14 +2465,9 @@
     "spread": "Dispersão: {spread}"
   },
   "WeatherSettingsForm": {
-    "use_current_location": "Usar localização atual",
-    "auto_detect_description": "Detecte sua localização automaticamente pelo navegador",
     "detecting": "Detectando...",
-    "detect_location": "Detectar localização",
-    "or_enter_manually": "Ou digite manualmente",
     "location_name_label": "Nome da localização",
     "location_name_placeholder": "ex.: São Paulo, BR",
-    "location_name_description": "Um nome para sua localização (opcional)",
     "latitude_label": "Latitude",
     "latitude_placeholder": "52.5200",
     "longitude_label": "Longitude",
@@ -2483,14 +2478,28 @@
     "units_label": "Unidades",
     "units_metric": "Métricas (°C, m/s)",
     "units_imperial": "Imperiais (°F, mph)",
-    "success_message": "Configurações de localização salvas!",
     "save_button": "Salvar configurações de localização",
     "saving": "Salvando...",
     "error_geolocation_unsupported": "Seu navegador não suporta geolocalização",
     "error_permission_denied": "Permissão de localização negada. Ative o acesso à localização nas configurações do navegador.",
     "error_position_unavailable": "As informações de localização não estão disponíveis.",
     "error_timeout": "A solicitação de localização demorou demais.",
-    "error_generic": "Ocorreu um erro ao obter sua localização."
+    "error_generic": "Ocorreu um erro ao obter sua localização.",
+    "city_title": "A tua cidade",
+    "city_none": "Ainda sem cidade definida",
+    "city_none_detail": "Pesquisa abaixo ou usa a tua localização atual.",
+    "city_timezone": "Fuso horário {timezone}, definido pela tua cidade.",
+    "city_search_label": "Pesquisar a tua cidade",
+    "city_search_placeholder": "Começa a escrever uma cidade",
+    "city_searching": "A pesquisar",
+    "city_no_results": "Nenhuma cidade corresponde. Tenta outra grafia ou introduz coordenadas abaixo.",
+    "city_search_error": "A pesquisa de cidades não está disponível agora. Usa a tua localização atual ou introduz coordenadas.",
+    "use_my_location": "Usar a minha localização atual",
+    "manual_title": "Introduzir coordenadas",
+    "manual_detail": "Para locais que a pesquisa não conhece.",
+    "saved": "Guardado",
+    "autosave_hint": "A cidade, a localização e as unidades ficam guardadas assim que as escolhes.",
+    "error_save": "Não foi possível guardar a tua localização. Tenta novamente."
   },
   "DoctorVerification": {
     "important_title": "Importante",

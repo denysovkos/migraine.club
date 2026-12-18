@@ -1,12 +1,13 @@
 'use client';
 
+import type { City } from './cities';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Loader2, MapPin, Navigation } from 'lucide-react';
+import { Check, Loader2, MapPin, Navigation } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
 
+import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -17,7 +18,9 @@ import {
   FormLabel,
   FormMessage,
 } from '@/components/ui/form';
+
 import { Input } from '@/components/ui/input';
+import { CityPicker } from './CityPicker';
 
 const weatherSettingsSchema = z.object({
   lat: z.coerce.number().min(-90).max(90),
@@ -28,18 +31,52 @@ const weatherSettingsSchema = z.object({
 });
 
 type WeatherSettingsFormData = z.infer<typeof weatherSettingsSchema>;
+type Units = WeatherSettingsFormData['units'];
 
 type Props = {
   onSuccess?: () => void;
 };
 
+const UNITS: Units[] = ['metric', 'imperial'];
+
+function browserTimezone(): string {
+  return new Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+
+function round4(n: number): number {
+  return Math.round(n * 10000) / 10000;
+}
+
+/** Best-effort "City, CC" for a coordinate. Failing quietly leaves the label empty. */
+async function reverseGeocode(lat: number, lon: number): Promise<string> {
+  try {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+    if (!res.ok) {
+      return '';
+    }
+    const data = await res.json();
+    const city = data.address?.city || data.address?.town || data.address?.village || '';
+    const country = data.address?.country_code?.toUpperCase() || '';
+    return city ? [city, country].filter(Boolean).join(', ') : country;
+  } catch {
+    return '';
+  }
+}
+
+/**
+ * Where the user lives, for weather and pressure forecasts. Picking a city,
+ * using the current position or switching units saves straight away. Typing
+ * coordinates by hand is tucked away for places search does not know.
+ */
 export function WeatherSettingsForm({ onSuccess }: Props) {
   const t = useTranslations('WeatherSettingsForm');
   const [loading, setLoading] = useState(true);
+  const [current, setCurrent] = useState<WeatherSettingsFormData | null>(null);
+  const [units, setUnits] = useState<Units>('metric');
   const [saving, setSaving] = useState(false);
   const [geolocating, setGeolocating] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   const form = useForm<WeatherSettingsFormData, any, WeatherSettingsFormData>({
     resolver: zodResolver(weatherSettingsSchema) as any,
@@ -47,28 +84,30 @@ export function WeatherSettingsForm({ onSuccess }: Props) {
       lat: 0,
       lon: 0,
       locationLabel: '',
-      timezone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
+      timezone: browserTimezone(),
       units: 'metric',
     },
   });
 
-  // Load existing settings
   useEffect(() => {
     async function loadSettings() {
       try {
         const response = await fetch('/api/user/weather-settings');
         if (response.ok) {
           const data = await response.json();
-          form.reset({
+          const loaded: WeatherSettingsFormData = {
             lat: data.lat,
             lon: data.lon,
             locationLabel: data.locationLabel || '',
-            timezone: data.timezone || new Intl.DateTimeFormat().resolvedOptions().timeZone,
+            timezone: data.timezone || browserTimezone(),
             units: data.units || 'metric',
-          });
+          };
+          setCurrent(loaded);
+          setUnits(loaded.units);
+          form.reset(loaded);
         }
       } catch {
-        // Settings don't exist yet, that's fine
+        // No settings yet: the empty state covers it.
       } finally {
         setLoading(false);
       }
@@ -77,7 +116,59 @@ export function WeatherSettingsForm({ onSuccess }: Props) {
     loadSettings();
   }, [form]);
 
-  // Use browser geolocation
+  useEffect(() => {
+    if (!saved) {
+      return undefined;
+    }
+    const timer = setTimeout(setSaved, 3000, false);
+    return () => clearTimeout(timer);
+  }, [saved]);
+
+  const save = async (data: WeatherSettingsFormData): Promise<boolean> => {
+    setSaving(true);
+    setError(null);
+    setSaved(false);
+    try {
+      const response = await fetch('/api/user/weather-settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => ({}));
+        // 429 carries a readable reason (daily location changes used up).
+        setError(response.status === 429 && body.error ? body.error : t('error_save'));
+        return false;
+      }
+      setCurrent(data);
+      setUnits(data.units);
+      form.reset(data);
+      setSaved(true);
+      onSuccess?.();
+      return true;
+    } catch {
+      setError(t('error_save'));
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const onPickCity = (city: City) => {
+    save({ lat: city.lat, lon: city.lon, locationLabel: city.label, timezone: city.timezone, units });
+  };
+
+  const onChangeUnits = (next: Units) => {
+    if (next === units) {
+      return;
+    }
+    setUnits(next);
+    form.setValue('units', next);
+    if (current) {
+      save({ ...current, units: next });
+    }
+  };
+
   const handleUseCurrentLocation = () => {
     if (!navigator.geolocation) {
       setError(t('error_geolocation_unsupported'));
@@ -89,28 +180,11 @@ export function WeatherSettingsForm({ onSuccess }: Props) {
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        const { latitude, longitude } = position.coords;
-        form.setValue('lat', Math.round(latitude * 10000) / 10000);
-        form.setValue('lon', Math.round(longitude * 10000) / 10000);
-
-        // Try to reverse geocode to get location name
-        try {
-          const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-          );
-          if (response.ok) {
-            const data = await response.json();
-            const city = data.address?.city || data.address?.town || data.address?.village || '';
-            const country = data.address?.country_code?.toUpperCase() || '';
-            if (city || country) {
-              form.setValue('locationLabel', city ? `${city}, ${country}` : country);
-            }
-          }
-        } catch {
-          // Reverse geocoding failed, that's okay
-        }
-
+        const lat = round4(position.coords.latitude);
+        const lon = round4(position.coords.longitude);
+        const locationLabel = await reverseGeocode(position.coords.latitude, position.coords.longitude);
         setGeolocating(false);
+        await save({ lat, lon, locationLabel, timezone: browserTimezone(), units });
       },
       (err) => {
         setGeolocating(false);
@@ -136,35 +210,6 @@ export function WeatherSettingsForm({ onSuccess }: Props) {
     );
   };
 
-  const onSubmit = async (data: WeatherSettingsFormData) => {
-    setSaving(true);
-    setError(null);
-    setSuccess(false);
-
-    try {
-      const response = await fetch('/api/user/weather-settings', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to save settings');
-      }
-
-      setSuccess(true);
-      onSuccess?.();
-
-      // Clear success message after 3 seconds
-      setTimeout(setSuccess, 3000, false);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
-    } finally {
-      setSaving(false);
-    }
-  };
-
   if (loading) {
     return (
       <div className="flex items-center justify-center py-8">
@@ -173,200 +218,157 @@ export function WeatherSettingsForm({ onSuccess }: Props) {
     );
   }
 
+  const busy = saving || geolocating;
+  const placeName = current && (current.locationLabel || `${current.lat}, ${current.lon}`);
+
   return (
-    <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-        {/* Use Current Location Button */}
-        <div className="rounded-lg border border-dashed p-4">
-          <div className="flex flex-col items-center gap-3 text-center sm:flex-row sm:text-left">
-            <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
-              <Navigation className="size-6 text-primary" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-medium">{t('use_current_location')}</h3>
-              <p className="text-sm text-muted-foreground">
-                {t('auto_detect_description')}
-              </p>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleUseCurrentLocation}
-              disabled={geolocating}
-            >
-              {geolocating
-                ? (
-                    <>
-                      <Loader2 className="mr-2 size-4 animate-spin" />
-                      {t('detecting')}
-                    </>
-                  )
-                : (
-                    <>
-                      <MapPin className="mr-2 size-4" />
-                      {t('detect_location')}
-                    </>
-                  )}
-            </Button>
+    <div className="space-y-4">
+      <section className="mc-card space-y-4" aria-labelledby="city-title" data-testid="location-city">
+        <h3 id="city-title" className="text-base font-semibold text-[var(--mc-fg)]">{t('city_title')}</h3>
+
+        <div className="flex items-start gap-3 rounded-2xl bg-[var(--mc-bg-subtle)] p-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[var(--mc-surface)] text-[var(--mc-brand)]">
+            <MapPin className="size-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0" data-testid="location-current">
+            {current
+              ? (
+                  <>
+                    <p className="truncate font-semibold text-[var(--mc-fg)]">{placeName}</p>
+                    <p className="text-sm text-[var(--mc-fg-muted)]">{t('city_timezone', { timezone: current.timezone })}</p>
+                  </>
+                )
+              : (
+                  <>
+                    <p className="font-semibold text-[var(--mc-fg)]">{t('city_none')}</p>
+                    <p className="text-sm text-[var(--mc-fg-muted)]">{t('city_none_detail')}</p>
+                  </>
+                )}
           </div>
         </div>
 
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">
-              {t('or_enter_manually')}
-            </span>
-          </div>
-        </div>
+        <CityPicker onPick={onPickCity} disabled={busy} />
 
-        {/* Location Label */}
-        <FormField
-          control={form.control}
-          name="locationLabel"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('location_name_label')}</FormLabel>
-              <FormControl>
-                <Input placeholder={t('location_name_placeholder')} {...field} />
-              </FormControl>
-              <FormDescription>
-                {t('location_name_description')}
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {/* Coordinates */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          <FormField
-            control={form.control}
-            name="lat"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('latitude_label')}</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    step="0.0001"
-                    min="-90"
-                    max="90"
-                    placeholder={t('latitude_placeholder')}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-
-          <FormField
-            control={form.control}
-            name="lon"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>{t('longitude_label')}</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    step="0.0001"
-                    min="-180"
-                    max="180"
-                    placeholder={t('longitude_placeholder')}
-                    {...field}
-                  />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-
-        {/* Timezone */}
-        <FormField
-          control={form.control}
-          name="timezone"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('timezone_label')}</FormLabel>
-              <FormControl>
-                <Input placeholder={t('timezone_placeholder')} {...field} />
-              </FormControl>
-              <FormDescription>
-                {t('timezone_description')}
-              </FormDescription>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {/* Units */}
-        <FormField
-          control={form.control}
-          name="units"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>{t('units_label')}</FormLabel>
-              <FormControl>
-                <div className="flex gap-4">
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      value="metric"
-                      checked={field.value === 'metric'}
-                      onChange={() => field.onChange('metric')}
-                      className="size-4"
-                    />
-                    <span>{t('units_metric')}</span>
-                  </label>
-                  <label className="flex cursor-pointer items-center gap-2">
-                    <input
-                      type="radio"
-                      value="imperial"
-                      checked={field.value === 'imperial'}
-                      onChange={() => field.onChange('imperial')}
-                      className="size-4"
-                    />
-                    <span>{t('units_imperial')}</span>
-                  </label>
-                </div>
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-
-        {/* Error Message */}
-        {error && (
-          <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
-            {error}
-          </div>
-        )}
-
-        {/* Success Message */}
-        {success && (
-          <div className="rounded-md bg-emerald-500/15 p-3 text-sm text-emerald-600 dark:text-emerald-400">
-            {t('success_message')}
-          </div>
-        )}
-
-        {/* Submit Button */}
-        <Button type="submit" disabled={saving} className="w-full sm:w-auto">
-          {saving
-            ? (
-                <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
-                  {t('saving')}
-                </>
-              )
-            : (
-                t('save_button')
-              )}
+        <Button
+          type="button"
+          variant="outline"
+          className="h-11 w-full rounded-2xl"
+          onClick={handleUseCurrentLocation}
+          disabled={busy}
+        >
+          {geolocating
+            ? <Loader2 className="mr-2 size-4 animate-spin" />
+            : <Navigation className="mr-2 size-4" />}
+          {geolocating ? t('detecting') : t('use_my_location')}
         </Button>
-      </form>
-    </Form>
+
+        <div className="empty:hidden" aria-live="polite">
+          {saving && <Loader2 className="size-4 animate-spin text-[var(--mc-fg-faint)]" aria-label={t('saving')} />}
+          {saved && !saving && (
+            <span role="status" className="inline-flex items-center gap-1 text-sm font-medium text-[var(--mc-good-fg)]">
+              <Check className="size-4" aria-hidden="true" />
+              {t('saved')}
+            </span>
+          )}
+          {error && <p role="alert" className="text-sm text-[var(--mc-bad-fg)]">{error}</p>}
+        </div>
+      </section>
+
+      <section className="mc-card space-y-3" aria-labelledby="units-title">
+        <h3 id="units-title" className="text-base font-semibold text-[var(--mc-fg)]">{t('units_label')}</h3>
+        <div role="radiogroup" aria-labelledby="units-title" className="mc-seg-track grid-cols-2 gap-1 rounded-2xl">
+          {UNITS.map(u => (
+            <button
+              key={u}
+              type="button"
+              role="radio"
+              aria-checked={units === u}
+              data-active={units === u}
+              disabled={saving}
+              className="mc-seg-btn min-h-10 rounded-xl px-2 text-[13px] leading-tight data-[active=true]:bg-[var(--mc-surface)] data-[active=true]:shadow-sm"
+              onClick={() => onChangeUnits(u)}
+            >
+              {t(`units_${u}`)}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <details className="mc-card group" data-testid="location-manual">
+        <summary className="cursor-pointer list-none text-sm font-semibold text-[var(--mc-fg)] [&::-webkit-details-marker]:hidden">
+          {t('manual_title')}
+          <span className="block text-sm font-normal text-[var(--mc-fg-muted)]">{t('manual_detail')}</span>
+        </summary>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(data => save({ ...data, units }))} className="mt-4 space-y-4">
+            <FormField
+              control={form.control}
+              name="locationLabel"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('location_name_label')}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={t('location_name_placeholder')} {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                control={form.control}
+                name="lat"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('latitude_label')}</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.0001" min="-90" max="90" placeholder={t('latitude_placeholder')} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="lon"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('longitude_label')}</FormLabel>
+                    <FormControl>
+                      <Input type="number" step="0.0001" min="-180" max="180" placeholder={t('longitude_placeholder')} {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="timezone"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>{t('timezone_label')}</FormLabel>
+                  <FormControl>
+                    <Input placeholder={t('timezone_placeholder')} {...field} />
+                  </FormControl>
+                  <FormDescription>{t('timezone_description')}</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Button type="submit" disabled={saving} className="h-11 w-full rounded-2xl">
+              {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
+              {t('save_button')}
+            </Button>
+          </form>
+        </Form>
+      </details>
+
+      <p className="text-center text-xs text-[var(--mc-fg-faint)]">{t('autosave_hint')}</p>
+    </div>
   );
 }

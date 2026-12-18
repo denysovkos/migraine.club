@@ -1869,7 +1869,7 @@
     },
     "location": {
       "title": "Posizione e meteo",
-      "description": "Imposta la tua posizione per avvisi sull'emicrania personalizzati in base al meteo",
+      "description": "La tua città determina le previsioni meteo e di pressione che vedi e per cui ricevi avvisi.",
       "meta_title": "Impostazioni posizione - Migraine Club",
       "meta_description": "Imposta la tua posizione per avvisi sull'emicrania basati sul meteo"
     },
@@ -2418,11 +2418,11 @@
     "settings_description": "Ricevi una notifica push quando la previsione mostra che la pressione atmosferica scende almeno di questo valore da un giorno all'altro, fino a due giorni prima. È contesto per organizzarti, non una previsione di un attacco.",
     "settings_label": "Avvisa quando la pressione scende di",
     "option_off": "Disattivato",
-    "option_hpa": "{value} hPa o più",
     "settings_saved": "Salvato",
     "settings_error": "Impossibile salvare l'impostazione dell'avviso. Riprova.",
-    "settings_no_location": "Imposta la tua posizione qui sopra per usare gli avvisi di calo della pressione.",
-    "settings_push_hint": "Gli avvisi arrivano come notifiche push, quindi attivale in Notifiche su questo dispositivo."
+    "settings_no_location": "Scegli la tua città qui sopra per usare gli avvisi di calo di pressione.",
+    "settings_push_hint": "Gli avvisi arrivano come notifiche push, quindi attivale in Notifiche su questo dispositivo.",
+    "chip_hpa": "{value} hPa"
   },
   "WpiCard": {
     "title": "Indice del dolore meteo",
@@ -2465,14 +2465,9 @@
     "spread": "Dispersione: {spread}"
   },
   "WeatherSettingsForm": {
-    "use_current_location": "Usa la posizione attuale",
-    "auto_detect_description": "Rileva automaticamente la tua posizione con il browser",
     "detecting": "Rilevamento...",
-    "detect_location": "Rileva posizione",
-    "or_enter_manually": "Oppure inseriscila a mano",
     "location_name_label": "Nome della posizione",
     "location_name_placeholder": "es. Milano, IT",
-    "location_name_description": "Un nome per la tua posizione (facoltativo)",
     "latitude_label": "Latitudine",
     "latitude_placeholder": "52.5200",
     "longitude_label": "Longitudine",
@@ -2483,14 +2478,28 @@
     "units_label": "Unità",
     "units_metric": "Metriche (°C, m/s)",
     "units_imperial": "Imperiali (°F, mph)",
-    "success_message": "Impostazioni della posizione salvate!",
     "save_button": "Salva le impostazioni della posizione",
     "saving": "Salvataggio...",
     "error_geolocation_unsupported": "Il tuo browser non supporta la geolocalizzazione",
     "error_permission_denied": "Permesso di posizione negato. Consenti l'accesso alla posizione nelle impostazioni del browser.",
     "error_position_unavailable": "Le informazioni sulla posizione non sono disponibili.",
     "error_timeout": "La richiesta della posizione ha impiegato troppo tempo.",
-    "error_generic": "Si è verificato un errore durante il rilevamento della posizione."
+    "error_generic": "Si è verificato un errore durante il rilevamento della posizione.",
+    "city_title": "La tua città",
+    "city_none": "Nessuna città impostata",
+    "city_none_detail": "Cerca qui sotto o usa la tua posizione attuale.",
+    "city_timezone": "Fuso orario {timezone}, preso dalla tua città.",
+    "city_search_label": "Cerca la tua città",
+    "city_search_placeholder": "Inizia a scrivere una città",
+    "city_searching": "Ricerca in corso",
+    "city_no_results": "Nessuna città corrispondente. Prova un’altra grafia o inserisci le coordinate qui sotto.",
+    "city_search_error": "La ricerca delle città non è disponibile al momento. Usa la tua posizione attuale o inserisci le coordinate.",
+    "use_my_location": "Usa la mia posizione attuale",
+    "manual_title": "Inserisci le coordinate",
+    "manual_detail": "Per i luoghi che la ricerca non conosce.",
+    "saved": "Salvato",
+    "autosave_hint": "Città, posizione e unità vengono salvate appena le scegli.",
+    "error_save": "Impossibile salvare la tua posizione. Riprova."
   },
   "DoctorVerification": {
     "important_title": "Importante",
