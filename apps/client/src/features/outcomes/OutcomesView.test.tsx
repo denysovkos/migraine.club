@@ -1,77 +1,66 @@
 import messages from '@migraine/locales/en.json';
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { OutcomesView } from './OutcomesView';
 
-// Covers the safety-critical property from Task 8: the self-reported
-// frequency band (from onboarding intake) is rendered as unmistakably
-// self-reported, and must never leak into the measured MMD/MHD stat tiles
-// or the chart's data series. Also covers fail-open behaviour: attack
-// logging / outcomes review must not break because /api/intake failed.
-
-// Recharts' ResponsiveContainer measures a real layout box; jsdom always
-// reports zero size, which makes it emit a console.warn ("width(0) and
-// height(0) ... should be greater than 0") that vitest-fail-on-console
-// would turn into a test failure. None of these tests assert anything about
-// the rendered chart internals, so the chart library is stubbed out.
-//
-// The mock also captures the `data` prop ComposedChart is given: the DOM-text
-// assertions above can only see what actually reaches rendered output, so
-// they cannot notice a bug that merges the self-reported band into the
-// chart's data series without also rendering it as text. Capturing the raw
-// prop closes that hole.
+// Recharts measures a real layout box, which jsdom reports as zero and
+// vitest-fail-on-console would turn into a failure, so it is stubbed. The
+// stub captures BarChart's `data` prop: DOM-text assertions cannot notice the
+// self-reported band leaking into the chart's series without rendering as
+// text, the raw prop can.
 let capturedChartData: unknown;
 vi.mock('recharts', () => ({
   ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  ComposedChart: ({ data, children }: { data: unknown; children: React.ReactNode }) => {
+  BarChart: ({ data, children }: { data: unknown; children: React.ReactNode }) => {
     capturedChartData = data;
     return <div>{children}</div>;
   },
-  CartesianGrid: () => null,
+  Bar: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Cell: () => null,
   XAxis: () => null,
   YAxis: () => null,
-  Tooltip: () => null,
-  Legend: () => null,
-  Bar: () => null,
-  Line: () => null,
+  ReferenceLine: () => null,
 }));
 
-const { fetchIntakeMock } = vi.hoisted(() => ({
-  fetchIntakeMock: vi.fn(),
-}));
+const { fetchIntakeMock } = vi.hoisted(() => ({ fetchIntakeMock: vi.fn() }));
 
-vi.mock('@/features/intake/intakeApi', () => ({
-  fetchIntake: fetchIntakeMock,
-}));
+vi.mock('@/features/intake/intakeApi', () => ({ fetchIntake: fetchIntakeMock }));
 
-const OUTCOMES_RESPONSE = {
-  windowDays: 30,
+type Json = Record<string, unknown>;
+
+function outcomes(overrides: Json = {}): Json {
+  return {
+    windowDays: 90,
+    timezone: 'UTC',
+    totals: {
+      mmdMin: 19,
+      mmdMax: 24,
+      mhdMin: 25,
+      mhdMax: 30,
+      acuteMedicationDays: 13,
+      coverage: { totalDays: 90, recordedDays: 85, missingDays: 5 },
+    },
+    daily: [],
+    ...overrides,
+  };
+}
+
+const SETTINGS = { baselineStart: null, baselineEnd: null, preferredWindowDays: 90, timezone: 'UTC' };
+
+const MONTHLY = {
   timezone: 'UTC',
-  totals: {
-    mmdMin: 2,
-    mmdMax: 2,
-    mhdMin: 3,
-    mhdMax: 3,
-    acuteMedicationDays: 1,
-    coverage: { totalDays: 30, recordedDays: 30, missingDays: 0 },
-  },
-  // Non-empty so the chart's `data` prop actually has a data point to check
-  // for a leaked self-reported band — an empty array would trivially pass
-  // the leak assertion below without proving anything.
-  daily: [
-    { date: '2025-01-05', dayType: 'migraine_day', tookMedication: true, medications: ['ibuprofen'] },
+  months: [
+    { month: '2026-11', mmd: 6, mmdMax: 6, mhd: 8, mhdMax: 8, acuteMedicationDays: 4, coverage: { totalDays: 30, recordedDays: 30, missingDays: 0 } },
   ],
 };
 
-const SETTINGS_RESPONSE = {
-  baselineStart: null,
-  baselineEnd: null,
-  preferredWindowDays: 30,
-  timezone: 'UTC',
-};
+let outcomesBody: Json;
+let settingsBody: Json;
+let failOutcomes: boolean;
+let requests: Array<{ url: string; init?: RequestInit }>;
 
 function intakeDto(frequencyBand: string | null, status: 'completed' | 'skipped' = 'completed') {
   return {
@@ -79,12 +68,7 @@ function intakeDto(frequencyBand: string | null, status: 'completed' | 'skipped'
     currentStep: 4,
     version: 1,
     completedAt: status === 'completed' ? new Date().toISOString() : null,
-    answers: {
-      frequency: frequencyBand ? { band: frequencyBand } : null,
-      triggers: null,
-      medications: null,
-      habits: null,
-    },
+    answers: { frequency: frequencyBand ? { band: frequencyBand } : null, triggers: null, medications: null, habits: null },
   };
 }
 
@@ -100,95 +84,205 @@ async function renderOutcomes() {
 
 beforeEach(() => {
   fetchIntakeMock.mockReset();
+  fetchIntakeMock.mockResolvedValue(intakeDto(null));
   capturedChartData = undefined;
-  globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+  outcomesBody = outcomes();
+  settingsBody = SETTINGS;
+  failOutcomes = false;
+  requests = [];
+  globalThis.fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
+    requests.push({ url, init });
+    const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body }) as Response;
     if (url.includes('/api/outcomes/settings')) {
-      return { ok: true, json: async () => SETTINGS_RESPONSE } as Response;
+      return ok(settingsBody);
+    }
+    if (url.includes('/api/outcomes/monthly')) {
+      return ok(MONTHLY);
     }
     if (url.includes('/api/outcomes')) {
-      return { ok: true, json: async () => OUTCOMES_RESPONSE } as Response;
+      return failOutcomes ? ({ ok: false, status: 500, json: async () => ({}) } as Response) : ok(outcomesBody);
     }
-    return { ok: false, json: async () => ({ error: 'unexpected request' }) } as Response;
+    return { ok: false, status: 404, json: async () => ({}) } as Response;
   }) as typeof fetch;
 });
 
-describe('OutcomesView self-reported baseline separation', () => {
-  it('renders the self-reported line, framed as self-reported and not measured, when intake has a frequency band', async () => {
-    fetchIntakeMock.mockResolvedValue(intakeDto('15_plus'));
+function outcomesRequests() {
+  return requests.filter(r => /\/api\/outcomes\?/.test(r.url)).map(r => new URL(r.url, 'http://x').searchParams);
+}
 
+describe('OutcomesView headline', () => {
+  it('shows migraine days scaled to a month, with how many days were logged', async () => {
+    await renderOutcomes();
+
+    expect(await screen.findByTestId('outcomes-mmd')).toHaveTextContent('6.3');
+    expect(screen.getByText('19 migraine days in the last 90 days.')).toBeInTheDocument();
+    expect(screen.getByTestId('outcomes-coverage')).toHaveTextContent('85 of 90');
+    expect(screen.getByRole('progressbar', { name: 'Days logged' }).firstElementChild).toHaveStyle({ width: '94%' });
+    expect(screen.getByText(/5 days aren't logged/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Fill in' })).toHaveAttribute('href', '/dashboard/diary');
+    expect(screen.getByTestId('outcomes-headache')).toHaveTextContent('8.3');
+    expect(screen.getByTestId('outcomes-meds')).toHaveTextContent('4.3');
+    // No baseline yet: no comparison chip, and the card invites setting one.
+    expect(screen.queryByTestId('outcomes-change')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Set a baseline' })).toBeInTheDocument();
+  });
+
+  it('compares with the baseline and says when it counts as a response', async () => {
+    outcomesBody = outcomes({
+      totals: { mmdMin: 12, mmdMax: 12, mhdMin: 15, mhdMax: 15, acuteMedicationDays: 9, coverage: { totalDays: 90, recordedDays: 90, missingDays: 0 } },
+      baseline: { from: '2026-06-01', to: '2026-08-29', mmd: 28, mhd: 33 },
+      responder50: { status: 'YES', baselineMmd: 28, currentMmd: 12 },
+    });
+    await renderOutcomes();
+
+    expect(await screen.findByTestId('outcomes-change')).toHaveTextContent('57% fewer than baseline');
+    expect(screen.getByText(/Your baseline was 9.3 a month/)).toBeInTheDocument();
+    expect(screen.getByText(/which doctors count as a treatment response/)).toBeInTheDocument();
+    expect(screen.getByTestId('outcomes-headache')).toHaveTextContent('−6 a month');
+    expect(screen.getByRole('heading', { name: 'Baseline from Jun 1, 2026' })).toBeInTheDocument();
+    expect(screen.queryByText(/aren't logged/)).not.toBeInTheDocument();
+  });
+
+  it('marks an increase and explains when coverage is too thin to judge', async () => {
+    outcomesBody = outcomes({
+      totals: { mmdMin: 9, mmdMax: 9, mhdMin: 9, mhdMax: 9, acuteMedicationDays: 0, coverage: { totalDays: 90, recordedDays: 60, missingDays: 30 } },
+      baseline: { from: '2026-06-01', to: '2026-08-29', mmd: 6, mhd: 6 },
+      responder50: { status: 'NA', reason: 'INSUFFICIENT_COVERAGE' },
+    });
+    await renderOutcomes();
+
+    expect(await screen.findByTestId('outcomes-change')).toHaveTextContent('50% more than baseline');
+    expect(screen.getByText(/Log at least 80% of days/)).toBeInTheDocument();
+  });
+});
+
+describe('OutcomesView period', () => {
+  it('starts on the saved window and refetches when a preset is chosen', async () => {
+    settingsBody = { ...SETTINGS, preferredWindowDays: 30 };
+    await renderOutcomes();
+
+    expect(screen.getByRole('radio', { name: '30 days' })).toBeChecked();
+    expect(outcomesRequests().at(-1)?.get('windowDays')).toBe('30');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('radio', { name: '6 months' }));
+    });
+
+    const last = outcomesRequests().at(-1)!;
+
+    expect(last.get('windowDays')).toBe('180');
+    expect(screen.getByRole('radio', { name: '6 months' })).toBeChecked();
+  });
+
+  it('applies a valid custom range and blocks an invalid one', async () => {
+    await renderOutcomes();
+    await act(async () => {
+      fireEvent.click(screen.getByRole('radio', { name: 'Custom' }));
+    });
+
+    const from = screen.getByLabelText('Custom from date');
+    const to = screen.getByLabelText('Custom to date');
+    fireEvent.change(from, { target: { value: '2026-02-10' } });
+    fireEvent.change(to, { target: { value: '2026-02-01' } });
+
+    expect(screen.getByRole('button', { name: 'Show' })).toBeDisabled();
+    expect(screen.getByText(/Pick a start and end date/)).toBeInTheDocument();
+
+    fireEvent.change(to, { target: { value: '2026-03-11' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Show' }));
+    });
+
+    const last = outcomesRequests().at(-1)!;
+
+    expect(last.get('from')).toBe('2026-02-10');
+    expect(last.get('to')).toBe('2026-03-11');
+    expect(last.get('windowDays')).toBe('30');
+  });
+});
+
+describe('OutcomesView baseline', () => {
+  it('saves a start date for a window as long as the period', async () => {
+    await renderOutcomes();
+    fireEvent.click(screen.getByRole('button', { name: 'Set' }));
+    fireEvent.change(screen.getByLabelText('Baseline starts on'), { target: { value: '2026-05-01' } });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save baseline' }));
+    });
+
+    const put = requests.find(r => r.init?.method === 'PUT')!;
+
+    expect(put.url).toBe('/api/outcomes/settings');
+    expect(JSON.parse(String(put.init!.body))).toEqual({ baselineFrom: '2026-05-01', baselineTo: null, preferredWindowDays: 90 });
+  });
+
+  it('clears a set baseline', async () => {
+    outcomesBody = outcomes({ baseline: { from: '2026-06-01', to: '2026-08-29', mmd: 28, mhd: 33 } });
+    await renderOutcomes();
+    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    });
+
+    const put = requests.find(r => r.init?.method === 'PUT')!;
+
+    expect(JSON.parse(String(put.init!.body))).toEqual({ baselineFrom: null, baselineTo: null, preferredWindowDays: 90 });
+  });
+});
+
+describe('OutcomesView errors', () => {
+  it('offers a retry when the summary fails, and recovers', async () => {
+    failOutcomes = true;
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await renderOutcomes();
+
+    expect(warn).toHaveBeenCalledWith('outcomes: summary failed', expect.any(Error));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn\'t load your outcomes.');
+
+    failOutcomes = false;
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    });
+
+    expect(await screen.findByTestId('outcomes-mmd')).toHaveTextContent('6.3');
+
+    warn.mockRestore();
+  });
+});
+
+describe('OutcomesView self-reported baseline separation', () => {
+  it('renders the self-reported line once, never in the measured figures or the chart data', async () => {
+    fetchIntakeMock.mockResolvedValue(intakeDto('15_plus'));
     await renderOutcomes();
 
     const line = await screen.findByText(/Self-reported, not measured/);
 
     expect(line).toHaveTextContent('Before tracking, you told us: 15 or more a month. Self-reported, not measured.');
+    expect(screen.getByTestId('outcomes-hero')).not.toHaveTextContent('15 or more a month');
+    expect(within(screen.getByTestId('outcomes-hero')).getByTestId('outcomes-mmd')).toHaveTextContent('6.3');
 
-    // The measured MMD tile must show the measured figure, untouched.
-    const mmdLabel = screen.getByText('Monthly Migraine Days (MMD)');
-    const mmdTile = mmdLabel.parentElement!;
-
-    expect(within(mmdTile).getByText('2')).toBeInTheDocument();
-    expect(mmdTile).not.toHaveTextContent('15 or more a month');
-
-    const mhdLabel = screen.getByText('Monthly Headache Days (MHD)');
-    const mhdTile = mhdLabel.parentElement!;
-
-    expect(within(mhdTile).getByText('3')).toBeInTheDocument();
-    expect(mhdTile).not.toHaveTextContent('15 or more a month');
-
-    // The self-reported band phrase must appear exactly once anywhere in the
-    // rendered output (the dedicated line) — never duplicated into a stat
-    // tile or the chart series data.
     const bodyText = document.body.textContent ?? '';
-    const occurrences = bodyText.split('15 or more a month').length - 1;
 
-    expect(occurrences).toBe(1);
-
-    // The DOM-text assertions above only see what actually renders — they
-    // cannot notice a bug that merges the self-reported band into the
-    // chart's data series without also rendering it as visible text. Assert
-    // directly against the `data` prop ComposedChart received: it must
-    // contain the month bucket built from measured `daily` entries, and it
-    // must never contain the self-reported band this test fed in (neither
-    // the raw key nor its translated phrase), in any field.
-    expect(capturedChartData).toEqual([
-      { month: '2025-01', monthLabel: expect.any(String), mmd: 1, mhd: 1, meds: 1 },
-    ]);
-
-    const chartDataString = JSON.stringify(capturedChartData);
-
-    expect(chartDataString).not.toContain('15_plus');
-    expect(chartDataString).not.toContain('15 or more a month');
+    expect(bodyText.split('15 or more a month').length - 1).toBe(1);
+    expect(capturedChartData).toEqual([{ month: '2026-11', label: 'Nov', mmd: 6, partial: expect.any(Boolean) }]);
+    expect(JSON.stringify(capturedChartData)).not.toContain('15_plus');
   });
 
   it('does not render the self-reported line when intake was skipped', async () => {
     fetchIntakeMock.mockResolvedValue(intakeDto(null, 'skipped'));
-
     await renderOutcomes();
-
-    await screen.findByText('Monthly Migraine Days (MMD)');
+    await screen.findByTestId('outcomes-mmd');
 
     expect(screen.queryByText(/Self-reported, not measured/)).not.toBeInTheDocument();
   });
 
-  it('does not render the self-reported line when intake has no frequency answer', async () => {
-    fetchIntakeMock.mockResolvedValue(intakeDto(null, 'completed'));
-
-    await renderOutcomes();
-
-    await screen.findByText('Monthly Migraine Days (MMD)');
-
-    expect(screen.queryByText(/Self-reported, not measured/)).not.toBeInTheDocument();
-  });
-
-  it('fails open: a rejected intake fetch leaves outcomes rendering normally with no self-reported line', async () => {
+  it('fails open: a rejected intake fetch leaves outcomes rendering normally', async () => {
     fetchIntakeMock.mockRejectedValue(new Error('boom'));
-
     await renderOutcomes();
 
-    const mmdLabel = await screen.findByText('Monthly Migraine Days (MMD)');
-
-    expect(within(mmdLabel.parentElement!).getByText('2')).toBeInTheDocument();
+    expect(await screen.findByTestId('outcomes-mmd')).toHaveTextContent('6.3');
     expect(screen.queryByText(/Self-reported, not measured/)).not.toBeInTheDocument();
   });
 });
