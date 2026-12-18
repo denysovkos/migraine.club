@@ -7,7 +7,7 @@ import { fetchOngoingEpisode } from '@/features/dashboard/migrennity/dataHelpers
 import { TodayTimeline } from '@/features/dashboard/migrennity/TodayTimeline';
 import { useDataVersion } from '@/hooks/useDataVersion';
 
-/** Today's timeline on its own, loading the ongoing attack it marks. */
+/** Today's timeline on its own (on the diary page), loading the ongoing attack it marks. */
 export function TodayTimelineSection() {
   const [refreshToken, setRefreshToken] = useState(0);
   const [ongoing, setOngoing] = useState<Episode | null>(null);
@@ -38,6 +38,7 @@ export function TodayTimelineSection() {
       loadingOngoing={loading}
       refreshToken={refreshToken}
       onDidLog={() => setRefreshToken(x => x + 1)}
+      showDiaryLink={false}
     />
   );
 }

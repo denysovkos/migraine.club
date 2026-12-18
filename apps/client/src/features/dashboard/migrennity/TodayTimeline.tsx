@@ -80,11 +80,14 @@ export function TodayTimeline({
   loadingOngoing,
   refreshToken,
   onDidLog,
+  showDiaryLink = true,
 }: {
   ongoing: Episode | null;
   loadingOngoing: boolean;
   refreshToken?: number;
   onDidLog?: () => void;
+  /** Off on the diary page itself, where the link would point back here. */
+  showDiaryLink?: boolean;
 }) {
   const t = useTranslations('DashboardHome');
   const tOffline = useTranslations('OfflineSync');
@@ -261,14 +264,16 @@ export function TodayTimeline({
             {subText}
           </p>
         </div>
-        <Link
-          href="/dashboard/diary"
-          className="mc-ring mt-0.5 flex shrink-0 items-center gap-1 text-[13px] font-semibold"
-          style={{ color: 'var(--mc-brand-press)' }}
-        >
-          {t('timeline_full_diary')}
-          <ArrowRight className="size-3.5" strokeWidth={2} />
-        </Link>
+        {showDiaryLink && (
+          <Link
+            href="/dashboard/diary"
+            className="mc-ring mt-0.5 flex shrink-0 items-center gap-1 text-[13px] font-semibold"
+            style={{ color: 'var(--mc-brand-press)' }}
+          >
+            {t('timeline_full_diary')}
+            <ArrowRight className="size-3.5" strokeWidth={2} />
+          </Link>
+        )}
       </div>
 
       {!events && (

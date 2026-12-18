@@ -17,6 +17,13 @@ vi.mock('@/utils/analytics', () => ({
   trackEvent: vi.fn(),
 }));
 
+// The progress view loads its own sources; here only what it is handed matters.
+vi.mock('./InsightsProgress', () => ({
+  InsightsProgress: (props: { minimums: { diaryDays: number; attackStarts: number }; readiness: { diaryDaysRecorded: number } }) => (
+    <div data-testid="progress">{`${props.readiness.diaryDaysRecorded}/${props.minimums.diaryDays}/${props.minimums.attackStarts}`}</div>
+  ),
+}));
+
 const basePayload = {
   status: 'ready',
   computedAt: new Date().toISOString(),
@@ -78,7 +85,7 @@ describe('InsightsView', () => {
     }) as any;
   });
 
-  it('shows insufficient data state', async () => {
+  it('shows progress towards the minimums the server names when data is insufficient', async () => {
     (globalThis.fetch as any).mockImplementationOnce((input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes('/api/insights/test-plans')) {
@@ -102,7 +109,8 @@ describe('InsightsView', () => {
         new Response(
           JSON.stringify({
             state: 'ready',
-            payload: { ...basePayload, status: 'insufficient_data' },
+            payload: { ...basePayload, status: 'insufficient_data', dataReadiness: { ...basePayload.dataReadiness, diaryDaysRecorded: 18 } },
+            minimums: { diaryDays: 45, attackStarts: 6 },
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } },
         ),
@@ -111,7 +119,10 @@ describe('InsightsView', () => {
 
     render(<InsightsView />);
 
-    expect(await screen.findByText('insufficient_title')).toBeInTheDocument();
+    expect(await screen.findByTestId('progress')).toHaveTextContent('18/45/6');
+    expect(screen.queryByTestId('insights-based-on')).not.toBeInTheDocument();
+    // Window and refresh wait until there are results.
+    expect(screen.queryByRole('radiogroup', { name: 'window_label' })).not.toBeInTheDocument();
   });
 
   it('shows no strong signals state', async () => {
@@ -148,6 +159,9 @@ describe('InsightsView', () => {
     render(<InsightsView />);
 
     expect(await screen.findByText('no_strong_signals')).toBeInTheDocument();
+    expect(screen.getByTestId('insights-based-on')).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'window_label' })).toBeInTheDocument();
+    expect(screen.queryByTestId('progress')).not.toBeInTheDocument();
   });
 
   it('renders a signal card when present', async () => {
