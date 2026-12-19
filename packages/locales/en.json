@@ -3391,5 +3391,30 @@
     "title": "Weather",
     "description": "Pressure, weather and solar activity next to your attacks. Context, not a prediction.",
     "settings_link": "Location and alert settings"
+  },
+  "Ollie": {
+    "greeting_morning": "Good morning",
+    "greeting_afternoon": "Good afternoon",
+    "greeting_evening": "Good evening",
+    "ask_title": "How are you feeling today?",
+    "ask_text": "One tap below is enough. Details can wait.",
+    "missed_title": "{count, plural, one {# day is} other {# days are}} blank this week.",
+    "missed_text": "About ten seconds each. Even “no pain” counts for your patterns.",
+    "missed_cta": "Fill in the blank days",
+    "good_kicker": "All good",
+    "good_title": "No pain today. Nice.",
+    "good_text": "I keep each good day like a pebble.",
+    "milestone_kicker": "{days} clear days",
+    "milestone_title": "{days} headache-free days in a row.",
+    "milestone_text": "No pressure to keep it going. A pain day just starts a new stack.",
+    "headache_kicker": "Headache",
+    "headache_title": "Sorry it hurts. Water first?",
+    "headache_text": "If it turns into a migraine, one tap below moves it.",
+    "migraine_kicker": "Migraine in progress",
+    "migraine_title": "Rest. I have the notes.",
+    "migraine_text": "Log a med or end the attack below when you are ready.",
+    "rest_kicker": "Rest day",
+    "rest_title": "A hard day. It is logged.",
+    "rest_text": "Rest when you can. Nothing else needs you today."
   }
 }

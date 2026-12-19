@@ -530,10 +530,24 @@ body[data-modal-open='true'] [data-chat-widget] {
   box-shadow: var(--mc-ring);
 }
 
+/* Ollie, the otter on Home: a slow float, still for reduced motion */
+@keyframes mc-ollie-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-3px);
+  }
+}
+.mc-ollie-bob {
+  animation: mc-ollie-bob 2.6s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mc-pulse,
   .mc-sheet-enter,
-  .mc-scrim-enter {
+  .mc-scrim-enter,
+  .mc-ollie-bob {
     animation: none !important;
   }
 }

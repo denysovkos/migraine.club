@@ -2,11 +2,14 @@
 
 import type { DiaryTodayResponse } from '@/features/diary/diaryApi';
 import { ArrowRight, Brain, Check, CircleAlert } from 'lucide-react';
+import { DateTime } from 'luxon';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { fetchTodayDiary, upsertDiaryEntry } from '@/features/diary/diaryApi';
+import { OllieMessage, OllieMessageSkeleton } from '@/features/ollie/OllieMessage';
+import { ollieState } from '@/features/ollie/ollieState';
 import { showSnackbar } from '@/features/snackbar';
 import { useDataVersion } from '@/hooks/useDataVersion';
 import { isEditableLocalDate } from '@/services/localDate';
@@ -65,6 +68,8 @@ export function HeroCheckInCard({
   const [data, setData] = useState<DiaryTodayResponse | null>(null);
   const [saving, setSaving] = useState(false);
   const [streakDays, setStreakDays] = useState<number | null>(null);
+  const [blankRecentDays, setBlankRecentDays] = useState(0);
+  const tOllie = useTranslations('Ollie');
 
   // Fetched again when the service worker has a newer copy.
   const dataVersion = useDataVersion('/api/diary/today');
@@ -111,6 +116,21 @@ export function HeroCheckInCard({
   const levelFor = (v: DayType): number => (v === 'headache_free' ? 0 : v === 'headache_day' ? 1 : 2);
 
   const handleStreakChange = useCallback((n: number) => setStreakDays(n), []);
+  const handleBlankDaysChange = useCallback((n: number) => setBlankRecentDays(n), []);
+
+  const ollie = useMemo(() => {
+    if (!data) {
+      return null;
+    }
+    const now = DateTime.now().setZone(data.timezone);
+    return ollieState({
+      todayDayType: selection,
+      ongoingAttackType: hasOngoingAttack ? ongoingAttackType : null,
+      streakDays,
+      blankRecentDays,
+      hour: now.isValid ? now.hour : new Date().getHours(),
+    });
+  }, [data, selection, hasOngoingAttack, ongoingAttackType, streakDays, blankRecentDays]);
 
   async function tap(value: DayType) {
     if (!data || saving || !editable) {
@@ -160,19 +180,16 @@ export function HeroCheckInCard({
 
   return (
     <section className="mc-card mc-hero-card" aria-label={t('today_check_in_aria')}>
-      <div className="mb-3 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--mc-fg-muted)' }}>
-            {t('todays_going')}
-          </div>
-          <div className="mt-1 flex flex-wrap items-baseline gap-2">
-            <span className="mc-tnum text-[28px] font-bold leading-none md:text-[32px]" style={{ color: 'var(--mc-fg)' }}>
-              {streakDays ?? '—'}
-            </span>
-            <span className="text-[15px] font-medium" style={{ color: 'var(--mc-fg-2)' }}>
-              {streakDays != null ? t('days_headache_free_suffix', { days: streakDays }) : null}
-            </span>
-          </div>
+      {ollie ? <OllieMessage state={ollie} /> : <OllieMessageSkeleton />}
+
+      <div className="mb-3 mt-4 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-2">
+          <span className="mc-tnum text-[22px] font-bold leading-none" style={{ color: 'var(--mc-fg)' }}>
+            {streakDays ?? '—'}
+          </span>
+          <span className="text-[14px] font-medium" style={{ color: 'var(--mc-fg-2)' }}>
+            {streakDays != null ? t('days_headache_free_suffix', { days: streakDays }) : null}
+          </span>
         </div>
         {pill && (
           <span
@@ -185,7 +202,7 @@ export function HeroCheckInCard({
         )}
       </div>
 
-      <StreakStrip refreshToken={refreshToken} onStreakChange={handleStreakChange} />
+      <StreakStrip refreshToken={refreshToken} onStreakChange={handleStreakChange} onBlankDaysChange={handleBlankDaysChange} />
 
       <div
         className="mt-5 grid grid-cols-3 gap-1 rounded-full p-1"
@@ -218,7 +235,7 @@ export function HeroCheckInCard({
         className="mc-ring mt-4 flex items-center gap-1 text-[13px] font-semibold"
         style={{ color: 'var(--mc-brand-press)' }}
       >
-        {t('open_diary_plain')}
+        {ollie?.pose === 'missed' ? tOllie('missed_cta') : t('open_diary_plain')}
         <ArrowRight className="size-3.5" strokeWidth={2} />
       </Link>
     </section>

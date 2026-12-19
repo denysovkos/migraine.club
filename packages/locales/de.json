@@ -3391,5 +3391,30 @@
     "title": "Wetter",
     "description": "Luftdruck, Wetter und Sonnenaktivität neben deinen Attacken. Kontext, keine Vorhersage.",
     "settings_link": "Standort und Hinweis-Einstellungen"
+  },
+  "Ollie": {
+    "greeting_morning": "Guten Morgen",
+    "greeting_afternoon": "Guten Tag",
+    "greeting_evening": "Guten Abend",
+    "ask_title": "Wie geht es dir heute?",
+    "ask_text": "Ein Tipp unten reicht. Details können warten.",
+    "missed_title": "{count, plural, one {# Tag ist} other {# Tage sind}} diese Woche leer.",
+    "missed_text": "Je etwa zehn Sekunden. Auch „kein Schmerz“ zählt für deine Muster.",
+    "missed_cta": "Leere Tage ausfüllen",
+    "good_kicker": "Alles gut",
+    "good_title": "Heute kein Schmerz. Schön.",
+    "good_text": "Jeden guten Tag hebe ich auf wie einen Kieselstein.",
+    "milestone_kicker": "{days} freie Tage",
+    "milestone_title": "{days} Tage am Stück ohne Kopfschmerz.",
+    "milestone_text": "Kein Druck, die Serie zu halten. Ein Schmerztag beginnt einfach einen neuen Stapel.",
+    "headache_kicker": "Kopfschmerz",
+    "headache_title": "Tut mir leid, dass es wehtut. Erst mal Wasser?",
+    "headache_text": "Wird daraus eine Migräne, verschiebt ein Tipp unten den Eintrag.",
+    "migraine_kicker": "Migräne läuft",
+    "migraine_title": "Ruh dich aus. Ich führe die Notizen.",
+    "migraine_text": "Trag unten ein Medikament ein oder beende die Attacke, wenn du so weit bist.",
+    "rest_kicker": "Ruhetag",
+    "rest_title": "Ein schwerer Tag. Er ist eingetragen.",
+    "rest_text": "Ruh dich aus, wenn du kannst. Heute braucht dich nichts anderes."
   }
 }

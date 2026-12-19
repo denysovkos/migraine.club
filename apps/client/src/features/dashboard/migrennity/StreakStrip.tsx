@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useState } from 'react';
 
 import { fetchDiaryRange } from '@/features/diary/diaryApi';
+import { countRecentBlankDays } from '@/features/ollie/ollieState';
 
 type CellState = 'free' | 'headache' | 'migraine' | 'missing';
 
@@ -60,10 +61,13 @@ function stateLabel(state: CellState, t: ReturnType<typeof useTranslations<'Dash
 export function StreakStrip({
   refreshToken,
   onStreakChange,
+  onBlankDaysChange,
   showStreakLabel = false,
 }: {
   refreshToken?: number;
   onStreakChange?: (n: number) => void;
+  /** Blank diary days among the six before today, for Ollie's nudge. */
+  onBlankDaysChange?: (n: number) => void;
   showStreakLabel?: boolean;
 }) {
   const t = useTranslations('DashboardHome');
@@ -139,6 +143,12 @@ export function StreakStrip({
       onStreakChange(headacheFree);
     }
   }, [headacheFree, onStreakChange]);
+
+  useEffect(() => {
+    if (days && onBlankDaysChange) {
+      onBlankDaysChange(countRecentBlankDays(days));
+    }
+  }, [days, onBlankDaysChange]);
 
   if (!days) {
     return (
