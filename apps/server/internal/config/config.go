@@ -40,6 +40,13 @@ type Config struct {
 
 	CronSecret string
 
+	// Email through Resend: the API key, the webhook signing secret, the
+	// From address and the key the unsubscribe links are signed with.
+	ResendAPIKey        string
+	ResendWebhookSecret string
+	EmailFrom           string
+	EmailLinkSecret     string
+
 	EnableInsights             bool
 	EnableStaleEpisodeReminder bool
 
@@ -95,6 +102,10 @@ func Load() (*Config, error) {
 		VAPIDPublicKey:       os.Getenv("NEXT_PUBLIC_VAPID_PUBLIC_KEY"),
 		VAPIDSubject:         os.Getenv("VAPID_SUBJECT"),
 		CronSecret:           os.Getenv("CRON_SECRET"),
+		ResendAPIKey:         os.Getenv("RESEND_API_KEY"),
+		ResendWebhookSecret:  os.Getenv("RESEND_WEBHOOK_SECRET"),
+		EmailFrom:            os.Getenv("EMAIL_FROM"),
+		EmailLinkSecret:      os.Getenv("EMAIL_LINK_SECRET"),
 		EnableInsights:       coerceBool(os.Getenv("ENABLE_F39_INSIGHTS")),
 		EnableStaleEpisodeReminder: coerceBool(
 			os.Getenv("ENABLE_STALE_EPISODE_REMINDER")),

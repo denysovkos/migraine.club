@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { EmailSettings } from '@/features/email/EmailSettings';
 import { Env } from '@/libs/Env';
 
 import { DoseCheckInSetting } from './DoseCheckInSetting';
@@ -73,6 +74,7 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
 
 export function NotificationSettingsForm() {
   const t = useTranslations('NotificationSettings');
+  const tEmail = useTranslations('EmailSettings');
   const [status, setStatus] = useState<NotificationStatus>('loading');
   const [loading, setLoading] = useState(false);
   const [testSending, setTestSending] = useState(false);
@@ -679,6 +681,12 @@ export function NotificationSettingsForm() {
           <MonthlySummarySetting />
         </div>
       )}
+
+      {/* Email: works without push, so it is always shown */}
+      <div className="border-t pt-6">
+        <h3 className="mb-4 text-lg font-semibold">{tEmail('section_title')}</h3>
+        <EmailSettings />
+      </div>
 
       {error && (
         <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">

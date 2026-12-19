@@ -919,6 +919,60 @@ export const userOutcomeSettingsSchema = pgTable(
   },
 );
 
+// Email (monthly summary). Email is opt-in: no row means not subscribed.
+// suppressed_at is set when Resend reports a bounce or a complaint, and no
+// email goes to the user until they subscribe again.
+export const emailPreferenceSchema = pgTable('email_preference', {
+  userId: text('user_id').primaryKey(),
+  monthlySummary: boolean('monthly_summary').notNull().default(false),
+  // null means the app language.
+  locale: text('locale'),
+  // Whether the email shows the month's counts or only says it is ready.
+  showNumbers: boolean('show_numbers').notNull().default(false),
+  suppressedAt: timestamp('suppressed_at', { mode: 'date', withTimezone: true }),
+  suppressedReason: text('suppressed_reason'),
+  updatedAt: timestamp('updated_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+});
+
+// Every subscribe and unsubscribe, with where it came from (settings, the
+// one-click link, a bounce), as the record of consent.
+export const emailConsentEventSchema = pgTable(
+  'email_consent_event',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id').notNull(),
+    topic: text('topic').notNull(),
+    subscribed: boolean('subscribed').notNull(),
+    source: text('source').notNull(),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+  },
+  table => ({
+    userIdIdx: index('email_consent_event_user_id_idx').on(table.userId),
+  }),
+);
+
+// One row per email sent: claimed before sending, so overlapping runs never
+// send the same email twice, and the id is Resend's idempotency key.
+export const emailSendSchema = pgTable(
+  'email_send',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id').notNull(),
+    kind: text('kind').notNull(),
+    periodKey: text('period_key').notNull(),
+    status: text('status').notNull().default('sending'),
+    providerId: text('provider_id'),
+    updatedAt: timestamp('updated_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+  },
+  table => ({
+    userKindPeriodUidx: uniqueIndex('email_send_user_kind_period_uidx').on(table.userId, table.kind, table.periodKey),
+    providerIdIdx: index('email_send_provider_id_idx').on(table.providerId),
+    createdAtIdx: index('email_send_created_at_idx').on(table.createdAt),
+  }),
+);
+
 // Weather Context data stored with episodes
 export type WeatherContextData = {
   wpiScore: number;

@@ -6,6 +6,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/denysovkos/migraine.club/internal/api/emailapi"
 	pushapi "github.com/denysovkos/migraine.club/internal/api/push"
 	"github.com/denysovkos/migraine.club/internal/api/weather"
 	"github.com/denysovkos/migraine.club/internal/app"
@@ -23,6 +24,7 @@ const insightsWindowDays = 90
 
 // Mount registers every /api/cron/* route.
 func Mount(r chi.Router, d *app.Deps) {
+	mailer := emailapi.NewService(d)
 	base := jobs.Deps{Q: d.Q, Log: d.Log, Push: pushapi.NewService(d), Now: d.Clock}
 	kp := &spaceweather.Repo{Q: d.Q, HTTP: d.HTTP, Log: d.Log}
 	w := weather.NewWPI(d)
@@ -48,9 +50,17 @@ func Mount(r chi.Router, d *app.Deps) {
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
 			return base.MohAlerts(ctx, d.Clock(), dl)
 		}})
-	mount(r, d, Job{Name: "monthly-summary", Description: "Monthly summary push cron - runs hourly", RunOnGet: true,
+	mount(r, d, Job{Name: "monthly-summary", Description: "Monthly summary push and email cron - runs hourly", RunOnGet: true,
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
-			return base.MonthlySummaries(ctx, d.Clock(), dl)
+			res, err := base.MonthlySummaries(ctx, d.Clock(), dl)
+			if err != nil {
+				return nil, err
+			}
+			mail, err := base.MonthlySummaryEmails(ctx, mailer, d.Clock(), dl)
+			if err != nil {
+				return nil, err
+			}
+			return res.Set("email", mail), nil
 		}})
 	mount(r, d, Job{Name: "insights", Description: "Insights cron - recomputes conservative within-person associations",
 		Disabled: !d.Cfg.EnableInsights,

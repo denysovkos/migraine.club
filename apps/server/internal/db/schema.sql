@@ -214,6 +214,37 @@ CREATE TABLE "dose_outcomes" (
   "updated_at" timestamp without time zone NOT NULL
 );
 
+CREATE TABLE "email_consent_event" (
+  "id" uuid NOT NULL,
+  "user_id" text NOT NULL,
+  "topic" text NOT NULL,
+  "subscribed" boolean NOT NULL,
+  "source" text NOT NULL,
+  "created_at" timestamp with time zone NOT NULL
+);
+
+CREATE TABLE "email_preference" (
+  "user_id" text NOT NULL,
+  "monthly_summary" boolean NOT NULL,
+  "locale" text,
+  "show_numbers" boolean NOT NULL,
+  "suppressed_at" timestamp with time zone,
+  "suppressed_reason" text,
+  "updated_at" timestamp with time zone NOT NULL,
+  "created_at" timestamp with time zone NOT NULL
+);
+
+CREATE TABLE "email_send" (
+  "id" uuid NOT NULL,
+  "user_id" text NOT NULL,
+  "kind" text NOT NULL,
+  "period_key" text NOT NULL,
+  "status" text NOT NULL,
+  "provider_id" text,
+  "updated_at" timestamp with time zone NOT NULL,
+  "created_at" timestamp with time zone NOT NULL
+);
+
 CREATE TABLE "episode" (
   "id" integer NOT NULL,
   "user_id" text NOT NULL,
