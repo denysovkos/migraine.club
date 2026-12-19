@@ -3391,5 +3391,30 @@
     "title": "Tiempo",
     "description": "Presión, tiempo y actividad solar junto a tus crisis. Contexto, no una predicción.",
     "settings_link": "Ubicación y ajustes de avisos"
+  },
+  "Ollie": {
+    "greeting_morning": "Buenos días",
+    "greeting_afternoon": "Buenas tardes",
+    "greeting_evening": "Buenas noches",
+    "ask_title": "¿Cómo te sientes hoy?",
+    "ask_text": "Basta con un toque abajo. Los detalles pueden esperar.",
+    "missed_title": "{count, plural, one {# día está vacío} other {# días están vacíos}} esta semana.",
+    "missed_text": "Unos diez segundos cada uno. Incluso «sin dolor» cuenta para tus patrones.",
+    "missed_cta": "Completar los días vacíos",
+    "good_kicker": "Todo bien",
+    "good_title": "Hoy sin dolor. Genial.",
+    "good_text": "Guardo cada buen día como una piedrecita.",
+    "milestone_kicker": "{days} días sin dolor",
+    "milestone_title": "{days} días seguidos sin dolor de cabeza.",
+    "milestone_text": "Sin presión por mantener la racha. Un día con dolor solo empieza un nuevo montón.",
+    "headache_kicker": "Dolor de cabeza",
+    "headache_title": "Siento que duela. ¿Primero agua?",
+    "headache_text": "Si se convierte en migraña, un toque abajo lo cambia.",
+    "migraine_kicker": "Migraña en curso",
+    "migraine_title": "Descansa. Yo tomo las notas.",
+    "migraine_text": "Registra un medicamento o termina la crisis abajo cuando estés listo.",
+    "rest_kicker": "Día de descanso",
+    "rest_title": "Un día duro. Ya está registrado.",
+    "rest_text": "Descansa cuando puedas. Hoy nada más te necesita."
   }
 }

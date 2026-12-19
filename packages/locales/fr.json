@@ -3391,5 +3391,30 @@
     "title": "Météo",
     "description": "Pression, météo et activité solaire à côté de vos crises. Un contexte, pas une prédiction.",
     "settings_link": "Position et réglages des alertes"
+  },
+  "Ollie": {
+    "greeting_morning": "Bonjour",
+    "greeting_afternoon": "Bon après-midi",
+    "greeting_evening": "Bonsoir",
+    "ask_title": "Comment vous sentez-vous aujourd’hui ?",
+    "ask_text": "Un seul appui ci-dessous suffit. Les détails peuvent attendre.",
+    "missed_title": "{count, plural, one {# jour est vide} other {# jours sont vides}} cette semaine.",
+    "missed_text": "Environ dix secondes chacun. Même « pas de douleur » compte pour vos tendances.",
+    "missed_cta": "Remplir les jours vides",
+    "good_kicker": "Tout va bien",
+    "good_title": "Pas de douleur aujourd’hui. Super.",
+    "good_text": "Je garde chaque bonne journée comme un galet.",
+    "milestone_kicker": "{days} jours sans douleur",
+    "milestone_title": "{days} jours d’affilée sans céphalée.",
+    "milestone_text": "Aucune pression pour continuer. Un jour de douleur commence simplement une nouvelle pile.",
+    "headache_kicker": "Céphalée",
+    "headache_title": "Désolé que ça fasse mal. D’abord un verre d’eau ?",
+    "headache_text": "Si cela devient une migraine, un appui ci-dessous la bascule.",
+    "migraine_kicker": "Migraine en cours",
+    "migraine_title": "Reposez-vous. Je prends les notes.",
+    "migraine_text": "Notez un médicament ou terminez la crise ci-dessous quand vous êtes prêt.",
+    "rest_kicker": "Journée de repos",
+    "rest_title": "Une journée difficile. Elle est notée.",
+    "rest_text": "Reposez-vous quand vous pouvez. Rien d’autre n’a besoin de vous aujourd’hui."
   }
 }

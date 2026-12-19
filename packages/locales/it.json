@@ -3391,5 +3391,30 @@
     "title": "Meteo",
     "description": "Pressione, meteo e attività solare accanto ai tuoi attacchi. Contesto, non una previsione.",
     "settings_link": "Posizione e impostazioni degli avvisi"
+  },
+  "Ollie": {
+    "greeting_morning": "Buongiorno",
+    "greeting_afternoon": "Buon pomeriggio",
+    "greeting_evening": "Buonasera",
+    "ask_title": "Come ti senti oggi?",
+    "ask_text": "Basta un tocco qui sotto. I dettagli possono aspettare.",
+    "missed_title": "{count, plural, one {# giorno è vuoto} other {# giorni sono vuoti}} questa settimana.",
+    "missed_text": "Circa dieci secondi ciascuno. Anche «nessun dolore» conta per i tuoi schemi.",
+    "missed_cta": "Compila i giorni vuoti",
+    "good_kicker": "Tutto bene",
+    "good_title": "Oggi nessun dolore. Ottimo.",
+    "good_text": "Conservo ogni giornata buona come un sassolino.",
+    "milestone_kicker": "{days} giorni senza dolore",
+    "milestone_title": "{days} giorni di fila senza mal di testa.",
+    "milestone_text": "Nessuna pressione a continuare. Un giorno con dolore inizia solo una nuova pila.",
+    "headache_kicker": "Mal di testa",
+    "headache_title": "Mi dispiace che faccia male. Prima un po’ d’acqua?",
+    "headache_text": "Se diventa un’emicrania, un tocco qui sotto la sposta.",
+    "migraine_kicker": "Emicrania in corso",
+    "migraine_title": "Riposa. Gli appunti li tengo io.",
+    "migraine_text": "Quando sei pronto, registra un farmaco o termina l’attacco qui sotto.",
+    "rest_kicker": "Giorno di riposo",
+    "rest_title": "Una giornata difficile. È registrata.",
+    "rest_text": "Riposa quando puoi. Oggi nient’altro ha bisogno di te."
   }
 }

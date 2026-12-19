@@ -3391,5 +3391,30 @@
     "title": "Pogoda",
     "description": "Ciśnienie, pogoda i aktywność słoneczna obok twoich ataków. Kontekst, nie prognoza.",
     "settings_link": "Lokalizacja i ustawienia alertów"
+  },
+  "Ollie": {
+    "greeting_morning": "Dzień dobry",
+    "greeting_afternoon": "Dzień dobry",
+    "greeting_evening": "Dobry wieczór",
+    "ask_title": "Jak się dziś czujesz?",
+    "ask_text": "Wystarczy jedno dotknięcie poniżej. Szczegóły mogą poczekać.",
+    "missed_title": "{count, plural, one {# dzień w tym tygodniu jest pusty} few {# dni w tym tygodniu są puste} many {# dni w tym tygodniu jest pustych} other {# dnia w tym tygodniu jest pustego}}.",
+    "missed_text": "Około dziesięciu sekund na każdy. Nawet „bez bólu” liczy się dla twoich wzorców.",
+    "missed_cta": "Uzupełnij puste dni",
+    "good_kicker": "Wszystko dobrze",
+    "good_title": "Dziś bez bólu. Super.",
+    "good_text": "Każdy dobry dzień zachowuję jak kamyk.",
+    "milestone_kicker": "{days, plural, one {# dzień bez bólu} few {# dni bez bólu} many {# dni bez bólu} other {# dnia bez bólu}}",
+    "milestone_title": "{days, plural, one {# dzień z rzędu bez bólu głowy} few {# dni z rzędu bez bólu głowy} many {# dni z rzędu bez bólu głowy} other {# dnia z rzędu bez bólu głowy}}.",
+    "milestone_text": "Bez presji na utrzymanie serii. Dzień z bólem po prostu zaczyna nowy stosik.",
+    "headache_kicker": "Ból głowy",
+    "headache_title": "Przykro mi, że boli. Najpierw woda?",
+    "headache_text": "Jeśli zmieni się w migrenę, jedno dotknięcie poniżej to przeniesie.",
+    "migraine_kicker": "Trwa migrena",
+    "migraine_title": "Odpoczywaj. Notatki mam ja.",
+    "migraine_text": "Gdy będziesz gotowy, zapisz lek albo zakończ napad poniżej.",
+    "rest_kicker": "Dzień odpoczynku",
+    "rest_title": "Ciężki dzień. Jest zapisany.",
+    "rest_text": "Odpoczywaj, kiedy możesz. Dziś nic więcej cię nie potrzebuje."
   }
 }
