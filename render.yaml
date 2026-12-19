@@ -62,6 +62,15 @@ services:
         sync: false
       - key: CRON_SECRET
         sync: false
+      # Email (docs/EMAIL.md).
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_WEBHOOK_SECRET
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: EMAIL_LINK_SECRET
+        sync: false
       - key: OPENWEATHERMAP_API_KEY
         sync: false
       - key: NASA_API_KEY

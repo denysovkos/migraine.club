@@ -1,0 +1,18 @@
+{{if .TestNote}}{{.TestNote}}
+
+{{end}}{{.Heading}}
+
+{{.Greeting}}
+{{.Intro}}
+{{range .Stats}}
+{{.Label}}: {{.Value}}
+{{.Note}}
+{{end}}{{if .Coverage}}
+{{.Coverage}}
+{{end}}
+{{.CTA}}: {{.SummaryURL}}
+
+--
+{{.Why}}
+{{.Settings}}: {{.SettingsURL}}
+{{.Unsubscribe}}: {{.UnsubscribeURL}}

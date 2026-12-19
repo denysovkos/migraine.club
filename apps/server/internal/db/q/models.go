@@ -224,6 +224,37 @@ type DoseOutcome struct {
 	UpdatedAt            jsontime.Time `json:"updatedAt"`
 }
 
+type EmailConsentEvent struct {
+	ID         string        `json:"id"`
+	UserID     string        `json:"userId"`
+	Topic      string        `json:"topic"`
+	Subscribed bool          `json:"subscribed"`
+	Source     string        `json:"source"`
+	CreatedAt  jsontime.Time `json:"createdAt"`
+}
+
+type EmailPreference struct {
+	UserID           string         `json:"userId"`
+	MonthlySummary   bool           `json:"monthlySummary"`
+	Locale           *string        `json:"locale"`
+	ShowNumbers      bool           `json:"showNumbers"`
+	SuppressedAt     *jsontime.Time `json:"suppressedAt"`
+	SuppressedReason *string        `json:"suppressedReason"`
+	UpdatedAt        jsontime.Time  `json:"updatedAt"`
+	CreatedAt        jsontime.Time  `json:"createdAt"`
+}
+
+type EmailSend struct {
+	ID         string        `json:"id"`
+	UserID     string        `json:"userId"`
+	Kind       string        `json:"kind"`
+	PeriodKey  string        `json:"periodKey"`
+	Status     string        `json:"status"`
+	ProviderID *string       `json:"providerId"`
+	UpdatedAt  jsontime.Time `json:"updatedAt"`
+	CreatedAt  jsontime.Time `json:"createdAt"`
+}
+
 type Episode struct {
 	ID                  int32           `json:"id"`
 	UserID              string          `json:"userId"`

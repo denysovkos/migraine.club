@@ -82,6 +82,21 @@ func (m DoseOutcome) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "userId", "doseId", "helped", "backToNormalFunction", "timeToReliefMinutes", "notes", "createdAt", "updatedAt"})
 }
 
+// MarshalJSON writes email_consent_event rows with Drizzle's key order.
+func (m EmailConsentEvent) MarshalJSON() ([]byte, error) {
+	return marshalOrdered(m, []string{"id", "userId", "topic", "subscribed", "source", "createdAt"})
+}
+
+// MarshalJSON writes email_preference rows with Drizzle's key order.
+func (m EmailPreference) MarshalJSON() ([]byte, error) {
+	return marshalOrdered(m, []string{"userId", "monthlySummary", "locale", "showNumbers", "suppressedAt", "suppressedReason", "updatedAt", "createdAt"})
+}
+
+// MarshalJSON writes email_send rows with Drizzle's key order.
+func (m EmailSend) MarshalJSON() ([]byte, error) {
+	return marshalOrdered(m, []string{"id", "userId", "kind", "periodKey", "status", "providerId", "updatedAt", "createdAt"})
+}
+
 // MarshalJSON writes episode rows with Drizzle's key order.
 func (m Episode) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "userId", "attackType", "startTime", "onsetAt", "endTime", "isOngoing", "staleReminderSentAt", "staleReminderCount", "intensity", "painLocation", "painLocationOther", "painType", "painTypeOther", "symptoms", "symptomsOther", "prodromeSymptoms", "prodromeHoursBefore", "postdromeSymptoms", "postdromeHours", "medications", "triggers", "protectors", "triggersOther", "notes", "weatherPainIndexId", "weatherContext", "updatedAt", "createdAt"})
@@ -258,7 +273,7 @@ func (m WeatherPainIndexSnapshot) MarshalJSON() ([]byte, error) {
 }
 
 func allModels() []any {
-	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
+	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, EmailConsentEvent{}, EmailPreference{}, EmailSend{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
 }
 
 // OnUpdateColumns lists, per table, the columns Drizzle refreshed on every
@@ -313,6 +328,9 @@ var Tables = map[string]Table{
 	"doctor_verification_application":  {Keys: []string{"id", "userId", "status", "fullName", "country", "specialty", "verificationMethod", "licenseNumber", "clinicEmail", "applicantStatementAccepted", "submittedAt", "reviewedAt", "reviewedByAdminId", "adminNotes", "userFacingNote", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "status", "full_name", "country", "specialty", "verification_method", "license_number", "clinic_email", "applicant_statement_accepted", "submitted_at", "reviewed_at", "reviewed_by_admin_id", "admin_notes", "user_facing_note", "created_at", "updated_at"}, Scan: scanAll[DoctorVerificationApplication]},
 	"doctor_verification_file":         {Keys: []string{"id", "applicationId", "originalName", "storedName", "relativePath", "mimeType", "sizeBytes", "createdAt"}, Columns: []string{"id", "application_id", "original_name", "stored_name", "relative_path", "mime_type", "size_bytes", "created_at"}, Scan: scanAll[DoctorVerificationFile]},
 	"dose_outcomes":                    {Keys: []string{"id", "userId", "doseId", "helped", "backToNormalFunction", "timeToReliefMinutes", "notes", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "dose_id", "helped", "back_to_normal_function", "time_to_relief_minutes", "notes", "created_at", "updated_at"}, Scan: scanAll[DoseOutcome]},
+	"email_consent_event":              {Keys: []string{"id", "userId", "topic", "subscribed", "source", "createdAt"}, Columns: []string{"id", "user_id", "topic", "subscribed", "source", "created_at"}, Scan: scanAll[EmailConsentEvent]},
+	"email_preference":                 {Keys: []string{"userId", "monthlySummary", "locale", "showNumbers", "suppressedAt", "suppressedReason", "updatedAt", "createdAt"}, Columns: []string{"user_id", "monthly_summary", "locale", "show_numbers", "suppressed_at", "suppressed_reason", "updated_at", "created_at"}, Scan: scanAll[EmailPreference]},
+	"email_send":                       {Keys: []string{"id", "userId", "kind", "periodKey", "status", "providerId", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "kind", "period_key", "status", "provider_id", "updated_at", "created_at"}, Scan: scanAll[EmailSend]},
 	"episode":                          {Keys: []string{"id", "userId", "attackType", "startTime", "onsetAt", "endTime", "isOngoing", "staleReminderSentAt", "staleReminderCount", "intensity", "painLocation", "painLocationOther", "painType", "painTypeOther", "symptoms", "symptomsOther", "prodromeSymptoms", "prodromeHoursBefore", "postdromeSymptoms", "postdromeHours", "medications", "triggers", "protectors", "triggersOther", "notes", "weatherPainIndexId", "weatherContext", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "attack_type", "start_time", "onset_at", "end_time", "is_ongoing", "stale_reminder_sent_at", "stale_reminder_count", "intensity", "pain_location", "pain_location_other", "pain_type", "pain_type_other", "symptoms", "symptoms_other", "prodrome_symptoms", "prodrome_hours_before", "postdrome_symptoms", "postdrome_hours", "medications", "triggers", "protectors", "triggers_other", "notes", "weather_pain_index_id", "weather_context", "updated_at", "created_at"}, Scan: scanAll[Episode]},
 	"episode_pain_reading":             {Keys: []string{"id", "userId", "episodeId", "recordedAt", "intensity", "createdAt"}, Columns: []string{"id", "user_id", "episode_id", "recorded_at", "intensity", "created_at"}, Scan: scanAll[EpisodePainReading]},
 	"factor":                           {Keys: []string{"id", "userId", "key", "type", "displayName", "isActive", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "key", "type", "display_name", "is_active", "updated_at", "created_at"}, Scan: scanAll[Factor]},
