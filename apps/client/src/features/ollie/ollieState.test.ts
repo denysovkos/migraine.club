@@ -1,7 +1,7 @@
 import type { OllieInputs, StripDay } from './ollieState';
 import { describe, expect, it } from 'vitest';
 
-import { countRecentBlankDays, greetingFor, MILESTONES, ollieState } from './ollieState';
+import { countRecentBlankDays, greetingFor, MILESTONES, ollieState, toneFor } from './ollieState';
 
 const base: OllieInputs = {
   todayDayType: null,
@@ -93,5 +93,17 @@ describe('countRecentBlankDays', () => {
     expect(countRecentBlankDays(strip('______________'))).toBe(0);
     expect(countRecentBlankDays(strip('_'))).toBe(0);
     expect(countRecentBlankDays([])).toBe(0);
+  });
+});
+
+describe('toneFor', () => {
+  it('colours the card for each pose', () => {
+    expect(toneFor('good')).toBe('green');
+    expect(toneFor('milestone')).toBe('green');
+    expect(toneFor('ask')).toBe('mint');
+    expect(toneFor('missed')).toBe('paper');
+    expect(toneFor('headache')).toBe('warm');
+    expect(toneFor('migraine')).toBe('night');
+    expect(toneFor('rest')).toBe('rose');
   });
 });

@@ -39,9 +39,9 @@ export function OllieMessage({ state }: { state: OllieState }) {
   const copy = useOllieCopy(state);
   return (
     <div className="flex items-center gap-3" data-testid="ollie" data-pose={state.pose}>
-      <Ollie pose={state.pose} size={84} />
+      <Ollie pose={state.pose} size={92} />
       <div className="min-w-0" aria-live="polite">
-        <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--mc-fg-muted)' }}>
+        <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--mc-ollie-kicker, var(--mc-fg-muted))' }}>
           {copy.kicker}
         </p>
         <p className="mt-1 text-[19px] font-bold leading-snug md:text-[21px]" style={{ color: 'var(--mc-fg)' }}>
@@ -57,5 +57,5 @@ export function OllieMessage({ state }: { state: OllieState }) {
 
 /** Placeholder of the same height while today's diary loads, so the card does not jump. */
 export function OllieMessageSkeleton() {
-  return <div className="h-[102px]" aria-hidden data-testid="ollie-skeleton" />;
+  return <div className="h-[110px]" aria-hidden data-testid="ollie-skeleton" />;
 }

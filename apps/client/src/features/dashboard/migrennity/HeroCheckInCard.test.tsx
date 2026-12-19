@@ -73,6 +73,7 @@ describe('HeroCheckInCard with Ollie', () => {
     renderCard();
 
     expect(screen.getByTestId('ollie-skeleton')).toBeInTheDocument();
+    expect(screen.getByLabelText('Today check-in')).not.toHaveAttribute('data-tone');
 
     resolve(today(null));
     const ollie = await screen.findByTestId('ollie');
@@ -80,6 +81,7 @@ describe('HeroCheckInCard with Ollie', () => {
     expect(ollie).toHaveAttribute('data-pose', 'ask');
     expect(ollie).toHaveTextContent('Good morning');
     expect(ollie).toHaveTextContent('How are you feeling today?');
+    expect(screen.getByLabelText('Today check-in')).toHaveAttribute('data-tone', 'mint');
     expect(screen.getByRole('link', { name: /Open diary/ })).toHaveAttribute('href', '/dashboard/diary');
   });
 
@@ -98,6 +100,7 @@ describe('HeroCheckInCard with Ollie', () => {
 
     expect(upsertDiaryEntryMock).toHaveBeenCalledWith({ localDate: TODAY, patch: { dayType: 'headache_free' } });
     expect(screen.getByTestId('ollie')).toHaveTextContent('No pain today. Nice.');
+    expect(screen.getByLabelText('Today check-in')).toHaveAttribute('data-tone', 'green');
   });
 
   it('nudges about blank days this week and points the link at filling them in', async () => {
@@ -120,6 +123,7 @@ describe('HeroCheckInCard with Ollie', () => {
     await waitFor(() => expect(screen.getByTestId('ollie')).toHaveAttribute('data-pose', 'migraine'));
 
     expect(screen.getByTestId('ollie')).toHaveTextContent('Rest. I have the notes.');
+    expect(screen.getByLabelText('Today check-in')).toHaveAttribute('data-tone', 'night');
   });
 
   it('celebrates seven clear days', async () => {

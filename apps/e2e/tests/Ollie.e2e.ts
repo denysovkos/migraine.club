@@ -54,12 +54,16 @@ test.describe('Ollie on Home', () => {
     await hero.getByRole('button', { name: 'No pain', exact: true }).click();
 
     await expect(ollie).toHaveAttribute('data-pose', /good|milestone/);
+    // Good news turns the whole card deep green.
+    await expect(hero).toHaveAttribute('data-tone', 'green');
+    await expect(hero).toHaveCSS('background-color', 'rgb(43, 77, 62)');
     await expect.poll(() => todayDayType(E2E_USER_ID)).toBe('headache_free');
 
     await hero.getByRole('button', { name: 'Headache', exact: true }).click();
 
     await expect(ollie).toHaveAttribute('data-pose', 'headache');
     await expect(ollie).toContainText('Sorry it hurts. Water first?');
+    await expect(hero).toHaveAttribute('data-tone', 'warm');
     await expect.poll(() => todayDayType(E2E_USER_ID)).toBe('headache_day');
 
     await hero.getByRole('button', { name: 'Migraine', exact: true }).click();
@@ -124,6 +128,7 @@ test.describe('Ollie on Home', () => {
 
     await expect(ollie).toHaveAttribute('data-pose', 'migraine');
     await expect(ollie).toContainText('Rest. I have the notes.');
+    await expect(page.getByLabel('Today check-in')).toHaveAttribute('data-tone', 'night');
 
     await query('delete from episode where user_id = $1', [E2E_USER_ID]);
   });

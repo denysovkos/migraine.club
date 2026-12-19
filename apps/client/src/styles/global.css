@@ -519,6 +519,173 @@ body[data-modal-open='true'] [data-chat-widget] {
   background: radial-gradient(circle, rgba(131, 160, 139, 0.12), transparent 65%);
 }
 
+/* The check-in card takes Ollie's mood (see toneFor in features/ollie).
+   Each tone re-points the card's own tokens, so the streak strip, pill,
+   segmented control and link inside follow without their own variants. */
+.mc-hero-card[data-tone] {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease;
+}
+.mc-hero-card[data-tone='green'] {
+  background: #2b4d3e;
+  border-color: #2b4d3e;
+  --mc-fg: #f6f5f0;
+  --mc-fg-2: #dfe6dc;
+  --mc-fg-muted: #c9d6cc;
+  --mc-fg-faint: #9fb5a8;
+  --mc-brand: #f6f5f0;
+  --mc-brand-press: #f6f5f0;
+  --mc-border: rgba(246, 245, 240, 0.18);
+  --mc-surface: rgba(246, 245, 240, 0.08);
+  --mc-surface-2: rgba(246, 245, 240, 0.06);
+  --mc-good-bg: rgba(246, 245, 240, 0.16);
+  --mc-good-fg: #f6f5f0;
+  --mc-seg-track: rgba(246, 245, 240, 0.12);
+  --mc-seg-on-bg: #f6f5f0;
+  --mc-seg-on-fg: #2b4d3e;
+  --mc-seg-off-fg: #dfe6dc;
+}
+.mc-hero-card[data-pose='milestone'] {
+  --mc-ollie-kicker: #e3c27a;
+}
+.mc-hero-card[data-tone='night'] {
+  background: #1e2521;
+  border-color: #2a332e;
+  --mc-fg: #dfe6dc;
+  --mc-fg-2: #c3c6bc;
+  --mc-fg-muted: #8a948d;
+  --mc-fg-faint: #6c766f;
+  --mc-ollie-kicker: #a9c2b4;
+  --mc-brand: #a9c2b4;
+  --mc-brand-press: #a9c2b4;
+  --mc-border: #2f3934;
+  --mc-surface: #232b27;
+  --mc-surface-2: #222a26;
+  --mc-bad-bg: #3a2c29;
+  --mc-bad-fg: #e0c2ba;
+  --mc-seg-track: #161c19;
+  --mc-seg-on-bg: #34503f;
+  --mc-seg-on-fg: #dfe6dc;
+  --mc-seg-off-fg: #8a948d;
+}
+.mc-hero-card[data-tone='mint'] {
+  background: #dfe6dc;
+  border-color: #d2dccf;
+  --mc-ollie-kicker: #2d5a45;
+  --mc-fg-2: #2d5a45;
+  --mc-surface-2: #eef1ea;
+  --mc-seg-track: rgba(43, 77, 62, 0.08);
+}
+.mc-hero-card[data-tone='paper'] {
+  border: 1.5px dashed #c3c6bc;
+  --mc-ollie-kicker: #6a5a2e;
+}
+.mc-hero-card[data-tone='warm'] {
+  background: #ece4cf;
+  border-color: #e0d5b8;
+  --mc-fg: #4a3f20;
+  --mc-fg-2: #5b4f2c;
+  --mc-fg-muted: #6a5a2e;
+  --mc-brand-press: #6a5a2e;
+  --mc-surface-2: #f3eddc;
+  --mc-warn-bg: #f6f1e2;
+  --mc-seg-track: rgba(106, 90, 46, 0.1);
+  --mc-seg-on-bg: #f6f5f0;
+}
+.mc-hero-card[data-tone='rose'] {
+  background: #ece3df;
+  border-color: #dccdc7;
+  --mc-fg: #4a3530;
+  --mc-fg-2: #5e4741;
+  --mc-fg-muted: #6b4f48;
+  --mc-brand-press: #6b4f48;
+  --mc-surface-2: #f3eeeb;
+  --mc-bad-bg: #f6f0ed;
+  --mc-seg-track: rgba(107, 79, 72, 0.1);
+  --mc-seg-on-bg: #f6f5f0;
+}
+.mc-hero-card[data-tone='green'] .mc-streak-cell,
+.mc-hero-card[data-tone='night'] .mc-streak-cell {
+  background: var(--mc-surface-2);
+  border-color: var(--mc-border);
+}
+.mc-hero-card[data-tone='green'] .mc-streak-cell[data-state='free'] {
+  background: rgba(246, 245, 240, 0.18);
+  border-color: transparent;
+}
+.mc-hero-card[data-tone='green'] .mc-streak-cell[data-state='headache'] {
+  background: #c9b78f;
+  border-color: transparent;
+}
+.mc-hero-card[data-tone='green'] .mc-streak-cell[data-state='migraine'] {
+  background: #b08b82;
+  border-color: transparent;
+}
+.mc-hero-card[data-tone='green'] .mc-streak-cell[data-state='missing'] {
+  background: transparent;
+  border: 1px dashed rgba(246, 245, 240, 0.3);
+}
+.mc-hero-card[data-tone='green'] .mc-streak-cell[data-today='true'],
+.mc-hero-card[data-tone='night'] .mc-streak-cell[data-today='true'] {
+  border: 2px solid var(--mc-brand);
+  box-shadow: none;
+}
+.mc-hero-card[data-tone='night'] .mc-streak-cell[data-state='free'] {
+  background: #26302a;
+}
+.mc-hero-card[data-tone='night'] .mc-streak-cell[data-state='headache'] {
+  background: #2c2a21;
+}
+.mc-hero-card[data-tone='night'] .mc-streak-cell[data-state='migraine'] {
+  background: #3a2c29;
+}
+.mc-hero-card[data-tone='green']::before,
+.mc-hero-card[data-tone='night']::before {
+  background: radial-gradient(circle, rgba(246, 245, 240, 0.08), transparent 65%);
+}
+/* In the app's dark theme the light tones turn into dark tints of the same hue. */
+.dark .mc-hero-card[data-tone='mint'] {
+  background: #26302a;
+  border-color: #34423a;
+  --mc-ollie-kicker: #a9c4b3;
+  --mc-fg-2: #a9c4b3;
+  --mc-surface-2: #222a25;
+  --mc-seg-track: rgba(0, 0, 0, 0.2);
+}
+.dark .mc-hero-card[data-tone='warm'] {
+  background: #2c2a21;
+  border-color: #4a4532;
+  --mc-fg: #e6dcc0;
+  --mc-fg-2: #d2c49c;
+  --mc-fg-muted: #b8aa82;
+  --mc-brand-press: #d2c49c;
+  --mc-surface-2: #252319;
+  --mc-warn-bg: #3a3626;
+  --mc-seg-track: rgba(0, 0, 0, 0.2);
+  --mc-seg-on-bg: #3a3626;
+}
+.dark .mc-hero-card[data-tone='rose'] {
+  background: #2e2523;
+  border-color: #4a3934;
+  --mc-fg: #e6d2cc;
+  --mc-fg-2: #d2b3ab;
+  --mc-fg-muted: #b89a92;
+  --mc-brand-press: #d2b3ab;
+  --mc-surface-2: #282220;
+  --mc-bad-bg: #3a2e2b;
+  --mc-seg-track: rgba(0, 0, 0, 0.2);
+  --mc-seg-on-bg: #3a2e2b;
+}
+.dark .mc-hero-card[data-tone='paper'] {
+  border-color: #434b46;
+  --mc-ollie-kicker: #d2c49c;
+}
+.dark .mc-hero-card[data-tone='green'] {
+  background: #24402f;
+  border-color: #24402f;
+}
+
 /* Pain gradient track */
 .mc-pain-track {
   background: linear-gradient(90deg, #9fb8a5 0%, #b9c29e 25%, #c9bb93 48%, #c3a08f 72%, #b08b82 88%, #8f645b 100%);

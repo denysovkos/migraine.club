@@ -99,3 +99,25 @@ export function countRecentBlankDays(days: StripDay[]): number {
   }
   return n;
 }
+
+/**
+ * The colour the check-in card takes for each pose: deep green for good
+ * news, mint for the morning question, plain paper with a dashed edge for
+ * blank days, warm sand for a headache, night for a migraine in progress
+ * and soft rose for a migraine day afterwards.
+ */
+export type OllieTone = 'green' | 'mint' | 'paper' | 'warm' | 'night' | 'rose';
+
+const TONES: Record<OlliePose, OllieTone> = {
+  ask: 'mint',
+  missed: 'paper',
+  good: 'green',
+  milestone: 'green',
+  headache: 'warm',
+  migraine: 'night',
+  rest: 'rose',
+};
+
+export function toneFor(pose: OlliePose): OllieTone {
+  return TONES[pose];
+}

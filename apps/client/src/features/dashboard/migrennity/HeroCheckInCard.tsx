@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { fetchTodayDiary, upsertDiaryEntry } from '@/features/diary/diaryApi';
 import { OllieMessage, OllieMessageSkeleton } from '@/features/ollie/OllieMessage';
-import { ollieState } from '@/features/ollie/ollieState';
+import { ollieState, toneFor } from '@/features/ollie/ollieState';
 import { showSnackbar } from '@/features/snackbar';
 import { useDataVersion } from '@/hooks/useDataVersion';
 import { isEditableLocalDate } from '@/services/localDate';
@@ -179,7 +179,12 @@ export function HeroCheckInCard({
   const pill = dayPill(selection, t);
 
   return (
-    <section className="mc-card mc-hero-card" aria-label={t('today_check_in_aria')}>
+    <section
+      className="mc-card mc-hero-card"
+      aria-label={t('today_check_in_aria')}
+      data-tone={ollie ? toneFor(ollie.pose) : undefined}
+      data-pose={ollie?.pose}
+    >
       {ollie ? <OllieMessage state={ollie} /> : <OllieMessageSkeleton />}
 
       <div className="mb-3 mt-4 flex items-center justify-between gap-3">
@@ -206,7 +211,7 @@ export function HeroCheckInCard({
 
       <div
         className="mt-5 grid grid-cols-3 gap-1 rounded-full p-1"
-        style={{ background: 'var(--mc-bg-subtle)' }}
+        style={{ background: 'var(--mc-seg-track, var(--mc-bg-subtle))' }}
         aria-busy={saving}
       >
         {OPTIONS.map((o) => {
@@ -219,8 +224,8 @@ export function HeroCheckInCard({
               disabled={saving || !editable}
               className="mc-ring rounded-full py-2 text-[13px] font-semibold transition-colors disabled:opacity-60"
               style={{
-                background: on ? 'var(--mc-surface)' : 'transparent',
-                color: on ? 'var(--mc-fg)' : 'var(--mc-fg-muted)',
+                background: on ? 'var(--mc-seg-on-bg, var(--mc-surface))' : 'transparent',
+                color: on ? 'var(--mc-seg-on-fg, var(--mc-fg))' : 'var(--mc-seg-off-fg, var(--mc-fg-muted))',
                 boxShadow: on ? 'var(--mc-shadow-xs)' : 'none',
               }}
             >
