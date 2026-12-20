@@ -3484,5 +3484,12 @@
     "invalid": "This unsubscribe link isn't valid. You can turn the email off in notification settings.",
     "error": "Something went wrong. Try again.",
     "settings_link": "Open notification settings"
+  },
+  "LoggingStreak": {
+    "current": "{days, plural, one {# day} other {# days}} logged in a row",
+    "start": "Log today to start a streak",
+    "freezes_left": "{count, plural, =0 {No freezes left} one {# freeze left} other {# freezes left}}",
+    "freezes_hint": "Up to {count} blank days a month are covered automatically, so a hard week does not cost you the streak.",
+    "catch_up": "Add {date} to keep it"
   }
 }

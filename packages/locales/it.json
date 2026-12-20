@@ -3484,5 +3484,12 @@
     "invalid": "Questo link per annullare l'iscrizione non è valido. Puoi disattivare l'email nelle impostazioni delle notifiche.",
     "error": "Qualcosa è andato storto. Riprova.",
     "settings_link": "Apri le impostazioni delle notifiche"
+  },
+  "LoggingStreak": {
+    "current": "{days, plural, one {# giorno registrato} other {# giorni registrati}} di fila",
+    "start": "Registra oggi per iniziare una serie",
+    "freezes_left": "{count, plural, =0 {Nessuna pausa rimasta} one {# pausa rimasta} other {# pause rimaste}}",
+    "freezes_hint": "Fino a {count} giorni vuoti al mese sono coperti in automatico, così una settimana difficile non ti fa perdere la serie.",
+    "catch_up": "Aggiungi {date} per mantenerla"
   }
 }

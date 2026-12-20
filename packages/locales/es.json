@@ -3484,5 +3484,12 @@
     "invalid": "Este enlace para darse de baja no es válido. Puedes desactivar el correo en los ajustes de notificaciones.",
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "settings_link": "Abrir ajustes de notificaciones"
+  },
+  "LoggingStreak": {
+    "current": "{days, plural, one {# día registrado} other {# días registrados}} seguidos",
+    "start": "Registra hoy para empezar una racha",
+    "freezes_left": "{count, plural, =0 {No quedan pausas} one {Queda # pausa} other {Quedan # pausas}}",
+    "freezes_hint": "Hasta {count} días en blanco al mes se cubren solos, así una semana difícil no te cuesta la racha.",
+    "catch_up": "Añade el {date} para mantenerla"
   }
 }

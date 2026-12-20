@@ -3484,5 +3484,12 @@
     "invalid": "Dieser Abmeldelink ist ungültig. Du kannst die E-Mail in den Benachrichtigungseinstellungen ausschalten.",
     "error": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
     "settings_link": "Benachrichtigungseinstellungen öffnen"
+  },
+  "LoggingStreak": {
+    "current": "{days, plural, one {# Tag} other {# Tage}} in Folge eingetragen",
+    "start": "Trag heute ein, um eine Serie zu starten",
+    "freezes_left": "{count, plural, =0 {Keine Pausen übrig} one {# Pause übrig} other {# Pausen übrig}}",
+    "freezes_hint": "Bis zu {count} leere Tage pro Monat werden automatisch überbrückt, damit eine schwere Woche dich nicht die Serie kostet.",
+    "catch_up": "{date} nachtragen und Serie halten"
   }
 }

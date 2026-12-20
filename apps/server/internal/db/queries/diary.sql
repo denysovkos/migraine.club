@@ -64,3 +64,8 @@ LIMIT 1;
 -- name: InsertDayAdherenceEvent :exec
 INSERT INTO program_adherence_event (enrollment_id, user_id, program_id, local_date, signal, source, payload)
 VALUES (@enrollment_id, @user_id, @program_id, @local_date, @signal, @source, @payload);
+
+-- name: DiaryDatesSince :many
+SELECT local_date FROM daily_diary_entry
+WHERE user_id = @user_id AND local_date >= @from_date
+ORDER BY local_date;
