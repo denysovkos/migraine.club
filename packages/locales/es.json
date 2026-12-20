@@ -3491,5 +3491,21 @@
     "freezes_left": "{count, plural, =0 {No quedan pausas} one {Queda # pausa} other {Quedan # pausas}}",
     "freezes_hint": "Hasta {count} días en blanco al mes se cubren solos, así una semana difícil no te cuesta la racha.",
     "catch_up": "Añade el {date} para mantenerla"
+  },
+  "Milestones": {
+    "title": "Próximo hito",
+    "all_reached": "Todos los hitos alcanzados. Tu diario está listo para el médico, para los análisis y para un informe de constancia.",
+    "left_days": "{count, plural, =0 {Listo} one {Falta # día por registrar} other {Faltan # días por registrar}}",
+    "left_attacks": "{count, plural, =0 {Listo} one {Falta # crisis registrada para comparar} other {Faltan # crisis registradas para comparar}}",
+    "left_months": "{count, plural, =0 {Listo} one {Falta # mes completo} other {Faltan # meses completos}}",
+    "doctor_month_goal": "Un mes completo para tu médico",
+    "doctor_month_why": "Registra 28 de los últimos 30 días y tu informe clínico mostrará tus días de migraña al mes con confianza.",
+    "doctor_month_reached": "Un mes completo listo para tu médico",
+    "insights_goal": "Tus primeros análisis personales",
+    "insights_why": "Con 45 días registrados de 90 y 6 crisis registradas, los análisis pueden empezar a comparar lo que vino antes de tus crisis.",
+    "insights_reached": "Los análisis tienen datos suficientes para buscar patrones",
+    "evidence_quarter_goal": "Tres meses sólidos registrados",
+    "evidence_quarter_why": "Tres meses completos con casi todos los días registrados hacen más sólido un informe de constancia para una solicitud de discapacidad, un empleador o una aseguradora.",
+    "evidence_quarter_reached": "Tres meses sólidos para un informe de constancia"
   }
 }

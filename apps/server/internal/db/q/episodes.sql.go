@@ -85,6 +85,17 @@ func (q *Queries) AttackDoses(ctx context.Context, userID string, startTime json
 	return items, nil
 }
 
+const countEpisodeStartsSince = `-- name: CountEpisodeStartsSince :one
+SELECT count(*)::int FROM episode WHERE user_id = $1 AND start_time >= $2
+`
+
+func (q *Queries) CountEpisodeStartsSince(ctx context.Context, userID string, since jsontime.Time) (int32, error) {
+	row := q.db.QueryRow(ctx, countEpisodeStartsSince, userID, since)
+	var column_1 int32
+	err := row.Scan(&column_1)
+	return column_1, err
+}
+
 const countEpisodes = `-- name: CountEpisodes :one
 SELECT count(*)::int FROM episode
 WHERE user_id = $1

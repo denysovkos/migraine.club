@@ -3491,5 +3491,21 @@
     "freezes_left": "{count, plural, =0 {Keine Pausen übrig} one {# Pause übrig} other {# Pausen übrig}}",
     "freezes_hint": "Bis zu {count} leere Tage pro Monat werden automatisch überbrückt, damit eine schwere Woche dich nicht die Serie kostet.",
     "catch_up": "{date} nachtragen und Serie halten"
+  },
+  "Milestones": {
+    "title": "Nächster Meilenstein",
+    "all_reached": "Alle Meilensteine erreicht. Dein Tagebuch ist bereit für den Arzttermin, für Insights und für einen Nachweisbericht.",
+    "left_days": "{count, plural, =0 {Geschafft} one {Noch # Tag eintragen} other {Noch # Tage eintragen}}",
+    "left_attacks": "{count, plural, =0 {Geschafft} one {Braucht noch # eingetragene Attacke zum Vergleich} other {Braucht noch # eingetragene Attacken zum Vergleich}}",
+    "left_months": "{count, plural, =0 {Geschafft} one {Noch # vollständiger Monat} other {Noch # vollständige Monate}}",
+    "doctor_month_goal": "Ein voller Monat für deine Ärztin oder deinen Arzt",
+    "doctor_month_why": "Trag 28 der letzten 30 Tage ein, dann zeigt dein Arztbericht deine monatlichen Migränetage verlässlich.",
+    "doctor_month_reached": "Ein voller Monat ist bereit für den Arzttermin",
+    "insights_goal": "Deine ersten persönlichen Insights",
+    "insights_why": "Mit 45 eingetragenen Tagen von 90 und 6 eingetragenen Attacken kann Insights vergleichen, was deinen Attacken vorausging.",
+    "insights_reached": "Insights hat genug Daten für Muster",
+    "evidence_quarter_goal": "Drei solide Monate dokumentiert",
+    "evidence_quarter_why": "Drei vollständige Monate mit fast allen Tagen eingetragen machen einen Nachweisbericht für einen GdB-Antrag, den Arbeitgeber oder die Versicherung stärker.",
+    "evidence_quarter_reached": "Drei solide Monate für einen Nachweisbericht"
   }
 }
