@@ -2296,7 +2296,9 @@
     "cycle_module_configure": "Zyklus-Einstellungen anpassen",
     "programs_module_title": "Programme",
     "programs_module_hint": "Evidenzbasierte Pläne mit täglicher Erfassung und Auswertung der Ergebnisse. Keine medizinische Beratung.",
-    "programs_module_configure": "Programme und Benachrichtigungen anpassen"
+    "programs_module_configure": "Programme und Benachrichtigungen anpassen",
+    "quests_module_title": "Monatliche Quests",
+    "quests_module_hint": "Bis zu drei kleine, freiwillige Aufgaben pro Monat auf der Startseite: der HIT-6, die Bewertung deiner Einnahmen und deine Zyklustage."
   },
   "ShareReport": {
     "attack_type_migraine": "Migräne",
@@ -3567,5 +3569,19 @@
     "stat_acute": "Tage mit Akutmedikation",
     "week_before": "Woche davor: {value}",
     "open_diary": "Diese Woche im Tagebuch öffnen"
+  },
+  "Quests": {
+    "title": "Quests diesen Monat",
+    "count": "{done} von {total}",
+    "hit6_title": "HIT-6 ausfüllen",
+    "hit6_hint": "Sechs Fragen dazu, wie Kopfschmerzen dein Leben beeinflussen. Ärztinnen und Ärzte sehen daran die Veränderung von Monat zu Monat.",
+    "rateDoses_title": "Bewerte, wie deine Einnahmen gewirkt haben",
+    "rateDoses_hint": "Ein kurzes Ja, Teilweise oder Nein zeigt, welches Medikament wirklich hilft.",
+    "rateDoses_progress": "{progress} von {goal} bewertet",
+    "cycle_title": "Trage deine Periodentage ein",
+    "cycle_hint": "So kann das Tagebuch zeigen, ob sich Attacken um deinen Zyklus häufen.",
+    "all_done": "Für diesen Monat alles erledigt. Deine Ärztin oder dein Arzt bekommt ein klareres Bild.",
+    "hide": "Quests ausblenden",
+    "hide_error": "Speichern fehlgeschlagen. Bitte erneut versuchen."
   }
 }

@@ -41,6 +41,11 @@ INSERT INTO user_outcome_settings (user_id, preferred_window_days, weekly_recap_
 VALUES (@user_id, 28, @enabled)
 ON CONFLICT (user_id) DO UPDATE SET weekly_recap_enabled = EXCLUDED.weekly_recap_enabled, updated_at = now();
 
+-- name: SetMonthlyQuestsEnabled :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, monthly_quests_enabled)
+VALUES (@user_id, 28, @enabled)
+ON CONFLICT (user_id) DO UPDATE SET monthly_quests_enabled = EXCLUDED.monthly_quests_enabled, updated_at = now();
+
 -- name: SetDiaryReminder :exec
 -- Saves the reminder switch and time. A change resets the back-off, so a
 -- user who turns it back on starts fresh.

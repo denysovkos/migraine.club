@@ -915,6 +915,8 @@ export const userOutcomeSettingsSchema = pgTable(
     diaryReminderSentDate: text('diary_reminder_sent_date'),
     // Reminders in a row whose day stayed blank: the reminder backs off.
     diaryReminderIgnored: integer('diary_reminder_ignored').notNull().default(0),
+    // The optional monthly quests card on Home.
+    monthlyQuestsEnabled: boolean('monthly_quests_enabled').notNull().default(true),
     timezone: text('timezone'),
     updatedAt: timestamp('updated_at', { mode: 'date' })
       .defaultNow()

@@ -2296,7 +2296,9 @@
     "cycle_module_configure": "Configure cycle settings",
     "programs_module_title": "Programs",
     "programs_module_hint": "Evidence-backed plans with daily tracking and outcome review. Not medical advice.",
-    "programs_module_configure": "Configure programs & notifications"
+    "programs_module_configure": "Configure programs & notifications",
+    "quests_module_title": "Monthly quests",
+    "quests_module_hint": "Up to three small, optional tasks on Home each month: the HIT-6, rating your doses and your cycle days."
   },
   "ShareReport": {
     "attack_type_migraine": "Migraine",
@@ -3567,5 +3569,19 @@
     "stat_acute": "Acute medication days",
     "week_before": "Week before: {value}",
     "open_diary": "Open this week in the diary"
+  },
+  "Quests": {
+    "title": "This month's quests",
+    "count": "{done} of {total}",
+    "hit6_title": "Take the HIT-6",
+    "hit6_hint": "Six questions on how headaches affect your life. Doctors use it to see change from month to month.",
+    "rateDoses_title": "Rate how your doses worked",
+    "rateDoses_hint": "A quick yes, partly or no shows which medicine really helps.",
+    "rateDoses_progress": "{progress} of {goal} rated",
+    "cycle_title": "Log your period days",
+    "cycle_hint": "It lets the diary show whether attacks gather around your cycle.",
+    "all_done": "All done for this month. Your doctor gets a clearer picture.",
+    "hide": "Hide quests",
+    "hide_error": "Could not save. Try again."
   }
 }

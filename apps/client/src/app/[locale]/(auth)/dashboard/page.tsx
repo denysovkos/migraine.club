@@ -20,6 +20,7 @@ import { SleepRegularityCard } from '@/features/dashboard/migrennity/SleepRegula
 import { TodayTimeline } from '@/features/dashboard/migrennity/TodayTimeline';
 import { SupplyBanner } from '@/features/medications/supply/SupplyBanner';
 import { MilestoneCard } from '@/features/milestones/MilestoneCard';
+import { QuestsCard } from '@/features/quests/QuestsCard';
 import { useDataVersion } from '@/hooks/useDataVersion';
 
 const DashboardIndexPage = () => {
@@ -65,6 +66,7 @@ const DashboardIndexPage = () => {
           onDidLog={onDidLog}
         />
         <MilestoneCard refreshToken={episodesRefreshToken} />
+        <QuestsCard refreshToken={episodesRefreshToken} />
 
         {/* During an attack its timeline (log a med, end it) stays on home;
             otherwise the timeline lives on the diary page. */}

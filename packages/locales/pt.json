@@ -2296,7 +2296,9 @@
     "cycle_module_configure": "Configurar o ciclo",
     "programs_module_title": "Programas",
     "programs_module_hint": "Planos baseados em evidências com registro diário e revisão dos resultados. Não é aconselhamento médico.",
-    "programs_module_configure": "Configurar programas e notificações"
+    "programs_module_configure": "Configurar programas e notificações",
+    "quests_module_title": "Desafios mensais",
+    "quests_module_hint": "Até três pequenas tarefas opcionais por mês no Início: o HIT-6, a avaliação das doses e os dias do ciclo."
   },
   "ShareReport": {
     "attack_type_migraine": "Enxaqueca",
@@ -3567,5 +3569,19 @@
     "stat_acute": "Dias com medicação aguda",
     "week_before": "Semana anterior: {value}",
     "open_diary": "Abrir esta semana no diário"
+  },
+  "Quests": {
+    "title": "Desafios deste mês",
+    "count": "{done} de {total}",
+    "hit6_title": "Responda ao HIT-6",
+    "hit6_hint": "Seis perguntas sobre como as dores de cabeça afetam sua vida. Os médicos usam para ver a mudança de um mês para o outro.",
+    "rateDoses_title": "Avalie como suas doses funcionaram",
+    "rateDoses_hint": "Um rápido sim, em parte ou não mostra qual remédio ajuda de verdade.",
+    "rateDoses_progress": "{progress} de {goal} avaliadas",
+    "cycle_title": "Registre seus dias de menstruação",
+    "cycle_hint": "Assim o diário pode mostrar se as crises se concentram em torno do seu ciclo.",
+    "all_done": "Tudo feito neste mês. Seu médico terá uma visão mais clara.",
+    "hide": "Ocultar desafios",
+    "hide_error": "Não foi possível salvar. Tente novamente."
   }
 }
