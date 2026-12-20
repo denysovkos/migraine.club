@@ -1,0 +1,1 @@
+ALTER TABLE "user_outcome_settings" ADD COLUMN "monthly_quests_enabled" boolean DEFAULT true NOT NULL;

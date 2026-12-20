@@ -2296,7 +2296,9 @@
     "cycle_module_configure": "Configurar el ciclo",
     "programs_module_title": "Programas",
     "programs_module_hint": "Planes basados en la evidencia con registro diario y revisión de resultados. No es consejo médico.",
-    "programs_module_configure": "Configurar programas y notificaciones"
+    "programs_module_configure": "Configurar programas y notificaciones",
+    "quests_module_title": "Retos mensuales",
+    "quests_module_hint": "Hasta tres tareas pequeñas y opcionales al mes en Inicio: el HIT-6, valorar tus dosis y tus días de ciclo."
   },
   "ShareReport": {
     "attack_type_migraine": "Migraña",
@@ -3567,5 +3569,19 @@
     "stat_acute": "Días con medicación aguda",
     "week_before": "Semana anterior: {value}",
     "open_diary": "Abrir esta semana en el diario"
+  },
+  "Quests": {
+    "title": "Retos de este mes",
+    "count": "{done} de {total}",
+    "hit6_title": "Haz el HIT-6",
+    "hit6_hint": "Seis preguntas sobre cómo los dolores de cabeza afectan tu vida. Los médicos lo usan para ver cambios de un mes a otro.",
+    "rateDoses_title": "Valora cómo funcionaron tus dosis",
+    "rateDoses_hint": "Un rápido sí, en parte o no muestra qué medicamento ayuda de verdad.",
+    "rateDoses_progress": "{progress} de {goal} valoradas",
+    "cycle_title": "Registra tus días de regla",
+    "cycle_hint": "Así el diario puede mostrar si las crisis se agrupan alrededor de tu ciclo.",
+    "all_done": "Todo hecho este mes. Tu médico tendrá una imagen más clara.",
+    "hide": "Ocultar retos",
+    "hide_error": "No se pudo guardar. Inténtalo de nuevo."
   }
 }

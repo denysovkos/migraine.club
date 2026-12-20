@@ -656,7 +656,8 @@ CREATE TABLE "user_outcome_settings" (
   "diary_reminder_enabled" boolean NOT NULL,
   "diary_reminder_time" text NOT NULL,
   "diary_reminder_sent_date" text,
-  "diary_reminder_ignored" integer NOT NULL
+  "diary_reminder_ignored" integer NOT NULL,
+  "monthly_quests_enabled" boolean NOT NULL
 );
 
 CREATE TABLE "user_weather_settings" (

@@ -2296,7 +2296,9 @@
     "cycle_module_configure": "Skonfiguruj cykl",
     "programs_module_title": "Programy",
     "programs_module_hint": "Oparte na dowodach plany z codziennym zapisem i oceną wyników. To nie jest porada medyczna.",
-    "programs_module_configure": "Skonfiguruj programy i powiadomienia"
+    "programs_module_configure": "Skonfiguruj programy i powiadomienia",
+    "quests_module_title": "Miesięczne zadania",
+    "quests_module_hint": "Do trzech małych, dobrowolnych zadań miesięcznie na stronie głównej: HIT-6, ocena leków i dni cyklu."
   },
   "ShareReport": {
     "attack_type_migraine": "Migrena",
@@ -3567,5 +3569,19 @@
     "stat_acute": "Dni z lekami doraźnymi",
     "week_before": "Tydzień wcześniej: {value}",
     "open_diary": "Otwórz ten tydzień w dzienniku"
+  },
+  "Quests": {
+    "title": "Zadania na ten miesiąc",
+    "count": "{done} z {total}",
+    "hit6_title": "Wypełnij HIT-6",
+    "hit6_hint": "Sześć pytań o to, jak bóle głowy wpływają na życie. Lekarze widzą dzięki temu zmiany z miesiąca na miesiąc.",
+    "rateDoses_title": "Oceń, jak zadziałały leki",
+    "rateDoses_hint": "Krótkie tak, częściowo lub nie pokazuje, który lek naprawdę pomaga.",
+    "rateDoses_progress": "Ocenione: {progress} z {goal}",
+    "cycle_title": "Zaznacz dni miesiączki",
+    "cycle_hint": "Dzięki temu dziennik pokaże, czy napady skupiają się wokół cyklu.",
+    "all_done": "Wszystko zrobione w tym miesiącu. Lekarz dostanie wyraźniejszy obraz.",
+    "hide": "Ukryj zadania",
+    "hide_error": "Nie udało się zapisać. Spróbuj ponownie."
   }
 }

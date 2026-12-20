@@ -2296,7 +2296,9 @@
     "cycle_module_configure": "Configurer le suivi du cycle",
     "programs_module_title": "Programmes",
     "programs_module_hint": "Plans fondés sur les preuves avec suivi quotidien et bilan des résultats. Pas un avis médical.",
-    "programs_module_configure": "Configurer les programmes et les notifications"
+    "programs_module_configure": "Configurer les programmes et les notifications",
+    "quests_module_title": "Défis mensuels",
+    "quests_module_hint": "Jusqu'à trois petites tâches facultatives par mois sur l'accueil : le HIT-6, l'évaluation de vos prises et vos jours de cycle."
   },
   "ShareReport": {
     "attack_type_migraine": "Migraine",
@@ -3567,5 +3569,19 @@
     "stat_acute": "Jours avec traitement de crise",
     "week_before": "Semaine d'avant : {value}",
     "open_diary": "Ouvrir cette semaine dans le journal"
+  },
+  "Quests": {
+    "title": "Défis du mois",
+    "count": "{done} sur {total}",
+    "hit6_title": "Remplissez le HIT-6",
+    "hit6_hint": "Six questions sur l'effet des maux de tête sur votre vie. Les médecins s'en servent pour suivre l'évolution d'un mois à l'autre.",
+    "rateDoses_title": "Évaluez l'effet de vos prises",
+    "rateDoses_hint": "Un simple oui, en partie ou non montre quel médicament aide vraiment.",
+    "rateDoses_progress": "{progress} sur {goal} évaluées",
+    "cycle_title": "Notez vos jours de règles",
+    "cycle_hint": "Le journal peut ainsi montrer si les crises se regroupent autour de votre cycle.",
+    "all_done": "Tout est fait pour ce mois. Votre médecin aura une image plus claire.",
+    "hide": "Masquer les défis",
+    "hide_error": "Échec de l'enregistrement. Veuillez réessayer."
   }
 }

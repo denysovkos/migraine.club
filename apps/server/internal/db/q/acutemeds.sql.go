@@ -171,6 +171,17 @@ func (q *Queries) SetMohAlertEnabled(ctx context.Context, userID string, enabled
 	return err
 }
 
+const setMonthlyQuestsEnabled = `-- name: SetMonthlyQuestsEnabled :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, monthly_quests_enabled)
+VALUES ($1, 28, $2)
+ON CONFLICT (user_id) DO UPDATE SET monthly_quests_enabled = EXCLUDED.monthly_quests_enabled, updated_at = now()
+`
+
+func (q *Queries) SetMonthlyQuestsEnabled(ctx context.Context, userID string, enabled bool) error {
+	_, err := q.db.Exec(ctx, setMonthlyQuestsEnabled, userID, enabled)
+	return err
+}
+
 const setMonthlySummaryEnabled = `-- name: SetMonthlySummaryEnabled :exec
 INSERT INTO user_outcome_settings (user_id, preferred_window_days, monthly_summary_enabled)
 VALUES ($1, 28, $2)

@@ -2296,7 +2296,9 @@
     "cycle_module_configure": "Configura il ciclo",
     "programs_module_title": "Programmi",
     "programs_module_hint": "Piani basati sulle evidenze con registrazione quotidiana e revisione dei risultati. Non è un consiglio medico.",
-    "programs_module_configure": "Configura programmi e notifiche"
+    "programs_module_configure": "Configura programmi e notifiche",
+    "quests_module_title": "Sfide mensili",
+    "quests_module_hint": "Fino a tre piccole attività facoltative al mese nella Home: l'HIT-6, la valutazione delle dosi e i giorni del ciclo."
   },
   "ShareReport": {
     "attack_type_migraine": "Emicrania",
@@ -3567,5 +3569,19 @@
     "stat_acute": "Giorni con farmaci acuti",
     "week_before": "Settimana prima: {value}",
     "open_diary": "Apri questa settimana nel diario"
+  },
+  "Quests": {
+    "title": "Sfide di questo mese",
+    "count": "{done} su {total}",
+    "hit6_title": "Compila l'HIT-6",
+    "hit6_hint": "Sei domande su come il mal di testa incide sulla tua vita. I medici lo usano per vedere i cambiamenti di mese in mese.",
+    "rateDoses_title": "Valuta come hanno funzionato le tue dosi",
+    "rateDoses_hint": "Un rapido sì, in parte o no mostra quale farmaco aiuta davvero.",
+    "rateDoses_progress": "{progress} su {goal} valutate",
+    "cycle_title": "Segna i giorni del ciclo",
+    "cycle_hint": "Così il diario può mostrare se gli attacchi si concentrano intorno al ciclo.",
+    "all_done": "Tutto fatto per questo mese. Il tuo medico avrà un quadro più chiaro.",
+    "hide": "Nascondi sfide",
+    "hide_error": "Salvataggio non riuscito. Riprova."
   }
 }
