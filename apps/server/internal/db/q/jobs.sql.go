@@ -140,6 +140,35 @@ func (q *Queries) AttackHasDose(ctx context.Context, userID string, attackID *in
 	return has, err
 }
 
+const claimDiaryReminder = `-- name: ClaimDiaryReminder :many
+UPDATE user_outcome_settings
+SET diary_reminder_sent_date = $1::text, diary_reminder_ignored = $2, updated_at = now()
+WHERE user_id = $3 AND (diary_reminder_sent_date IS NULL OR diary_reminder_sent_date < $1::text)
+RETURNING user_id
+`
+
+// Records that today's reminder is being sent; returns no row when an
+// overlapping run already sent one today.
+func (q *Queries) ClaimDiaryReminder(ctx context.Context, today string, ignored int32, userID string) ([]string, error) {
+	rows, err := q.db.Query(ctx, claimDiaryReminder, today, ignored, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var user_id string
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const claimDoseOutcomeReminders = `-- name: ClaimDoseOutcomeReminders :many
 WITH claimed AS (
   UPDATE acute_doses SET outcome_reminder_sent_at = $1
@@ -339,6 +368,51 @@ func (q *Queries) ClaimWeeklyRecap(ctx context.Context, userID string, week stri
 			return nil, err
 		}
 		items = append(items, user_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const diaryReminderCandidates = `-- name: DiaryReminderCandidates :many
+SELECT s.user_id, s.diary_reminder_time AS reminder_time, s.diary_reminder_sent_date AS sent_date,
+  s.diary_reminder_ignored AS ignored
+FROM user_outcome_settings s
+WHERE s.diary_reminder_enabled
+  AND EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = s.user_id)
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = s.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
+ORDER BY s.user_id
+`
+
+type DiaryReminderCandidatesRow struct {
+	UserID       string  `json:"userId"`
+	ReminderTime string  `json:"reminderTime"`
+	SentDate     *string `json:"sentDate"`
+	Ignored      int32   `json:"ignored"`
+}
+
+// Users with the daily diary reminder on, a push device and consent. Whether
+// it is due (time, today blank, no attack, back-off) is decided per user.
+func (q *Queries) DiaryReminderCandidates(ctx context.Context) ([]DiaryReminderCandidatesRow, error) {
+	rows, err := q.db.Query(ctx, diaryReminderCandidates)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []DiaryReminderCandidatesRow{}
+	for rows.Next() {
+		var i DiaryReminderCandidatesRow
+		if err := rows.Scan(
+			&i.UserID,
+			&i.ReminderTime,
+			&i.SentDate,
+			&i.Ignored,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

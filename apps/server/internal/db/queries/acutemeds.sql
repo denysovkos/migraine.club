@@ -40,3 +40,11 @@ ON CONFLICT (user_id) DO UPDATE SET monthly_summary_enabled = EXCLUDED.monthly_s
 INSERT INTO user_outcome_settings (user_id, preferred_window_days, weekly_recap_enabled)
 VALUES (@user_id, 28, @enabled)
 ON CONFLICT (user_id) DO UPDATE SET weekly_recap_enabled = EXCLUDED.weekly_recap_enabled, updated_at = now();
+
+-- name: SetDiaryReminder :exec
+-- Saves the reminder switch and time. A change resets the back-off, so a
+-- user who turns it back on starts fresh.
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, diary_reminder_enabled, diary_reminder_time)
+VALUES (@user_id, 28, @enabled, @reminder_time)
+ON CONFLICT (user_id) DO UPDATE SET diary_reminder_enabled = EXCLUDED.diary_reminder_enabled,
+  diary_reminder_time = EXCLUDED.diary_reminder_time, diary_reminder_ignored = 0, updated_at = now();

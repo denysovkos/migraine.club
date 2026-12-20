@@ -386,6 +386,13 @@
       "when": 1797800998558,
       "tag": "0054_weekly_recap",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797803007981,
+      "tag": "0055_diary_reminder",
+      "breakpoints": true
     }
   ]
 }

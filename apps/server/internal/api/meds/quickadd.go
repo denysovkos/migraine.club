@@ -33,6 +33,7 @@ func Mount(r chi.Router, d *app.Deps) {
 	r.Post("/api/acute-doses", h.createDose)
 	r.Post("/api/dose-outcomes", h.doseOutcome)
 	mountDoseCheckIn(r, h)
+	mountDiaryReminder(r, h)
 	mountCatalog(r, d)
 }
 

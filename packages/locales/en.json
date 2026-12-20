@@ -585,6 +585,10 @@
       "bodyFewer": "Migraine days last week: {migraine}, down {diff} from the week before.",
       "bodyMore": "Migraine days last week: {migraine}, up {diff} from the week before. See what stood out.",
       "bodySame": "Migraine days last week: {migraine}, the same as the week before."
+    },
+    "diaryReminder": {
+      "title": "Ollie here",
+      "body": "How was today? One tap is enough."
     }
   },
   "ProtectFallback": {
@@ -2667,7 +2671,11 @@
     "monthly_summary_error": "Couldn't update this setting.",
     "weekly_recap_title": "Weekly recap from Ollie",
     "weekly_recap_description": "On Mondays, a short look back at your week: days logged and how it compared.",
-    "weekly_recap_error": "Couldn't update the weekly recap. Try again."
+    "weekly_recap_error": "Couldn't update the weekly recap. Try again.",
+    "diary_reminder_title": "Daily diary reminder",
+    "diary_reminder_description": "A gentle nudge at a time you choose. Skipped when today is already logged or an attack is going on, and it eases off if you're busy.",
+    "diary_reminder_time": "Remind me at",
+    "diary_reminder_error": "Couldn't update the reminder. Try again."
   },
   "Preventives": {
     "stop_reason_side_effects": "Side effects",

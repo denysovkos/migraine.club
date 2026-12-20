@@ -585,6 +585,10 @@
       "bodyFewer": "Migränetage letzte Woche: {migraine}, {diff} weniger als in der Woche davor.",
       "bodyMore": "Migränetage letzte Woche: {migraine}, {diff} mehr als in der Woche davor. Sieh nach, was auffiel.",
       "bodySame": "Migränetage letzte Woche: {migraine}, genauso viele wie in der Woche davor."
+    },
+    "diaryReminder": {
+      "title": "Hier ist Ollie",
+      "body": "Wie war dein Tag? Ein Tipp genügt."
     }
   },
   "ProtectFallback": {
@@ -2667,7 +2671,11 @@
     "monthly_summary_error": "Diese Einstellung konnte nicht geändert werden.",
     "weekly_recap_title": "Wochenrückblick von Ollie",
     "weekly_recap_description": "Montags ein kurzer Blick auf deine Woche: eingetragene Tage und der Vergleich zur Vorwoche.",
-    "weekly_recap_error": "Der Wochenrückblick konnte nicht geändert werden. Versuch es erneut."
+    "weekly_recap_error": "Der Wochenrückblick konnte nicht geändert werden. Versuch es erneut.",
+    "diary_reminder_title": "Tägliche Tagebuch-Erinnerung",
+    "diary_reminder_description": "Ein sanfter Hinweis zu einer Uhrzeit deiner Wahl. Entfällt, wenn heute schon eingetragen ist oder eine Attacke läuft, und wird seltener, wenn du gerade viel um die Ohren hast.",
+    "diary_reminder_time": "Erinnere mich um",
+    "diary_reminder_error": "Die Erinnerung konnte nicht geändert werden. Versuch es erneut."
   },
   "Preventives": {
     "stop_reason_side_effects": "Nebenwirkungen",

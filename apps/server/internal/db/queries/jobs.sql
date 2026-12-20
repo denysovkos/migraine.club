@@ -183,3 +183,23 @@ VALUES (@user_id, 28, @week::text)
 ON CONFLICT (user_id) DO UPDATE SET weekly_recap_sent_week = EXCLUDED.weekly_recap_sent_week, updated_at = now()
 WHERE user_outcome_settings.weekly_recap_sent_week IS NULL OR user_outcome_settings.weekly_recap_sent_week < EXCLUDED.weekly_recap_sent_week
 RETURNING user_id;
+
+-- name: DiaryReminderCandidates :many
+-- Users with the daily diary reminder on, a push device and consent. Whether
+-- it is due (time, today blank, no attack, back-off) is decided per user.
+SELECT s.user_id, s.diary_reminder_time AS reminder_time, s.diary_reminder_sent_date AS sent_date,
+  s.diary_reminder_ignored AS ignored
+FROM user_outcome_settings s
+WHERE s.diary_reminder_enabled
+  AND EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = s.user_id)
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = s.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
+ORDER BY s.user_id;
+
+-- name: ClaimDiaryReminder :many
+-- Records that today's reminder is being sent; returns no row when an
+-- overlapping run already sent one today.
+UPDATE user_outcome_settings
+SET diary_reminder_sent_date = @today::text, diary_reminder_ignored = @ignored, updated_at = now()
+WHERE user_id = @user_id AND (diary_reminder_sent_date IS NULL OR diary_reminder_sent_date < @today::text)
+RETURNING user_id;

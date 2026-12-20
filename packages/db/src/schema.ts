@@ -908,6 +908,13 @@ export const userOutcomeSettingsSchema = pgTable(
     weeklyRecapEnabled: boolean('weekly_recap_enabled').notNull().default(true),
     // The Monday (YYYY-MM-DD) of the last week whose recap was sent.
     weeklyRecapSentWeek: text('weekly_recap_sent_week'),
+    // The gentle daily diary reminder: off until the user picks a time.
+    diaryReminderEnabled: boolean('diary_reminder_enabled').notNull().default(false),
+    diaryReminderTime: text('diary_reminder_time').notNull().default('20:00'),
+    // The local date (YYYY-MM-DD) of the last reminder sent.
+    diaryReminderSentDate: text('diary_reminder_sent_date'),
+    // Reminders in a row whose day stayed blank: the reminder backs off.
+    diaryReminderIgnored: integer('diary_reminder_ignored').notNull().default(0),
     timezone: text('timezone'),
     updatedAt: timestamp('updated_at', { mode: 'date' })
       .defaultNow()

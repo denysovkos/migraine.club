@@ -585,6 +585,10 @@
       "bodyFewer": "Dias de enxaqueca na semana passada: {migraine}, {diff} a menos que na semana anterior.",
       "bodyMore": "Dias de enxaqueca na semana passada: {migraine}, {diff} a mais que na semana anterior. Veja o que se destacou.",
       "bodySame": "Dias de enxaqueca na semana passada: {migraine}, igual à semana anterior."
+    },
+    "diaryReminder": {
+      "title": "Aqui é a Ollie",
+      "body": "Como foi hoje? Um toque basta."
     }
   },
   "ProtectFallback": {
@@ -2667,7 +2671,11 @@
     "monthly_summary_error": "Não foi possível atualizar esta definição.",
     "weekly_recap_title": "Resumo semanal da Ollie",
     "weekly_recap_description": "Às segundas, um olhar rápido na sua semana: dias registrados e a comparação com a anterior.",
-    "weekly_recap_error": "Não foi possível atualizar o resumo semanal. Tente de novo."
+    "weekly_recap_error": "Não foi possível atualizar o resumo semanal. Tente de novo.",
+    "diary_reminder_title": "Lembrete diário do diário",
+    "diary_reminder_description": "Um lembrete gentil no horário que você escolher. Pulado quando hoje já está registrado ou há uma crise em andamento, e fica mais espaçado se você estiver ocupado.",
+    "diary_reminder_time": "Lembrar às",
+    "diary_reminder_error": "Não foi possível atualizar o lembrete. Tente de novo."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efeitos colaterais",

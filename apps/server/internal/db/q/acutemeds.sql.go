@@ -146,6 +146,20 @@ func (q *Queries) SetAcuteOutcomeReminder(ctx context.Context, userID string, en
 	return err
 }
 
+const setDiaryReminder = `-- name: SetDiaryReminder :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, diary_reminder_enabled, diary_reminder_time)
+VALUES ($1, 28, $2, $3)
+ON CONFLICT (user_id) DO UPDATE SET diary_reminder_enabled = EXCLUDED.diary_reminder_enabled,
+  diary_reminder_time = EXCLUDED.diary_reminder_time, diary_reminder_ignored = 0, updated_at = now()
+`
+
+// Saves the reminder switch and time. A change resets the back-off, so a
+// user who turns it back on starts fresh.
+func (q *Queries) SetDiaryReminder(ctx context.Context, userID string, enabled bool, reminderTime string) error {
+	_, err := q.db.Exec(ctx, setDiaryReminder, userID, enabled, reminderTime)
+	return err
+}
+
 const setMohAlertEnabled = `-- name: SetMohAlertEnabled :exec
 INSERT INTO user_outcome_settings (user_id, preferred_window_days, moh_alert_enabled)
 VALUES ($1, 28, $2)
