@@ -585,6 +585,10 @@
       "bodyFewer": "Dni z migreną w zeszłym tygodniu: {migraine}, o {diff} mniej niż tydzień wcześniej.",
       "bodyMore": "Dni z migreną w zeszłym tygodniu: {migraine}, o {diff} więcej niż tydzień wcześniej. Zobacz, co się wyróżniało.",
       "bodySame": "Dni z migreną w zeszłym tygodniu: {migraine}, tyle samo co tydzień wcześniej."
+    },
+    "diaryReminder": {
+      "title": "Tu Ollie",
+      "body": "Jak minął dzień? Wystarczy jedno dotknięcie."
     }
   },
   "ProtectFallback": {
@@ -2667,7 +2671,11 @@
     "monthly_summary_error": "Nie udało się zmienić tego ustawienia.",
     "weekly_recap_title": "Podsumowanie tygodnia od Ollie",
     "weekly_recap_description": "W poniedziałki krótkie spojrzenie na twój tydzień: zapisane dni i porównanie z poprzednim.",
-    "weekly_recap_error": "Nie udało się zmienić podsumowania tygodnia. Spróbuj ponownie."
+    "weekly_recap_error": "Nie udało się zmienić podsumowania tygodnia. Spróbuj ponownie.",
+    "diary_reminder_title": "Codzienne przypomnienie o dzienniku",
+    "diary_reminder_description": "Delikatne przypomnienie o wybranej porze. Pomijane, gdy dziś już zapisano albo trwa atak, i rzadsze, gdy masz dużo na głowie.",
+    "diary_reminder_time": "Przypomnij o",
+    "diary_reminder_error": "Nie udało się zmienić przypomnienia. Spróbuj ponownie."
   },
   "Preventives": {
     "stop_reason_side_effects": "Działania niepożądane",

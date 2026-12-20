@@ -585,6 +585,10 @@
       "bodyFewer": "Jours de migraine la semaine dernière : {migraine}, {diff} de moins que la semaine d'avant.",
       "bodyMore": "Jours de migraine la semaine dernière : {migraine}, {diff} de plus que la semaine d'avant. Voyez ce qui ressort.",
       "bodySame": "Jours de migraine la semaine dernière : {migraine}, autant que la semaine d'avant."
+    },
+    "diaryReminder": {
+      "title": "C'est Ollie",
+      "body": "Comment s'est passée votre journée ? Un geste suffit."
     }
   },
   "ProtectFallback": {
@@ -2667,7 +2671,11 @@
     "monthly_summary_error": "Impossible de modifier ce réglage.",
     "weekly_recap_title": "Bilan de la semaine par Ollie",
     "weekly_recap_description": "Le lundi, un bref retour sur votre semaine : jours notés et comparaison avec la précédente.",
-    "weekly_recap_error": "Impossible de modifier le bilan de la semaine. Réessayez."
+    "weekly_recap_error": "Impossible de modifier le bilan de la semaine. Réessayez.",
+    "diary_reminder_title": "Rappel quotidien du journal",
+    "diary_reminder_description": "Un petit rappel à l'heure de votre choix. Ignoré si aujourd'hui est déjà noté ou si une crise est en cours, et plus espacé si vous êtes occupé.",
+    "diary_reminder_time": "Me rappeler à",
+    "diary_reminder_error": "Impossible de modifier le rappel. Réessayez."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effets secondaires",

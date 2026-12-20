@@ -585,6 +585,10 @@
       "bodyFewer": "Giorni di emicrania la settimana scorsa: {migraine}, {diff} in meno della settimana prima.",
       "bodyMore": "Giorni di emicrania la settimana scorsa: {migraine}, {diff} in più della settimana prima. Guarda cosa è emerso.",
       "bodySame": "Giorni di emicrania la settimana scorsa: {migraine}, come la settimana prima."
+    },
+    "diaryReminder": {
+      "title": "Sono Ollie",
+      "body": "Com'è andata oggi? Basta un tocco."
     }
   },
   "ProtectFallback": {
@@ -2667,7 +2671,11 @@
     "monthly_summary_error": "Impossibile aggiornare questa impostazione.",
     "weekly_recap_title": "Riepilogo settimanale di Ollie",
     "weekly_recap_description": "Il lunedì, uno sguardo veloce alla tua settimana: giorni registrati e confronto con la precedente.",
-    "weekly_recap_error": "Impossibile aggiornare il riepilogo settimanale. Riprova."
+    "weekly_recap_error": "Impossibile aggiornare il riepilogo settimanale. Riprova.",
+    "diary_reminder_title": "Promemoria giornaliero del diario",
+    "diary_reminder_description": "Un promemoria gentile all'ora che scegli. Salta i giorni già registrati o con un attacco in corso, e si dirada se sei impegnato.",
+    "diary_reminder_time": "Ricordamelo alle",
+    "diary_reminder_error": "Impossibile aggiornare il promemoria. Riprova."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effetti collaterali",

@@ -663,6 +663,10 @@ type UserOutcomeSetting struct {
 	MonthlySummarySentMonth     *string        `json:"monthlySummarySentMonth"`
 	WeeklyRecapEnabled          bool           `json:"weeklyRecapEnabled"`
 	WeeklyRecapSentWeek         *string        `json:"weeklyRecapSentWeek"`
+	DiaryReminderEnabled        bool           `json:"diaryReminderEnabled"`
+	DiaryReminderTime           string         `json:"diaryReminderTime"`
+	DiaryReminderSentDate       *string        `json:"diaryReminderSentDate"`
+	DiaryReminderIgnored        int32          `json:"diaryReminderIgnored"`
 }
 
 type UserWeatherSetting struct {

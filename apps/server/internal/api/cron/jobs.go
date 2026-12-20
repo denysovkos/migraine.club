@@ -71,9 +71,17 @@ func Mount(r chi.Router, d *app.Deps) {
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
 			return base.Insights(ctx, &insights.Service{Q: d.Q, Log: d.Log, Now: d.Clock}, insightsWindowDays, dl)
 		}})
-	mount(r, d, Job{Name: "medication-reminders", Description: "Medication reminders cron - runs every 30 minutes", RunOnGet: true,
+	mount(r, d, Job{Name: "medication-reminders", Description: "Medication and diary reminders cron - runs every 30 minutes", RunOnGet: true,
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
-			return base.MedicationReminders(ctx, dl)
+			res, err := base.MedicationReminders(ctx, dl)
+			if err != nil {
+				return nil, err
+			}
+			diary, err := base.DiaryReminders(ctx, d.Clock(), dl)
+			if err != nil {
+				return nil, err
+			}
+			return res.Set("diary", diary), nil
 		}})
 	mount(r, d, Job{Name: "programs-reminders", Description: "Programs reminders cron - runs every 5 minutes", RunOnGet: true,
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {

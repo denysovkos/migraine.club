@@ -652,7 +652,11 @@ CREATE TABLE "user_outcome_settings" (
   "monthly_summary_enabled" boolean NOT NULL,
   "monthly_summary_sent_month" text,
   "weekly_recap_enabled" boolean NOT NULL,
-  "weekly_recap_sent_week" text
+  "weekly_recap_sent_week" text,
+  "diary_reminder_enabled" boolean NOT NULL,
+  "diary_reminder_time" text NOT NULL,
+  "diary_reminder_sent_date" text,
+  "diary_reminder_ignored" integer NOT NULL
 );
 
 CREATE TABLE "user_weather_settings" (

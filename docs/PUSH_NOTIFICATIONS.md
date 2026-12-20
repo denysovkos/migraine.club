@@ -281,6 +281,17 @@ On the first days of a month, users get one push with the month that just ended:
 
 The summary is on by default (`user_outcome_settings.monthly_summary_enabled`, no row counts as on). Users turn it off in Settings, Notifications, which calls `GET/PUT /api/user/monthly-summary`. The page itself is always available under Reports, `GET /api/reports/monthly-summary?month=YYYY-MM`.
 
+## Daily Diary Reminder
+
+A gentle nudge to fill in the diary, at a time the user picks. It is off until the user turns it on in Settings, Notifications (`GET/PUT /api/user/diary-reminder`, `{enabled, time}` with `time` as `HH:MM`).
+
+### How It Works
+
+1. It runs inside `/api/cron/medication-reminders`, every 30 minutes, so the scheduler needs no extra entry.
+2. A reminder goes out from the chosen time to 90 minutes after it, once per local day, only when today has no diary entry and no attack is going on.
+3. Reminders that go unanswered back it off: after 3 blank days in a row it comes every other day, after 6 once a week. A logged day, or changing the setting, starts it over (`user_outcome_settings.diary_reminder_ignored`).
+4. The day sent is claimed with a compare-and-set on `diary_reminder_sent_date`, so overlapping runs never send twice.
+
 ## Weekly Recap
 
 On Monday, users get one push from Ollie about the Monday-to-Sunday week that just ended: how many days they logged and their migraine and headache days, compared with the week before when both weeks have at least three logged days. It opens the recap page (`/dashboard/recap?week=YYYY-MM-DD`, the Monday), which shows the week day by day, migraine and headache days against the week before, attacks and acute medication days. Home also offers the recap from Monday to Wednesday when the week has entries. Pain-free days are shown, never celebrated.

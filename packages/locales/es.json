@@ -585,6 +585,10 @@
       "bodyFewer": "Días de migraña la semana pasada: {migraine}, {diff} menos que la semana anterior.",
       "bodyMore": "Días de migraña la semana pasada: {migraine}, {diff} más que la semana anterior. Mira qué destacó.",
       "bodySame": "Días de migraña la semana pasada: {migraine}, igual que la semana anterior."
+    },
+    "diaryReminder": {
+      "title": "Soy Ollie",
+      "body": "¿Qué tal hoy? Basta con un toque."
     }
   },
   "ProtectFallback": {
@@ -2667,7 +2671,11 @@
     "monthly_summary_error": "No se pudo actualizar este ajuste.",
     "weekly_recap_title": "Resumen semanal de Ollie",
     "weekly_recap_description": "Los lunes, un breve repaso de tu semana: días registrados y cómo se compara.",
-    "weekly_recap_error": "No se pudo actualizar el resumen semanal. Inténtalo de nuevo."
+    "weekly_recap_error": "No se pudo actualizar el resumen semanal. Inténtalo de nuevo.",
+    "diary_reminder_title": "Recordatorio diario del diario",
+    "diary_reminder_description": "Un aviso amable a la hora que elijas. Se omite si hoy ya está registrado o hay un ataque en curso, y se espacia si estás ocupado.",
+    "diary_reminder_time": "Recuérdame a las",
+    "diary_reminder_error": "No se pudo actualizar el recordatorio. Inténtalo de nuevo."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efectos secundarios",

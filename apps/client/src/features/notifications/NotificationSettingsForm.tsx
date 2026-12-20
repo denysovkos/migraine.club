@@ -10,6 +10,7 @@ import { Switch } from '@/components/ui/switch';
 import { EmailSettings } from '@/features/email/EmailSettings';
 import { Env } from '@/libs/Env';
 
+import { DiaryReminderSetting } from './DiaryReminderSetting';
 import { DoseCheckInSetting } from './DoseCheckInSetting';
 import { MohAlertSetting } from './MohAlertSetting';
 import { MonthlySummarySetting } from './MonthlySummarySetting';
@@ -667,6 +668,11 @@ export function NotificationSettingsForm() {
       )}
 
       {/* "Did it help?" check-in after an acute dose */}
+      {status === 'enabled' && (
+        <div className="border-t pt-6">
+          <DiaryReminderSetting />
+        </div>
+      )}
       {status === 'enabled' && (
         <div className="border-t pt-6">
           <DoseCheckInSetting />
