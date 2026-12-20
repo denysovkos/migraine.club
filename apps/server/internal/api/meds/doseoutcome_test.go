@@ -49,7 +49,7 @@ func TestGetDoseForCheckIn(t *testing.T) {
 	require.Equal(t, 403, e.Do(apitest.Request{Path: "/api/acute-doses/" + doseID, User: "u"}).Status)
 }
 
-var settingSwitchPaths = []string{"/api/user/dose-checkin", "/api/user/moh-alerts", "/api/user/monthly-summary"}
+var settingSwitchPaths = []string{"/api/user/dose-checkin", "/api/user/moh-alerts", "/api/user/monthly-summary", "/api/user/weekly-recap"}
 
 func TestSettingSwitches(t *testing.T) {
 	for _, path := range settingSwitchPaths {

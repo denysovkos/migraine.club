@@ -39,3 +39,17 @@ export function monthlySummaryMonth(today: DateTime): string | null {
   }
   return today.minus({ months: 1 }).toFormat('yyyy-MM');
 }
+
+/** Days at the start of a week when last week's recap is offered on Home. */
+export const WEEKLY_RECAP_DAYS = 3;
+
+/**
+ * The Monday of last week while its recap is worth offering (Monday to
+ * Wednesday), else null.
+ */
+export function weeklyRecapWeek(today: DateTime): string | null {
+  if (today.weekday > WEEKLY_RECAP_DAYS) {
+    return null;
+  }
+  return today.startOf('week').minus({ weeks: 1 }).toISODate()!;
+}

@@ -281,6 +281,21 @@ On the first days of a month, users get one push with the month that just ended:
 
 The summary is on by default (`user_outcome_settings.monthly_summary_enabled`, no row counts as on). Users turn it off in Settings, Notifications, which calls `GET/PUT /api/user/monthly-summary`. The page itself is always available under Reports, `GET /api/reports/monthly-summary?month=YYYY-MM`.
 
+## Weekly Recap
+
+On Monday, users get one push from Ollie about the Monday-to-Sunday week that just ended: how many days they logged and their migraine and headache days, compared with the week before when both weeks have at least three logged days. It opens the recap page (`/dashboard/recap?week=YYYY-MM-DD`, the Monday), which shows the week day by day, migraine and headache days against the week before, attacks and acute medication days. Home also offers the recap from Monday to Wednesday when the week has entries. Pain-free days are shown, never celebrated.
+
+### How It Works
+
+1. The scheduler calls `/api/cron/weekly-recap` hourly, with `x-cron-secret`.
+2. The job looks at users with the recap on, a push device, the health-data, terms and privacy consents, and a diary day in the last 14 days.
+3. It sends between 10:00 and 21:00 on Monday in the user's timezone, and only when the week has a logged diary day.
+4. The week sent is stored in `user_outcome_settings.weekly_recap_sent_week` and claimed with a compare-and-set before the push goes out, so overlapping runs never send it twice.
+
+### User Settings
+
+The recap is on by default (`user_outcome_settings.weekly_recap_enabled`, no row counts as on). Users turn it off in Settings, Notifications, which calls `GET/PUT /api/user/weekly-recap`. The page is always available, `GET /api/recap/week?week=YYYY-MM-DD`.
+
 ## Security Considerations
 
 1. **Authentication**: All push API routes require Clerk authentication

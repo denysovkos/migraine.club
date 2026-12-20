@@ -167,3 +167,14 @@ func (q *Queries) SetMonthlySummaryEnabled(ctx context.Context, userID string, e
 	_, err := q.db.Exec(ctx, setMonthlySummaryEnabled, userID, enabled)
 	return err
 }
+
+const setWeeklyRecapEnabled = `-- name: SetWeeklyRecapEnabled :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, weekly_recap_enabled)
+VALUES ($1, 28, $2)
+ON CONFLICT (user_id) DO UPDATE SET weekly_recap_enabled = EXCLUDED.weekly_recap_enabled, updated_at = now()
+`
+
+func (q *Queries) SetWeeklyRecapEnabled(ctx context.Context, userID string, enabled bool) error {
+	_, err := q.db.Exec(ctx, setWeeklyRecapEnabled, userID, enabled)
+	return err
+}

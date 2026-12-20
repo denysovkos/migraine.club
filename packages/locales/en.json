@@ -578,6 +578,13 @@
       "bodyFewer": "{migraine} migraine days last month, {change} fewer than your usual {baseline}.",
       "bodyMore": "{migraine} migraine days last month, {change} more than your usual {baseline}.",
       "bodySame": "{migraine} migraine days last month, about the same as your usual {baseline}."
+    },
+    "weeklyRecap": {
+      "title": "Your week with Ollie",
+      "bodyFirst": "Last week you logged {logged} of 7 days. Migraine days: {migraine}. Headache days: {headache}.",
+      "bodyFewer": "Migraine days last week: {migraine}, down {diff} from the week before.",
+      "bodyMore": "Migraine days last week: {migraine}, up {diff} from the week before. See what stood out.",
+      "bodySame": "Migraine days last week: {migraine}, the same as the week before."
     }
   },
   "ProtectFallback": {
@@ -1141,7 +1148,9 @@
     "shortcut_outcomes": "Outcomes",
     "shortcut_outcomes_sub": "Is your treatment working?",
     "shortcut_reports": "Reports",
-    "shortcut_reports_sub": "For your doctor"
+    "shortcut_reports_sub": "For your doctor",
+    "next_recap_title": "Your week with Ollie",
+    "next_recap_detail": "{range}: see how it went"
   },
   "DashboardNav": {
     "home_aria": "{name} home",
@@ -2655,7 +2664,10 @@
     "moh_alert_error": "Couldn't update this setting.",
     "monthly_summary_title": "Monthly summary",
     "monthly_summary_description": "On the first days of each month, a short push with how last month went compared with your usual.",
-    "monthly_summary_error": "Couldn't update this setting."
+    "monthly_summary_error": "Couldn't update this setting.",
+    "weekly_recap_title": "Weekly recap from Ollie",
+    "weekly_recap_description": "On Mondays, a short look back at your week: days logged and how it compared.",
+    "weekly_recap_error": "Couldn't update the weekly recap. Try again."
   },
   "Preventives": {
     "stop_reason_side_effects": "Side effects",
@@ -3511,5 +3523,41 @@
     "evidence_quarter_goal": "Three solid months on record",
     "evidence_quarter_why": "Three complete months with most days logged make a stronger evidence report for a GdB application, an employer or an insurer.",
     "evidence_quarter_reached": "Three solid months for an evidence report"
+  },
+  "WeeklyRecap": {
+    "meta_title": "Weekly recap",
+    "title": "Your week",
+    "loading": "Loading your week…",
+    "load_failed": "Couldn't load this week.",
+    "retry": "Try again",
+    "consent_required": "The recap needs your consent to process health data.",
+    "consent_link": "Open privacy settings",
+    "invalid_week": "This week isn't available.",
+    "latest_week": "Show last week",
+    "previous_week": "Previous week",
+    "next_week": "Next week",
+    "headline_empty_title": "Nothing logged that week.",
+    "headline_empty_text": "That's fine. A few seconds a day is enough for Ollie to spot patterns.",
+    "headline_first_title": "Here's your week.",
+    "headline_first_text": "Log most days and next week Ollie can compare the two.",
+    "headline_fewer_title": "Fewer migraine days than the week before.",
+    "headline_fewer_text": "{diff, plural, one {# day fewer.} other {# days fewer.}} Worth noting what helped.",
+    "headline_more_title": "A harder week than the one before.",
+    "headline_more_text": "{diff, plural, one {# more migraine day.} other {# more migraine days.}} Go easy on yourself. The details are below.",
+    "headline_same_title": "About the same as the week before.",
+    "headline_same_text": "Steady weeks are useful data too.",
+    "days_label": "Day by day",
+    "day_headache_free": "No pain",
+    "day_headache_day": "Headache",
+    "day_migraine_day": "Migraine",
+    "day_blank": "Not logged",
+    "logged": "{logged} of 7 days logged.",
+    "totals_label": "This week in numbers",
+    "stat_migraine": "Migraine days",
+    "stat_headache": "Headache days",
+    "stat_attacks": "Attacks",
+    "stat_acute": "Acute medication days",
+    "week_before": "Week before: {value}",
+    "open_diary": "Open this week in the diary"
   }
 }

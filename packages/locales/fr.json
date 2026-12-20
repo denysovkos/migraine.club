@@ -578,6 +578,13 @@
       "bodyFewer": "Le mois dernier : {migraine} jours de migraine, {change} de moins que d'habitude ({baseline}).",
       "bodyMore": "Le mois dernier : {migraine} jours de migraine, {change} de plus que d'habitude ({baseline}).",
       "bodySame": "Le mois dernier : {migraine} jours de migraine, à peu près comme d'habitude ({baseline})."
+    },
+    "weeklyRecap": {
+      "title": "Votre semaine avec Ollie",
+      "bodyFirst": "La semaine dernière, vous avez noté {logged} jours sur 7. Jours de migraine : {migraine}. Jours de mal de tête : {headache}.",
+      "bodyFewer": "Jours de migraine la semaine dernière : {migraine}, {diff} de moins que la semaine d'avant.",
+      "bodyMore": "Jours de migraine la semaine dernière : {migraine}, {diff} de plus que la semaine d'avant. Voyez ce qui ressort.",
+      "bodySame": "Jours de migraine la semaine dernière : {migraine}, autant que la semaine d'avant."
     }
   },
   "ProtectFallback": {
@@ -1141,7 +1148,9 @@
     "shortcut_outcomes": "Résultats",
     "shortcut_outcomes_sub": "Votre traitement fonctionne-t-il ?",
     "shortcut_reports": "Rapports",
-    "shortcut_reports_sub": "Pour votre médecin"
+    "shortcut_reports_sub": "Pour votre médecin",
+    "next_recap_title": "Votre semaine avec Ollie",
+    "next_recap_detail": "{range} : voyez comment elle s'est passée"
   },
   "DashboardNav": {
     "home_aria": "Accueil {name}",
@@ -2655,7 +2664,10 @@
     "moh_alert_error": "Impossible de modifier ce réglage.",
     "monthly_summary_title": "Bilan mensuel",
     "monthly_summary_description": "Les premiers jours de chaque mois, une courte notification sur le mois écoulé comparé à d'habitude.",
-    "monthly_summary_error": "Impossible de modifier ce réglage."
+    "monthly_summary_error": "Impossible de modifier ce réglage.",
+    "weekly_recap_title": "Bilan de la semaine par Ollie",
+    "weekly_recap_description": "Le lundi, un bref retour sur votre semaine : jours notés et comparaison avec la précédente.",
+    "weekly_recap_error": "Impossible de modifier le bilan de la semaine. Réessayez."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effets secondaires",
@@ -3511,5 +3523,41 @@
     "evidence_quarter_goal": "Trois mois solides enregistrés",
     "evidence_quarter_why": "Trois mois complets avec presque tous les jours notés renforcent un rapport justificatif pour une demande de reconnaissance de handicap, un employeur ou un assureur.",
     "evidence_quarter_reached": "Trois mois solides pour un rapport justificatif"
+  },
+  "WeeklyRecap": {
+    "meta_title": "Bilan de la semaine",
+    "title": "Votre semaine",
+    "loading": "Chargement de votre semaine…",
+    "load_failed": "Impossible de charger cette semaine.",
+    "retry": "Réessayer",
+    "consent_required": "Le bilan nécessite votre consentement au traitement des données de santé.",
+    "consent_link": "Ouvrir les paramètres de confidentialité",
+    "invalid_week": "Cette semaine n'est pas disponible.",
+    "latest_week": "Voir la semaine dernière",
+    "previous_week": "Semaine précédente",
+    "next_week": "Semaine suivante",
+    "headline_empty_title": "Rien de noté cette semaine-là.",
+    "headline_empty_text": "Ce n'est pas grave. Quelques secondes par jour suffisent à Ollie pour repérer des tendances.",
+    "headline_first_title": "Voici votre semaine.",
+    "headline_first_text": "Notez la plupart des jours et Ollie pourra comparer la semaine prochaine.",
+    "headline_fewer_title": "Moins de jours de migraine que la semaine d'avant.",
+    "headline_fewer_text": "{diff, plural, one {# jour de moins.} other {# jours de moins.}} Notez ce qui vous a aidé.",
+    "headline_more_title": "Une semaine plus difficile que la précédente.",
+    "headline_more_text": "{diff, plural, one {# jour de migraine de plus.} other {# jours de migraine de plus.}} Ménagez-vous. Les détails sont ci-dessous.",
+    "headline_same_title": "À peu près comme la semaine d'avant.",
+    "headline_same_text": "Les semaines stables sont aussi des données utiles.",
+    "days_label": "Jour par jour",
+    "day_headache_free": "Pas de douleur",
+    "day_headache_day": "Mal de tête",
+    "day_migraine_day": "Migraine",
+    "day_blank": "Non noté",
+    "logged": "{logged} jours notés sur 7.",
+    "totals_label": "La semaine en chiffres",
+    "stat_migraine": "Jours de migraine",
+    "stat_headache": "Jours de mal de tête",
+    "stat_attacks": "Crises",
+    "stat_acute": "Jours avec traitement de crise",
+    "week_before": "Semaine d'avant : {value}",
+    "open_diary": "Ouvrir cette semaine dans le journal"
   }
 }

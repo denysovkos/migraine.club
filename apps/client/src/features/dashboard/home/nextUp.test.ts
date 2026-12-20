@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { describe, expect, it } from 'vitest';
 
-import { backfillWindow, monthlySummaryMonth, unloggedDays } from './nextUp';
+import { backfillWindow, monthlySummaryMonth, unloggedDays, weeklyRecapWeek } from './nextUp';
 
 const TODAY = DateTime.fromISO('2026-12-18T21:00:00');
 
@@ -34,5 +34,14 @@ describe('monthlySummaryMonth', () => {
   it('offers nothing later in the month', () => {
     expect(monthlySummaryMonth(DateTime.fromISO('2026-12-08'))).toBeNull();
     expect(monthlySummaryMonth(TODAY)).toBeNull();
+  });
+});
+
+describe('weeklyRecapWeek', () => {
+  it('is last week\'s Monday from Monday to Wednesday, and null after', () => {
+    expect(weeklyRecapWeek(DateTime.fromISO('2026-12-21'))).toBe('2026-12-14');
+    expect(weeklyRecapWeek(DateTime.fromISO('2026-12-23'))).toBe('2026-12-14');
+    expect(weeklyRecapWeek(DateTime.fromISO('2026-12-24'))).toBeNull();
+    expect(weeklyRecapWeek(DateTime.fromISO('2026-12-20'))).toBeNull();
   });
 });

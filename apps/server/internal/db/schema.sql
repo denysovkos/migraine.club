@@ -650,7 +650,9 @@ CREATE TABLE "user_outcome_settings" (
   "moh_alert_level" text NOT NULL,
   "moh_alert_notified_at" timestamp with time zone,
   "monthly_summary_enabled" boolean NOT NULL,
-  "monthly_summary_sent_month" text
+  "monthly_summary_sent_month" text,
+  "weekly_recap_enabled" boolean NOT NULL,
+  "weekly_recap_sent_week" text
 );
 
 CREATE TABLE "user_weather_settings" (

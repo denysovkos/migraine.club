@@ -35,3 +35,8 @@ ON CONFLICT (user_id) DO UPDATE SET moh_alert_enabled = EXCLUDED.moh_alert_enabl
 INSERT INTO user_outcome_settings (user_id, preferred_window_days, monthly_summary_enabled)
 VALUES (@user_id, 28, @enabled)
 ON CONFLICT (user_id) DO UPDATE SET monthly_summary_enabled = EXCLUDED.monthly_summary_enabled, updated_at = now();
+
+-- name: SetWeeklyRecapEnabled :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, weekly_recap_enabled)
+VALUES (@user_id, 28, @enabled)
+ON CONFLICT (user_id) DO UPDATE SET weekly_recap_enabled = EXCLUDED.weekly_recap_enabled, updated_at = now();

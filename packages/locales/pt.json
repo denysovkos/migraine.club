@@ -578,6 +578,13 @@
       "bodyFewer": "No mês passado: {migraine} dias de enxaqueca, {change} a menos do que o habitual ({baseline}).",
       "bodyMore": "No mês passado: {migraine} dias de enxaqueca, {change} a mais do que o habitual ({baseline}).",
       "bodySame": "No mês passado: {migraine} dias de enxaqueca, mais ou menos o habitual ({baseline})."
+    },
+    "weeklyRecap": {
+      "title": "Sua semana com a Ollie",
+      "bodyFirst": "Na semana passada você registrou {logged} de 7 dias. Dias de enxaqueca: {migraine}. Dias de dor de cabeça: {headache}.",
+      "bodyFewer": "Dias de enxaqueca na semana passada: {migraine}, {diff} a menos que na semana anterior.",
+      "bodyMore": "Dias de enxaqueca na semana passada: {migraine}, {diff} a mais que na semana anterior. Veja o que se destacou.",
+      "bodySame": "Dias de enxaqueca na semana passada: {migraine}, igual à semana anterior."
     }
   },
   "ProtectFallback": {
@@ -1141,7 +1148,9 @@
     "shortcut_outcomes": "Resultados",
     "shortcut_outcomes_sub": "Seu tratamento está funcionando?",
     "shortcut_reports": "Relatórios",
-    "shortcut_reports_sub": "Para seu médico"
+    "shortcut_reports_sub": "Para seu médico",
+    "next_recap_title": "Sua semana com a Ollie",
+    "next_recap_detail": "{range}: veja como foi"
   },
   "DashboardNav": {
     "home_aria": "Início do {name}",
@@ -2655,7 +2664,10 @@
     "moh_alert_error": "Não foi possível alterar esta configuração.",
     "monthly_summary_title": "Resumo mensal",
     "monthly_summary_description": "Nos primeiros dias de cada mês, uma notificação curta sobre como correu o mês passado em relação ao habitual.",
-    "monthly_summary_error": "Não foi possível atualizar esta definição."
+    "monthly_summary_error": "Não foi possível atualizar esta definição.",
+    "weekly_recap_title": "Resumo semanal da Ollie",
+    "weekly_recap_description": "Às segundas, um olhar rápido na sua semana: dias registrados e a comparação com a anterior.",
+    "weekly_recap_error": "Não foi possível atualizar o resumo semanal. Tente de novo."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efeitos colaterais",
@@ -3511,5 +3523,41 @@
     "evidence_quarter_goal": "Três meses sólidos registrados",
     "evidence_quarter_why": "Três meses completos com quase todos os dias registrados deixam mais forte um relatório para um pedido de deficiência, um empregador ou uma seguradora.",
     "evidence_quarter_reached": "Três meses sólidos para um relatório comprobatório"
+  },
+  "WeeklyRecap": {
+    "meta_title": "Resumo semanal",
+    "title": "Sua semana",
+    "loading": "Carregando sua semana…",
+    "load_failed": "Não foi possível carregar esta semana.",
+    "retry": "Tentar de novo",
+    "consent_required": "O resumo precisa do seu consentimento para tratar dados de saúde.",
+    "consent_link": "Abrir configurações de privacidade",
+    "invalid_week": "Esta semana não está disponível.",
+    "latest_week": "Ver a semana passada",
+    "previous_week": "Semana anterior",
+    "next_week": "Próxima semana",
+    "headline_empty_title": "Nada registrado nessa semana.",
+    "headline_empty_text": "Tudo bem. Alguns segundos por dia bastam para a Ollie notar padrões.",
+    "headline_first_title": "Esta foi a sua semana.",
+    "headline_first_text": "Registre a maioria dos dias e na próxima semana a Ollie poderá comparar.",
+    "headline_fewer_title": "Menos dias de enxaqueca que na semana anterior.",
+    "headline_fewer_text": "{diff, plural, one {# dia a menos.} other {# dias a menos.}} Vale anotar o que ajudou.",
+    "headline_more_title": "Uma semana mais difícil que a anterior.",
+    "headline_more_text": "{diff, plural, one {# dia de enxaqueca a mais.} other {# dias de enxaqueca a mais.}} Pegue leve com você. Os detalhes estão abaixo.",
+    "headline_same_title": "Mais ou menos igual à semana anterior.",
+    "headline_same_text": "Semanas estáveis também são dados úteis.",
+    "days_label": "Dia a dia",
+    "day_headache_free": "Sem dor",
+    "day_headache_day": "Dor de cabeça",
+    "day_migraine_day": "Enxaqueca",
+    "day_blank": "Não registrado",
+    "logged": "{logged} de 7 dias registrados.",
+    "totals_label": "A semana em números",
+    "stat_migraine": "Dias de enxaqueca",
+    "stat_headache": "Dias de dor de cabeça",
+    "stat_attacks": "Crises",
+    "stat_acute": "Dias com medicação aguda",
+    "week_before": "Semana anterior: {value}",
+    "open_diary": "Abrir esta semana no diário"
   }
 }

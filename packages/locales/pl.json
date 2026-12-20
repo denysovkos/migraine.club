@@ -578,6 +578,13 @@
       "bodyFewer": "Ostatni miesiąc: dni z migreną: {migraine}, o {change} mniej niż zwykle ({baseline}).",
       "bodyMore": "Ostatni miesiąc: dni z migreną: {migraine}, o {change} więcej niż zwykle ({baseline}).",
       "bodySame": "Ostatni miesiąc: dni z migreną: {migraine}, mniej więcej tyle co zwykle ({baseline})."
+    },
+    "weeklyRecap": {
+      "title": "Twój tydzień z Ollie",
+      "bodyFirst": "W zeszłym tygodniu zapisane dni: {logged} z 7. Dni z migreną: {migraine}. Dni z bólem głowy: {headache}.",
+      "bodyFewer": "Dni z migreną w zeszłym tygodniu: {migraine}, o {diff} mniej niż tydzień wcześniej.",
+      "bodyMore": "Dni z migreną w zeszłym tygodniu: {migraine}, o {diff} więcej niż tydzień wcześniej. Zobacz, co się wyróżniało.",
+      "bodySame": "Dni z migreną w zeszłym tygodniu: {migraine}, tyle samo co tydzień wcześniej."
     }
   },
   "ProtectFallback": {
@@ -1141,7 +1148,9 @@
     "shortcut_outcomes": "Wyniki",
     "shortcut_outcomes_sub": "Czy leczenie działa?",
     "shortcut_reports": "Raporty",
-    "shortcut_reports_sub": "Dla lekarza"
+    "shortcut_reports_sub": "Dla lekarza",
+    "next_recap_title": "Twój tydzień z Ollie",
+    "next_recap_detail": "{range}: zobacz, jak poszło"
   },
   "DashboardNav": {
     "home_aria": "{name}, strona główna",
@@ -2655,7 +2664,10 @@
     "moh_alert_error": "Nie udało się zmienić tego ustawienia.",
     "monthly_summary_title": "Podsumowanie miesiąca",
     "monthly_summary_description": "W pierwszych dniach każdego miesiąca krótkie powiadomienie, jak minął poprzedni miesiąc w porównaniu ze zwykłym.",
-    "monthly_summary_error": "Nie udało się zmienić tego ustawienia."
+    "monthly_summary_error": "Nie udało się zmienić tego ustawienia.",
+    "weekly_recap_title": "Podsumowanie tygodnia od Ollie",
+    "weekly_recap_description": "W poniedziałki krótkie spojrzenie na twój tydzień: zapisane dni i porównanie z poprzednim.",
+    "weekly_recap_error": "Nie udało się zmienić podsumowania tygodnia. Spróbuj ponownie."
   },
   "Preventives": {
     "stop_reason_side_effects": "Działania niepożądane",
@@ -3511,5 +3523,41 @@
     "evidence_quarter_goal": "Trzy solidne miesiące zapisów",
     "evidence_quarter_why": "Trzy pełne miesiące z prawie wszystkimi dniami zapisanymi wzmacniają raport potwierdzający dla wniosku o niepełnosprawność, pracodawcy lub ubezpieczyciela.",
     "evidence_quarter_reached": "Trzy solidne miesiące dla raportu potwierdzającego"
+  },
+  "WeeklyRecap": {
+    "meta_title": "Podsumowanie tygodnia",
+    "title": "Twój tydzień",
+    "loading": "Wczytywanie tygodnia…",
+    "load_failed": "Nie udało się wczytać tego tygodnia.",
+    "retry": "Spróbuj ponownie",
+    "consent_required": "Podsumowanie wymaga twojej zgody na przetwarzanie danych o zdrowiu.",
+    "consent_link": "Otwórz ustawienia prywatności",
+    "invalid_week": "Ten tydzień jest niedostępny.",
+    "latest_week": "Pokaż zeszły tydzień",
+    "previous_week": "Poprzedni tydzień",
+    "next_week": "Następny tydzień",
+    "headline_empty_title": "W tym tygodniu nic nie zapisano.",
+    "headline_empty_text": "To nic. Kilka sekund dziennie wystarczy, żeby Ollie dostrzegła wzorce.",
+    "headline_first_title": "Oto twój tydzień.",
+    "headline_first_text": "Zapisuj większość dni, a w przyszłym tygodniu Ollie porówna oba.",
+    "headline_fewer_title": "Mniej dni z migreną niż tydzień wcześniej.",
+    "headline_fewer_text": "{diff, plural, one {O # dzień mniej.} few {O # dni mniej.} many {O # dni mniej.} other {O # dnia mniej.}} Warto zapamiętać, co pomogło.",
+    "headline_more_title": "Trudniejszy tydzień niż poprzedni.",
+    "headline_more_text": "{diff, plural, one {O # dzień z migreną więcej.} few {O # dni z migreną więcej.} many {O # dni z migreną więcej.} other {O # dnia z migreną więcej.}} Zadbaj o siebie. Szczegóły poniżej.",
+    "headline_same_title": "Mniej więcej tak samo jak tydzień wcześniej.",
+    "headline_same_text": "Spokojne tygodnie to też przydatne dane.",
+    "days_label": "Dzień po dniu",
+    "day_headache_free": "Bez bólu",
+    "day_headache_day": "Ból głowy",
+    "day_migraine_day": "Migrena",
+    "day_blank": "Nie zapisano",
+    "logged": "Zapisane dni: {logged} z 7.",
+    "totals_label": "Tydzień w liczbach",
+    "stat_migraine": "Dni z migreną",
+    "stat_headache": "Dni z bólem głowy",
+    "stat_attacks": "Ataki",
+    "stat_acute": "Dni z lekami doraźnymi",
+    "week_before": "Tydzień wcześniej: {value}",
+    "open_diary": "Otwórz ten tydzień w dzienniku"
   }
 }

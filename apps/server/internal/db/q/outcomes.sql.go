@@ -12,7 +12,7 @@ import (
 )
 
 const getOutcomeSettings = `-- name: GetOutcomeSettings :one
-SELECT user_id, baseline_start, baseline_end, preferred_window_days, timezone, created_at, updated_at, acute_outcome_reminder_enabled, moh_alert_enabled, moh_alert_level, moh_alert_notified_at, monthly_summary_enabled, monthly_summary_sent_month FROM user_outcome_settings WHERE user_id = $1 LIMIT 1
+SELECT user_id, baseline_start, baseline_end, preferred_window_days, timezone, created_at, updated_at, acute_outcome_reminder_enabled, moh_alert_enabled, moh_alert_level, moh_alert_notified_at, monthly_summary_enabled, monthly_summary_sent_month, weekly_recap_enabled, weekly_recap_sent_week FROM user_outcome_settings WHERE user_id = $1 LIMIT 1
 `
 
 func (q *Queries) GetOutcomeSettings(ctx context.Context, userID string) (UserOutcomeSetting, error) {
@@ -32,6 +32,8 @@ func (q *Queries) GetOutcomeSettings(ctx context.Context, userID string) (UserOu
 		&i.MohAlertNotifiedAt,
 		&i.MonthlySummaryEnabled,
 		&i.MonthlySummarySentMonth,
+		&i.WeeklyRecapEnabled,
+		&i.WeeklyRecapSentWeek,
 	)
 	return i, err
 }

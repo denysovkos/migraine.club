@@ -1,18 +1,19 @@
 'use client';
 
-import { BarChart3, CalendarDays, ChevronRight } from 'lucide-react';
+import { BarChart3, CalendarDays, ChevronRight, Sparkles } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { fetchDiaryRange } from '@/features/diary/diaryApi';
-import { backfillWindow, monthlySummaryMonth, unloggedDays } from './nextUp';
+import { recapRange } from '@/features/recap/recapApi';
+import { backfillWindow, monthlySummaryMonth, unloggedDays, weeklyRecapWeek } from './nextUp';
 
 type Item = {
   key: string;
   href: string;
-  icon: 'calendar' | 'chart';
+  icon: 'calendar' | 'chart' | 'recap';
   title: string;
   detail: string;
   action?: string;
@@ -23,8 +24,8 @@ const NAMED_DAYS = 3;
 
 /**
  * One short list of what is worth doing now: days missing from the diary this
- * week, and last month's summary in the first week of a month. Hidden when
- * there is nothing to do.
+ * week, last week's recap early in the week, and last month's summary in the
+ * first week of a month. Hidden when there is nothing to do.
  */
 export function NextUpCard({ refreshToken }: { refreshToken?: number }) {
   const t = useTranslations('DashboardHome');
@@ -38,7 +39,8 @@ export function NextUpCard({ refreshToken }: { refreshToken?: number }) {
     const summaryMonth = monthlySummaryMonth(today);
     // In the first week, read from the start of last month too.
     const monthStart = summaryMonth ? `${summaryMonth}-01` : null;
-    const from = monthStart && monthStart < span.from ? monthStart : span.from;
+    const recapWeek = weeklyRecapWeek(today);
+    const from = [span.from, monthStart, recapWeek].filter((d): d is string => !!d).sort()[0]!;
 
     fetchDiaryRange({ from, to: span.to })
       .then((res) => {
@@ -60,6 +62,19 @@ export function NextUpCard({ refreshToken }: { refreshToken?: number }) {
             detail: rest > 0 ? t('next_unlogged_more', { days: named.join(', '), count: rest }) : named.join(', '),
             action: t('next_unlogged_action'),
           });
+        }
+
+        if (recapWeek) {
+          const recapEnd = DateTime.fromISO(recapWeek).plus({ days: 6 }).toISODate()!;
+          if (dates.some(d => d >= recapWeek && d <= recapEnd)) {
+            next.push({
+              key: 'recap',
+              href: `/dashboard/recap?week=${recapWeek}`,
+              icon: 'recap',
+              title: t('next_recap_title'),
+              detail: t('next_recap_detail', { range: recapRange(recapWeek, recapEnd, locale) }),
+            });
+          }
         }
 
         if (summaryMonth && dates.some(d => d.startsWith(summaryMonth))) {
@@ -104,7 +119,7 @@ export function NextUpCard({ refreshToken }: { refreshToken?: number }) {
                   : { background: 'var(--mc-brand-soft)', color: 'var(--mc-brand)' }}
                 aria-hidden="true"
               >
-                {item.icon === 'calendar' ? <CalendarDays className="size-5" /> : <BarChart3 className="size-5" />}
+                {item.icon === 'calendar' ? <CalendarDays className="size-5" /> : item.icon === 'recap' ? <Sparkles className="size-5" /> : <BarChart3 className="size-5" />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold" style={{ color: 'var(--mc-fg)' }}>{item.title}</span>

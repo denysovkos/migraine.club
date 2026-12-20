@@ -83,4 +83,25 @@ describe('NextUpCard', () => {
 
     expect(screen.queryByTestId('next-up')).not.toBeInTheDocument();
   });
+
+  it('offers last week\'s recap from Ollie early in the week when that week has entries', async () => {
+    vi.setSystemTime(new Date(2026, 11, 21, 10)); // a Monday
+    fetchDiaryRangeMock.mockResolvedValue(entries(['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20']));
+    renderCard();
+
+    const item = await screen.findByTestId('next-up-recap');
+
+    expect(fetchDiaryRangeMock).toHaveBeenCalledWith({ from: '2026-12-14', to: '2026-12-20' });
+    expect(item).toHaveAttribute('href', '/dashboard/recap?week=2026-12-14');
+    expect(item).toHaveTextContent('Your week with Ollie');
+  });
+
+  it('leaves the recap out later in the week', async () => {
+    vi.setSystemTime(new Date(2026, 11, 24, 10)); // a Thursday
+    fetchDiaryRangeMock.mockResolvedValue(entries(['2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23']));
+    renderCard();
+    await act(async () => {});
+
+    expect(screen.queryByTestId('next-up-recap')).not.toBeInTheDocument();
+  });
 });
