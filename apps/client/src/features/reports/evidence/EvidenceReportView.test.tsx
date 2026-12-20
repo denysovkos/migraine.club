@@ -86,6 +86,24 @@ describe('EvidenceReportView', () => {
     expect(within(article).getByText('7.5 h')).toBeInTheDocument();
   });
 
+  it('heads the printed page with the Migraine Club logo and fits the table to the page width', async () => {
+    renderView();
+
+    const article = await screen.findByRole('article', { name: 'Migraine record for a disability (GdB) application' });
+    const brand = within(article).getByTestId('report-brand-header');
+
+    expect(brand).toHaveTextContent('Migraine Club');
+    expect(brand).toHaveTextContent('Evidence report');
+
+    // A fixed layout without a minimum width keeps all eight columns on an
+    // A4 page and on a phone, where a 640px table was cut off at the right.
+    const table = within(article).getByRole('table');
+
+    expect(table).toHaveClass('table-fixed', 'w-full');
+    expect(table.className).not.toMatch(/min-w-/);
+    expect(table.parentElement?.className ?? '').not.toMatch(/overflow-x-auto/);
+  });
+
   it('changes the title for the employer and adds the optional name', async () => {
     const user = userEvent.setup();
     renderView();

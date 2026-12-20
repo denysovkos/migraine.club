@@ -1,34 +1,32 @@
 import type { ClinicianReportModel } from '@/services/reports/clinician/model';
 import {
-  Circle,
   Document,
   Page,
-  Path,
   StyleSheet,
-  Svg,
   Text,
   View,
 } from '@react-pdf/renderer';
 
 import { DateTime } from 'luxon';
-import { BRAND, MARK_HEAD, MARK_RING, MARK_STROKE, MARK_WAVES } from '@/utils/brandMark';
+import { PdfBrandFooter, PdfBrandHeader, PdfLogoMark } from '@/services/reports/clinician/pdfBrand';
+import { PDF_COLORS, PDF_PAGE_BOTTOM, PDF_PAGE_TOP, PDF_PAGE_X } from '@/services/reports/clinician/pdfTheme';
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 24,
-    paddingBottom: 28,
-    paddingHorizontal: 24,
+    paddingTop: PDF_PAGE_TOP,
+    paddingBottom: PDF_PAGE_BOTTOM,
+    paddingHorizontal: PDF_PAGE_X,
     fontSize: 9,
     fontFamily: 'Helvetica',
-    backgroundColor: '#F8FAFC',
-    color: '#1F2937',
+    backgroundColor: PDF_COLORS.canvas,
+    color: PDF_COLORS.ink,
   },
   hero: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PDF_COLORS.paper,
     borderRadius: 16,
     padding: 14,
     marginBottom: 12,
-    border: '1 solid #E2E8F0',
+    border: `1 solid ${PDF_COLORS.line}`,
   },
   brandRow: {
     flexDirection: 'row',
@@ -44,29 +42,29 @@ const styles = StyleSheet.create({
   brandName: {
     fontSize: 15,
     fontWeight: 700,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
   },
   visitPill: {
-    backgroundColor: '#EEF2FF',
+    backgroundColor: PDF_COLORS.tint,
     borderRadius: 999,
     paddingVertical: 4,
     paddingHorizontal: 9,
-    border: '1 solid #C7D2FE',
+    border: `1 solid ${PDF_COLORS.wave}`,
   },
   visitPillText: {
     fontSize: 8,
-    color: '#4F46E5',
+    color: PDF_COLORS.action,
     textTransform: 'uppercase',
   },
   title: {
     fontSize: 21,
     fontWeight: 700,
     marginBottom: 4,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
   },
   subtitle: {
     fontSize: 9,
-    color: '#64748B',
+    color: PDF_COLORS.muted,
     lineHeight: 1.4,
   },
   identityGrid: {
@@ -76,21 +74,22 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   identityCard: {
-    width: '48%',
-    backgroundColor: '#FFFFFF',
+    flexGrow: 1,
+    flexBasis: '40%',
+    backgroundColor: PDF_COLORS.paper,
     borderRadius: 12,
     padding: 9,
-    border: '1 solid #E2E8F0',
+    border: `1 solid ${PDF_COLORS.line}`,
   },
   identityLabel: {
     fontSize: 8,
-    color: '#64748B',
+    color: PDF_COLORS.muted,
     textTransform: 'uppercase',
     marginBottom: 3,
   },
   identityValue: {
     fontSize: 10,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
     lineHeight: 1.35,
   },
   metricsRow: {
@@ -100,27 +99,28 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   metricCard: {
-    width: '31%',
-    backgroundColor: '#FFFFFF',
+    flexGrow: 1,
+    flexBasis: '28%',
+    backgroundColor: PDF_COLORS.paper,
     borderRadius: 14,
     padding: 10,
-    border: '1 solid #E2E8F0',
+    border: `1 solid ${PDF_COLORS.line}`,
   },
   metricLabel: {
     fontSize: 8,
-    color: '#64748B',
+    color: PDF_COLORS.muted,
     textTransform: 'uppercase',
     marginBottom: 4,
   },
   metricValue: {
     fontSize: 18,
     fontWeight: 700,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
     marginBottom: 2,
   },
   metricHint: {
     fontSize: 8,
-    color: '#64748B',
+    color: PDF_COLORS.muted,
     lineHeight: 1.35,
   },
   twoColumn: {
@@ -132,28 +132,28 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   sectionCard: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PDF_COLORS.paper,
     borderRadius: 16,
     padding: 12,
-    border: '1 solid #E2E8F0',
+    border: `1 solid ${PDF_COLORS.line}`,
     minHeight: 170,
   },
   sectionTitle: {
     fontSize: 12,
     fontWeight: 700,
     marginBottom: 6,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
   },
   sectionIntro: {
     fontSize: 9,
-    color: '#64748B',
+    color: PDF_COLORS.muted,
     lineHeight: 1.35,
     marginBottom: 6,
   },
   paragraph: {
     fontSize: 9,
     lineHeight: 1.45,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
     marginBottom: 6,
   },
   bulletList: {
@@ -166,32 +166,32 @@ const styles = StyleSheet.create({
   },
   bullet: {
     fontSize: 11,
-    color: '#6366F1',
+    color: PDF_COLORS.action,
     marginTop: 1,
   },
   bulletText: {
     flex: 1,
     fontSize: 9,
     lineHeight: 1.4,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
   },
   visitNote: {
     marginTop: 10,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: PDF_COLORS.canvas,
     borderRadius: 14,
     padding: 10,
-    border: '1 solid #E2E8F0',
+    border: `1 solid ${PDF_COLORS.line}`,
   },
   visitNoteLabel: {
     fontSize: 9,
     textTransform: 'uppercase',
-    color: '#4F46E5',
+    color: PDF_COLORS.action,
     marginBottom: 4,
   },
   visitNoteText: {
     fontSize: 9,
     lineHeight: 1.45,
-    color: '#334155',
+    color: PDF_COLORS.ink,
   },
   disclaimers: {
     marginTop: 8,
@@ -200,25 +200,15 @@ const styles = StyleSheet.create({
   disclaimerText: {
     fontSize: 8,
     lineHeight: 1.35,
-    color: '#64748B',
+    color: PDF_COLORS.muted,
     marginBottom: 2,
-  },
-  footer: {
-    position: 'absolute',
-    left: 24,
-    right: 24,
-    bottom: 10,
-    fontSize: 8,
-    color: '#64748B',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
   },
   detailHeader: {
     marginBottom: 12,
   },
   detailEyebrow: {
     fontSize: 8,
-    color: '#4F46E5',
+    color: PDF_COLORS.action,
     textTransform: 'uppercase',
     marginBottom: 4,
     letterSpacing: 0.8,
@@ -226,12 +216,12 @@ const styles = StyleSheet.create({
   detailTitle: {
     fontSize: 20,
     fontWeight: 700,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
     marginBottom: 5,
   },
   detailSubtitle: {
     fontSize: 9,
-    color: '#64748B',
+    color: PDF_COLORS.muted,
     lineHeight: 1.4,
   },
   detailGrid: {
@@ -240,19 +230,20 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   detailCardHalf: {
-    width: '48%',
-    backgroundColor: '#FFFFFF',
+    flexGrow: 1,
+    flexBasis: '40%',
+    backgroundColor: PDF_COLORS.paper,
     borderRadius: 16,
     padding: 14,
-    border: '1 solid #E2E8F0',
+    border: `1 solid ${PDF_COLORS.line}`,
     minHeight: 200,
   },
   detailCardFull: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PDF_COLORS.paper,
     borderRadius: 16,
     padding: 14,
-    border: '1 solid #E2E8F0',
+    border: `1 solid ${PDF_COLORS.line}`,
   },
   pillRow: {
     flexDirection: 'row',
@@ -264,18 +255,18 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     paddingHorizontal: 8,
     borderRadius: 999,
-    backgroundColor: '#F5F7FF',
-    border: '1 solid #C7D2FE',
+    backgroundColor: PDF_COLORS.tint,
+    border: `1 solid ${PDF_COLORS.wave}`,
   },
   infoPillLabel: {
     fontSize: 8,
-    color: '#4F46E5',
+    color: PDF_COLORS.action,
     textTransform: 'uppercase',
     marginBottom: 2,
   },
   infoPillValue: {
     fontSize: 10,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
   },
   explanationList: {
     gap: 8,
@@ -283,19 +274,19 @@ const styles = StyleSheet.create({
   explanationCard: {
     borderRadius: 12,
     padding: 10,
-    backgroundColor: '#F8FAFC',
-    border: '1 solid #E2E8F0',
+    backgroundColor: PDF_COLORS.canvas,
+    border: `1 solid ${PDF_COLORS.line}`,
   },
   explanationTitle: {
     fontSize: 10,
     fontWeight: 700,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
     marginBottom: 4,
   },
   explanationText: {
     fontSize: 9,
     lineHeight: 1.45,
-    color: '#334155',
+    color: PDF_COLORS.ink,
   },
   scoreRow: {
     flexDirection: 'row',
@@ -304,26 +295,26 @@ const styles = StyleSheet.create({
   },
   scoreCard: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
+    backgroundColor: PDF_COLORS.canvas,
     borderRadius: 14,
     padding: 12,
-    border: '1 solid #E2E8F0',
+    border: `1 solid ${PDF_COLORS.line}`,
   },
   scoreLabel: {
     fontSize: 8,
-    color: '#7B7B86',
+    color: PDF_COLORS.faint,
     textTransform: 'uppercase',
     marginBottom: 5,
   },
   scoreValue: {
     fontSize: 18,
     fontWeight: 700,
-    color: '#1F2937',
+    color: PDF_COLORS.ink,
     marginBottom: 3,
   },
   scoreHint: {
     fontSize: 9,
-    color: '#64748B',
+    color: PDF_COLORS.muted,
     lineHeight: 1.35,
   },
   visualRow: {
@@ -333,10 +324,10 @@ const styles = StyleSheet.create({
   },
   visualCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: PDF_COLORS.paper,
     borderRadius: 16,
     padding: 14,
-    border: '1 solid #E2E8F0',
+    border: `1 solid ${PDF_COLORS.line}`,
     minHeight: 240,
   },
   chartColumns: {
@@ -354,25 +345,25 @@ const styles = StyleSheet.create({
   },
   chartValue: {
     fontSize: 9,
-    color: '#6366F1',
+    color: PDF_COLORS.action,
     marginBottom: 4,
   },
   chartBar: {
     width: 20,
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
-    backgroundColor: '#6366F1',
+    backgroundColor: PDF_COLORS.action,
   },
   chartLabel: {
     fontSize: 8,
-    color: '#64748B',
+    color: PDF_COLORS.muted,
     marginTop: 5,
     textAlign: 'center',
   },
   coverageBarTrack: {
     height: 18,
     borderRadius: 999,
-    backgroundColor: '#E2E8F0',
+    backgroundColor: PDF_COLORS.line,
     overflow: 'hidden',
     flexDirection: 'row',
     marginTop: 10,
@@ -380,42 +371,13 @@ const styles = StyleSheet.create({
   },
   coverageRecorded: {
     height: '100%',
-    backgroundColor: '#6366F1',
+    backgroundColor: PDF_COLORS.action,
   },
   coverageMissing: {
     height: '100%',
-    backgroundColor: '#CBD5E1',
+    backgroundColor: PDF_COLORS.line,
   },
 });
-
-function formatGeneratedAt(generatedAtIso: string) {
-  return DateTime.fromISO(generatedAtIso).toFormat('yyyy-LL-dd HH:mm');
-}
-
-function LogoMark() {
-  return (
-    <Svg width={24} height={24} viewBox="0 0 32 32" fill="none">
-      <Circle {...MARK_RING} stroke={BRAND.ink} strokeWidth={MARK_STROKE.ring} />
-      <Path d={MARK_HEAD} stroke={BRAND.ink} strokeWidth={MARK_STROKE.head} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      {MARK_WAVES.map(d => (
-        <Path key={d} d={d} stroke={BRAND.action} strokeWidth={MARK_STROKE.waves} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      ))}
-    </Svg>
-  );
-}
-
-function Footer({ generatedAtIso }: { generatedAtIso: string }) {
-  return (
-    <View style={styles.footer} fixed>
-      <Text>
-        Generated on
-        {' '}
-        {formatGeneratedAt(generatedAtIso)}
-      </Text>
-      <Text render={({ pageNumber, totalPages }) => `${pageNumber}/${totalPages}`} />
-    </View>
-  );
-}
 
 type SnapshotExplanation = {
   title: string;
@@ -525,6 +487,7 @@ function DetailHeader({
 }) {
   return (
     <View style={styles.detailHeader}>
+      <PdfBrandHeader label="Appointment prep" />
       <Text style={styles.detailEyebrow}>{eyebrow}</Text>
       <Text style={styles.detailTitle}>{title}</Text>
       <Text style={styles.detailSubtitle}>{subtitle}</Text>
@@ -699,7 +662,7 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
         <View style={styles.hero}>
           <View style={styles.brandRow}>
             <View style={styles.brandLockup}>
-              <LogoMark />
+              <PdfLogoMark size={26} />
               <Text style={styles.brandName}>Migraine Club</Text>
             </View>
             <View style={styles.visitPill}>
@@ -821,7 +784,7 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
           ))}
         </View>
 
-        <Footer generatedAtIso={model.generatedAtIso} />
+        <PdfBrandFooter generatedAtIso={model.generatedAtIso} />
       </Page>
 
       <Page size="A4" style={styles.page}>
@@ -916,7 +879,7 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
           </View>
         </View>
 
-        <Footer generatedAtIso={model.generatedAtIso} />
+        <PdfBrandFooter generatedAtIso={model.generatedAtIso} />
       </Page>
 
       <Page size="A4" style={styles.page}>
@@ -963,7 +926,7 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
           />
         </View>
 
-        <Footer generatedAtIso={model.generatedAtIso} />
+        <PdfBrandFooter generatedAtIso={model.generatedAtIso} />
       </Page>
     </Document>
   );

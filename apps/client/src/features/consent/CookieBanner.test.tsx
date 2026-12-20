@@ -33,6 +33,12 @@ describe('CookieBanner', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
+  it('stays off printed pages such as the evidence report', async () => {
+    await renderAndWait();
+
+    expect(screen.getByRole('dialog')).toHaveClass('print:hidden');
+  });
+
   it('stays hidden once a choice is stored', async () => {
     localStorage.setItem('migrennity_cookie_prefs', JSON.stringify({ essential: true, analytics: false, timestamp: 1 }));
     await renderAndWait();

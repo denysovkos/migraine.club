@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ClinicianAttackRow, ClinicianReportModel } from '@/services/reports/clinician/model';
 import {
   Document,
@@ -7,225 +8,208 @@ import {
   View,
 } from '@react-pdf/renderer';
 
-import { DateTime } from 'luxon';
 import { AppointmentPrepPdfDocument } from '@/services/reports/clinician/appointmentPrepPdf';
+import { PdfBrandFooter, PdfBrandHeader } from '@/services/reports/clinician/pdfBrand';
+import { PDF_COLORS, PDF_PAGE_BOTTOM, PDF_PAGE_TOP, PDF_PAGE_X } from '@/services/reports/clinician/pdfTheme';
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 28,
-    paddingBottom: 34,
-    paddingHorizontal: 26,
-    fontSize: 10,
+    paddingTop: PDF_PAGE_TOP,
+    paddingBottom: PDF_PAGE_BOTTOM,
+    paddingHorizontal: PDF_PAGE_X,
+    fontSize: 9.5,
     fontFamily: 'Helvetica',
+    color: PDF_COLORS.ink,
+    backgroundColor: PDF_COLORS.paper,
   },
-  header: { fontSize: 16, marginBottom: 6, fontWeight: 700 },
-  subheader: { fontSize: 11, marginBottom: 10 },
-  sectionTitle: { fontSize: 12, marginBottom: 6, fontWeight: 700 },
-  row: { flexDirection: 'row', gap: 6, marginBottom: 4 },
-  box: { border: '1 solid #DADADA', borderRadius: 3, padding: 6, flexGrow: 1, flexBasis: 0 },
-  label: { fontSize: 8, color: '#666' },
-  value: { fontSize: 11, marginTop: 2 },
-  table: { border: '1 solid #DADADA', borderRight: 0, borderBottom: 0, marginTop: 4 },
-  tr: { flexDirection: 'row' },
-  th: { borderRight: '1 solid #DADADA', borderBottom: '1 solid #DADADA', padding: 4, fontSize: 8, fontWeight: 700 },
-  td: { borderRight: '1 solid #DADADA', borderBottom: '1 solid #DADADA', padding: 4, fontSize: 8 },
-  footer: {
-    position: 'absolute',
-    left: 26,
-    right: 26,
-    bottom: 14,
+  header: { fontSize: 18, marginBottom: 3, fontFamily: 'Helvetica-Bold', color: PDF_COLORS.ink },
+  subheader: { fontSize: 10, marginBottom: 14, color: PDF_COLORS.muted },
+  sectionTitle: {
     fontSize: 8,
-    color: '#666',
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+    marginTop: 6,
+    marginBottom: 6,
+    fontFamily: 'Helvetica-Bold',
+    color: PDF_COLORS.action,
+    textTransform: 'uppercase',
+    letterSpacing: 0.8,
   },
-  paragraph: { marginBottom: 6, lineHeight: 1.4 },
-  listItem: { marginBottom: 4 },
+  row: { flexDirection: 'row', gap: 8, marginBottom: 8 },
+  box: {
+    backgroundColor: PDF_COLORS.canvas,
+    border: `1 solid ${PDF_COLORS.line}`,
+    borderRadius: 6,
+    padding: 8,
+    flexGrow: 1,
+    flexBasis: 0,
+  },
+  label: { fontSize: 7.5, color: PDF_COLORS.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  value: { fontSize: 13, marginTop: 3, fontFamily: 'Helvetica-Bold', color: PDF_COLORS.ink },
+  table: { border: `1 solid ${PDF_COLORS.line}`, borderRadius: 4, marginTop: 4 },
+  tr: { flexDirection: 'row', borderBottom: `1 solid ${PDF_COLORS.line}` },
+  thead: { flexDirection: 'row', backgroundColor: PDF_COLORS.tint, borderBottom: `1 solid ${PDF_COLORS.line}` },
+  th: { paddingVertical: 5, paddingHorizontal: 5, fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: PDF_COLORS.action },
+  td: { paddingVertical: 4, paddingHorizontal: 5, fontSize: 8 },
+  paragraph: { marginBottom: 6, lineHeight: 1.45 },
+  note: { marginTop: 8, fontSize: 8, lineHeight: 1.45, color: PDF_COLORS.muted },
+  listItem: { marginBottom: 4, lineHeight: 1.4 },
+  metaRow: { flexDirection: 'row', marginBottom: 6 },
+  metaLabel: { width: 90, color: PDF_COLORS.muted },
+  metaValue: { flexGrow: 1, flexBasis: 0, fontFamily: 'Helvetica-Bold' },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
-  barLabel: { width: 72, fontSize: 8 },
-  bar: { height: 8, backgroundColor: '#4A84E8' },
+  barLabel: { width: 72, fontSize: 8, color: PDF_COLORS.muted },
+  barTrack: { flexGrow: 1, flexBasis: 0, height: 8, borderRadius: 4, backgroundColor: PDF_COLORS.canvas },
+  bar: { height: 8, borderRadius: 4, backgroundColor: PDF_COLORS.action },
   barCount: { width: 26, fontSize: 8, textAlign: 'right' },
 });
 
-function Footer({ generatedAtIso }: { generatedAtIso: string }) {
-  const generatedOn = DateTime.fromISO(generatedAtIso).toFormat('yyyy-LL-dd HH:mm');
+/** Every page of the clinician export: brand header, title, body, footer. */
+function ReportPage({
+  title,
+  subtitle,
+  generatedAtIso,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  generatedAtIso: string;
+  children?: ReactNode;
+}) {
   return (
-    <View style={styles.footer} fixed>
-      <Text>
-        Generated on
-        {generatedOn}
-      </Text>
-      <Text render={({ pageNumber, totalPages }) => `${pageNumber}/${totalPages}`} />
+    <Page size="A4" style={styles.page}>
+      <PdfBrandHeader label="Clinician export" />
+      <Text style={styles.header}>{title}</Text>
+      {subtitle ? <Text style={styles.subheader}>{subtitle}</Text> : <View style={{ marginBottom: 11 }} />}
+      {children}
+      <PdfBrandFooter generatedAtIso={generatedAtIso} />
+    </Page>
+  );
+}
+
+function Meta({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.metaRow}>
+      <Text style={styles.metaLabel}>{label}</Text>
+      <Text style={styles.metaValue}>{value}</Text>
     </View>
   );
 }
 
 export function CoverPage({ model }: { model: ClinicianReportModel }) {
   return (
-    <Page size="A4" style={styles.page}>
-      <Text style={styles.header}>{model.title}</Text>
-      <Text style={styles.subheader}>Clinician export</Text>
-      <Text style={styles.paragraph}>
-        Date range:
-        {model.range.label}
-      </Text>
-      {model.identity.name && (
-        <Text style={styles.paragraph}>
-          Patient:
-          {model.identity.name}
-        </Text>
-      )}
-      <Text style={styles.paragraph}>
-        Timezone:
-        {model.timezone}
-      </Text>
-      <Footer generatedAtIso={model.generatedAtIso} />
-    </Page>
+    <ReportPage title={model.title} subtitle="Prepared from the patient's own headache diary" generatedAtIso={model.generatedAtIso}>
+      <View style={[styles.box, { flexGrow: 0, flexBasis: 'auto', padding: 12 }]}>
+        <Meta label="Date range" value={model.range.label} />
+        {model.identity.name && <Meta label="Patient" value={model.identity.name} />}
+        <Meta label="Timezone" value={model.timezone} />
+      </View>
+      <Text style={styles.note}>{model.disclaimers[0]}</Text>
+    </ReportPage>
+  );
+}
+
+function StatBox({ label, value }: { label: string; value: string | number }) {
+  return (
+    <View style={styles.box}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
+    </View>
   );
 }
 
 export function SummaryPage({ model }: { model: ClinicianReportModel }) {
+  const prep = model.appointmentPrep;
   return (
-    <Page size="A4" style={styles.page}>
-      <Text style={styles.header}>Summary</Text>
-      <Text style={styles.subheader}>{model.range.label}</Text>
-
-      {model.appointmentPrep && (
+    <ReportPage title="Summary" subtitle={model.range.label} generatedAtIso={model.generatedAtIso}>
+      {prep && (
         <>
           <Text style={styles.sectionTitle}>Visit prep</Text>
-          <Text style={styles.paragraph}>
-            Appointment date:
-            {' '}
-            {model.appointmentPrep.appointmentDate}
-          </Text>
-          <Text style={styles.paragraph}>
-            Visit label:
-            {' '}
-            {model.appointmentPrep.visitLabel || 'Upcoming appointment'}
-          </Text>
-          <Text style={styles.paragraph}>
-            Clinician:
-            {' '}
-            {model.appointmentPrep.clinicianName || 'Not added'}
-          </Text>
-          {model.appointmentPrep.visitReason && (
-            <Text style={styles.paragraph}>
-              Reason for visit:
-              {' '}
-              {model.appointmentPrep.visitReason}
-            </Text>
-          )}
-          <Text style={styles.paragraph}>
-            Top concerns:
-            {' '}
-            {model.appointmentPrep.topConcerns.join(' | ') || 'None added'}
-          </Text>
-          <Text style={styles.paragraph}>
-            Questions for doctor:
-            {' '}
-            {model.appointmentPrep.doctorQuestions.join(' | ') || 'None added'}
-          </Text>
+          <Meta label="Appointment" value={prep.appointmentDate} />
+          <Meta label="Visit" value={prep.visitLabel || 'Upcoming appointment'} />
+          <Meta label="Clinician" value={prep.clinicianName || 'Not added'} />
+          {prep.visitReason && <Meta label="Reason" value={prep.visitReason} />}
+          <Meta label="Top concerns" value={prep.topConcerns.join(' | ') || 'None added'} />
+          <Meta label="Questions" value={prep.doctorQuestions.join(' | ') || 'None added'} />
         </>
       )}
 
+      <Text style={styles.sectionTitle}>Outcomes</Text>
       <View style={styles.row}>
-        <View style={styles.box}>
-          <Text style={styles.label}>Tracked days quality</Text>
-          <Text style={styles.value}>{model.dataQuality.qualityLine}</Text>
-        </View>
-        <View style={styles.box}>
-          <Text style={styles.label}>MMD</Text>
-          <Text style={styles.value}>{model.outcomes.mmd}</Text>
-        </View>
-        <View style={styles.box}>
-          <Text style={styles.label}>MHD</Text>
-          <Text style={styles.value}>{model.outcomes.mhd}</Text>
-        </View>
+        <StatBox label="Tracked days quality" value={model.dataQuality.qualityLine} />
+        <StatBox label="MMD" value={model.outcomes.mmd} />
+        <StatBox label="MHD" value={model.outcomes.mhd} />
       </View>
       <View style={styles.row}>
-        <View style={styles.box}>
-          <Text style={styles.label}>Acute medication days</Text>
-          <Text style={styles.value}>{model.outcomes.acuteMedicationDays}</Text>
-        </View>
-        <View style={styles.box}>
-          <Text style={styles.label}>MOH status</Text>
-          <Text style={styles.value}>{model.moh.status.toUpperCase()}</Text>
-        </View>
+        <StatBox label="Acute medication days" value={model.outcomes.acuteMedicationDays} />
+        <StatBox label="MOH status" value={model.moh.status.toUpperCase()} />
       </View>
       <Text style={styles.paragraph}>{model.moh.text}</Text>
 
       <Text style={styles.sectionTitle}>Questionnaires snapshot</Text>
       <View style={styles.row}>
-        <View style={styles.box}>
-          <Text style={styles.label}>HIT-6</Text>
-          <Text style={styles.value}>{model.questionnaires.hit6.score ?? 'N/A'}</Text>
-        </View>
-        <View style={styles.box}>
-          <Text style={styles.label}>MIDAS</Text>
-          <Text style={styles.value}>{model.questionnaires.midas.score ?? 'N/A'}</Text>
-        </View>
-        <View style={styles.box}>
-          <Text style={styles.label}>MSQ</Text>
-          <Text style={styles.value}>{model.questionnaires.msq.score ?? 'N/A'}</Text>
-        </View>
+        <StatBox label="HIT-6" value={model.questionnaires.hit6.score ?? 'N/A'} />
+        <StatBox label="MIDAS" value={model.questionnaires.midas.score ?? 'N/A'} />
+        <StatBox label="MSQ" value={model.questionnaires.msq.score ?? 'N/A'} />
       </View>
 
       <Text style={styles.sectionTitle}>Medication snapshot</Text>
-      <Text style={styles.paragraph}>
-        Current preventives:
-        {' '}
-        {model.medications.currentPreventives.join(', ') || 'None'}
-      </Text>
-      <Text style={styles.paragraph}>
-        Top acute meds:
-        {' '}
-        {model.medications.topAcuteMeds.map(v => `${v.name} (${v.usageDays}d)`).join(', ') || 'None'}
-      </Text>
-      <Text style={styles.paragraph}>{model.disclaimers[0]}</Text>
-      <Text style={styles.paragraph}>{model.disclaimers[1]}</Text>
-      <Footer generatedAtIso={model.generatedAtIso} />
-    </Page>
+      <Meta label="Preventives" value={model.medications.currentPreventives.join(', ') || 'None'} />
+      <Meta label="Top acute meds" value={model.medications.topAcuteMeds.map(v => `${v.name} (${v.usageDays}d)`).join(', ') || 'None'} />
+      <Text style={styles.note}>{model.disclaimers[0]}</Text>
+      <Text style={styles.note}>{model.disclaimers[1]}</Text>
+    </ReportPage>
   );
 }
 
 export function TrendsPage({ model }: { model: ClinicianReportModel }) {
   const max = Math.max(1, ...model.trends.weeklyAttackStarts.map(v => v.count));
   return (
-    <Page size="A4" style={styles.page}>
-      <Text style={styles.header}>Trends</Text>
-      <Text style={styles.subheader}>Weekly attack starts</Text>
+    <ReportPage title="Trends" subtitle="Weekly attack starts" generatedAtIso={model.generatedAtIso}>
       {model.trends.weeklyAttackStarts.slice(-12).map(point => (
         <View key={point.weekStart} style={styles.barRow}>
           <Text style={styles.barLabel}>{point.weekStart}</Text>
-          <View style={[styles.bar, { width: `${Math.round((point.count / max) * 100)}%` }]} />
+          <View style={styles.barTrack}>
+            <View style={[styles.bar, { width: `${Math.round((point.count / max) * 100)}%` }]} />
+          </View>
           <Text style={styles.barCount}>{point.count}</Text>
         </View>
       ))}
 
+      <Text style={[styles.sectionTitle, { marginTop: 12 }]}>All weeks</Text>
       <View style={styles.table}>
-        <View style={styles.tr}>
+        <View style={styles.thead}>
           <Text style={[styles.th, { width: '70%' }]}>Week start</Text>
           <Text style={[styles.th, { width: '30%' }]}>Attack starts</Text>
         </View>
         {model.trends.weeklyAttackStarts.map(point => (
-          <View key={point.weekStart} style={styles.tr}>
+          <View key={point.weekStart} style={styles.tr} wrap={false}>
             <Text style={[styles.td, { width: '70%' }]}>{point.weekStart}</Text>
             <Text style={[styles.td, { width: '30%' }]}>{point.count}</Text>
           </View>
         ))}
       </View>
-      <Footer generatedAtIso={model.generatedAtIso} />
-    </Page>
+    </ReportPage>
   );
 }
+
+const ATTACK_COLUMNS = [
+  { label: 'Date', width: '14%' },
+  { label: 'Hours', width: '9%' },
+  { label: 'Severity', width: '10%' },
+  { label: 'Symptoms', width: '24%' },
+  { label: 'Acute meds', width: '23%' },
+  { label: 'Impact', width: '10%' },
+  { label: 'Effect', width: '10%' },
+] as const;
 
 function AttackTablePage({
   rows,
   pageIndex,
+  pageCount,
   generatedAtIso,
 }: {
   rows: ClinicianAttackRow[];
   pageIndex: number;
+  pageCount: number;
   generatedAtIso: string;
 }) {
   const attackRowKey = (row: ClinicianAttackRow) =>
@@ -240,47 +224,35 @@ function AttackTablePage({
     ].join('::');
 
   return (
-    <Page size="A4" style={styles.page}>
-      <Text style={styles.header}>Attacks table</Text>
-      <Text style={styles.subheader}>
-        Page
-        {pageIndex + 1}
-      </Text>
+    <ReportPage title="Attacks table" subtitle={`Part ${pageIndex + 1} of ${pageCount}`} generatedAtIso={generatedAtIso}>
       <View style={styles.table}>
-        <View style={styles.tr}>
-          <Text style={[styles.th, { width: '14%' }]}>Date</Text>
-          <Text style={[styles.th, { width: '10%' }]}>Hours</Text>
-          <Text style={[styles.th, { width: '10%' }]}>Severity</Text>
-          <Text style={[styles.th, { width: '23%' }]}>Symptoms</Text>
-          <Text style={[styles.th, { width: '23%' }]}>Acute meds</Text>
-          <Text style={[styles.th, { width: '10%' }]}>Impact</Text>
-          <Text style={[styles.th, { width: '10%' }]}>Effect</Text>
+        <View style={styles.thead}>
+          {ATTACK_COLUMNS.map(col => (
+            <Text key={col.label} style={[styles.th, { width: col.width }]}>{col.label}</Text>
+          ))}
         </View>
         {rows.map(row => (
-          <View key={attackRowKey(row)} style={styles.tr}>
+          <View key={attackRowKey(row)} style={styles.tr} wrap={false}>
             <Text style={[styles.td, { width: '14%' }]}>{row.date}</Text>
-            <Text style={[styles.td, { width: '10%' }]}>{row.durationHours ?? 'N/A'}</Text>
+            <Text style={[styles.td, { width: '9%' }]}>{row.durationHours ?? 'N/A'}</Text>
             <Text style={[styles.td, { width: '10%' }]}>{row.maxSeverity}</Text>
-            <Text style={[styles.td, { width: '23%' }]}>{row.symptoms.join(', ') || 'None'}</Text>
+            <Text style={[styles.td, { width: '24%' }]}>{row.symptoms.join(', ') || 'None'}</Text>
             <Text style={[styles.td, { width: '23%' }]}>{row.acuteMeds.join(', ') || 'None'}</Text>
             <Text style={[styles.td, { width: '10%' }]}>{row.impact ?? 'N/A'}</Text>
             <Text style={[styles.td, { width: '10%' }]}>{row.effectiveness ?? 'N/A'}</Text>
           </View>
         ))}
       </View>
-      <Footer generatedAtIso={generatedAtIso} />
-    </Page>
+    </ReportPage>
   );
 }
 
 export function AttacksTablePages({ model }: { model: ClinicianReportModel }) {
   if (model.attacks.pages.length === 0) {
     return (
-      <Page size="A4" style={styles.page}>
-        <Text style={styles.header}>Attacks table</Text>
+      <ReportPage title="Attacks table" generatedAtIso={model.generatedAtIso}>
         <Text style={styles.paragraph}>No attacks in selected range.</Text>
-        <Footer generatedAtIso={model.generatedAtIso} />
-      </Page>
+      </ReportPage>
     );
   }
   return model.attacks.pages.map((rows, idx) => (
@@ -288,6 +260,7 @@ export function AttacksTablePages({ model }: { model: ClinicianReportModel }) {
       key={`attacks-${rows[0]?.date ?? 'empty'}-${rows[rows.length - 1]?.date ?? 'empty'}-${rows.length}`}
       rows={rows}
       pageIndex={idx}
+      pageCount={model.attacks.pages.length}
       generatedAtIso={model.generatedAtIso}
     />
   ));
@@ -295,126 +268,84 @@ export function AttacksTablePages({ model }: { model: ClinicianReportModel }) {
 
 export function MedsPage({ model }: { model: ClinicianReportModel }) {
   return (
-    <Page size="A4" style={styles.page}>
-      <Text style={styles.header}>Medications</Text>
+    <ReportPage title="Medications" generatedAtIso={model.generatedAtIso}>
       <Text style={styles.sectionTitle}>Current preventives</Text>
       {model.medications.currentPreventives.length
         ? model.medications.currentPreventives.map(item => (
-            <Text key={item} style={styles.listItem}>
-              -
-              {item}
-            </Text>
+            <Text key={item} style={styles.listItem}>{`•  ${item}`}</Text>
           ))
-        : <Text style={styles.listItem}>- None</Text>}
-      <Text style={[styles.sectionTitle, { marginTop: 8 }]}>Top acute medications by usage days</Text>
+        : <Text style={styles.listItem}>None</Text>}
+      <Text style={[styles.sectionTitle, { marginTop: 12 }]}>Top acute medications by usage days</Text>
       {model.medications.topAcuteMeds.length
         ? model.medications.topAcuteMeds.map(item => (
-            <Text key={item.name} style={styles.listItem}>
-              -
-              {item.name}
-              :
-              {item.usageDays}
-              {' '}
-              days
-            </Text>
+            <Text key={item.name} style={styles.listItem}>{`•  ${item.name}: ${item.usageDays} days`}</Text>
           ))
-        : <Text style={styles.listItem}>- None</Text>}
-      <Footer generatedAtIso={model.generatedAtIso} />
-    </Page>
+        : <Text style={styles.listItem}>None</Text>}
+    </ReportPage>
   );
 }
 
 export function DiaryPage({ model }: { model: ClinicianReportModel }) {
   return (
-    <Page size="A4" style={styles.page}>
-      <Text style={styles.header}>Diary</Text>
+    <ReportPage title="Diary" generatedAtIso={model.generatedAtIso}>
       <View style={styles.table}>
-        <View style={styles.tr}>
+        <View style={styles.thead}>
           <Text style={[styles.th, { width: '34%' }]}>Date</Text>
           <Text style={[styles.th, { width: '33%' }]}>Day type</Text>
           <Text style={[styles.th, { width: '33%' }]}>Impact</Text>
         </View>
         {model.diary.days.slice(-120).map(day => (
-          <View key={day.date} style={styles.tr}>
+          <View key={day.date} style={styles.tr} wrap={false}>
             <Text style={[styles.td, { width: '34%' }]}>{day.date}</Text>
             <Text style={[styles.td, { width: '33%' }]}>{day.dayType}</Text>
             <Text style={[styles.td, { width: '33%' }]}>{day.impact ?? 'N/A'}</Text>
           </View>
         ))}
       </View>
-      <Footer generatedAtIso={model.generatedAtIso} />
-    </Page>
+    </ReportPage>
   );
 }
 
 export function InsightsPage({ model }: { model: ClinicianReportModel }) {
   return (
-    <Page size="A4" style={styles.page}>
-      <Text style={styles.header}>Conservative insights</Text>
-      <Text style={styles.paragraph}>
-        - Data quality:
-        {model.dataQuality.qualityLine}
-      </Text>
-      <Text style={styles.paragraph}>
-        - MOH guardrail:
-        {model.moh.status.toUpperCase()}
-      </Text>
-      <Text style={styles.paragraph}>
-        - Acute medication days:
-        {model.outcomes.acuteMedicationDays}
-      </Text>
-      <Text style={styles.paragraph}>{model.disclaimers[0]}</Text>
-      <Text style={styles.paragraph}>{model.disclaimers[1]}</Text>
-      <Footer generatedAtIso={model.generatedAtIso} />
-    </Page>
+    <ReportPage title="Conservative insights" generatedAtIso={model.generatedAtIso}>
+      <View style={styles.row}>
+        <StatBox label="Data quality" value={model.dataQuality.qualityLine} />
+        <StatBox label="MOH guardrail" value={model.moh.status.toUpperCase()} />
+        <StatBox label="Acute medication days" value={model.outcomes.acuteMedicationDays} />
+      </View>
+      <Text style={styles.note}>{model.disclaimers[0]}</Text>
+      <Text style={styles.note}>{model.disclaimers[1]}</Text>
+    </ReportPage>
   );
 }
 
 export function CycleHormonesPage({ model }: { model: ClinicianReportModel }) {
   const cycle = model.cycleHormones;
   return (
-    <Page size="A4" style={styles.page}>
-      <Text style={styles.header}>Cycle & hormones</Text>
+    <ReportPage title="Cycle & hormones" generatedAtIso={model.generatedAtIso}>
       {!cycle && (
         <Text style={styles.paragraph}>Cycle section is disabled for this report.</Text>
       )}
       {cycle && (
         <>
           <Text style={styles.paragraph}>
-            {cycle.attacksInWindow}
-            {' of '}
-            {cycle.totalAttacks}
-            {' migraine attacks occurred in '}
-            {cycle.windowStart}
-            ..
-            {cycle.windowEnd}
-            {' days from bleed start.'}
+            {`${cycle.attacksInWindow} of ${cycle.totalAttacks} migraine attacks occurred in ${cycle.windowStart}..${cycle.windowEnd} days from bleed start.`}
           </Text>
-          {cycle.hormoneProfile && (
-            <Text style={styles.paragraph}>
-              Hormone profile:
-              {' '}
-              {cycle.hormoneProfile}
-            </Text>
-          )}
+          {cycle.hormoneProfile && <Meta label="Hormone profile" value={cycle.hormoneProfile} />}
           <Text style={styles.sectionTitle}>Relative-day attack frequency</Text>
           {cycle.histogram.map(row => (
-            <Text key={`hist-${row.relativeDay}`} style={styles.listItem}>
-              {row.relativeDay}
-              :
-              {' '}
-              {row.count}
-            </Text>
+            <Text key={`hist-${row.relativeDay}`} style={styles.listItem}>{`${row.relativeDay}: ${row.count}`}</Text>
           ))}
-          <Text style={[styles.sectionTitle, { marginTop: 8 }]}>Last 90 days timeline</Text>
+          <Text style={[styles.sectionTitle, { marginTop: 12 }]}>Last 90 days timeline</Text>
           <View style={styles.table}>
-            <View style={styles.tr}>
+            <View style={styles.thead}>
               <Text style={[styles.th, { width: '34%' }]}>Date</Text>
               <Text style={[styles.th, { width: '33%' }]}>Bleeding</Text>
               <Text style={[styles.th, { width: '33%' }]}>Migraine</Text>
             </View>
             {cycle.timeline.slice(-90).map(day => (
-              <View key={`cycle-${day.date}`} style={styles.tr}>
+              <View key={`cycle-${day.date}`} style={styles.tr} wrap={false}>
                 <Text style={[styles.td, { width: '34%' }]}>{day.date}</Text>
                 <Text style={[styles.td, { width: '33%' }]}>{day.bleeding ? 'Yes' : 'No'}</Text>
                 <Text style={[styles.td, { width: '33%' }]}>{day.migraine ? 'Yes' : 'No'}</Text>
@@ -423,8 +354,7 @@ export function CycleHormonesPage({ model }: { model: ClinicianReportModel }) {
           </View>
         </>
       )}
-      <Footer generatedAtIso={model.generatedAtIso} />
-    </Page>
+    </ReportPage>
   );
 }
 

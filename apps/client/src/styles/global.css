@@ -718,3 +718,24 @@ body[data-modal-open='true'] [data-chat-widget] {
     animation: none !important;
   }
 }
+
+/* Printable reports (evidence, insights): an A4 page with even margins.
+   Colours print as shown so the logo and tinted cards keep their tone. */
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm 12mm 14mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .mc-app {
+    background: #fff !important;
+    min-height: 0 !important;
+  }
+}
