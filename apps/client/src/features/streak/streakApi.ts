@@ -10,6 +10,8 @@ export type LoggingStreak = {
   frozenDays: string[];
   freezesLeft: number;
   freezesPerMonth: number;
+  /** Every logged day in the last two years. Never goes down with a gap. */
+  totalLogged: number;
   /** The user's local date. */
   today: string;
 };

@@ -3415,7 +3415,11 @@
     "migraine_text": "Trag unten ein Medikament ein oder beende die Attacke, wenn du so weit bist.",
     "rest_kicker": "Ruhetag",
     "rest_title": "Ein schwerer Tag. Er ist eingetragen.",
-    "rest_text": "Ruh dich aus, wenn du kannst. Heute braucht dich nichts anderes."
+    "rest_text": "Ruh dich aus, wenn du kannst. Heute braucht dich nichts anderes.",
+    "grow_scarf": "{days} Tage eingetragen. Ollie hat sich einen Schal verdient.",
+    "grow_flower": "{days} Tage eingetragen. Ollie hat eine Blume gefunden.",
+    "grow_hat": "{days} Tage eingetragen. Ollie hat einen Hut bekommen.",
+    "grow_star": "{days} Tage eingetragen. Ollie trägt jetzt einen goldenen Stern."
   },
   "Email": {
     "subject": "{month}: deine Monatsübersicht",

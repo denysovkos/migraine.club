@@ -55,6 +55,7 @@ func TestCountsMigraineDaysAndKeepsGraceDays(t *testing.T) {
 	require.Equal(t, []any{daysAgo(2), daysAgo(1)}, m["pendingDays"])
 	require.Equal(t, float64(2), m["freezesPerMonth"])
 	require.Equal(t, daysAgo(0), m["today"])
+	require.Equal(t, float64(5), m["totalLogged"])
 }
 
 func TestOngoingAttackCountsToday(t *testing.T) {

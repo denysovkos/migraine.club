@@ -3415,7 +3415,11 @@
     "migraine_text": "Registra un medicamento o termina la crisis abajo cuando estés listo.",
     "rest_kicker": "Día de descanso",
     "rest_title": "Un día duro. Ya está registrado.",
-    "rest_text": "Descansa cuando puedas. Hoy nada más te necesita."
+    "rest_text": "Descansa cuando puedas. Hoy nada más te necesita.",
+    "grow_scarf": "{days} días registrados. Ollie se ganó una bufanda.",
+    "grow_flower": "{days} días registrados. Ollie encontró una flor.",
+    "grow_hat": "{days} días registrados. Ollie consiguió un sombrero.",
+    "grow_star": "{days} días registrados. Ollie luce una estrella dorada."
   },
   "Email": {
     "subject": "{month}: tu resumen mensual",

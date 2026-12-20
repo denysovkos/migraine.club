@@ -3415,7 +3415,11 @@
     "migraine_text": "Notez un médicament ou terminez la crise ci-dessous quand vous êtes prêt.",
     "rest_kicker": "Journée de repos",
     "rest_title": "Une journée difficile. Elle est notée.",
-    "rest_text": "Reposez-vous quand vous pouvez. Rien d’autre n’a besoin de vous aujourd’hui."
+    "rest_text": "Reposez-vous quand vous pouvez. Rien d’autre n’a besoin de vous aujourd’hui.",
+    "grow_scarf": "{days} jours notés. Ollie a gagné une écharpe.",
+    "grow_flower": "{days} jours notés. Ollie a trouvé une fleur.",
+    "grow_hat": "{days} jours notés. Ollie a reçu un chapeau.",
+    "grow_star": "{days} jours notés. Ollie porte une étoile dorée."
   },
   "Email": {
     "subject": "{month} : votre bilan du mois",

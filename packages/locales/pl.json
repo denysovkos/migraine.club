@@ -3415,7 +3415,11 @@
     "migraine_text": "Gdy będziesz gotowy, zapisz lek albo zakończ napad poniżej.",
     "rest_kicker": "Dzień odpoczynku",
     "rest_title": "Ciężki dzień. Jest zapisany.",
-    "rest_text": "Odpoczywaj, kiedy możesz. Dziś nic więcej cię nie potrzebuje."
+    "rest_text": "Odpoczywaj, kiedy możesz. Dziś nic więcej cię nie potrzebuje.",
+    "grow_scarf": "{days} dni zapisanych. Ollie zasłużyła na szalik.",
+    "grow_flower": "{days} dni zapisanych. Ollie znalazła kwiatek.",
+    "grow_hat": "{days} dni zapisanych. Ollie dostała kapelusz.",
+    "grow_star": "{days} dni zapisanych. Ollie nosi złotą gwiazdę."
   },
   "Email": {
     "subject": "{month}: podsumowanie miesiąca",

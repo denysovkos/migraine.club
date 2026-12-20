@@ -135,3 +135,14 @@ func TestBadTodayReturnsEmpty(t *testing.T) {
 		t.Fatalf("got %+v", r)
 	}
 }
+
+func TestTotalLoggedCountsEveryDayAndNeverResets(t *testing.T) {
+	m := days(map[string]bool{}, "2026-10-01", 30) // a broken old run
+	days(m, "2026-12-18", 3)
+	m["2026-12-25"] = true // future, ignored
+	m["2020-01-01"] = true // outside the lookback, ignored
+	r := Compute(m, "2026-12-20")
+	if r.TotalLogged != 33 || r.Current != 3 {
+		t.Fatalf("got %+v", r)
+	}
+}

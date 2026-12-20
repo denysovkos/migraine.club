@@ -1,5 +1,6 @@
 'use client';
 
+import type { GrowthItem } from './growth';
 import type { OllieState } from './ollieState';
 import { useTranslations } from 'next-intl';
 
@@ -35,11 +36,18 @@ function useOllieCopy(state: OllieState): Copy {
 }
 
 /** Ollie and what Ollie has to say about today, at the top of the check-in card. */
-export function OllieMessage({ state }: { state: OllieState }) {
+export function OllieMessage({ state, items = [], unlocked = null }: {
+  state: OllieState;
+  /** What Ollie wears, earned with logged days (see growth.ts). */
+  items?: GrowthItem[];
+  /** The item today's entry earned, announced once under the message. */
+  unlocked?: { days: number; item: GrowthItem } | null;
+}) {
   const copy = useOllieCopy(state);
+  const t = useTranslations('Ollie');
   return (
     <div className="flex items-center gap-3" data-testid="ollie" data-pose={state.pose}>
-      <Ollie pose={state.pose} size={92} />
+      <Ollie pose={state.pose} size={92} items={items} />
       <div className="min-w-0" aria-live="polite">
         <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'var(--mc-ollie-kicker, var(--mc-fg-muted))' }}>
           {copy.kicker}
@@ -50,6 +58,11 @@ export function OllieMessage({ state }: { state: OllieState }) {
         <p className="mt-1 text-[13.5px] leading-snug" style={{ color: 'var(--mc-fg-2)' }}>
           {copy.text}
         </p>
+        {unlocked && (
+          <p className="mc-chip mt-2 text-[12px] font-semibold" data-testid="ollie-unlock" data-item={unlocked.item}>
+            {t(`grow_${unlocked.item}`, { days: unlocked.days })}
+          </p>
+        )}
       </div>
     </div>
   );

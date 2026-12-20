@@ -3415,7 +3415,11 @@
     "migraine_text": "Log a med or end the attack below when you are ready.",
     "rest_kicker": "Rest day",
     "rest_title": "A hard day. It is logged.",
-    "rest_text": "Rest when you can. Nothing else needs you today."
+    "rest_text": "Rest when you can. Nothing else needs you today.",
+    "grow_scarf": "{days} days logged. Ollie earned a scarf.",
+    "grow_flower": "{days} days logged. Ollie found a flower.",
+    "grow_hat": "{days} days logged. Ollie got a hat.",
+    "grow_star": "{days} days logged. Ollie wears a gold star."
   },
   "Email": {
     "subject": "{month}: your monthly summary",
