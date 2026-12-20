@@ -578,6 +578,13 @@
       "bodyFewer": "El mes pasado: {migraine} días de migraña, {change} menos que lo habitual ({baseline}).",
       "bodyMore": "El mes pasado: {migraine} días de migraña, {change} más que lo habitual ({baseline}).",
       "bodySame": "El mes pasado: {migraine} días de migraña, más o menos lo habitual ({baseline})."
+    },
+    "weeklyRecap": {
+      "title": "Tu semana con Ollie",
+      "bodyFirst": "La semana pasada registraste {logged} de 7 días. Días de migraña: {migraine}. Días de dolor de cabeza: {headache}.",
+      "bodyFewer": "Días de migraña la semana pasada: {migraine}, {diff} menos que la semana anterior.",
+      "bodyMore": "Días de migraña la semana pasada: {migraine}, {diff} más que la semana anterior. Mira qué destacó.",
+      "bodySame": "Días de migraña la semana pasada: {migraine}, igual que la semana anterior."
     }
   },
   "ProtectFallback": {
@@ -1141,7 +1148,9 @@
     "shortcut_outcomes": "Resultados",
     "shortcut_outcomes_sub": "¿Funciona tu tratamiento?",
     "shortcut_reports": "Informes",
-    "shortcut_reports_sub": "Para tu médico"
+    "shortcut_reports_sub": "Para tu médico",
+    "next_recap_title": "Tu semana con Ollie",
+    "next_recap_detail": "{range}: mira cómo fue"
   },
   "DashboardNav": {
     "home_aria": "Inicio de {name}",
@@ -2655,7 +2664,10 @@
     "moh_alert_error": "No se pudo cambiar este ajuste.",
     "monthly_summary_title": "Resumen mensual",
     "monthly_summary_description": "Los primeros días de cada mes, un aviso breve con cómo fue el mes pasado comparado con lo habitual.",
-    "monthly_summary_error": "No se pudo actualizar este ajuste."
+    "monthly_summary_error": "No se pudo actualizar este ajuste.",
+    "weekly_recap_title": "Resumen semanal de Ollie",
+    "weekly_recap_description": "Los lunes, un breve repaso de tu semana: días registrados y cómo se compara.",
+    "weekly_recap_error": "No se pudo actualizar el resumen semanal. Inténtalo de nuevo."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efectos secundarios",
@@ -3511,5 +3523,41 @@
     "evidence_quarter_goal": "Tres meses sólidos registrados",
     "evidence_quarter_why": "Tres meses completos con casi todos los días registrados hacen más sólido un informe de constancia para una solicitud de discapacidad, un empleador o una aseguradora.",
     "evidence_quarter_reached": "Tres meses sólidos para un informe de constancia"
+  },
+  "WeeklyRecap": {
+    "meta_title": "Resumen semanal",
+    "title": "Tu semana",
+    "loading": "Cargando tu semana…",
+    "load_failed": "No se pudo cargar esta semana.",
+    "retry": "Reintentar",
+    "consent_required": "El resumen necesita tu consentimiento para tratar datos de salud.",
+    "consent_link": "Abrir ajustes de privacidad",
+    "invalid_week": "Esta semana no está disponible.",
+    "latest_week": "Ver la semana pasada",
+    "previous_week": "Semana anterior",
+    "next_week": "Semana siguiente",
+    "headline_empty_title": "No registraste nada esa semana.",
+    "headline_empty_text": "No pasa nada. Unos segundos al día bastan para que Ollie vea patrones.",
+    "headline_first_title": "Esta fue tu semana.",
+    "headline_first_text": "Registra la mayoría de los días y la semana que viene Ollie podrá comparar.",
+    "headline_fewer_title": "Menos días de migraña que la semana anterior.",
+    "headline_fewer_text": "{diff, plural, one {# día menos.} other {# días menos.}} Vale la pena anotar qué ayudó.",
+    "headline_more_title": "Una semana más dura que la anterior.",
+    "headline_more_text": "{diff, plural, one {# día de migraña más.} other {# días de migraña más.}} Trátate con cariño. Los detalles están abajo.",
+    "headline_same_title": "Más o menos igual que la semana anterior.",
+    "headline_same_text": "Las semanas estables también son datos útiles.",
+    "days_label": "Día a día",
+    "day_headache_free": "Sin dolor",
+    "day_headache_day": "Dolor de cabeza",
+    "day_migraine_day": "Migraña",
+    "day_blank": "Sin registrar",
+    "logged": "{logged} de 7 días registrados.",
+    "totals_label": "La semana en números",
+    "stat_migraine": "Días de migraña",
+    "stat_headache": "Días de dolor de cabeza",
+    "stat_attacks": "Ataques",
+    "stat_acute": "Días con medicación aguda",
+    "week_before": "Semana anterior: {value}",
+    "open_diary": "Abrir esta semana en el diario"
   }
 }

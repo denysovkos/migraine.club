@@ -578,6 +578,13 @@
       "bodyFewer": "Il mese scorso: {migraine} giorni di emicrania, {change} in meno del solito ({baseline}).",
       "bodyMore": "Il mese scorso: {migraine} giorni di emicrania, {change} in più del solito ({baseline}).",
       "bodySame": "Il mese scorso: {migraine} giorni di emicrania, più o meno come al solito ({baseline})."
+    },
+    "weeklyRecap": {
+      "title": "La tua settimana con Ollie",
+      "bodyFirst": "La settimana scorsa hai registrato {logged} giorni su 7. Giorni di emicrania: {migraine}. Giorni di mal di testa: {headache}.",
+      "bodyFewer": "Giorni di emicrania la settimana scorsa: {migraine}, {diff} in meno della settimana prima.",
+      "bodyMore": "Giorni di emicrania la settimana scorsa: {migraine}, {diff} in più della settimana prima. Guarda cosa è emerso.",
+      "bodySame": "Giorni di emicrania la settimana scorsa: {migraine}, come la settimana prima."
     }
   },
   "ProtectFallback": {
@@ -1141,7 +1148,9 @@
     "shortcut_outcomes": "Risultati",
     "shortcut_outcomes_sub": "La terapia funziona?",
     "shortcut_reports": "Report",
-    "shortcut_reports_sub": "Per il tuo medico"
+    "shortcut_reports_sub": "Per il tuo medico",
+    "next_recap_title": "La tua settimana con Ollie",
+    "next_recap_detail": "{range}: guarda com'è andata"
   },
   "DashboardNav": {
     "home_aria": "Home di {name}",
@@ -2655,7 +2664,10 @@
     "moh_alert_error": "Impossibile modificare questa impostazione.",
     "monthly_summary_title": "Riepilogo mensile",
     "monthly_summary_description": "Nei primi giorni di ogni mese, una breve notifica su com'è andato il mese scorso rispetto al solito.",
-    "monthly_summary_error": "Impossibile aggiornare questa impostazione."
+    "monthly_summary_error": "Impossibile aggiornare questa impostazione.",
+    "weekly_recap_title": "Riepilogo settimanale di Ollie",
+    "weekly_recap_description": "Il lunedì, uno sguardo veloce alla tua settimana: giorni registrati e confronto con la precedente.",
+    "weekly_recap_error": "Impossibile aggiornare il riepilogo settimanale. Riprova."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effetti collaterali",
@@ -3511,5 +3523,41 @@
     "evidence_quarter_goal": "Tre mesi solidi registrati",
     "evidence_quarter_why": "Tre mesi completi con quasi tutti i giorni registrati rendono più solido un resoconto per una domanda di invalidità, un datore di lavoro o un'assicurazione.",
     "evidence_quarter_reached": "Tre mesi solidi per un resoconto documentale"
+  },
+  "WeeklyRecap": {
+    "meta_title": "Riepilogo settimanale",
+    "title": "La tua settimana",
+    "loading": "Caricamento della settimana…",
+    "load_failed": "Impossibile caricare questa settimana.",
+    "retry": "Riprova",
+    "consent_required": "Il riepilogo richiede il tuo consenso al trattamento dei dati sanitari.",
+    "consent_link": "Apri le impostazioni privacy",
+    "invalid_week": "Questa settimana non è disponibile.",
+    "latest_week": "Mostra la settimana scorsa",
+    "previous_week": "Settimana precedente",
+    "next_week": "Settimana successiva",
+    "headline_empty_title": "Niente registrato quella settimana.",
+    "headline_empty_text": "Va bene così. Bastano pochi secondi al giorno perché Ollie noti degli schemi.",
+    "headline_first_title": "Ecco la tua settimana.",
+    "headline_first_text": "Registra quasi tutti i giorni e la prossima settimana Ollie potrà fare un confronto.",
+    "headline_fewer_title": "Meno giorni di emicrania della settimana prima.",
+    "headline_fewer_text": "{diff, plural, one {# giorno in meno.} other {# giorni in meno.}} Vale la pena annotare cosa ha aiutato.",
+    "headline_more_title": "Una settimana più dura della precedente.",
+    "headline_more_text": "{diff, plural, one {# giorno di emicrania in più.} other {# giorni di emicrania in più.}} Sii gentile con te. I dettagli sono qui sotto.",
+    "headline_same_title": "Più o meno come la settimana prima.",
+    "headline_same_text": "Anche le settimane stabili sono dati utili.",
+    "days_label": "Giorno per giorno",
+    "day_headache_free": "Nessun dolore",
+    "day_headache_day": "Mal di testa",
+    "day_migraine_day": "Emicrania",
+    "day_blank": "Non registrato",
+    "logged": "{logged} giorni su 7 registrati.",
+    "totals_label": "La settimana in numeri",
+    "stat_migraine": "Giorni di emicrania",
+    "stat_headache": "Giorni di mal di testa",
+    "stat_attacks": "Attacchi",
+    "stat_acute": "Giorni con farmaci acuti",
+    "week_before": "Settimana prima: {value}",
+    "open_diary": "Apri questa settimana nel diario"
   }
 }

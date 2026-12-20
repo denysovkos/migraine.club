@@ -316,6 +316,36 @@ func (q *Queries) ClaimStaleEpisodes(ctx context.Context, sentAt *jsontime.Time,
 	return items, nil
 }
 
+const claimWeeklyRecap = `-- name: ClaimWeeklyRecap :many
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, weekly_recap_sent_week)
+VALUES ($1, 28, $2::text)
+ON CONFLICT (user_id) DO UPDATE SET weekly_recap_sent_week = EXCLUDED.weekly_recap_sent_week, updated_at = now()
+WHERE user_outcome_settings.weekly_recap_sent_week IS NULL OR user_outcome_settings.weekly_recap_sent_week < EXCLUDED.weekly_recap_sent_week
+RETURNING user_id
+`
+
+// Records that the recap for @week is being sent; returns no row when an
+// overlapping run already claimed it.
+func (q *Queries) ClaimWeeklyRecap(ctx context.Context, userID string, week string) ([]string, error) {
+	rows, err := q.db.Query(ctx, claimWeeklyRecap, userID, week)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var user_id string
+		if err := rows.Scan(&user_id); err != nil {
+			return nil, err
+		}
+		items = append(items, user_id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const insertRiskAlertRun = `-- name: InsertRiskAlertRun :many
 INSERT INTO risk_alert_run (user_id, local_date, type, status) VALUES ($1, $2, $3, 'skipped')
 ON CONFLICT DO NOTHING RETURNING id
@@ -711,6 +741,48 @@ func (q *Queries) UserLanguages(ctx context.Context, ids []string) ([]UserLangua
 	for rows.Next() {
 		var i UserLanguagesRow
 		if err := rows.Scan(&i.ID, &i.PreferredLanguage); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const weeklyRecapCandidates = `-- name: WeeklyRecapCandidates :many
+SELECT u.id AS user_id, s.weekly_recap_sent_week AS sent_week
+FROM "user" u
+LEFT JOIN user_outcome_settings s ON s.user_id = u.id
+WHERE COALESCE(s.weekly_recap_enabled, true)
+  AND (s.weekly_recap_sent_week IS NULL OR s.weekly_recap_sent_week < $1::text)
+  AND EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = u.id)
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = u.id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
+  AND EXISTS (SELECT 1 FROM daily_diary_entry d WHERE d.user_id = u.id AND d.local_date >= $2::date)
+ORDER BY u.id
+`
+
+type WeeklyRecapCandidatesRow struct {
+	UserID   string  `json:"userId"`
+	SentWeek *string `json:"sentWeek"`
+}
+
+// Users who may be due the weekly recap push: the switch is on (no settings
+// row means on), they have a device and consent, they have not been sent the
+// recap for @week (the latest week any timezone has finished) or later, and
+// they logged a diary day since @since.
+func (q *Queries) WeeklyRecapCandidates(ctx context.Context, week string, since jsontime.YMD) ([]WeeklyRecapCandidatesRow, error) {
+	rows, err := q.db.Query(ctx, weeklyRecapCandidates, week, since)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []WeeklyRecapCandidatesRow{}
+	for rows.Next() {
+		var i WeeklyRecapCandidatesRow
+		if err := rows.Scan(&i.UserID, &i.SentWeek); err != nil {
 			return nil, err
 		}
 		items = append(items, i)

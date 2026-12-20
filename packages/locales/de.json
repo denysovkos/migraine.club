@@ -578,6 +578,13 @@
       "bodyFewer": "Letzter Monat: {migraine} Migränetage, {change} weniger als sonst ({baseline}).",
       "bodyMore": "Letzter Monat: {migraine} Migränetage, {change} mehr als sonst ({baseline}).",
       "bodySame": "Letzter Monat: {migraine} Migränetage, etwa so viele wie sonst ({baseline})."
+    },
+    "weeklyRecap": {
+      "title": "Deine Woche mit Ollie",
+      "bodyFirst": "Letzte Woche hast du {logged} von 7 Tagen eingetragen. Migränetage: {migraine}. Kopfschmerztage: {headache}.",
+      "bodyFewer": "Migränetage letzte Woche: {migraine}, {diff} weniger als in der Woche davor.",
+      "bodyMore": "Migränetage letzte Woche: {migraine}, {diff} mehr als in der Woche davor. Sieh nach, was auffiel.",
+      "bodySame": "Migränetage letzte Woche: {migraine}, genauso viele wie in der Woche davor."
     }
   },
   "ProtectFallback": {
@@ -1141,7 +1148,9 @@
     "shortcut_outcomes": "Ergebnisse",
     "shortcut_outcomes_sub": "Wirkt deine Behandlung?",
     "shortcut_reports": "Berichte",
-    "shortcut_reports_sub": "Für deine Ärztin oder deinen Arzt"
+    "shortcut_reports_sub": "Für deine Ärztin oder deinen Arzt",
+    "next_recap_title": "Deine Woche mit Ollie",
+    "next_recap_detail": "{range}: so lief es"
   },
   "DashboardNav": {
     "home_aria": "{name} Startseite",
@@ -2655,7 +2664,10 @@
     "moh_alert_error": "Die Einstellung konnte nicht geändert werden.",
     "monthly_summary_title": "Monatsübersicht",
     "monthly_summary_description": "An den ersten Tagen jedes Monats eine kurze Mitteilung, wie der letzte Monat im Vergleich zu sonst lief.",
-    "monthly_summary_error": "Diese Einstellung konnte nicht geändert werden."
+    "monthly_summary_error": "Diese Einstellung konnte nicht geändert werden.",
+    "weekly_recap_title": "Wochenrückblick von Ollie",
+    "weekly_recap_description": "Montags ein kurzer Blick auf deine Woche: eingetragene Tage und der Vergleich zur Vorwoche.",
+    "weekly_recap_error": "Der Wochenrückblick konnte nicht geändert werden. Versuch es erneut."
   },
   "Preventives": {
     "stop_reason_side_effects": "Nebenwirkungen",
@@ -3511,5 +3523,41 @@
     "evidence_quarter_goal": "Drei solide Monate dokumentiert",
     "evidence_quarter_why": "Drei vollständige Monate mit fast allen Tagen eingetragen machen einen Nachweisbericht für einen GdB-Antrag, den Arbeitgeber oder die Versicherung stärker.",
     "evidence_quarter_reached": "Drei solide Monate für einen Nachweisbericht"
+  },
+  "WeeklyRecap": {
+    "meta_title": "Wochenrückblick",
+    "title": "Deine Woche",
+    "loading": "Deine Woche wird geladen…",
+    "load_failed": "Diese Woche konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "consent_required": "Der Rückblick braucht deine Einwilligung zur Verarbeitung von Gesundheitsdaten.",
+    "consent_link": "Datenschutzeinstellungen öffnen",
+    "invalid_week": "Diese Woche ist nicht verfügbar.",
+    "latest_week": "Letzte Woche anzeigen",
+    "previous_week": "Vorherige Woche",
+    "next_week": "Nächste Woche",
+    "headline_empty_title": "In dieser Woche ist nichts eingetragen.",
+    "headline_empty_text": "Das ist okay. Ein paar Sekunden am Tag reichen, damit Ollie Muster erkennt.",
+    "headline_first_title": "Das war deine Woche.",
+    "headline_first_text": "Trag an den meisten Tagen ein, dann kann Ollie nächste Woche vergleichen.",
+    "headline_fewer_title": "Weniger Migränetage als in der Woche davor.",
+    "headline_fewer_text": "{diff, plural, one {# Tag weniger.} other {# Tage weniger.}} Merk dir, was geholfen hat.",
+    "headline_more_title": "Eine schwerere Woche als die davor.",
+    "headline_more_text": "{diff, plural, one {# Migränetag mehr.} other {# Migränetage mehr.}} Sei nachsichtig mit dir. Die Details stehen unten.",
+    "headline_same_title": "Ungefähr wie in der Woche davor.",
+    "headline_same_text": "Auch ruhige Wochen sind wertvolle Daten.",
+    "days_label": "Tag für Tag",
+    "day_headache_free": "Kein Schmerz",
+    "day_headache_day": "Kopfschmerz",
+    "day_migraine_day": "Migräne",
+    "day_blank": "Nicht eingetragen",
+    "logged": "{logged} von 7 Tagen eingetragen.",
+    "totals_label": "Diese Woche in Zahlen",
+    "stat_migraine": "Migränetage",
+    "stat_headache": "Kopfschmerztage",
+    "stat_attacks": "Attacken",
+    "stat_acute": "Tage mit Akutmedikation",
+    "week_before": "Woche davor: {value}",
+    "open_diary": "Diese Woche im Tagebuch öffnen"
   }
 }

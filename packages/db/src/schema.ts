@@ -905,6 +905,9 @@ export const userOutcomeSettingsSchema = pgTable(
     // sent for.
     monthlySummaryEnabled: boolean('monthly_summary_enabled').notNull().default(true),
     monthlySummarySentMonth: text('monthly_summary_sent_month'),
+    weeklyRecapEnabled: boolean('weekly_recap_enabled').notNull().default(true),
+    // The Monday (YYYY-MM-DD) of the last week whose recap was sent.
+    weeklyRecapSentWeek: text('weekly_recap_sent_week'),
     timezone: text('timezone'),
     updatedAt: timestamp('updated_at', { mode: 'date' })
       .defaultNow()

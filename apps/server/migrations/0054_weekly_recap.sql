@@ -1,0 +1,2 @@
+ALTER TABLE "user_outcome_settings" ADD COLUMN "weekly_recap_enabled" boolean DEFAULT true NOT NULL;--> statement-breakpoint
+ALTER TABLE "user_outcome_settings" ADD COLUMN "weekly_recap_sent_week" text;
