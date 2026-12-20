@@ -91,3 +91,6 @@ ORDER BY d.taken_at ASC;
 -- Start times of the user's episodes in [@from_ts, @to_ts], for spotting
 -- attacks an import already has.
 SELECT start_time FROM episode WHERE user_id = @user_id AND start_time >= @from_ts AND start_time <= @to_ts;
+
+-- name: CountEpisodeStartsSince :one
+SELECT count(*)::int FROM episode WHERE user_id = @user_id AND start_time >= @since;

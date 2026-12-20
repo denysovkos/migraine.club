@@ -20,6 +20,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/api/intake"
 	"github.com/denysovkos/migraine.club/internal/api/mcpapi"
 	"github.com/denysovkos/migraine.club/internal/api/meds"
+	"github.com/denysovkos/migraine.club/internal/api/milestones"
 	"github.com/denysovkos/migraine.club/internal/api/outcomes"
 	"github.com/denysovkos/migraine.club/internal/api/preventives"
 	"github.com/denysovkos/migraine.club/internal/api/programs"
@@ -42,6 +43,7 @@ func mountAPI(r chi.Router, d *app.Deps) {
 	episodes.Mount(r, d)
 	diary.Mount(r, d)
 	streak.Mount(r, d)
+	milestones.Mount(r, d)
 	meds.Mount(r, d)
 	factors.Mount(r, d)
 	cycle.Mount(r, d)

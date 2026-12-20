@@ -3491,5 +3491,21 @@
     "freezes_left": "{count, plural, =0 {Plus de pause} one {# pause restante} other {# pauses restantes}}",
     "freezes_hint": "Jusqu’à {count} jours vides par mois sont couverts automatiquement, pour qu’une semaine difficile ne vous coûte pas la série.",
     "catch_up": "Ajoutez le {date} pour la garder"
+  },
+  "Milestones": {
+    "title": "Prochaine étape",
+    "all_reached": "Toutes les étapes sont atteintes. Votre journal est prêt pour le médecin, pour les analyses et pour un rapport justificatif.",
+    "left_days": "{count, plural, =0 {Terminé} one {Encore # jour à noter} other {Encore # jours à noter}}",
+    "left_attacks": "{count, plural, =0 {Terminé} one {Encore # crise notée pour comparer} other {Encore # crises notées pour comparer}}",
+    "left_months": "{count, plural, =0 {Terminé} one {Encore # mois complet} other {Encore # mois complets}}",
+    "doctor_month_goal": "Un mois complet pour votre médecin",
+    "doctor_month_why": "Notez 28 des 30 derniers jours et votre rapport clinique pourra montrer vos jours de migraine par mois de façon fiable.",
+    "doctor_month_reached": "Un mois complet est prêt pour votre médecin",
+    "insights_goal": "Vos premières analyses personnelles",
+    "insights_why": "Avec 45 jours notés sur 90 et 6 crises notées, les analyses peuvent commencer à comparer ce qui a précédé vos crises.",
+    "insights_reached": "Les analyses ont assez de données pour chercher des tendances",
+    "evidence_quarter_goal": "Trois mois solides enregistrés",
+    "evidence_quarter_why": "Trois mois complets avec presque tous les jours notés renforcent un rapport justificatif pour une demande de reconnaissance de handicap, un employeur ou un assureur.",
+    "evidence_quarter_reached": "Trois mois solides pour un rapport justificatif"
   }
 }
