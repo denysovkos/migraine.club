@@ -11,9 +11,10 @@ import { fetchTodayDiary, upsertDiaryEntry } from '@/features/diary/diaryApi';
 import { OllieMessage, OllieMessageSkeleton } from '@/features/ollie/OllieMessage';
 import { ollieState, toneFor } from '@/features/ollie/ollieState';
 import { showSnackbar } from '@/features/snackbar';
+import { LoggingStreakBadge } from '@/features/streak/LoggingStreakBadge';
 import { useDataVersion } from '@/hooks/useDataVersion';
-import { isEditableLocalDate } from '@/services/localDate';
 
+import { isEditableLocalDate } from '@/services/localDate';
 import { StreakStrip } from './StreakStrip';
 
 type DayType = 'headache_free' | 'headache_day' | 'migraine_day';
@@ -208,6 +209,7 @@ export function HeroCheckInCard({
       </div>
 
       <StreakStrip refreshToken={refreshToken} onStreakChange={handleStreakChange} onBlankDaysChange={handleBlankDaysChange} />
+      <LoggingStreakBadge refreshToken={refreshToken} />
 
       <div
         className="mt-5 grid grid-cols-3 gap-1 rounded-full p-1"

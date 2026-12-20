@@ -3484,5 +3484,12 @@
     "invalid": "Esta ligação para cancelar a subscrição não é válida. Pode desligar o email nas definições de notificações.",
     "error": "Algo correu mal. Tente novamente.",
     "settings_link": "Abrir definições de notificações"
+  },
+  "LoggingStreak": {
+    "current": "{days, plural, one {# dia registrado} other {# dias registrados}} seguidos",
+    "start": "Registre hoje para começar uma sequência",
+    "freezes_left": "{count, plural, =0 {Sem pausas restantes} one {# pausa restante} other {# pausas restantes}}",
+    "freezes_hint": "Até {count} dias em branco por mês são cobertos automaticamente, para que uma semana difícil não custe sua sequência.",
+    "catch_up": "Adicione {date} para mantê-la"
   }
 }

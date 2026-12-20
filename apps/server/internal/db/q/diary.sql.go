@@ -175,6 +175,32 @@ func (q *Queries) DayPreventiveIntakes(ctx context.Context, userID string, local
 	return items, nil
 }
 
+const diaryDatesSince = `-- name: DiaryDatesSince :many
+SELECT local_date FROM daily_diary_entry
+WHERE user_id = $1 AND local_date >= $2
+ORDER BY local_date
+`
+
+func (q *Queries) DiaryDatesSince(ctx context.Context, userID string, fromDate jsontime.Date) ([]jsontime.Date, error) {
+	rows, err := q.db.Query(ctx, diaryDatesSince, userID, fromDate)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []jsontime.Date{}
+	for rows.Next() {
+		var local_date jsontime.Date
+		if err := rows.Scan(&local_date); err != nil {
+			return nil, err
+		}
+		items = append(items, local_date)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const diaryRowAt = `-- name: DiaryRowAt :one
 SELECT id, user_id, local_date, timezone, day_type, impact, notes, updated_at, created_at, created_from, bed_time_local, wake_time_local FROM daily_diary_entry WHERE user_id = $1 AND local_date = $2 LIMIT 1
 `

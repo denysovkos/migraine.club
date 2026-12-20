@@ -3484,5 +3484,12 @@
     "invalid": "Ce lien de désabonnement n'est pas valide. Vous pouvez désactiver l'e-mail dans les réglages des notifications.",
     "error": "Une erreur s'est produite. Réessayez.",
     "settings_link": "Ouvrir les réglages des notifications"
+  },
+  "LoggingStreak": {
+    "current": "{days, plural, one {# jour noté} other {# jours notés}} d’affilée",
+    "start": "Notez aujourd’hui pour lancer une série",
+    "freezes_left": "{count, plural, =0 {Plus de pause} one {# pause restante} other {# pauses restantes}}",
+    "freezes_hint": "Jusqu’à {count} jours vides par mois sont couverts automatiquement, pour qu’une semaine difficile ne vous coûte pas la série.",
+    "catch_up": "Ajoutez le {date} pour la garder"
   }
 }

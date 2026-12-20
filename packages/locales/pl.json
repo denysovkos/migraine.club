@@ -3484,5 +3484,12 @@
     "invalid": "Ten link do wypisania jest nieprawidłowy. Możesz wyłączyć e-maile w ustawieniach powiadomień.",
     "error": "Coś poszło nie tak. Spróbuj ponownie.",
     "settings_link": "Otwórz ustawienia powiadomień"
+  },
+  "LoggingStreak": {
+    "current": "{days, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}} wpisów z rzędu",
+    "start": "Zapisz dzisiejszy dzień, aby zacząć serię",
+    "freezes_left": "{count, plural, =0 {Brak przerw} one {Została # przerwa} few {Zostały # przerwy} many {Zostało # przerw} other {Zostało # przerwy}}",
+    "freezes_hint": "Do {count} pustych dni w miesiącu jest pokrywanych automatycznie, więc ciężki tydzień nie przerwie serii.",
+    "catch_up": "Uzupełnij {date}, aby utrzymać serię"
   }
 }
