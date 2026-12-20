@@ -70,4 +70,31 @@ describe('Ollie', () => {
     expect(render(<Ollie pose="good" />).container.querySelector('svg')).toHaveClass('mc-ollie-bob');
     expect(render(<Ollie pose="good" animate={false} />).container.querySelector('svg')).not.toHaveClass('mc-ollie-bob');
   });
+
+  it('wears the items it has earned', () => {
+    const { container } = render(<Ollie pose="good" items={['scarf', 'flower', 'hat', 'star']} />);
+
+    for (const item of ['scarf', 'flower', 'hat', 'star']) {
+      expect(container.querySelector(`[data-item="${item}"]`)).toBeInTheDocument();
+    }
+  });
+
+  it('keeps the hat off under the ice pack and the scarf off under the blanket', () => {
+    const { container } = render(<Ollie pose="migraine" items={['scarf', 'hat']} />);
+
+    expect(container.querySelector('[data-item="hat"]')).not.toBeInTheDocument();
+    expect(container.querySelector('[data-item="scarf"]')).not.toBeInTheDocument();
+  });
+
+  it('takes the hat off to juggle', () => {
+    const { container } = render(<Ollie pose="milestone" items={['hat']} />);
+
+    expect(container.querySelector('[data-item="hat"]')).not.toBeInTheDocument();
+  });
+
+  it('wears nothing before the first week', () => {
+    const { container } = render(<Ollie pose="good" />);
+
+    expect(container.querySelector('[data-item]')).not.toBeInTheDocument();
+  });
 });

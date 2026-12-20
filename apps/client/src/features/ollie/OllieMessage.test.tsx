@@ -54,4 +54,21 @@ describe('OllieMessage', () => {
 
     expect(screen.getByText('No pain today. Nice.').parentElement).toHaveAttribute('aria-live', 'polite');
   });
+
+  it('announces the item earned today, and shows what Ollie wears', () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <OllieMessage state={{ pose: 'good', greeting: 'evening', values }} items={['scarf', 'flower']} unlocked={{ days: 30, item: 'flower' }} />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByTestId('ollie-unlock')).toHaveTextContent('30 days logged. Ollie found a flower.');
+    expect(screen.getByTestId('ollie').querySelector('svg')).toHaveAttribute('data-items', 'scarf flower');
+  });
+
+  it('says nothing extra on an ordinary day', () => {
+    renderMessage({ pose: 'good', greeting: 'evening', values });
+
+    expect(screen.queryByTestId('ollie-unlock')).not.toBeInTheDocument();
+  });
 });

@@ -3415,7 +3415,11 @@
     "migraine_text": "Quando sei pronto, registra un farmaco o termina l’attacco qui sotto.",
     "rest_kicker": "Giorno di riposo",
     "rest_title": "Una giornata difficile. È registrata.",
-    "rest_text": "Riposa quando puoi. Oggi nient’altro ha bisogno di te."
+    "rest_text": "Riposa quando puoi. Oggi nient’altro ha bisogno di te.",
+    "grow_scarf": "{days} giorni registrati. Ollie si è guadagnata una sciarpa.",
+    "grow_flower": "{days} giorni registrati. Ollie ha trovato un fiore.",
+    "grow_hat": "{days} giorni registrati. Ollie ha ricevuto un cappello.",
+    "grow_star": "{days} giorni registrati. Ollie indossa una stella d'oro."
   },
   "Email": {
     "subject": "{month}: il tuo riepilogo mensile",

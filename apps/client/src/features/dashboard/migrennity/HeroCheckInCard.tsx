@@ -1,17 +1,20 @@
 'use client';
 
 import type { DiaryTodayResponse } from '@/features/diary/diaryApi';
+import type { LoggingStreak } from '@/features/streak/streakApi';
 import { ArrowRight, Brain, Check, CircleAlert } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useState } from 'react';
 
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { fetchTodayDiary, upsertDiaryEntry } from '@/features/diary/diaryApi';
+import { growthItems, unlockedToday } from '@/features/ollie/growth';
 import { OllieMessage, OllieMessageSkeleton } from '@/features/ollie/OllieMessage';
 import { ollieState, toneFor } from '@/features/ollie/ollieState';
 import { showSnackbar } from '@/features/snackbar';
 import { LoggingStreakBadge } from '@/features/streak/LoggingStreakBadge';
+import { fetchLoggingStreak } from '@/features/streak/streakApi';
 import { useDataVersion } from '@/hooks/useDataVersion';
 
 import { isEditableLocalDate } from '@/services/localDate';
@@ -71,6 +74,25 @@ export function HeroCheckInCard({
   const [streakDays, setStreakDays] = useState<number | null>(null);
   const [blankRecentDays, setBlankRecentDays] = useState(0);
   const tOllie = useTranslations('Ollie');
+  const [loggingStreak, setLoggingStreak] = useState<LoggingStreak | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchLoggingStreak()
+      .then((s) => {
+        if (!cancelled) {
+          setLoggingStreak(s);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setLoggingStreak(null);
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refreshToken]);
 
   // Fetched again when the service worker has a newer copy.
   const dataVersion = useDataVersion('/api/diary/today');
@@ -186,7 +208,15 @@ export function HeroCheckInCard({
       data-tone={ollie ? toneFor(ollie.pose) : undefined}
       data-pose={ollie?.pose}
     >
-      {ollie ? <OllieMessage state={ollie} /> : <OllieMessageSkeleton />}
+      {ollie
+        ? (
+            <OllieMessage
+              state={ollie}
+              items={growthItems(loggingStreak?.totalLogged ?? 0)}
+              unlocked={loggingStreak ? unlockedToday(loggingStreak.totalLogged, loggingStreak.todayLogged) : null}
+            />
+          )
+        : <OllieMessageSkeleton />}
 
       <div className="mb-3 mt-4 flex items-center justify-between gap-3">
         <div className="flex min-w-0 flex-wrap items-baseline gap-2">
@@ -209,7 +239,7 @@ export function HeroCheckInCard({
       </div>
 
       <StreakStrip refreshToken={refreshToken} onStreakChange={handleStreakChange} onBlankDaysChange={handleBlankDaysChange} />
-      <LoggingStreakBadge refreshToken={refreshToken} />
+      <LoggingStreakBadge streak={loggingStreak} />
 
       <div
         className="mt-5 grid grid-cols-3 gap-1 rounded-full p-1"

@@ -5,36 +5,15 @@ import { Flame, Snowflake } from 'lucide-react';
 import { DateTime } from 'luxon';
 import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { fetchLoggingStreak } from './streakApi';
 
 /**
  * The habit of keeping the diary, not the absence of pain: every logged day
  * counts, a migraine day as much as a good one. Shows how many days in a row,
  * the freezes left this month, and the blank day that can still be added.
  */
-export function LoggingStreakBadge({ refreshToken }: { refreshToken?: number }) {
+export function LoggingStreakBadge({ streak }: { streak: LoggingStreak | null }) {
   const t = useTranslations('LoggingStreak');
   const locale = useLocale();
-  const [streak, setStreak] = useState<LoggingStreak | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchLoggingStreak()
-      .then((s) => {
-        if (!cancelled) {
-          setStreak(s);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setStreak(null);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [refreshToken]);
 
   if (!streak) {
     return null;

@@ -46,6 +46,9 @@ type Result struct {
 	PendingDays []string `json:"pendingDays"`
 	// FrozenDays are the blank days covered by a freeze in the current streak.
 	FrozenDays []string `json:"frozenDays"`
+	// TotalLogged counts every diary day in the lookback window. It never
+	// goes down, so it is what Ollie grows with.
+	TotalLogged int `json:"totalLogged"`
 	// FreezesLeft is what remains this calendar month.
 	FreezesLeft     int    `json:"freezesLeft"`
 	FreezesPerMonth int    `json:"freezesPerMonth"`
@@ -67,6 +70,12 @@ func Compute(logged map[string]bool, today string) Result {
 		}
 	}
 	res.TodayLogged = logged[today]
+	limit := end.AddDate(0, 0, -LookbackDays).Format(layout)
+	for d := range logged {
+		if d <= today && d >= limit {
+			res.TotalLogged++
+		}
+	}
 	if first == "" {
 		return res
 	}

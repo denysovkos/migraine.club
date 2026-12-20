@@ -1,3 +1,4 @@
+import type { GrowthItem } from './growth';
 import { useId } from 'react';
 
 /**
@@ -128,9 +129,10 @@ function PropShape({ kind, id }: { kind: Prop; id: string }) {
   return null;
 }
 
-export function Ollie({ pose, size = 96, label, animate = true }: { pose: OlliePose; size?: number; label?: string; animate?: boolean }) {
+export function Ollie({ pose, size = 96, label, animate = true, items = [] }: { pose: OlliePose; size?: number; label?: string; animate?: boolean; items?: GrowthItem[] }) {
   const id = `ollie${useId().replace(/:/g, '')}`;
   const p = POSES[pose];
+  const has = (item: GrowthItem) => items.includes(item);
   return (
     <svg
       width={size}
@@ -138,6 +140,7 @@ export function Ollie({ pose, size = 96, label, animate = true }: { pose: OllieP
       viewBox="0 -6 120 146"
       className={animate ? 'mc-ollie mc-ollie-bob' : 'mc-ollie'}
       data-pose={pose}
+      data-items={items.length ? items.join(' ') : undefined}
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
@@ -198,6 +201,24 @@ export function Ollie({ pose, size = 96, label, animate = true }: { pose: OllieP
       <path d="M31.5 55c0-9 6.5-15.5 15-15.5c5 0 8.6 1.8 13.5-2.4c4.9 4.2 8.5 2.4 13.5 2.4c8.5 0 15 6.5 15 15.5c0 13.5-12.5 22.4-28.5 22.4s-28.5-8.9-28.5-22.4z" fill={`url(#${id}c)`} />
       <ellipse cx="38.5" cy="60" rx="4.6" ry="2.8" fill="#e7a493" opacity=".45" />
       <ellipse cx="81.5" cy="60" rx="4.6" ry="2.8" fill="#e7a493" opacity=".45" />
+      {has('flower') && (
+        <g data-item="flower">
+          <circle cx="86" cy="27" r="3.3" fill="#f3dfa0" />
+          <circle cx="90.6" cy="29.6" r="3.3" fill="#f3dfa0" />
+          <circle cx="89.6" cy="34.6" r="3.3" fill="#f3dfa0" />
+          <circle cx="84.6" cy="35.4" r="3.3" fill="#f3dfa0" />
+          <circle cx="82.4" cy="30.8" r="3.3" fill="#f3dfa0" />
+          <circle cx="86.6" cy="31.4" r="2.7" fill="#e7a493" />
+        </g>
+      )}
+      {has('hat') && !p.icepack && !p.juggle && (
+        <g data-item="hat">
+          <path d="M44 26q1-13 16-13t16 13z" fill="#c9a46a" />
+          <path d="M44.6 22.4q15.4 3.4 30.8 0" fill="none" stroke="#3e6a57" strokeWidth="2.6" />
+          <ellipse cx="60" cy="26" rx="23" ry="4.4" fill="#b8925a" />
+          <path d="M52 16q4-2 8-2" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" opacity=".55" />
+        </g>
+      )}
       <Eyes kind={p.eyes} id={id} />
       <ellipse cx="54" cy="62.5" rx="7.2" ry="5.6" fill="#fbf3e7" />
       <ellipse cx="66" cy="62.5" rx="7.2" ry="5.6" fill="#fbf3e7" />
@@ -239,6 +260,24 @@ export function Ollie({ pose, size = 96, label, animate = true }: { pose: OllieP
         </>
       )}
       {!p.blanket && <PropShape kind={p.prop} id={id} />}
+      {has('scarf') && !p.blanket && (
+        <g data-item="scarf">
+          <path d="M37 73q23 11 46 0" fill="none" stroke="#5f8a72" strokeWidth="6.5" strokeLinecap="round" />
+          <path d="M37 73q23 11 46 0" fill="none" stroke="#8fb39d" strokeWidth="1.4" strokeDasharray="3 4" strokeLinecap="round" />
+          <path d="M42 76q-3 8-1 15l6-1q-1-6 1-12z" fill="#5f8a72" />
+          <path d="M41.4 91l6-1M41 87.6l6-.9" stroke="#8fb39d" strokeWidth="1.2" strokeLinecap="round" />
+        </g>
+      )}
+      {has('star') && (
+        <path
+          data-item="star"
+          d="M73 74.5l1.7 3.5 3.8.5-2.8 2.7.7 3.8-3.4-1.8-3.4 1.8.7-3.8-2.8-2.7 3.8-.5z"
+          fill="#e6bf68"
+          stroke="#b8925a"
+          strokeWidth=".8"
+          strokeLinejoin="round"
+        />
+      )}
       {p.arms === 'hold' && (
         <>
           <path d="M40 84q4 10 12 12" fill="none" stroke="#8a634b" strokeWidth="7" strokeLinecap="round" />
