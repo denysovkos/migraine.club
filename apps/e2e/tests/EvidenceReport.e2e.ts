@@ -86,6 +86,40 @@ test.describe('evidence report', () => {
     await expect(page.getByRole('navigation').first()).toBeHidden();
   });
 
+  test('fits a phone-width page with the logo on top and no cookie banner in print', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    // Undo the fixture's stored cookie choice so the banner shows on screen.
+    await page.addInitScript(() => localStorage.removeItem('migrennity_cookie_prefs'));
+    await page.goto('/dashboard/reports/evidence');
+    const report = page.getByTestId('evidence-report');
+
+    await expect(report).toBeVisible();
+
+    const brand = report.getByTestId('report-brand-header');
+
+    await expect(brand).toContainText('Migraine Club');
+    await expect(brand).toContainText('Evidence report');
+
+    // All eight columns, Recorded included, stay inside the report card.
+    const table = report.getByRole('table');
+    const recorded = await table.getByRole('columnheader', { name: 'Recorded' }).boundingBox();
+
+    expect(recorded!.x + recorded!.width).toBeLessThanOrEqual(390);
+
+    const fit = await table.evaluate(t => ({ table: t.scrollWidth, card: t.closest('article')!.clientWidth }));
+
+    expect(fit.table).toBeLessThanOrEqual(fit.card);
+
+    const banner = page.getByRole('dialog', { name: /privacy/i });
+
+    await expect(banner).toBeVisible();
+
+    await page.emulateMedia({ media: 'print' });
+
+    await expect(banner).toBeHidden();
+    await expect(brand).toBeVisible();
+  });
+
   test('the API validates the period and covers only the caller', async ({ page }) => {
     for (const bad of ['7', '0', 'abc', '36']) {
       const res = await page.request.get(`/api/reports/evidence?months=${bad}`);

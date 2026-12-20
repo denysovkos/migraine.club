@@ -8,8 +8,9 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { trackEvent } from '@/utils/analytics';
+import { ReportBrandHeader } from '@/features/reports/ReportBrandHeader';
 
+import { trackEvent } from '@/utils/analytics';
 import { EVIDENCE_PERIODS, EVIDENCE_PURPOSES, fetchEvidenceReport } from './evidenceApi';
 import { coveragePercent, dateLabel, decimal, knownKey, LOW_COVERAGE_PERCENT, monthLabel, PLAN_KINDS, STOP_REASONS } from './evidenceFormat';
 
@@ -141,7 +142,8 @@ function ReportBody({ report, purpose, name, locale, generatedOn }: {
   const hours = (h: number | null) => (h === null ? '–' : t('hours', { value: decimal(h, locale) }));
 
   return (
-    <article className="space-y-8 rounded-lg border bg-card p-6 text-foreground print:border-0 print:p-0" aria-labelledby="evidence-title" data-testid="evidence-report">
+    <article className="space-y-8 rounded-lg border bg-card p-4 text-foreground sm:p-6 print:space-y-6 print:rounded-none print:border-0 print:bg-transparent print:p-0" aria-labelledby="evidence-title" data-testid="evidence-report">
+      <ReportBrandHeader label={t('page_title')} />
       <header className="space-y-1 border-b pb-4">
         <h2 id="evidence-title" className="text-2xl font-semibold">{t(`title_${purpose}`)}</h2>
         {name && <p className="text-base">{t('report_for', { name })}</p>}
@@ -157,7 +159,7 @@ function ReportBody({ report, purpose, name, locale, generatedOn }: {
 
       <section aria-labelledby="evidence-summary">
         <h3 id="evidence-summary" className="text-lg font-semibold">{t('summary_title')}</h3>
-        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 print:grid-cols-4">
+        <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4 print:grid-cols-4 print:gap-2">
           <Stat label={t('stat_migraine_days')} value={decimal(tt.migraineDaysPerMonth, locale)} hint={t('per_month')} />
           <Stat label={t('stat_headache_days')} value={decimal(tt.headacheDaysPerMonth, locale)} hint={t('per_month')} />
           <Stat label={t('stat_med_days')} value={decimal(tt.acuteMedicationDaysPerMonth, locale)} hint={t('per_month')} />
@@ -174,31 +176,31 @@ function ReportBody({ report, purpose, name, locale, generatedOn }: {
 
       <section aria-labelledby="evidence-months">
         <h3 id="evidence-months" className="text-lg font-semibold">{t('months_title')}</h3>
-        <div className="mt-3 overflow-x-auto print:overflow-visible">
-          <table className="w-full min-w-[640px] border-collapse text-sm print:min-w-0">
+        <div className="mt-3">
+          <table className="w-full table-fixed border-collapse text-xs sm:text-sm print:text-[8.5pt]">
             <thead>
-              <tr className="border-b text-left text-muted-foreground">
-                <th scope="col" className="py-2 pr-3 font-medium">{t('col_month')}</th>
-                <th scope="col" className="px-2 py-2 text-right font-medium">{t('col_migraine_days')}</th>
-                <th scope="col" className="px-2 py-2 text-right font-medium">{t('col_headache_days')}</th>
-                <th scope="col" className="px-2 py-2 text-right font-medium">{t('col_med_days')}</th>
-                <th scope="col" className="px-2 py-2 text-right font-medium">{t('col_high_impact')}</th>
-                <th scope="col" className="px-2 py-2 text-right font-medium">{t('col_attacks')}</th>
-                <th scope="col" className="px-2 py-2 text-right font-medium">{t('col_hours')}</th>
-                <th scope="col" className="py-2 pl-2 text-right font-medium">{t('col_recorded')}</th>
+              <tr className="border-b text-left align-bottom text-muted-foreground">
+                <th scope="col" className="w-[17%] py-2 pr-2 print:w-[15%] font-medium">{t('col_month')}</th>
+                <th scope="col" className="hyphens-auto break-words px-1 py-2 text-right font-medium sm:px-2 print:break-normal print:px-1">{t('col_migraine_days')}</th>
+                <th scope="col" className="hyphens-auto break-words px-1 py-2 text-right font-medium sm:px-2 print:break-normal print:px-1">{t('col_headache_days')}</th>
+                <th scope="col" className="hyphens-auto break-words px-1 py-2 text-right font-medium sm:px-2 print:break-normal print:px-1">{t('col_med_days')}</th>
+                <th scope="col" className="hyphens-auto break-words px-1 py-2 text-right font-medium sm:px-2 print:break-normal print:px-1">{t('col_high_impact')}</th>
+                <th scope="col" className="hyphens-auto break-words px-1 py-2 text-right font-medium sm:px-2 print:break-normal print:px-1">{t('col_attacks')}</th>
+                <th scope="col" className="hyphens-auto break-words px-1 py-2 text-right font-medium sm:px-2 print:break-normal print:px-1">{t('col_hours')}</th>
+                <th scope="col" className="w-[13%] hyphens-auto break-words py-2 pl-1 print:w-[11%] print:break-normal text-right font-medium sm:pl-2">{t('col_recorded')}</th>
               </tr>
             </thead>
             <tbody>
               {report.months.map(m => (
                 <tr key={m.month} className="border-b last:border-0 print:break-inside-avoid">
-                  <th scope="row" className="whitespace-nowrap py-2 pr-3 text-left font-normal">{monthLabel(m.month, locale)}</th>
-                  <td className="px-2 py-2 text-right tabular-nums">{m.migraineDays}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">{m.headacheDays}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">{m.acuteMedicationDays}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">{m.highImpactDays}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">{m.attacks}</td>
-                  <td className="px-2 py-2 text-right tabular-nums">{decimal(m.attackHours, locale)}</td>
-                  <td className="py-2 pl-2 text-right tabular-nums">{t('recorded_of', { recorded: m.recordedDays, total: m.totalDays })}</td>
+                  <th scope="row" className="py-2 pr-2 text-left font-normal">{monthLabel(m.month, locale)}</th>
+                  <td className="px-1 py-2 text-right tabular-nums sm:px-2">{m.migraineDays}</td>
+                  <td className="px-1 py-2 text-right tabular-nums sm:px-2">{m.headacheDays}</td>
+                  <td className="px-1 py-2 text-right tabular-nums sm:px-2">{m.acuteMedicationDays}</td>
+                  <td className="px-1 py-2 text-right tabular-nums sm:px-2">{m.highImpactDays}</td>
+                  <td className="px-1 py-2 text-right tabular-nums sm:px-2">{m.attacks}</td>
+                  <td className="px-1 py-2 text-right tabular-nums sm:px-2">{decimal(m.attackHours, locale)}</td>
+                  <td className="whitespace-nowrap py-2 pl-1 text-right tabular-nums sm:pl-2">{t('recorded_of', { recorded: m.recordedDays, total: m.totalDays })}</td>
                 </tr>
               ))}
             </tbody>
@@ -259,7 +261,7 @@ function PreventiveRow({ p, locale }: { p: EvidenceReport['preventives'][number]
 
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-md bg-muted p-3 print:border print:bg-transparent">
+    <div className="rounded-md bg-muted p-3 print:break-inside-avoid print:border print:bg-transparent print:p-2">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 text-lg font-semibold tabular-nums">{value}</dd>
       {hint && <dd className="text-xs text-muted-foreground">{hint}</dd>}

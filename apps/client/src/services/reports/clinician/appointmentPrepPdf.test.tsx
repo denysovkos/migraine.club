@@ -56,6 +56,15 @@ describe('AppointmentPrepPdfDocument', () => {
     expect(extractedText).toContain('Why this matters for the visit');
   });
 
+  it('brands every page with the logo header and the migraine.club footer', () => {
+    const extractedText = extractElementText(AppointmentPrepPdfDocument({ model }));
+
+    // The cover hero plus a header on each of the detail pages.
+    expect(extractedText.match(/Appointment prep/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+    expect(extractedText.match(/migraine\.club/g)?.length ?? 0).toBeGreaterThanOrEqual(3);
+    expect(extractedText).toContain('Generated on 2026-04-05');
+  });
+
   it('uses a saved visit label in the visible appointment-prep headline', () => {
     const customLabelModel: ClinicianReportModel = {
       ...model,

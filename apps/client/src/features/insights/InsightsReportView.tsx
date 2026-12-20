@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { ReportBrandHeader } from '@/features/reports/ReportBrandHeader';
 
 type ApiResponse
   = | { state: 'disabled'; message?: string }
@@ -65,8 +66,9 @@ export function InsightsReportView() {
   const buckets = payload?.buckets ?? [];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4">
-      <div className="flex items-start justify-between gap-3 rounded-lg border bg-card p-4">
+    <div className="mx-auto max-w-4xl space-y-4 print:max-w-none print:space-y-3">
+      <ReportBrandHeader label={t('title')} />
+      <div className="flex items-start justify-between gap-3 rounded-lg border bg-card p-4 print:border-0 print:bg-transparent print:p-0">
         <div>
           <div className="text-lg font-semibold">{t('title')}</div>
           <div className="text-sm text-muted-foreground">
@@ -78,7 +80,7 @@ export function InsightsReportView() {
             </div>
           )}
         </div>
-        <Button variant="outline" className="min-h-11" onClick={() => window.print()}>
+        <Button variant="outline" className="min-h-11 print:hidden" onClick={() => window.print()}>
           {t('print')}
         </Button>
       </div>
@@ -86,7 +88,7 @@ export function InsightsReportView() {
       {readiness && (
         <div className="rounded-lg border bg-card p-4 text-sm">
           <div className="font-medium">{t('readiness_title')}</div>
-          <div className="mt-2 grid gap-2 md:grid-cols-3">
+          <div className="mt-2 grid gap-2 md:grid-cols-3 print:grid-cols-3">
             <div className="rounded-md bg-muted p-2 text-xs">
               <div className="text-muted-foreground">{t('readiness_coverage')}</div>
               <div className="mt-0.5 font-medium">
@@ -109,13 +111,13 @@ export function InsightsReportView() {
       )}
 
       {buckets.map((b: any) => (
-        <div key={b.id} className="rounded-lg border bg-card p-4">
+        <div key={b.id} className="rounded-lg border bg-card p-4 print:break-inside-avoid">
           <div className="text-sm font-medium">{b.title}</div>
           {b.items?.length
             ? (
-                <div className="mt-3 grid gap-3 md:grid-cols-2">
+                <div className="mt-3 grid gap-3 md:grid-cols-2 print:grid-cols-2">
                   {b.items.map((c: any) => (
-                    <div key={c.id} className="rounded-lg border bg-muted p-3 text-sm">
+                    <div key={c.id} className="rounded-lg border bg-muted p-3 text-sm print:break-inside-avoid">
                       <div className="font-medium">{c.factorName}</div>
                       <div className="mt-1 text-xs text-muted-foreground">
                         {t('window_label')}
