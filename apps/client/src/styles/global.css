@@ -500,6 +500,25 @@ body[data-modal-open='true'] [data-chat-widget] {
   animation: mcScrimIn 200ms ease-out;
 }
 
+/* A chip that reads against whatever surface it sits on: its fill and
+   outline are tints of the surface's own foreground, so a hero tone that
+   re-points --mc-fg (dark green, night, warm...) gets a matching chip. */
+.mc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 9999px;
+  padding: 4px 10px;
+  color: var(--mc-fg);
+  background: color-mix(in srgb, var(--mc-fg) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mc-fg) 14%, transparent);
+  backdrop-filter: saturate(1.2);
+}
+.mc-chip--quiet {
+  color: var(--mc-fg-2);
+  background: color-mix(in srgb, var(--mc-fg) 6%, transparent);
+}
+
 /* Hero gradient halo */
 .mc-hero-card {
   position: relative;
