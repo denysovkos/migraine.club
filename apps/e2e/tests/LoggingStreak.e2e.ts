@@ -84,4 +84,51 @@ test.describe('logging streak', () => {
     expect(body.best).toBe(5);
     expect(body.pendingDays).toEqual([await kyivDaysAgo(2), await kyivDaysAgo(1)]);
   });
+
+  // The chips sit on the check-in card, which takes Ollie's mood colour. On
+  // every tone, dark green included, their text must stay readable (WCAG AA).
+  test('chips keep readable contrast on every tone of the check-in card', async ({ page }) => {
+    await page.goto('/dashboard');
+
+    const current = page.getByTestId('logging-streak-current');
+    const chips = [current, page.getByTestId('logging-streak-freezes')];
+
+    await expect(current).toBeVisible();
+
+    for (const tone of ['green', 'night', 'mint', 'paper', 'warm', 'rose']) {
+      for (const chip of chips) {
+        const ratio = await chip.evaluate((el, t) => {
+          const card = el.closest('.mc-hero-card') as HTMLElement;
+          card.style.transition = 'none';
+          card.setAttribute('data-tone', t);
+          // Paint the card, then the chip over it, and read back real pixels,
+          // so translucent and color-mix() fills are judged as rendered.
+          const ctx = document.createElement('canvas').getContext('2d')!;
+          const pixel = (...fills: string[]) => {
+            ctx.clearRect(0, 0, 1, 1);
+            for (const f of fills) {
+              ctx.fillStyle = f;
+              ctx.fillRect(0, 0, 1, 1);
+            }
+            return Array.from(ctx.getImageData(0, 0, 1, 1).data.slice(0, 3));
+          };
+          const cardBg = getComputedStyle(card).backgroundColor;
+          const style = getComputedStyle(el);
+          const bg = pixel('#fff', cardBg, style.backgroundColor);
+          const fg = pixel('#fff', cardBg, style.backgroundColor, style.color);
+          const lum = (rgb: number[]) => {
+            const [r, g, b] = rgb.map((v) => {
+              const c = v / 255;
+              return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+          };
+          const [hi, lo] = [lum(bg), lum(fg)].sort((a, b) => b - a);
+          return (hi! + 0.05) / (lo! + 0.05);
+        }, tone);
+
+        expect(ratio, `${tone} tone`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
 });

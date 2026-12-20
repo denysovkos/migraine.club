@@ -45,16 +45,13 @@ export function LoggingStreakBadge({ refreshToken }: { refreshToken?: number }) 
 
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 text-[12px]" data-testid="logging-streak">
-      <span
-        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-semibold"
-        style={{ background: 'var(--mc-bg-subtle)', color: 'var(--mc-fg)' }}
-      >
-        <Flame className="size-[13px]" strokeWidth={2} style={{ color: streak.current > 0 ? 'var(--mc-brand-press)' : 'var(--mc-fg-faint)' }} aria-hidden />
+      <span className="mc-chip font-semibold" data-testid="logging-streak-current">
+        <Flame className="size-[13px]" strokeWidth={2} style={{ color: streak.current > 0 ? 'var(--mc-ollie-kicker, var(--mc-brand-press))' : 'var(--mc-fg-faint)' }} aria-hidden />
         {streak.current > 0 ? t('current', { days: streak.current }) : t('start')}
       </span>
       <span
-        className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium"
-        style={{ background: 'var(--mc-bg-subtle)', color: 'var(--mc-fg-muted)' }}
+        className="mc-chip mc-chip--quiet font-medium"
+        data-testid="logging-streak-freezes"
         title={t('freezes_hint', { count: streak.freezesPerMonth })}
       >
         <Snowflake className="size-[13px]" strokeWidth={2} aria-hidden />
