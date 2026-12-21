@@ -7,6 +7,7 @@ export const reportModelFixture: ClinicianReportModel = {
   title: 'Migraine Club Clinician Report',
   generatedAtIso: '2026-04-05T12:00:00.000Z',
   timezone: 'America/New_York',
+  language: 'en',
   config: clinicianReportConfigSchema.parse({
     template: 'custom',
     rangePreset: 'custom',
@@ -38,7 +39,7 @@ export const reportModelFixture: ClinicianReportModel = {
       },
       attackStats: {
         totalAttacks: 9,
-        avgIntensity: 7.2,
+        avgIntensity: 3.6,
       },
       currentSnapshot: {
         headacheBurden: {
@@ -82,6 +83,8 @@ export const reportModelFixture: ClinicianReportModel = {
   outcomes: {
     mmd: 8,
     mhd: 11,
+    mmdPerMonth: null,
+    mhdPerMonth: null,
     acuteMedicationDays: 6,
   },
   moh: {

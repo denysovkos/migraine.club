@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { clinicianReportConfigSchema, resolveSections } from '@/services/reports/clinician/config';
+import { clinicianReportConfigSchema, defaultReportLanguage, resolveSections } from '@/services/reports/clinician/config';
+
+describe('defaultReportLanguage', () => {
+  it('follows the app language when the report exists in it', () => {
+    expect(defaultReportLanguage('de')).toBe('de');
+    expect(defaultReportLanguage('en')).toBe('en');
+    expect(defaultReportLanguage('uk')).toBe('en');
+  });
+});
 
 describe('clinician report config validation', () => {
   it('parses defaults for minimal config', () => {

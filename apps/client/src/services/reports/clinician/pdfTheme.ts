@@ -1,4 +1,3 @@
-import { DateTime } from 'luxon';
 import { BRAND } from '@/utils/brandMark';
 
 /**
@@ -23,7 +22,3 @@ export const PDF_PAGE_TOP = 30;
 export const PDF_PAGE_BOTTOM = 44;
 
 export const SITE_LABEL = 'migraine.club';
-
-export function formatGeneratedOn(generatedAtIso: string) {
-  return DateTime.fromISO(generatedAtIso).toFormat('yyyy-LL-dd HH:mm');
-}

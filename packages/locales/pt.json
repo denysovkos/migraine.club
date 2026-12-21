@@ -1571,7 +1571,8 @@
     "pdf_ready": "PDF para o médico pronto. O download deve começar em instantes.",
     "pdf_error": "Não foi possível exportar o PDF para o médico.",
     "share_cta": "Criar link para o médico",
-    "pdf_cta": "Exportar PDF para o médico"
+    "pdf_cta": "Exportar PDF para o médico",
+    "pdf_language": "Idioma do PDF"
   },
   "ShareLinks": {
     "title": "Compartilhar com o médico",

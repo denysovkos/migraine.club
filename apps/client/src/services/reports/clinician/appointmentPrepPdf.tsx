@@ -1,4 +1,5 @@
 import type { ClinicianReportModel } from '@/services/reports/clinician/model';
+import type { ReportTexts } from '@/services/reports/clinician/reportTexts';
 import {
   Document,
   Page,
@@ -7,9 +8,9 @@ import {
   View,
 } from '@react-pdf/renderer';
 
-import { DateTime } from 'luxon';
 import { PdfBrandFooter, PdfBrandHeader, PdfLogoMark } from '@/services/reports/clinician/pdfBrand';
 import { PDF_COLORS, PDF_PAGE_BOTTOM, PDF_PAGE_TOP, PDF_PAGE_X } from '@/services/reports/clinician/pdfTheme';
+import { reportTexts } from '@/services/reports/clinician/reportTexts';
 
 const styles = StyleSheet.create({
   page: {
@@ -206,13 +207,6 @@ const styles = StyleSheet.create({
   detailHeader: {
     marginBottom: 12,
   },
-  detailEyebrow: {
-    fontSize: 8,
-    color: PDF_COLORS.action,
-    textTransform: 'uppercase',
-    marginBottom: 4,
-    letterSpacing: 0.8,
-  },
   detailTitle: {
     fontSize: 20,
     fontWeight: 700,
@@ -250,6 +244,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
     marginTop: 2,
+    marginBottom: 10,
   },
   infoPill: {
     paddingVertical: 5,
@@ -384,62 +379,28 @@ type SnapshotExplanation = {
   body: string;
 };
 
-function formatKeyLabel(rawKey: string) {
-  return rawKey;
+function averageIntensityLine(model: ClinicianReportModel, texts: ReportTexts) {
+  const value = model.appointmentPrep?.generatedSnapshot.attackStats.avgIntensity ?? null;
+  return value === null ? texts.t('appt_avg_none') : texts.t('appt_avg', { value: texts.number(value, 1) });
 }
 
-function formatQuestionnaireScore(score: number | null) {
-  return score === null ? 'Not completed' : String(score);
-}
-
-function formatAverageIntensity(value: number | null) {
-  return value === null ? 'Average intensity was not recorded.' : `Average intensity ${value.toFixed(1)}/10.`;
-}
-
-function formatWeekLabel(weekStart: string) {
-  return DateTime.fromISO(weekStart).toFormat('LLL dd');
-}
-
-function buildSnapshotExplanation(
-  key: string,
-  model: ClinicianReportModel,
-): SnapshotExplanation {
+function buildSnapshotExplanation(key: string, model: ClinicianReportModel, texts: ReportTexts): SnapshotExplanation {
   const snapshot = model.appointmentPrep?.generatedSnapshot;
-
-  if (!snapshot) {
-    return {
-      title: formatKeyLabel(key),
-      body: formatKeyLabel(key),
-    };
+  const title = texts.optional(`appt_${key}_title`);
+  if (!snapshot || title === null) {
+    return { title: key, body: key };
   }
-
-  switch (key) {
-    case 'coverage_summary':
-      return {
-        title: 'Coverage summary',
-        body: `Recorded days: ${snapshot.coverage.recordedDays}/${snapshot.coverage.totalDays} · Missing: ${snapshot.coverage.missingDays} (missing is not counted as headache-free).`,
-      };
-    case 'attack_summary':
-      return {
-        title: 'Attack summary',
-        body: `${snapshot.attackStats.totalAttacks} attacks logged in the last ${snapshot.compareWindowDays} days. ${formatAverageIntensity(snapshot.attackStats.avgIntensity)}`,
-      };
-    case 'treatment_adjustment':
-      return {
-        title: 'Current preventive plan',
-        body: `Review whether the current prevention plan matches a recent burden of ${snapshot.currentSnapshot.headacheBurden.migraineDays} migraine days and ${snapshot.currentSnapshot.headacheBurden.headacheDays} headache days.`,
-      };
-    case 'acute_medication_safety':
-      return {
-        title: 'Acute medication safety',
-        body: `Acute medication was used on ${snapshot.currentSnapshot.acuteMedicationDays} days in this snapshot, which can help frame how often rescue treatment is needed.`,
-      };
-    default:
-      return {
-        title: formatKeyLabel(key),
-        body: formatKeyLabel(key),
-      };
-  }
+  const body = texts.optional(`appt_${key}_body`, {
+    recorded: snapshot.coverage.recordedDays,
+    total: snapshot.coverage.totalDays,
+    missing: snapshot.coverage.missingDays,
+    count: snapshot.attackStats.totalAttacks,
+    days: snapshot.compareWindowDays,
+    acute: snapshot.currentSnapshot.acuteMedicationDays,
+    migraine: snapshot.currentSnapshot.headacheBurden.migraineDays,
+    headache: snapshot.currentSnapshot.headacheBurden.headacheDays,
+  }) ?? key;
+  return { title, body: key === 'attack_summary' ? `${body} ${averageIntensityLine(model, texts)}` : body };
 }
 
 function MetricCard({
@@ -477,18 +438,17 @@ function BulletList({ items, emptyText }: { items: string[]; emptyText: string }
 }
 
 function DetailHeader({
-  eyebrow,
+  label,
   title,
   subtitle,
 }: {
-  eyebrow: string;
+  label: string;
   title: string;
   subtitle: string;
 }) {
   return (
     <View style={styles.detailHeader}>
-      <PdfBrandHeader label="Appointment prep" />
-      <Text style={styles.detailEyebrow}>{eyebrow}</Text>
+      <PdfBrandHeader label={label} />
       <Text style={styles.detailTitle}>{title}</Text>
       <Text style={styles.detailSubtitle}>{subtitle}</Text>
     </View>
@@ -537,23 +497,33 @@ function ScoreCard({
   );
 }
 
+const MAX_ROOMY_WEEKS = 6;
+
 function WeeklyAttackStartsVisual({
   weeklyAttackStarts,
+  texts,
 }: {
+  texts: ReportTexts;
   weeklyAttackStarts: ClinicianReportModel['trends']['weeklyAttackStarts'];
 }) {
   const maxCount = Math.max(1, ...weeklyAttackStarts.map(entry => entry.count));
+  // Three months of weeks share the width: thinner bars, fewer labels.
+  const crowded = weeklyAttackStarts.length > MAX_ROOMY_WEEKS;
+  const labelEvery = Math.ceil(weeklyAttackStarts.length / MAX_ROOMY_WEEKS);
 
   return (
-    <View style={styles.chartColumns}>
-      {weeklyAttackStarts.map((entry) => {
-        const barHeight = Math.max(10, Math.round((entry.count / maxCount) * 72));
+    <View style={[styles.chartColumns, crowded ? { gap: 3 } : {}]}>
+      {weeklyAttackStarts.map((entry, index) => {
+        const barHeight = Math.max(2, Math.round((entry.count / maxCount) * 72));
 
         return (
           <View key={entry.weekStart} style={styles.chartColumn}>
             <Text style={styles.chartValue}>{entry.count}</Text>
-            <View style={[styles.chartBar, { height: barHeight }]} />
-            <Text style={styles.chartLabel}>{formatWeekLabel(entry.weekStart)}</Text>
+            <View style={[styles.chartBar, { height: barHeight }, crowded ? { width: 11, borderTopLeftRadius: 4, borderTopRightRadius: 4 } : {}]} />
+            {/* A blank keeps the bars on one line. The label may be wider than its bar. */}
+            <Text style={[styles.chartLabel, crowded ? { width: 34 } : {}]}>
+              {index % labelEvery === 0 ? texts.shortDate(entry.weekStart) : ' '}
+            </Text>
           </View>
         );
       })}
@@ -565,11 +535,14 @@ function TrackingQualityVisual({
   recordedDays,
   missingDays,
   totalDays,
+  texts,
 }: {
+  texts: ReportTexts;
   recordedDays: number;
   missingDays: number;
   totalDays: number;
 }) {
+  const { t } = texts;
   const recordedPct = totalDays > 0 ? (recordedDays / totalDays) * 100 : 0;
   const missingPct = totalDays > 0 ? (missingDays / totalDays) * 100 : 0;
 
@@ -581,28 +554,16 @@ function TrackingQualityVisual({
       </View>
       <View style={styles.pillRow}>
         <View style={styles.infoPill}>
-          <Text style={styles.infoPillLabel}>Recorded</Text>
-          <Text style={styles.infoPillValue}>
-            {recordedDays}
-            {' '}
-            days
-          </Text>
+          <Text style={styles.infoPillLabel}>{t('appt_recorded')}</Text>
+          <Text style={styles.infoPillValue}>{t('appt_days', { days: recordedDays })}</Text>
         </View>
         <View style={styles.infoPill}>
-          <Text style={styles.infoPillLabel}>Missing</Text>
-          <Text style={styles.infoPillValue}>
-            {missingDays}
-            {' '}
-            days
-          </Text>
+          <Text style={styles.infoPillLabel}>{t('appt_missing')}</Text>
+          <Text style={styles.infoPillValue}>{t('appt_days', { days: missingDays })}</Text>
         </View>
         <View style={styles.infoPill}>
-          <Text style={styles.infoPillLabel}>Window</Text>
-          <Text style={styles.infoPillValue}>
-            {totalDays}
-            {' '}
-            days
-          </Text>
+          <Text style={styles.infoPillLabel}>{t('appt_window_short')}</Text>
+          <Text style={styles.infoPillValue}>{t('appt_days', { days: totalDays })}</Text>
         </View>
       </View>
     </View>
@@ -615,37 +576,40 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
   }
 
   const { appointmentPrep } = model;
-  const preventiveLine = appointmentPrep.generatedSnapshot.currentSnapshot.preventiveNames.join(', ') || 'None listed';
-  const trackingLine = `${model.dataQuality.trackedDays}/${model.dataQuality.totalDays} days recorded`;
-  const acuteMedicationLine = model.medications.topAcuteMeds.length > 0
-    ? model.medications.topAcuteMeds.map(med => `${med.name} (${med.usageDays} days)`).join(', ')
-    : 'No acute medications listed';
-  const identityName = model.identity.name || 'Patient';
-  const visitLabel = appointmentPrep.visitLabel || 'Upcoming appointment';
-  const recentChangeExplanations = appointmentPrep.generatedSnapshot.whatChangedKeys.map(key => buildSnapshotExplanation(key, model));
-  const questionPromptExplanations = appointmentPrep.generatedSnapshot.questionPromptKeys.map(key => buildSnapshotExplanation(key, model));
-  const latestWeeklyAttackCount = model.trends.weeklyAttackStarts.length > 0
-    ? Math.max(...model.trends.weeklyAttackStarts.map(entry => entry.count))
-    : 0;
-  const weeklyAttackCaption = model.trends.weeklyAttackStarts.length > 0
-    ? `What to notice: recent weeks range from 0 to ${latestWeeklyAttackCount} logged attack starts, helping the clinician see whether attacks are clustering or staying steady.`
-    : 'What to notice: weekly attack start data is not available for this report window yet.';
-  const trackingCaption = `What to notice: ${appointmentPrep.generatedSnapshot.coverage.recordedDays} of ${appointmentPrep.generatedSnapshot.coverage.totalDays} days were recorded, so the snapshot is mostly based on tracked days. ${appointmentPrep.generatedSnapshot.coverage.missingDays} days are still missing.`;
+  const texts = reportTexts(model.language);
+  const { t } = texts;
+  const snapshot = appointmentPrep.generatedSnapshot;
+  const { coverage, currentSnapshot, compareWindowDays } = snapshot;
+  const { migraineDays, headacheDays } = currentSnapshot.headacheBurden;
+  const score = (value: number | null) => (value === null ? t('appt_not_completed') : texts.number(value));
+  const preventiveLine = currentSnapshot.preventiveNames.join(', ') || t('appt_none_listed');
+  const trackingLine = t('appt_tracking_line', { recorded: model.dataQuality.trackedDays, total: model.dataQuality.totalDays });
+  const acuteMedicationLine = model.medications.topAcuteMeds
+    .map(med => t('appt_med_days', { name: med.name, days: med.usageDays }))
+    .join(', ') || t('appt_no_acute');
+  const identityName = model.identity.name || t('patient');
+  const visitLabel = appointmentPrep.visitLabel || t('appt_default_visit');
+  const recentChangeExplanations = snapshot.whatChangedKeys.map(key => buildSnapshotExplanation(key, model, texts));
+  const questionPromptExplanations = snapshot.questionPromptKeys.map(key => buildSnapshotExplanation(key, model, texts));
+  const weeklyCounts = model.trends.weeklyAttackStarts.map(entry => entry.count);
+  const weeklyAttackCaption = weeklyCounts.length > 0
+    ? t('appt_weekly_caption', { min: Math.min(...weeklyCounts), max: Math.max(...weeklyCounts) })
+    : t('appt_weekly_caption_none');
+  const trackingCaption = t('appt_coverage_caption', {
+    recorded: coverage.recordedDays,
+    total: coverage.totalDays,
+    missing: coverage.missingDays,
+  });
   const discussionNotes = [
-    `${appointmentPrep.generatedSnapshot.attackStats.totalAttacks} attacks were logged during the snapshot window.`,
-    appointmentPrep.generatedSnapshot.attackStats.avgIntensity === null
-      ? 'Average attack intensity was not available in the snapshot.'
-      : `Average logged attack intensity was ${appointmentPrep.generatedSnapshot.attackStats.avgIntensity.toFixed(1)}/10.`,
+    t('appt_attacks_logged', { count: snapshot.attackStats.totalAttacks }),
+    averageIntensityLine(model, texts),
     ...questionPromptExplanations.map(item => `${item.title}: ${item.body}`),
   ];
   const visitWhyThisMatters = [
-    `${identityName} tracked ${trackingLine.toLowerCase()} in the last ${appointmentPrep.generatedSnapshot.compareWindowDays} days.`,
-    `Migraine days are ${appointmentPrep.generatedSnapshot.currentSnapshot.headacheBurden.migraineDays} with ${appointmentPrep.generatedSnapshot.currentSnapshot.headacheBurden.headacheDays} headache days, which helps anchor the visit in recent burden.`,
-    appointmentPrep.visitReason || 'This summary keeps the visit focused on the biggest changes the patient wants to discuss.',
+    t('appt_matters_tracked', { name: identityName, recorded: coverage.recordedDays, days: compareWindowDays }),
+    t('appt_matters_burden', { migraine: migraineDays, headache: headacheDays }),
+    appointmentPrep.visitReason || t('appt_matters_default'),
   ].join(' ');
-  const selectiveVisitNote = questionPromptExplanations[0]?.body
-    || recentChangeExplanations[0]?.body
-    || 'The generated snapshot highlights a few concrete topics that can help the visit stay focused on recent burden and treatment fit.';
   const disclaimerCounts = new Map<string, number>();
   const disclaimerEntries = model.disclaimers.map((disclaimer) => {
     const nextCount = (disclaimerCounts.get(disclaimer) ?? 0) + 1;
@@ -657,7 +621,7 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
   });
 
   return (
-    <Document>
+    <Document title={model.title} language={model.language}>
       <Page size="A4" style={styles.page}>
         <View style={styles.hero}>
           <View style={styles.brandRow}>
@@ -666,39 +630,36 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
               <Text style={styles.brandName}>Migraine Club</Text>
             </View>
             <View style={styles.visitPill}>
-              <Text style={styles.visitPillText}>Appointment prep</Text>
+              <Text style={styles.visitPillText}>{t('appt_pill')}</Text>
             </View>
           </View>
 
           <Text style={styles.title}>{visitLabel}</Text>
-          <Text style={styles.subtitle}>
-            A one-page summary designed to help the visit start with what changed, what matters most,
-            and the questions the patient wants answered.
-          </Text>
+          <Text style={styles.subtitle}>{t('appt_subtitle')}</Text>
 
           <View style={styles.identityGrid}>
             <View style={styles.identityCard}>
-              <Text style={styles.identityLabel}>Patient</Text>
+              <Text style={styles.identityLabel}>{t('patient')}</Text>
               <Text style={styles.identityValue}>{identityName}</Text>
             </View>
             <View style={styles.identityCard}>
-              <Text style={styles.identityLabel}>Appointment date</Text>
-              <Text style={styles.identityValue}>{appointmentPrep.appointmentDate}</Text>
+              <Text style={styles.identityLabel}>{t('appt_date')}</Text>
+              <Text style={styles.identityValue}>{texts.date(appointmentPrep.appointmentDate)}</Text>
             </View>
             <View style={styles.identityCard}>
-              <Text style={styles.identityLabel}>Clinician</Text>
-              <Text style={styles.identityValue}>{appointmentPrep.clinicianName || 'Clinician not added'}</Text>
+              <Text style={styles.identityLabel}>{t('appt_clinician')}</Text>
+              <Text style={styles.identityValue}>{appointmentPrep.clinicianName || t('appt_no_clinician')}</Text>
             </View>
             <View style={styles.identityCard}>
-              <Text style={styles.identityLabel}>Report window</Text>
+              <Text style={styles.identityLabel}>{t('appt_window')}</Text>
               <Text style={styles.identityValue}>{model.range.label}</Text>
             </View>
             <View style={styles.identityCard}>
-              <Text style={styles.identityLabel}>Visit label</Text>
+              <Text style={styles.identityLabel}>{t('appt_visit_label')}</Text>
               <Text style={styles.identityValue}>{visitLabel}</Text>
             </View>
             <View style={styles.identityCard}>
-              <Text style={styles.identityLabel}>Timezone</Text>
+              <Text style={styles.identityLabel}>{t('timezone')}</Text>
               <Text style={styles.identityValue}>{model.timezone}</Text>
             </View>
           </View>
@@ -706,28 +667,28 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
 
         <View style={styles.metricsRow}>
           <MetricCard
-            label="Migraine days"
-            value={String(appointmentPrep.generatedSnapshot.currentSnapshot.headacheBurden.migraineDays)}
-            hint="Recent monthly migraine burden"
+            label={t('appt_migraine_days')}
+            value={String(migraineDays)}
+            hint={t('appt_last_days', { days: compareWindowDays })}
           />
           <MetricCard
-            label="Headache days"
-            value={String(appointmentPrep.generatedSnapshot.currentSnapshot.headacheBurden.headacheDays)}
-            hint="All headache days in the snapshot window"
+            label={t('appt_headache_days')}
+            value={String(headacheDays)}
+            hint={t('appt_headache_hint', { days: compareWindowDays })}
           />
           <MetricCard
-            label="Acute medication days"
-            value={String(appointmentPrep.generatedSnapshot.currentSnapshot.acuteMedicationDays)}
-            hint="Useful for discussing relief and overuse risk"
+            label={t('acute_medication_days')}
+            value={String(currentSnapshot.acuteMedicationDays)}
+            hint={t('appt_acute_hint')}
           />
           <MetricCard
-            label="Preventives"
-            value={String(appointmentPrep.generatedSnapshot.currentSnapshot.preventiveNames.length)}
+            label={t('preventives')}
+            value={String(currentSnapshot.preventiveNames.length)}
             hint={preventiveLine}
           />
           <MetricCard
-            label="Tracking quality"
-            value={`${model.dataQuality.trackedPct}%`}
+            label={t('appt_tracking')}
+            value={t('percent', { value: model.dataQuality.trackedPct })}
             hint={trackingLine}
           />
         </View>
@@ -735,44 +696,35 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
         <View style={styles.twoColumn}>
           <View style={styles.column}>
             <View style={styles.sectionCard}>
-              <Text style={styles.sectionTitle}>Why I&apos;m here</Text>
-              <Text style={styles.sectionIntro}>
-                The patient&apos;s reason for the visit, in their own words, plus the top concerns they
-                want the clinician to hear first.
-              </Text>
+              <Text style={styles.sectionTitle}>{t('appt_why_title')}</Text>
+              <Text style={styles.sectionIntro}>{t('appt_why_intro')}</Text>
               {appointmentPrep.visitReason && (
                 <Text style={styles.paragraph}>{appointmentPrep.visitReason}</Text>
               )}
               <BulletList
                 items={appointmentPrep.topConcerns}
-                emptyText="No top concerns were added yet."
+                emptyText={t('appt_no_concerns')}
               />
             </View>
           </View>
 
           <View style={styles.column}>
             <View style={styles.sectionCard}>
-              <Text style={styles.sectionTitle}>Questions for my doctor</Text>
-              <Text style={styles.sectionIntro}>
-                A short checklist of questions the patient wants to cover before the visit ends.
-              </Text>
+              <Text style={styles.sectionTitle}>{t('appt_questions_title')}</Text>
+              <Text style={styles.sectionIntro}>{t('appt_questions_intro')}</Text>
               <BulletList
                 items={appointmentPrep.doctorQuestions}
-                emptyText="No questions were added yet."
+                emptyText={t('appt_no_questions')}
               />
               {appointmentPrep.personalNotes && (
-                <Text style={[styles.paragraph, { marginTop: 10, marginBottom: 0 }]}>
-                  Personal notes:
-                  {' '}
-                  {appointmentPrep.personalNotes}
-                </Text>
+                <Text style={[styles.paragraph, { marginTop: 10, marginBottom: 0 }]}>{`${t('appt_personal_notes')}: ${appointmentPrep.personalNotes}`}</Text>
               )}
             </View>
           </View>
         </View>
 
         <View style={styles.visitNote}>
-          <Text style={styles.visitNoteLabel}>Why this matters for the visit</Text>
+          <Text style={styles.visitNoteLabel}>{t('appt_matters_title')}</Text>
           <Text style={styles.visitNoteText}>{visitWhyThisMatters}</Text>
         </View>
 
@@ -784,149 +736,124 @@ export function AppointmentPrepPdfDocument({ model }: { model: ClinicianReportMo
           ))}
         </View>
 
-        <PdfBrandFooter generatedAtIso={model.generatedAtIso} />
+        <PdfBrandFooter generatedAtIso={model.generatedAtIso} texts={texts} />
       </Page>
 
       <Page size="A4" style={styles.page}>
         <DetailHeader
-          eyebrow="Page 2"
-          title="Supporting detail for the visit"
-          subtitle="Recent changes, treatment context, and questionnaires in the same warm-clinical summary language."
+          label={t('appt_pill')}
+          title={t('appt_detail_title')}
+          subtitle={t('appt_detail_subtitle')}
         />
 
         <View style={styles.detailGrid}>
-          <View style={styles.detailCardHalf}>
-            <Text style={styles.sectionTitle}>What changed recently</Text>
-            <Text style={styles.sectionIntro}>
-              Generated summary points from the current appointment-prep snapshot.
-            </Text>
+          <View style={styles.detailCardHalf} wrap={false}>
+            <Text style={styles.sectionTitle}>{t('appt_changed_title')}</Text>
+            <Text style={styles.sectionIntro}>{t('appt_changed_intro')}</Text>
             <ExplanationList
               items={recentChangeExplanations}
-              emptyText="No generated change summary was available for this visit."
+              emptyText={t('appt_no_changes')}
             />
           </View>
 
-          <View style={styles.detailCardHalf}>
-            <Text style={styles.sectionTitle}>Medication and treatment context</Text>
-            <Text style={styles.sectionIntro}>
-              Current preventives, acute medication use, and the main discussion prompts already captured.
-            </Text>
+          <View style={styles.detailCardHalf} wrap={false}>
+            <Text style={styles.sectionTitle}>{t('appt_treatment_title')}</Text>
+            <Text style={styles.sectionIntro}>{t('appt_treatment_intro')}</Text>
             <View style={styles.pillRow}>
               <View style={styles.infoPill}>
-                <Text style={styles.infoPillLabel}>Preventives</Text>
+                <Text style={styles.infoPillLabel}>{t('preventives')}</Text>
                 <Text style={styles.infoPillValue}>{preventiveLine}</Text>
               </View>
               <View style={styles.infoPill}>
-                <Text style={styles.infoPillLabel}>Acute medication days</Text>
+                <Text style={styles.infoPillLabel}>{t('acute_medication_days')}</Text>
                 <Text style={styles.infoPillValue}>
-                  {appointmentPrep.generatedSnapshot.currentSnapshot.acuteMedicationDays}
+                  {currentSnapshot.acuteMedicationDays}
                 </Text>
               </View>
             </View>
-            <Text style={[styles.paragraph, { marginTop: 10 }]}>
-              Common acute medications:
-              {' '}
-              {acuteMedicationLine}
-            </Text>
+            <Text style={[styles.paragraph, { marginTop: 10 }]}>{t('appt_common_acute', { list: acuteMedicationLine })}</Text>
             <ExplanationList
               items={questionPromptExplanations}
-              emptyText="No treatment discussion prompts were generated."
+              emptyText={t('appt_no_treatment_prompts')}
             />
           </View>
 
-          <View style={styles.detailCardHalf}>
-            <Text style={styles.sectionTitle}>Questionnaire scores</Text>
-            <Text style={styles.sectionIntro}>
-              Latest available questionnaire values included in the appointment-prep snapshot.
-            </Text>
+          <View style={styles.detailCardHalf} wrap={false}>
+            <Text style={styles.sectionTitle}>{t('appt_scores_title')}</Text>
+            <Text style={styles.sectionIntro}>{t('appt_scores_intro')}</Text>
             <View style={styles.scoreRow}>
               <ScoreCard
                 label="HIT-6"
-                value={formatQuestionnaireScore(appointmentPrep.generatedSnapshot.currentSnapshot.questionnaireScores.hit6)}
-                hint="Use the most recent headache impact score as supporting context."
+                value={score(currentSnapshot.questionnaireScores.hit6)}
+                hint={t('appt_score_hit6')}
               />
               <ScoreCard
                 label="MIDAS"
-                value={formatQuestionnaireScore(appointmentPrep.generatedSnapshot.currentSnapshot.questionnaireScores.midas)}
-                hint="Use the most recent disability score as supporting context."
+                value={score(currentSnapshot.questionnaireScores.midas)}
+                hint={t('appt_score_midas')}
               />
             </View>
-            <Text style={styles.paragraph}>
-              These scores are shown as recent supporting context and should be interpreted alongside symptoms and diary coverage.
-            </Text>
-            <View style={styles.visitNote}>
-              <Text style={styles.visitNoteLabel}>Why this matters for the visit</Text>
-              <Text style={styles.visitNoteText}>{selectiveVisitNote}</Text>
-            </View>
+            <Text style={styles.paragraph}>{t('appt_scores_note')}</Text>
           </View>
 
-          <View style={styles.detailCardHalf}>
-            <Text style={styles.sectionTitle}>Personal notes</Text>
-            <Text style={styles.sectionIntro}>
-              Details the patient wanted to remember or bring into the discussion.
-            </Text>
+          <View style={styles.detailCardHalf} wrap={false}>
+            <Text style={styles.sectionTitle}>{t('appt_personal_notes')}</Text>
+            <Text style={styles.sectionIntro}>{t('appt_notes_intro')}</Text>
             <Text style={styles.paragraph}>
-              {appointmentPrep.personalNotes || 'No personal notes were added for this visit.'}
+              {appointmentPrep.personalNotes || t('appt_no_notes')}
             </Text>
-            <Text style={styles.sectionTitle}>Discussion prompts already saved</Text>
-            <Text style={styles.sectionIntro}>
-              These prompts come from the appointment-prep snapshot and can help keep the visit focused.
-            </Text>
+            <Text style={styles.sectionTitle}>{t('appt_prompts_title')}</Text>
+            <Text style={styles.sectionIntro}>{t('appt_prompts_intro')}</Text>
             <BulletList
               items={questionPromptExplanations.map(item => `${item.title}: ${item.body}`)}
-              emptyText="No generated prompts were added yet."
+              emptyText={t('appt_no_prompts')}
             />
           </View>
         </View>
 
-        <PdfBrandFooter generatedAtIso={model.generatedAtIso} />
+        <PdfBrandFooter generatedAtIso={model.generatedAtIso} texts={texts} />
       </Page>
 
       <Page size="A4" style={styles.page}>
         <DetailHeader
-          eyebrow="Page 3"
-          title="Pattern visuals and discussion support"
-          subtitle="Compact visuals for recent pattern review, using only data already available in the clinician report model."
+          label={t('appt_pill')}
+          title={t('appt_visuals_title')}
+          subtitle={t('appt_visuals_subtitle')}
         />
 
         <View style={styles.visualRow}>
           <View style={styles.visualCard}>
-            <Text style={styles.sectionTitle}>Recent weekly attack starts</Text>
-            <Text style={styles.sectionIntro}>
-              Weekly logged attack starts from the recent trend data.
-            </Text>
-            <WeeklyAttackStartsVisual weeklyAttackStarts={model.trends.weeklyAttackStarts} />
-            <Text style={styles.visitNoteLabel}>What to notice</Text>
+            <Text style={styles.sectionTitle}>{t('appt_weekly_title')}</Text>
+            <Text style={styles.sectionIntro}>{t('appt_weekly_intro')}</Text>
+            <WeeklyAttackStartsVisual weeklyAttackStarts={model.trends.weeklyAttackStarts} texts={texts} />
+            <Text style={styles.visitNoteLabel}>{t('appt_notice')}</Text>
             <Text style={styles.visitNoteText}>{weeklyAttackCaption}</Text>
           </View>
 
           <View style={styles.visualCard}>
-            <Text style={styles.sectionTitle}>Tracking quality over the snapshot window</Text>
-            <Text style={styles.sectionIntro}>
-              Recorded versus missing days for the same period used in the appointment-prep snapshot.
-            </Text>
+            <Text style={styles.sectionTitle}>{t('appt_coverage_title')}</Text>
+            <Text style={styles.sectionIntro}>{t('appt_coverage_intro')}</Text>
             <TrackingQualityVisual
-              recordedDays={appointmentPrep.generatedSnapshot.coverage.recordedDays}
-              missingDays={appointmentPrep.generatedSnapshot.coverage.missingDays}
-              totalDays={appointmentPrep.generatedSnapshot.coverage.totalDays}
+              recordedDays={coverage.recordedDays}
+              missingDays={coverage.missingDays}
+              totalDays={coverage.totalDays}
+              texts={texts}
             />
-            <Text style={styles.visitNoteLabel}>What to notice</Text>
+            <Text style={styles.visitNoteLabel}>{t('appt_notice')}</Text>
             <Text style={styles.visitNoteText}>{trackingCaption}</Text>
           </View>
         </View>
 
-        <View style={styles.detailCardFull}>
-          <Text style={styles.sectionTitle}>Discussion prompts and pattern notes</Text>
-          <Text style={styles.sectionIntro}>
-            Small supporting notes that can help the clinician connect recent burden, tracking quality, and treatment questions.
-          </Text>
+        <View style={styles.detailCardFull} wrap={false}>
+          <Text style={styles.sectionTitle}>{t('appt_pattern_title')}</Text>
+          <Text style={styles.sectionIntro}>{t('appt_pattern_intro')}</Text>
           <BulletList
             items={discussionNotes}
-            emptyText="No discussion prompts or pattern notes were available."
+            emptyText={t('appt_no_pattern')}
           />
         </View>
 
-        <PdfBrandFooter generatedAtIso={model.generatedAtIso} />
+        <PdfBrandFooter generatedAtIso={model.generatedAtIso} texts={texts} />
       </Page>
     </Document>
   );

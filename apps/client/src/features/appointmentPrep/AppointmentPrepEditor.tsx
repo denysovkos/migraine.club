@@ -1,14 +1,16 @@
 'use client';
 
 import type { AppointmentPrepDraft } from './appointmentPrepApi';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { DashboardSection } from '@/features/dashboard/DashboardSection';
 
+import { ReportLanguageSelect } from '@/features/reports/clinician/ReportLanguageSelect';
 import { showSnackbar } from '@/features/snackbar';
+import { defaultReportLanguage } from '@/services/reports/clinician/config';
 import {
   createAppointmentPrepShareLink,
   exportAppointmentPrepPdf,
@@ -77,6 +79,8 @@ function isQuestionPromptKey(value: string): value is keyof typeof QUESTION_PROM
 
 export function AppointmentPrepEditor({ prepId }: { prepId: string }) {
   const t = useTranslations('AppointmentPrep');
+  const locale = useLocale();
+  const [pdfLanguage, setPdfLanguage] = useState(() => defaultReportLanguage(locale));
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -162,7 +166,7 @@ export function AppointmentPrepEditor({ prepId }: { prepId: string }) {
 
     setRunningAction('pdf');
     try {
-      const blob = await exportAppointmentPrepPdf(prepId);
+      const blob = await exportAppointmentPrepPdf(prepId, pdfLanguage);
       downloadBlob({
         blob,
         filename: `Migraine_Club_Appointment_Prep_${draft.appointmentDate}.pdf`,
@@ -351,6 +355,15 @@ export function AppointmentPrepEditor({ prepId }: { prepId: string }) {
           </div>
         </div>
       </DashboardSection>
+
+      <div className="max-w-48">
+        <ReportLanguageSelect
+          label={t('pdf_language')}
+          value={pdfLanguage}
+          onChange={setPdfLanguage}
+          disabled={actionBusy}
+        />
+      </div>
 
       <div className="flex flex-wrap gap-2">
         <Button onClick={handleSave} disabled={actionBusy}>

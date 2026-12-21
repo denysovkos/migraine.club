@@ -122,6 +122,50 @@ describe('AppointmentPrepPdfDocument', () => {
     expect(extractedText).toContain('Discussion prompts and pattern notes');
   });
 
+  it('is German throughout when the report language is German', () => {
+    const german = extractElementText(AppointmentPrepPdfDocument({ model: {
+      ...model,
+      language: 'de',
+      appointmentPrep: model.appointmentPrep && {
+        ...model.appointmentPrep,
+        visitLabel: null,
+        visitReason: null,
+        personalNotes: null,
+        clinicianName: null,
+        topConcerns: [],
+        doctorQuestions: [],
+        generatedSnapshot: {
+          ...model.appointmentPrep.generatedSnapshot,
+          whatChangedKeys: ['coverage_summary', 'attack_summary'],
+          questionPromptKeys: ['treatment_adjustment', 'acute_medication_safety'],
+        },
+      },
+      range: { ...model.range, label: '(range)' },
+      disclaimers: ['(info)', '(discuss)'],
+    } }));
+
+    for (const expected of [
+      'Bevorstehender Termin',
+      '12.04.2026',
+      'Grund meines Besuchs',
+      'Meine Fragen an die Ärztin / den Arzt',
+      'In den letzten 30 Tagen',
+      'Eingetragene Attacken in den letzten 30 Tagen: 9. Durchschnittliche Schmerzstärke der Attacken: 3,6 von 5.',
+      'Sicherheit der Akutmedikation',
+      '02.03.',
+      'zwischen 1 und 2 Attackenbeginne',
+    ]) {
+      expect(german).toContain(expected);
+    }
+    for (const english of ['appointment', 'visit', 'days', 'attacks', 'Recorded', 'patient', 'Page', 'notes', '2026-0']) {
+      expect(german).not.toContain(english);
+    }
+  });
+
+  it('gives pain on the 1 to 5 scale it is logged on', () => {
+    expect(extractElementText(AppointmentPrepPdfDocument({ model }))).toContain('Average logged attack intensity was 3.6/5.');
+  });
+
   it('falls back to the raw key text for unknown generated explanations', () => {
     const fallbackModel: ClinicianReportModel = {
       ...model,

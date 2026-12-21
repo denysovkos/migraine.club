@@ -4,7 +4,8 @@ package locales
 
 import "embed"
 
-// FS holds every locale file: en.json (the source) and its translations.
+// FS holds every locale file: en.json (the source) and its translations, and
+// the texts of the clinician report in the languages it can be exported in.
 //
-//go:embed *.json
+//go:embed *.json clinicianReport/*.json
 var FS embed.FS

@@ -2,14 +2,17 @@
 
 import type { ClinicianReportConfig } from '@/services/reports/clinician/config';
 import { DateTime } from 'luxon';
+import { useLocale } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { requestClinicianReportPdf } from '@/features/reports/clinician/clinicianPdf';
+import { ReportLanguageSelect } from '@/features/reports/clinician/ReportLanguageSelect';
 import {
   clinicianReportConfigSchema,
+  defaultReportLanguage,
 } from '@/services/reports/clinician/config';
 import { trackEvent } from '@/utils/analytics';
 
@@ -27,6 +30,7 @@ function downloadBlob(args: { blob: Blob; filename: string }) {
 }
 
 export function ReportBuilder() {
+  const locale = useLocale();
   const [step, setStep] = useState<Step>(1);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [previewHtml, setPreviewHtml] = useState('');
@@ -37,6 +41,7 @@ export function ReportBuilder() {
   const [config, setConfig] = useState<ClinicianReportConfig>(() => clinicianReportConfigSchema.parse({
     template: 'quick',
     rangePreset: 'last90',
+    language: defaultReportLanguage(locale),
   }));
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
 
@@ -199,6 +204,11 @@ export function ReportBuilder() {
                 <option value="custom">Custom range</option>
               </select>
             </div>
+            <ReportLanguageSelect
+              label="Report language"
+              value={config.language}
+              onChange={language => setConfig(prev => ({ ...prev, language }))}
+            />
           </div>
 
           {config.rangePreset === 'custom' && (

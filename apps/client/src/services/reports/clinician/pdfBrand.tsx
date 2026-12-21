@@ -1,7 +1,22 @@
-import { Circle, Path, StyleSheet, Svg, Text, View } from '@react-pdf/renderer';
+import type { ReportTexts } from './reportTexts';
+import { Circle, Font, Path, StyleSheet, Svg, Text, View } from '@react-pdf/renderer';
 
 import { MARK_HEAD, MARK_RING, MARK_STROKE, MARK_WAVES } from '@/utils/brandMark';
-import { formatGeneratedOn, PDF_COLORS, PDF_PAGE_X, SITE_LABEL } from './pdfTheme';
+import { PDF_COLORS, PDF_PAGE_X, SITE_LABEL } from './pdfTheme';
+
+/**
+ * react-pdf hyphenates by English rules, which breaks German words in the
+ * wrong place ("let-zten"). Words stay whole; only one too long for any
+ * column is cut, so it can't run out of its box.
+ */
+const LONGEST_WORD = 30;
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function keepWordsWhole(word: string): string[] {
+  return word.match(new RegExp(`.{1,${LONGEST_WORD}}`, 'gsu')) ?? [word];
+}
+
+Font.registerHyphenationCallback(keepWordsWhole);
 
 const styles = StyleSheet.create({
   header: {
@@ -86,14 +101,14 @@ export function PdfBrandHeader({ label }: { label?: string }) {
 }
 
 /** Fixed to every page: a small mark and the site, the date, the page count. */
-export function PdfBrandFooter({ generatedAtIso }: { generatedAtIso: string }) {
+export function PdfBrandFooter({ generatedAtIso, texts }: { generatedAtIso: string; texts: ReportTexts }) {
   return (
     <View style={styles.footer} fixed>
       <View style={styles.footerLockup}>
         <PdfLogoMark size={10} />
         <Text>{SITE_LABEL}</Text>
       </View>
-      <Text>{`Generated on ${formatGeneratedOn(generatedAtIso)}`}</Text>
+      <Text>{texts.t('generated_on', { date: texts.dateTime(generatedAtIso) })}</Text>
       <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
     </View>
   );

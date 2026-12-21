@@ -1571,7 +1571,8 @@
     "pdf_ready": "Clinician PDF ready. Your download should begin shortly.",
     "pdf_error": "Failed to export clinician PDF.",
     "share_cta": "Create doctor share link",
-    "pdf_cta": "Export clinician PDF"
+    "pdf_cta": "Export clinician PDF",
+    "pdf_language": "PDF language"
   },
   "ShareLinks": {
     "title": "Share with Doctor",

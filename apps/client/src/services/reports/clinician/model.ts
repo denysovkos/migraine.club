@@ -1,13 +1,14 @@
 import type { AppointmentPrepSnapshot } from '@migraine/db/appointmentPrep';
 // The clinician report model the Go server returns from
 // POST /api/reports/clinician/model.
-import type { ClinicianReportConfig } from './config';
+import type { ClinicianReportConfig, ClinicianReportLanguage } from './config';
 
 export type ClinicianReportModel = {
   title: string;
   generatedAtIso: string;
   timezone: string;
   config: ClinicianReportConfig;
+  language: ClinicianReportLanguage;
   appointmentPrep: null | {
     appointmentDate: string;
     visitLabel: string | null;
@@ -35,8 +36,12 @@ export type ClinicianReportModel = {
     qualityLine: string;
   };
   outcomes: {
+    /** Totals of the period. */
     mmd: number;
     mhd: number;
+    /** Per 28 recorded days, null when fewer than that were recorded. */
+    mmdPerMonth: number | null;
+    mhdPerMonth: number | null;
     acuteMedicationDays: number;
   };
   moh: {

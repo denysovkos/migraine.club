@@ -146,8 +146,8 @@ func TestPreview(t *testing.T) {
 	html := string(res.Body)
 	require.Contains(t, html, "<p>Patient: Ann b</p>") // sanitized, then escaped
 	require.Contains(t, html, "<td>2026-03-10</td>")
-	require.Contains(t, html, "<td>1.3</td>") // 1.25h toFixed(1)
-	require.Contains(t, html, "<td>nausea, x</td>")
+	require.Contains(t, html, "<td>1.3</td>")       // 1.25h toFixed(1)
+	require.Contains(t, html, "<td>Nausea, x</td>") // stored codes are labelled, free text is kept
 	require.NotContains(t, html, "Cycle &amp; hormones")
 	require.True(t, strings.HasPrefix(html, "\n<!doctype html>"))
 
@@ -155,6 +155,65 @@ func TestPreview(t *testing.T) {
 	require.Equal(t, 400, preview(e, `{"rangePreset":"custom"}`).Status)
 	require.Equal(t, `{"error":"Failed to generate preview"}`, string(preview(e, `{"rangePreset":"custom","from":"2026-02-30","to":"2026-03-01"}`).Body))
 	require.Equal(t, 401, e.Do(apitest.Request{Path: "/api/reports/clinician/preview"}).Status)
+}
+
+func TestPreviewInGerman(t *testing.T) {
+	e := newEnv(t)
+	e.Exec(`INSERT INTO episode (user_id, attack_type, start_time, end_time, intensity, pain_location, pain_type, symptoms)
+		VALUES ('u', 'migraine', '2026-03-10T08:00:00Z', '2026-03-10T09:15:00Z', 4, 'LEFT', 'PRESSURE', '["NAUSEA", "PHOTOPHOBIA", "Kribbeln"]')`)
+	e.Exec(`INSERT INTO daily_diary_entry (user_id, local_date, timezone, day_type) VALUES ('u', '2026-03-10', 'UTC', 'migraine_day')`)
+	res := preview(e, `{"template":"full","language":"de","rangePreset":"custom","from":"2026-03-01","to":"2026-03-31"}`)
+	require.Equal(t, 200, res.Status, string(res.Body))
+	html := string(res.Body)
+	for _, want := range []string{`<html lang="de">`, "Migraine Club Arztbericht", "01.03.2026 bis 31.03.2026", "<td>10.03.2026</td>", "<td>1,3</td>",
+		"<td>Übelkeit, Lichtempfindlichkeit, Kribbeln</td>", "<td>Migränetag</td>", "1 von 31 Tagen dokumentiert (3 %)",
+		"Kein Hinweis auf Medikamentenübergebrauch", "keine Diagnose"} {
+		require.Contains(t, html, want)
+	}
+	for _, english := range []string{"Severity", "Migraine days", "not a diagnosis", "Summary", "None", "ClinicianReport.", "{{"} {
+		require.NotContains(t, html, english)
+	}
+
+	bad := preview(e, `{"language":"xx"}`)
+	require.Equal(t, 400, bad.Status)
+	require.Contains(t, string(bad.Body), "Invalid config")
+}
+
+func TestAppointmentPrepPreviewInGerman(t *testing.T) {
+	e := newEnv(t)
+	id := e.Do(apitest.Request{Method: "POST", Path: "/api/appointment-preps", User: "u",
+		Body: map[string]any{"appointmentDate": "2026-05-04", "topConcerns": []any{"Mehr Attacken"}}}).Map(t)["id"].(string)
+	html := string(preview(e, `{"language":"de","appointmentPrepId":"`+id+`"}`).Body)
+	for _, want := range []string{"Terminvorbereitung", "04.05.2026", "Grund meines Besuchs", "Mehr Attacken", "In den letzten 90 Tagen", "Sicherheit der Akutmedikation:"} {
+		require.Contains(t, html, want)
+	}
+	for _, english := range []string{"Appointment prep", "Patient&#39;s", "Migraine days", "ClinicianReport.", "{{"} {
+		require.NotContains(t, html, english)
+	}
+}
+
+// The figures a doctor reads: totals are labelled as totals, the monthly
+// average is per 28 recorded days, and overuse is judged per month.
+func TestReportFiguresOverThreeMonths(t *testing.T) {
+	e := newEnv(t)
+	e.Exec(`INSERT INTO daily_diary_entry (user_id, local_date, timezone, day_type)
+		SELECT 'u', d::date, 'UTC', CASE WHEN extract(day FROM d) <= 6 THEN 'migraine_day' ELSE 'headache_free' END
+		FROM generate_series('2026-01-01'::date, '2026-03-25'::date, '1 day') d`)
+	e.Exec(`INSERT INTO medication_intakes (user_id, medication_name, taken_at)
+		SELECT 'u', 'Sumatriptan', d + interval '12 hours' FROM generate_series('2026-01-01'::date, '2026-03-25'::date, '1 day') d
+		WHERE extract(day FROM d) <= 6`)
+	m := e.Do(apitest.Request{Method: "POST", Path: "/api/reports/clinician/model", User: "u", Body: map[string]any{
+		"rangePreset": "custom", "from": "2026-01-01", "to": "2026-03-25"}}).Map(t)
+	out := m["outcomes"].(map[string]any)
+	require.Equal(t, float64(18), out["mmd"])
+	require.Equal(t, 6.0, out["mmdPerMonth"])
+	require.Equal(t, float64(18), out["acuteMedicationDays"])
+	require.Equal(t, "low", m["moh"].(map[string]any)["status"])
+	require.Equal(t, "en", m["language"])
+
+	short := e.Do(apitest.Request{Method: "POST", Path: "/api/reports/clinician/model", User: "u", Body: map[string]any{
+		"rangePreset": "custom", "from": "2026-01-01", "to": "2026-01-10"}}).Map(t)
+	require.Nil(t, short["outcomes"].(map[string]any)["mmdPerMonth"], "too few days for a monthly average")
 }
 
 func TestModel(t *testing.T) {

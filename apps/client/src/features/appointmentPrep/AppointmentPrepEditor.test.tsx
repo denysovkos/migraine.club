@@ -46,6 +46,7 @@ function applyPatch(payload: AppointmentPrepDraftPatch): AppointmentPrepDraft {
 const {
   exportAppointmentPrepPdfMock,
   getAppointmentPrepMock,
+  localeMock,
   showSnackbarMock,
   shareAppointmentPrepMock,
   translateMock,
@@ -53,6 +54,7 @@ const {
 } = vi.hoisted(() => ({
   exportAppointmentPrepPdfMock: vi.fn(async () => new Blob(['pdf'], { type: 'application/pdf' })),
   getAppointmentPrepMock: vi.fn(async () => baseDraft),
+  localeMock: vi.fn(() => 'en'),
   showSnackbarMock: vi.fn(),
   shareAppointmentPrepMock: vi.fn(async () => 'https://example.com/share/prep-1'),
   translateMock: vi.fn((key: string) => key),
@@ -60,6 +62,7 @@ const {
 }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => localeMock(),
   useTranslations: () => translateMock,
 }));
 
@@ -167,6 +170,27 @@ describe('AppointmentPrepEditor', () => {
     });
 
     expect(screen.getByRole('button', { name: 'share_cta' })).toBeEnabled();
+  });
+
+  it('exports the PDF in the app language by default and in the chosen one after a change', async () => {
+    localeMock.mockReturnValue('de');
+    const { AppointmentPrepEditor } = await import('./AppointmentPrepEditor');
+
+    render(<AppointmentPrepEditor prepId="prep-1" />);
+
+    const language = await screen.findByLabelText('pdf_language');
+
+    expect(language).toHaveValue('de');
+
+    fireEvent.click(screen.getByRole('button', { name: 'pdf_cta' }));
+    await waitFor(() => expect(exportAppointmentPrepPdfMock).toHaveBeenLastCalledWith('prep-1', 'de'));
+    await waitFor(() => expect(language).toBeEnabled());
+
+    fireEvent.change(language, { target: { value: 'en' } });
+    fireEvent.click(screen.getByRole('button', { name: 'pdf_cta' }));
+    await waitFor(() => expect(exportAppointmentPrepPdfMock).toHaveBeenLastCalledWith('prep-1', 'en'));
+    await waitFor(() => expect(language).toBeEnabled());
+    localeMock.mockReturnValue('en');
   });
 
   it('disables pdf export while running and shows success feedback when the download starts', async () => {

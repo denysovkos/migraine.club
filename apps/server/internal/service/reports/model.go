@@ -6,7 +6,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
+	"maps"
 	"math"
 	"regexp"
 	"slices"
@@ -32,6 +32,10 @@ const attacksPageSize = 24
 // SectionIDs is clinicianReportSectionIds.
 var SectionIDs = []string{"cover", "summary", "trends", "attacks", "medications", "diary", "insights", "cycle_hormones"}
 
+// Languages are the languages the report can be exported in, the default
+// first: what the doctor reads, chosen apart from the app's language.
+var Languages = []string{"en", "de"}
+
 func sectionsSchema() *zod.ObjectSchema {
 	fs := make([]zod.Field, len(SectionIDs))
 	for i, id := range SectionIDs {
@@ -47,6 +51,7 @@ var ConfigSchema = zod.SuperRefine(zod.Object(
 	zod.F("from", zod.Optional(zod.String().Regex(`^\d{4}-\d{2}-\d{2}$`))),
 	zod.F("to", zod.Optional(zod.String().Regex(`^\d{4}-\d{2}-\d{2}$`))),
 	zod.F("appointmentPrepId", zod.Optional(zod.String().GUID())),
+	zod.F("language", zod.Default(zod.Enum(Languages...), Languages[0])),
 	zod.F("sections", zod.Default(sectionsSchema(), map[string]any{
 		"cover": true, "summary": true, "trends": true, "attacks": true, "medications": true, "diary": true,
 		"insights": true, "cycle_hormones": false,
@@ -69,9 +74,9 @@ var ConfigSchema = zod.SuperRefine(zod.Object(
 
 // Config is the parsed config.
 type Config struct {
-	Template, RangePreset, From, To, AppointmentPrepID string
-	Sections                                           map[string]bool
-	Raw                                                any // zod-ordered output, for the model JSON
+	Template, RangePreset, From, To, AppointmentPrepID, Language string
+	Sections                                                     map[string]bool
+	Raw                                                          any // zod-ordered output, for the model JSON
 }
 
 // ParseConfig parses like clinicianReportConfigSchema.parse.
@@ -81,7 +86,7 @@ func ParseConfig(v any) (Config, error) {
 		return Config{}, err
 	}
 	m := out.(map[string]any)
-	c := Config{Template: m["template"].(string), RangePreset: m["rangePreset"].(string), Sections: map[string]bool{},
+	c := Config{Template: m["template"].(string), RangePreset: m["rangePreset"].(string), Language: m["language"].(string), Sections: map[string]bool{},
 		Raw: zod.Ordered(ConfigSchema, out)}
 	c.From, _ = m["from"].(string)
 	c.To, _ = m["to"].(string)
@@ -226,6 +231,7 @@ type Model struct {
 	GeneratedAtISO  string           `json:"generatedAtIso"`
 	Timezone        string           `json:"timezone"`
 	Config          any              `json:"config"`
+	Language        string           `json:"language"`
 	AppointmentPrep *AppointmentPrep `json:"appointmentPrep"`
 	Range           struct {
 		From  string `json:"from"`
@@ -244,9 +250,13 @@ type Model struct {
 		QualityLine string `json:"qualityLine"`
 	} `json:"dataQuality"`
 	Outcomes struct {
-		Mmd                 int `json:"mmd"`
-		Mhd                 int `json:"mhd"`
-		AcuteMedicationDays int `json:"acuteMedicationDays"`
+		// Mmd and Mhd are the period's totals. The PerMonth averages are per
+		// 28 recorded days, nil when fewer than that were recorded.
+		Mmd                 int      `json:"mmd"`
+		Mhd                 int      `json:"mhd"`
+		MmdPerMonth         *float64 `json:"mmdPerMonth"`
+		MhdPerMonth         *float64 `json:"mhdPerMonth"`
+		AcuteMedicationDays int      `json:"acuteMedicationDays"`
 	} `json:"outcomes"`
 	Moh struct {
 		Status string `json:"status"`
@@ -314,14 +324,39 @@ type CycleHormones struct {
 	Histogram       []any         `json:"histogram"`
 }
 
-func mohGuardrail(days int) (string, string, string) {
+// mohStatus grades the days with acute medication in 30 days: the overuse
+// criteria are per month, so a longer report is judged by its busiest 30 days.
+func mohStatus(days int) string {
 	switch {
 	case days >= 15:
-		return "high", "Higher medication-overuse concern", "Acute medication use days are elevated in this period. This report is informational only; please review in clinical context."
+		return "high"
 	case days >= 10:
-		return "watch", "Monitor medication-overuse risk", "Acute medication use days are moderately elevated. Trend over time may help clinical discussion."
+		return "watch"
 	}
-	return "low", "No conservative overuse signal", "Acute medication use is below conservative guardrail thresholds for this period."
+	return "low"
+}
+
+// maxDaysIn30 is the most of the given distinct days within any 30 in a row.
+func maxDaysIn30(days []string) int {
+	slices.Sort(days)
+	most, first := 0, 0
+	for i, d := range days {
+		for civil(d).Sub(civil(days[first])) >= 30*24*time.Hour {
+			first++
+		}
+		most = max(most, i-first+1)
+	}
+	return most
+}
+
+const daysPerMonth = 28
+
+func perMonth(count, recorded int) *float64 {
+	if recorded < daysPerMonth {
+		return nil
+	}
+	v := math.Round(float64(count)*daysPerMonth/float64(recorded)*10) / 10
+	return &v
 }
 
 func mondayOf(d time.Time) time.Time {
@@ -445,7 +480,9 @@ func (s *Service) Build(ctx context.Context, uid string, c Config) (*Model, erro
 	medsByEpisode := map[int32][]string{}
 	usage := map[string]map[string]bool{}
 	var usageOrder []string
+	intakeDays := map[string]bool{}
 	for _, m := range intakes {
+		intakeDays[localdate.String(m.TakenAt.Time, zone)] = true
 		name := SanitizeText(firstName(m.MedicationName, m.CustomName, m.CanonicalName), 80)
 		if name == "" {
 			continue
@@ -493,8 +530,9 @@ func (s *Service) Build(ctx context.Context, uid string, c Config) (*Model, erro
 		rows = append(rows, row)
 	}
 
-	m := &Model{Title: "Migraine Club Clinician Report", GeneratedAtISO: jsontime.Format(now), Timezone: zone, Config: c.Raw}
-	m.Range.From, m.Range.To, m.Range.Label = from, to, from+" to "+to
+	tx := textsFor(c.Language)
+	m := &Model{Title: tx.t("report_title"), Language: tx.language, GeneratedAtISO: jsontime.Format(now), Timezone: zone, Config: c.Raw}
+	m.Range.From, m.Range.To, m.Range.Label = from, to, tx.t("range_label", "from", tx.date(from), "to", tx.date(to))
 	m.Identity.Name = nil
 	if n := SanitizeText(displayName, 80); n != "" {
 		m.Identity.Name = &n
@@ -503,9 +541,12 @@ func (s *Service) Build(ctx context.Context, uid string, c Config) (*Model, erro
 	pct := int(jsx.Round(float64(tracked) / float64(max(1, totals.Coverage.TotalDays)) * 100))
 	m.DataQuality.TotalDays, m.DataQuality.TrackedDays, m.DataQuality.MissingDays = totals.Coverage.TotalDays, tracked, totals.Coverage.MissingDays
 	m.DataQuality.TrackedPct = pct
-	m.DataQuality.QualityLine = fmt.Sprintf("%d/%d tracked days (%d%%)", tracked, totals.Coverage.TotalDays, pct)
+	m.DataQuality.QualityLine = tx.t("quality_line", "tracked", tracked, "total", totals.Coverage.TotalDays, "pct", pct)
 	m.Outcomes.Mmd, m.Outcomes.Mhd, m.Outcomes.AcuteMedicationDays = totals.MmdMin, totals.MhdMin, totals.AcuteMedicationDays
-	m.Moh.Status, m.Moh.Title, m.Moh.Text = mohGuardrail(totals.AcuteMedicationDays)
+	m.Outcomes.MmdPerMonth, m.Outcomes.MhdPerMonth = perMonth(totals.MmdMin, tracked), perMonth(totals.MhdMin, tracked)
+	busiest := maxDaysIn30(slices.Collect(maps.Keys(intakeDays)))
+	m.Moh.Status = mohStatus(busiest)
+	m.Moh.Title, m.Moh.Text = tx.t("moh_title_"+m.Moh.Status), tx.t("moh_text_"+m.Moh.Status, "days", busiest)
 
 	pick := func(kind string) Questionnaire {
 		for _, r := range quests {
@@ -632,8 +673,8 @@ func (s *Service) Build(ctx context.Context, uid string, c Config) (*Model, erro
 		m.Sections = []string{}
 	}
 	m.Disclaimers = []string{
-		"This report is informational only and is not a diagnosis.",
-		"Please discuss all treatment decisions with a licensed clinician.",
+		tx.t("disclaimer_info"),
+		tx.t("disclaimer_discuss"),
 	}
 	return m, nil
 }

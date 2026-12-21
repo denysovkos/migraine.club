@@ -7,9 +7,10 @@ import { isValidElement } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { reportModelFixture } from './modelFixture';
-import { PdfBrandFooter, PdfBrandHeader } from './pdfBrand';
-import { formatGeneratedOn, PDF_COLORS } from './pdfTheme';
+import { keepWordsWhole, PdfBrandFooter, PdfBrandHeader } from './pdfBrand';
+import { PDF_COLORS } from './pdfTheme';
 import { ClinicianReportPdfDocument, CoverPage, SummaryPage } from './renderPdf';
+import { reportTexts } from './reportTexts';
 
 /** Every element of a react-pdf tree, with function components expanded. */
 function walk(node: ReactNode, out: ReactElement[] = []): ReactElement[] {
@@ -42,6 +43,28 @@ const plain: ClinicianReportModel = {
   sections: ['cover', 'summary', 'trends', 'attacks', 'medications', 'diary', 'insights', 'cycle_hormones'],
 } as ClinicianReportModel;
 
+const full: ClinicianReportModel = {
+  ...plain,
+  attacks: {
+    total: 1,
+    pageSize: 24,
+    pages: [[{ date: '2026-03-10', durationHours: 1.3, maxSeverity: 4, symptoms: ['NAUSEA', 'PHOTOPHOBIA', 'Kribbeln'], acuteMeds: [], effectiveness: null, impact: null }]],
+  },
+  cycleHormones: {
+    timeline: [{ date: '2026-03-10', bleeding: true, migraine: false }],
+    attacksInWindow: 1,
+    totalAttacks: 2,
+    windowStart: -2,
+    windowEnd: 3,
+    hormoneProfile: 'combined_pill',
+    histogram: [{ relativeDay: 0, count: 1 }],
+  },
+  // The server sends these in the report language.
+  range: { from: '2026-03-01', to: '2026-04-05', label: '(range)' },
+  dataQuality: { ...plain.dataQuality, qualityLine: '(quality)' },
+  disclaimers: ['(info)', '(discuss)'],
+};
+
 describe('clinician PDF', () => {
   it('renders a PDF with every section', async () => {
     let rendered = '';
@@ -71,7 +94,44 @@ describe('clinician PDF', () => {
 
   it('labels the header and dates the footer', () => {
     expect(text(<PdfBrandHeader label="Clinician export" />)).toMatch(/Migraine Club.*migraine\.club.*Clinician export/);
-    expect(text(<PdfBrandFooter generatedAtIso="2026-04-05T12:00:00Z" />)).toContain(`Generated on ${formatGeneratedOn('2026-04-05T12:00:00Z')}`);
+    expect(text(<PdfBrandFooter generatedAtIso="2026-04-05T12:00:00Z" texts={reportTexts('en')} />)).toContain('Generated on 2026-04-05 12:00');
+    expect(text(<PdfBrandFooter generatedAtIso="2026-04-05T12:00:00Z" texts={reportTexts('de')} />)).toContain('Erstellt am 05.04.2026 12:00');
+  });
+
+  it('is German throughout when the report language is German', () => {
+    const german = text(<ClinicianReportPdfDocument model={{ ...full, language: 'de' }} />);
+
+    for (const expected of [
+      'Zusammenfassung',
+      'Migränetage im Zeitraum',
+      'BEOBACHTEN',
+      'Übelkeit, Lichtempfindlichkeit, Kribbeln',
+      '10.03.2026',
+      '1,3',
+      'Migränetag',
+      'Kombinationspille',
+      'Migräneattacken im Fenster von Tag -2 bis Tag 3 um den Blutungsbeginn: 1 von 2.',
+      'Sumatriptan: 4 Einnahmetage',
+    ]) {
+      expect(german).toContain(expected);
+    }
+    for (const english of ['Migraine day', 'Severity', 'Summary', 'None', 'N/A', 'days', 'Yes', 'WATCH', '2026-03']) {
+      expect(german).not.toContain(english);
+    }
+  });
+
+  it('tells totals of the period apart from monthly averages', () => {
+    const summary = text(<SummaryPage model={{ ...plain, outcomes: { ...plain.outcomes, mmd: 24, mmdPerMonth: 7.5, mhdPerMonth: null } }} />);
+
+    expect(summary).toMatch(/Migraine days in this period 24/);
+    expect(summary).toMatch(/Migraine days per 28 days 7\.5/);
+    expect(summary).toMatch(/Headache days per 28 days N\/A/);
+  });
+
+  it('never hyphenates a word by English rules, and still cuts an endless one', () => {
+    expect(keepWordsWhole('Geräuschempfindlichkeit')).toEqual(['Geräuschempfindlichkeit']);
+    expect(keepWordsWhole('a'.repeat(70)).map(part => part.length)).toEqual([30, 30, 10]);
+    expect(keepWordsWhole('')).toEqual(['']);
   });
 
   it('draws in the brand palette', () => {
