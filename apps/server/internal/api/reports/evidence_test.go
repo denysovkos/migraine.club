@@ -33,6 +33,7 @@ func TestEvidenceReport(t *testing.T) {
 	e.Exec(`INSERT INTO questionnaire_responses (user_id, type, taken_at, answers, score_total) VALUES
 		('u', 'MIDAS', '2026-02-10T09:00:00Z', '{}', 24),
 		('u', 'MSQ21', '2026-02-10T09:00:00Z', '{}', 60),
+		('u', 'MIBS4', '2026-02-11T09:00:00Z', '{}', 5),
 		('u', 'HIT6', '2025-08-01T09:00:00Z', '{}', 62),
 		('other', 'HIT6', '2026-02-10T09:00:00Z', '{}', 70)`)
 	e.Exec(`INSERT INTO preventive_plan (user_id, name, kind, dose_text, schedule_type, schedule_payload, start_date, status, stopped_at, stop_reason) VALUES
@@ -74,7 +75,8 @@ func TestEvidenceReport(t *testing.T) {
 	require.Equal(t, float64(6), totals["longestAttackHours"])
 	require.Equal(t, float64(2), totals["highImpactDays"])
 
-	require.Equal(t, []any{map[string]any{"type": "MIDAS", "score": float64(24), "takenOn": "2026-02-10"}}, m["questionnaires"])
+	require.Equal(t, []any{map[string]any{"type": "MIDAS", "score": float64(24), "takenOn": "2026-02-10"},
+		map[string]any{"type": "MIBS4", "score": float64(5), "takenOn": "2026-02-11"}}, m["questionnaires"])
 
 	prev := m["preventives"].([]any)
 	require.Len(t, prev, 2)

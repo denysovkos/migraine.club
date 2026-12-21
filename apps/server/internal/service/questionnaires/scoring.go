@@ -1,5 +1,5 @@
 // Package questionnaires is src/services/questionnaires/scoring.ts: HIT-6,
-// MIDAS and MSQ v2.1 scoring.
+// MIDAS, MSQ v2.1 and MIBS-4 scoring.
 package questionnaires
 
 import (
@@ -10,9 +10,13 @@ import (
 )
 
 // Types are QuestionnaireType's values.
-var Types = []string{"HIT6", "MIDAS", "MSQ21"}
+var Types = []string{"HIT6", "MIDAS", "MSQ21", "MIBS4"}
 
 var hit6Points = map[string]float64{"NEVER": 6, "RARELY": 8, "SOMETIMES": 10, "VERY_OFTEN": 11, "ALWAYS": 13}
+
+// mibs4Points are the item scores of the Migraine Interictal Burden Scale
+// (Buse et al. 2009; item table in Neurol Sci 2026;47:430).
+var mibs4Points = map[string]int32{"NOT_APPLICABLE": 0, "NEVER": 0, "RARELY": 1, "SOMETIMES": 2, "OFTEN": 3, "ALWAYS": 3}
 
 func questions(n int, s func() zod.Schema) *zod.ObjectSchema {
 	fs := make([]zod.Field, n)
@@ -26,7 +30,24 @@ var (
 	hit6Schema  = questions(6, func() zod.Schema { return zod.Enum("NEVER", "RARELY", "SOMETIMES", "VERY_OFTEN", "ALWAYS") })
 	midasSchema = questions(5, func() zod.Schema { return zod.Number().Int().Min(0).Max(180) })
 	msqSchema   = questions(14, func() zod.Schema { return zod.Number().Int().Min(1).Max(6) })
+	mibs4Schema = questions(4, func() zod.Schema {
+		return zod.Enum("NOT_APPLICABLE", "NEVER", "RARELY", "SOMETIMES", "OFTEN", "ALWAYS")
+	})
 )
+
+// Mibs4Severity is the burden band of a MIBS-4 total (0 to 12).
+func Mibs4Severity(total int32) string {
+	switch {
+	case total <= 0:
+		return "none"
+	case total <= 2:
+		return "mild"
+	case total <= 4:
+		return "moderate"
+	default:
+		return "severe"
+	}
+}
 
 // Scored is scoreQuestionnaire's result. Details is nil for null.
 type Scored struct {
@@ -85,6 +106,17 @@ func Score(kind string, answers any) (Scored, error) {
 		total := sum(out.(map[string]any), 1, 5)
 		return Scored{Answers: zod.Ordered(midasSchema, out), Total: int32(total),
 			Details: map[string]any{"grade": MidasGrade(total)}}, nil
+	case "MIBS4":
+		out, err := zod.Parse(mibs4Schema, answers)
+		if err != nil {
+			return Scored{}, err
+		}
+		var total int32
+		for _, a := range out.(map[string]any) {
+			total += mibs4Points[a.(string)]
+		}
+		return Scored{Answers: zod.Ordered(mibs4Schema, out), Total: total,
+			Details: map[string]any{"severity": Mibs4Severity(total)}}, nil
 	default: // MSQ21
 		out, err := zod.Parse(msqSchema, answers)
 		if err != nil {

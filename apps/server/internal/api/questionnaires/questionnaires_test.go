@@ -60,6 +60,14 @@ func TestCreateAndList(t *testing.T) {
 	require.Len(t, only, 1)
 }
 
+func TestMibs4IsStored(t *testing.T) {
+	e := newEnv(t)
+	res := post(e, "u", map[string]any{"type": "MIBS4", "answers": map[string]any{"q1": "OFTEN", "q2": "RARELY", "q3": "NEVER", "q4": "NOT_APPLICABLE"}})
+	require.Equal(t, 201, res.Status, string(res.Body))
+	require.Equal(t, float64(4), res.Map(t)["scoreTotal"])
+	require.Equal(t, map[string]any{"severity": "moderate"}, res.Map(t)["scoreDetails"])
+}
+
 func TestValidation(t *testing.T) {
 	e := newEnv(t)
 	res := post(e, "u", map[string]any{"type": "PHQ9", "answers": map[string]any{}})

@@ -10,6 +10,6 @@ LIMIT 100;
 
 -- name: EvidenceQuestionnaires :many
 SELECT type, score_total, taken_at FROM questionnaire_responses
-WHERE user_id = @user_id AND type IN ('MIDAS', 'HIT6') AND taken_at >= @from_ts AND taken_at < @to_ts
+WHERE user_id = @user_id AND type IN ('MIDAS', 'HIT6', 'MIBS4') AND taken_at >= @from_ts AND taken_at < @to_ts
 ORDER BY taken_at ASC
 LIMIT 200;

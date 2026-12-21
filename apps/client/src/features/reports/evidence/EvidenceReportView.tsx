@@ -14,6 +14,8 @@ import { trackEvent } from '@/utils/analytics';
 import { EVIDENCE_PERIODS, EVIDENCE_PURPOSES, fetchEvidenceReport } from './evidenceApi';
 import { coveragePercent, dateLabel, decimal, knownKey, LOW_COVERAGE_PERCENT, monthLabel, PLAN_KINDS, STOP_REASONS } from './evidenceFormat';
 
+const QUESTIONNAIRE_NAMES: Record<string, string> = { HIT6: 'HIT-6', MIBS4: 'MIBS-4' };
+
 type State
   = | { kind: 'loading' }
     | { kind: 'consent' }
@@ -217,7 +219,7 @@ function ReportBody({ report, purpose, name, locale, generatedOn }: {
               <ul className="mt-2 space-y-1 text-sm">
                 {report.questionnaires.map(q => (
                   <li key={`${q.type}-${q.takenOn}`}>
-                    {t('questionnaire_row', { type: q.type === 'HIT6' ? 'HIT-6' : q.type, score: q.score ?? '–', date: dateLabel(q.takenOn, locale) })}
+                    {t('questionnaire_row', { type: QUESTIONNAIRE_NAMES[q.type] ?? q.type, score: q.score ?? '–', date: dateLabel(q.takenOn, locale) })}
                   </li>
                 ))}
               </ul>

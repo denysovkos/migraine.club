@@ -17,10 +17,11 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { QuestionnaireType } from '@/services/questionnaires/scoring';
+import { Mibs4Card } from './Mibs4Card';
 
 type QuestionnaireResponse = {
   id: string;
-  type: 'HIT6' | 'MIDAS' | 'MSQ21';
+  type: 'HIT6' | 'MIDAS' | 'MSQ21' | 'MIBS4';
   takenAt: string;
   periodStart: string | null;
   periodEnd: string | null;
@@ -80,6 +81,8 @@ export function QuestionnairesView() {
   const [midas, setMidas] = useState<QuestionnaireResponse[]>([]);
   const [msq, setMsq] = useState<QuestionnaireResponse[]>([]);
 
+  const [mibs4, setMibs4] = useState<QuestionnaireResponse[]>([]);
+
   const [open, setOpen] = useState<'HIT6' | 'MIDAS' | 'MSQ21' | null>(null);
 
   // Form state
@@ -93,20 +96,23 @@ export function QuestionnairesView() {
     setLoading(true);
     setError(null);
     try {
-      const [h, m, s] = await Promise.all([
+      const [h, m, s, b] = await Promise.all([
         fetch('/api/questionnaires?type=HIT6&limit=50'),
         fetch('/api/questionnaires?type=MIDAS&limit=50'),
         fetch('/api/questionnaires?type=MSQ21&limit=50'),
+        fetch('/api/questionnaires?type=MIBS4&limit=50'),
       ]);
-      if (!h.ok || !m.ok || !s.ok) {
+      if (!h.ok || !m.ok || !s.ok || !b.ok) {
         throw new Error(t('load_error'));
       }
       const hj = (await h.json()) as ListResponse;
       const mj = (await m.json()) as ListResponse;
       const sj = (await s.json()) as ListResponse;
+      const bj = (await b.json()) as ListResponse;
       setHit6(hj.responses);
       setMidas(mj.responses);
       setMsq(sj.responses);
+      setMibs4(bj.responses);
     } catch (e) {
       setError(e instanceof Error ? e.message : t('load_error'));
     } finally {
@@ -211,7 +217,7 @@ export function QuestionnairesView() {
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-2">
         {/* HIT-6 */}
         <div className="rounded-xl border bg-card p-4">
           <div className="flex items-start justify-between gap-3">
@@ -365,6 +371,11 @@ export function QuestionnairesView() {
             </div>
           )}
         </div>
+
+        <Mibs4Card
+          results={mibs4.map(r => ({ date: formatShortDate(r.takenAt), score: r.scoreTotal ?? 0 }))}
+          onSaved={load}
+        />
 
         {/* MSQ v2.1 (optional) */}
         <div className="rounded-xl border bg-card p-4">
