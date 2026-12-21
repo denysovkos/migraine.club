@@ -42,7 +42,7 @@ test.describe('clinician report PDF', () => {
     // The app language is the default, and the doctor's can be chosen instead.
     await expect(page.getByLabel('Report language')).toHaveValue('de');
 
-    await page.goto('/dashboard/reports/clinician');
+    await page.goto('/en/dashboard/reports/clinician');
 
     await expect(page.getByLabel('Report language')).toHaveValue('en');
 
