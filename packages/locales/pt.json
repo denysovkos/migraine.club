@@ -1182,7 +1182,16 @@
     "shortcut_reports": "Relatórios",
     "shortcut_reports_sub": "Para seu médico",
     "next_recap_title": "Sua semana com a Ollie",
-    "next_recap_detail": "{range}: veja como foi"
+    "next_recap_detail": "{range}: veja como foi",
+    "reminder_offer_title": "Um registo breve por dia",
+    "reminder_offer_detail": "Um lembrete suave, ignorado quando o dia já está registado.",
+    "reminder_offer_install": "No iPhone, adicione primeiro a app ao ecrã principal. Depois pode receber lembretes.",
+    "reminder_offer_how": "Mostrar como",
+    "reminder_offer_action": "Lembrar-me às {time}",
+    "reminder_offer_done": "Feito. Vamos lembrar-lhe às {time}. Pode mudar nas definições.",
+    "reminder_offer_blocked": "As notificações não são permitidas. Pode ativá-las nas definições do navegador.",
+    "reminder_offer_error": "Não foi possível ativar o lembrete. Tente novamente.",
+    "reminder_offer_dismiss": "Agora não"
   },
   "DashboardNav": {
     "home_aria": "Início do {name}",

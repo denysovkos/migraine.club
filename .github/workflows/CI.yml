@@ -226,6 +226,8 @@ jobs:
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_placeholder
       NEXT_PUBLIC_CLERK_SIGN_IN_URL: /sign-in
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_placeholder
+      # Makes the reminder offer render; without a private key nothing is sent.
+      NEXT_PUBLIC_VAPID_PUBLIC_KEY: e2e_placeholder_public_key
 
     steps:
       - uses: actions/checkout@v7

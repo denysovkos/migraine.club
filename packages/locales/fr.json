@@ -1182,7 +1182,16 @@
     "shortcut_reports": "Rapports",
     "shortcut_reports_sub": "Pour votre médecin",
     "next_recap_title": "Votre semaine avec Ollie",
-    "next_recap_detail": "{range} : voyez comment elle s'est passée"
+    "next_recap_detail": "{range} : voyez comment elle s'est passée",
+    "reminder_offer_title": "Une petite saisie par jour",
+    "reminder_offer_detail": "Un rappel discret, ignoré dès que la journée est notée.",
+    "reminder_offer_install": "Sur iPhone, ajoutez d’abord l’application à l’écran d’accueil. Les rappels seront ensuite possibles.",
+    "reminder_offer_how": "Voir comment",
+    "reminder_offer_action": "Me le rappeler à {time}",
+    "reminder_offer_done": "C’est fait. Rappel à {time}, modifiable à tout moment dans les réglages.",
+    "reminder_offer_blocked": "Les notifications ne sont pas autorisées. Vous pouvez les activer dans les réglages du navigateur.",
+    "reminder_offer_error": "Impossible d’activer le rappel. Réessayez.",
+    "reminder_offer_dismiss": "Pas maintenant"
   },
   "DashboardNav": {
     "home_aria": "Accueil {name}",

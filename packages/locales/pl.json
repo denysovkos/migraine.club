@@ -1182,7 +1182,16 @@
     "shortcut_reports": "Raporty",
     "shortcut_reports_sub": "Dla lekarza",
     "next_recap_title": "Twój tydzień z Ollie",
-    "next_recap_detail": "{range}: zobacz, jak poszło"
+    "next_recap_detail": "{range}: zobacz, jak poszło",
+    "reminder_offer_title": "Jeden krótki wpis dziennie",
+    "reminder_offer_detail": "Delikatne przypomnienie, pomijane, gdy dzień jest już zapisany.",
+    "reminder_offer_install": "Na iPhonie najpierw dodaj aplikację do ekranu początkowego. Wtedy włączysz przypomnienia.",
+    "reminder_offer_how": "Pokaż jak",
+    "reminder_offer_action": "Przypominaj o {time}",
+    "reminder_offer_done": "Gotowe. Przypomnimy o {time}. Możesz to zmienić w ustawieniach.",
+    "reminder_offer_blocked": "Powiadomienia nie są dozwolone. Możesz je włączyć w ustawieniach przeglądarki.",
+    "reminder_offer_error": "Nie udało się włączyć przypomnienia. Spróbuj ponownie.",
+    "reminder_offer_dismiss": "Nie teraz"
   },
   "DashboardNav": {
     "home_aria": "{name}, strona główna",

@@ -10,6 +10,7 @@ import { ProgramSuggestionTile } from '@/features/dashboard/dailyMoment/componen
 import { TodayActions } from '@/features/dashboard/dailyMoment/components/TodayActions';
 import { HomeShortcuts } from '@/features/dashboard/home/HomeShortcuts';
 import { NextUpCard } from '@/features/dashboard/home/NextUpCard';
+import { ReminderOfferCard } from '@/features/dashboard/home/ReminderOfferCard';
 import { WeatherLine } from '@/features/dashboard/home/WeatherLine';
 import { fetchOngoingEpisode } from '@/features/dashboard/migrennity/dataHelpers';
 import { HeroCheckInCard } from '@/features/dashboard/migrennity/HeroCheckInCard';
@@ -91,6 +92,8 @@ const DashboardIndexPage = () => {
           prodromeOpen={prodromeOpen}
           onDidLog={onDidLog}
         />
+
+        <ReminderOfferCard refreshToken={episodesRefreshToken} />
 
         <NextUpCard refreshToken={episodesRefreshToken} />
 

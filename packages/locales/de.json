@@ -1182,7 +1182,16 @@
     "shortcut_reports": "Berichte",
     "shortcut_reports_sub": "Für deine Ärztin oder deinen Arzt",
     "next_recap_title": "Deine Woche mit Ollie",
-    "next_recap_detail": "{range}: so lief es"
+    "next_recap_detail": "{range}: so lief es",
+    "reminder_offer_title": "Ein kurzer Eintrag pro Tag",
+    "reminder_offer_detail": "Eine sanfte Erinnerung, die entfällt, sobald der Tag eingetragen ist.",
+    "reminder_offer_install": "Füge die App auf dem iPhone zuerst zum Home-Bildschirm hinzu. Dann sind Erinnerungen möglich.",
+    "reminder_offer_how": "So geht’s",
+    "reminder_offer_action": "Um {time} erinnern",
+    "reminder_offer_done": "Erledigt. Wir erinnern dich um {time}. Änderbar jederzeit in den Einstellungen.",
+    "reminder_offer_blocked": "Benachrichtigungen sind nicht erlaubt. Du kannst sie in den Browser-Einstellungen aktivieren.",
+    "reminder_offer_error": "Die Erinnerung konnte nicht aktiviert werden. Versuch es noch einmal.",
+    "reminder_offer_dismiss": "Nicht jetzt"
   },
   "DashboardNav": {
     "home_aria": "{name} Startseite",

@@ -1182,7 +1182,16 @@
     "shortcut_reports": "Report",
     "shortcut_reports_sub": "Per il tuo medico",
     "next_recap_title": "La tua settimana con Ollie",
-    "next_recap_detail": "{range}: guarda com'è andata"
+    "next_recap_detail": "{range}: guarda com'è andata",
+    "reminder_offer_title": "Una breve annotazione al giorno",
+    "reminder_offer_detail": "Un promemoria discreto, saltato se la giornata è già registrata.",
+    "reminder_offer_install": "Su iPhone, aggiungi prima l’app alla schermata Home. Poi potrai ricevere promemoria.",
+    "reminder_offer_how": "Mostrami come",
+    "reminder_offer_action": "Ricordamelo alle {time}",
+    "reminder_offer_done": "Fatto. Ti avviseremo alle {time}. Puoi cambiarlo nelle impostazioni.",
+    "reminder_offer_blocked": "Le notifiche non sono consentite. Puoi attivarle nelle impostazioni del browser.",
+    "reminder_offer_error": "Impossibile attivare il promemoria. Riprova.",
+    "reminder_offer_dismiss": "Non ora"
   },
   "DashboardNav": {
     "home_aria": "Home di {name}",
