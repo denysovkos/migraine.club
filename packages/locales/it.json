@@ -589,6 +589,10 @@
     "diaryReminder": {
       "title": "Sono Ollie",
       "body": "Com'è andata oggi? Basta un tocco."
+    },
+    "doseReturn": {
+      "title": "Il dolore è tornato?",
+      "body": "{medication} ha aiutato ieri. L'effetto è durato 24 ore?"
     }
   },
   "ProtectFallback": {
@@ -2686,7 +2690,7 @@
     "alerts_coming_soon": "In arrivo",
     "alerts_coming_soon_detail": "Stiamo preparando gli avvisi di rischio giornalieri. Questa funzione sarà disponibile a breve.",
     "dose_checkin_title": "Chiedere come ha funzionato una dose",
-    "dose_checkin_description": "Circa 2 ore dopo aver registrato un farmaco per l'attacco, ti chiediamo se ha aiutato. Le risposte entrano nel report sui farmaci.",
+    "dose_checkin_description": "Circa 2 ore dopo aver registrato un farmaco per l'attacco, ti chiediamo se ha aiutato. Se sì, il giorno dopo ti chiediamo se il dolore è tornato. Le risposte entrano nel report sui farmaci.",
     "dose_checkin_error": "Impossibile modificare questa impostazione.",
     "moh_alert_title": "Avvisi di uso eccessivo di farmaci",
     "moh_alert_description": "Quando i giorni con farmaci per l'attacco dell'ultimo mese si avvicinano alla soglia associata alla cefalea da uso eccessivo di farmaci, ti avvisiamo una volta.",
@@ -3021,7 +3025,10 @@
     "done": "Torna a oggi",
     "not_found": "Questa assunzione non è più nel tuo diario.",
     "save_error": "Salvataggio non riuscito. Riprova.",
-    "load_error": "Impossibile caricare questa assunzione."
+    "load_error": "Impossibile caricare questa assunzione.",
+    "return_question": "Il dolore è tornato entro 24 ore?",
+    "return_no": "No, non è tornato",
+    "return_yes": "Sì, è tornato"
   },
   "DataImport": {
     "step_1": "In Migraine Buddy, apri il menu e scegli Export Reports, poi Listing Report, poi Other.",
@@ -3685,5 +3692,33 @@
     "substance_rimegepant": "Rimegepant",
     "substance_other": "Altro farmaco",
     "outcome_insurer_switch": "Cambio imposto (assicurazione o farmaco meno caro)"
+  },
+  "AcuteAssessment": {
+    "title": "Funziona abbastanza bene?",
+    "intro": "Le tue risposte degli ultimi {days} giorni. Un trattamento ha funzionato se ha aiutato entro circa 2 ore e il dolore non è tornato per 24 ore.",
+    "worked": "Ha funzionato ed è durato 24 ore",
+    "worked_value": "{worked} su {judged}",
+    "wore_off": "Ha aiutato, poi il dolore è tornato",
+    "partly": "Ha aiutato solo in parte",
+    "not_helped": "Non ha aiutato",
+    "back_to_normal": "Ritorno alle attività normali",
+    "unanswered": "Ancora senza risposta",
+    "verdict_works": "Funziona in almeno 3 trattamenti su 4. È l'obiettivo della Federazione europea delle cefalee.",
+    "verdict_falls_short": "Funziona in meno di 3 trattamenti su 4. Mostralo al tuo medico: un'altra dose, forma, momento di assunzione o un altro farmaco potrebbe funzionare meglio. Non cambiare nulla da solo.",
+    "verdict_too_few": "{judged} dei {needed} trattamenti con risposta necessari per una valutazione.",
+    "open_title": "Da completare",
+    "open_action": "Rispondi",
+    "note": "Le dosi ripetute entro 24 ore contano come un trattamento. Un'altra dose più tardi in quelle 24 ore conta come ritorno del dolore. È un riepilogo del tuo diario, non una diagnosi.",
+    "load_error": "Impossibile caricare. Riprova più tardi.",
+    "usage_title": "Uso e sollievo",
+    "mode_rolling": "Ultimi 30 giorni",
+    "mode_month": "Questo mese",
+    "usage_days": "Giorni di assunzione",
+    "success_rate": "Ha aiutato",
+    "median_relief": "Tempo mediano al sollievo",
+    "minutes": "{value} min",
+    "second_dose": "Seconda dose entro 24 ore",
+    "empty": "Nessuna dose di farmaci per l'attacco in questo periodo.",
+    "log_dose": "Registra una dose"
   }
 }

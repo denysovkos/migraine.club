@@ -589,6 +589,10 @@
     "diaryReminder": {
       "title": "C'est Ollie",
       "body": "Comment s'est passée votre journée ? Un geste suffit."
+    },
+    "doseReturn": {
+      "title": "La douleur est-elle revenue ?",
+      "body": "{medication} a été efficace hier. L'effet a-t-il tenu 24 heures ?"
     }
   },
   "ProtectFallback": {
@@ -2686,7 +2690,7 @@
     "alerts_coming_soon": "Bientôt disponible",
     "alerts_coming_soon_detail": "Les alertes de risque quotidiennes sont en cours de configuration. Cette fonctionnalité sera disponible sous peu.",
     "dose_checkin_title": "Demander l'effet d'une prise",
-    "dose_checkin_description": "Environ 2 heures après la saisie d'un traitement de crise, nous vous demandons s'il vous a soulagé. Vos réponses alimentent le rapport sur les médicaments.",
+    "dose_checkin_description": "Environ 2 heures après la saisie d'un traitement de crise, nous vous demandons s'il vous a soulagé. Si oui, nous vous demandons le lendemain si la douleur est revenue. Vos réponses alimentent le rapport sur les médicaments.",
     "dose_checkin_error": "Impossible de modifier ce réglage.",
     "moh_alert_title": "Alertes d'abus médicamenteux",
     "moh_alert_description": "Quand les jours de traitement de crise du mois dernier approchent du seuil associé à la céphalée par abus médicamenteux, nous vous prévenons une fois.",
@@ -3021,7 +3025,10 @@
     "done": "Retour à aujourd'hui",
     "not_found": "Cette prise ne figure plus dans votre journal.",
     "save_error": "Échec de l'enregistrement. Veuillez réessayer.",
-    "load_error": "Impossible de charger cette prise."
+    "load_error": "Impossible de charger cette prise.",
+    "return_question": "La douleur est-elle revenue dans les 24 heures ?",
+    "return_no": "Non, elle n'est pas revenue",
+    "return_yes": "Oui, elle est revenue"
   },
   "DataImport": {
     "step_1": "Dans Migraine Buddy, ouvrez le menu et choisissez Export Reports, puis Listing Report, puis Other.",
@@ -3685,5 +3692,33 @@
     "substance_rimegepant": "Rimégépant",
     "substance_other": "Autre médicament",
     "outcome_insurer_switch": "Changement imposé (assurance ou médicament moins cher)"
+  },
+  "AcuteAssessment": {
+    "title": "Est-ce assez efficace ?",
+    "intro": "Vos réponses des {days} derniers jours. Un traitement a fonctionné s'il a soulagé en 2 heures environ et si la douleur n'est pas revenue pendant 24 heures.",
+    "worked": "A fonctionné et tenu 24 heures",
+    "worked_value": "{worked} sur {judged}",
+    "wore_off": "A soulagé, puis la douleur est revenue",
+    "partly": "N'a soulagé qu'en partie",
+    "not_helped": "N'a pas soulagé",
+    "back_to_normal": "Retour aux activités habituelles",
+    "unanswered": "Pas encore de réponse",
+    "verdict_works": "Fonctionne dans au moins 3 traitements sur 4. C'est l'objectif de la Fédération européenne des céphalées.",
+    "verdict_falls_short": "Fonctionne dans moins de 3 traitements sur 4. Montrez-le à votre médecin : une autre dose, forme, un autre moment de prise ou médicament peut mieux agir. Ne changez rien sans avis médical.",
+    "verdict_too_few": "{judged} sur les {needed} traitements renseignés nécessaires pour une évaluation.",
+    "open_title": "À compléter",
+    "open_action": "Répondre",
+    "note": "Les prises répétées en 24 heures comptent pour un seul traitement. Une autre prise plus tard dans ces 24 heures compte comme un retour de la douleur. C'est un résumé de votre journal, pas un diagnostic.",
+    "load_error": "Chargement impossible. Veuillez réessayer plus tard.",
+    "usage_title": "Prises et soulagement",
+    "mode_rolling": "30 derniers jours",
+    "mode_month": "Ce mois-ci",
+    "usage_days": "Jours de prise",
+    "success_rate": "A soulagé",
+    "median_relief": "Délai médian de soulagement",
+    "minutes": "{value} min",
+    "second_dose": "Deuxième prise en 24 heures",
+    "empty": "Aucune prise de traitement de crise sur cette période.",
+    "log_dose": "Noter une prise"
   }
 }

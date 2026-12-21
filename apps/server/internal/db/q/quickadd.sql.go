@@ -424,7 +424,10 @@ INSERT INTO dose_outcomes (user_id, dose_id, helped, back_to_normal_function, ti
 VALUES ($1, $2, $3, $4, $5, $6)
 ON CONFLICT (dose_id) DO UPDATE SET
   helped = EXCLUDED.helped, back_to_normal_function = EXCLUDED.back_to_normal_function,
-  time_to_relief_minutes = EXCLUDED.time_to_relief_minutes, notes = EXCLUDED.notes, updated_at = $7
+  time_to_relief_minutes = EXCLUDED.time_to_relief_minutes, notes = EXCLUDED.notes,
+  -- Only a dose that helped has relief to lose.
+  returned_within_24h = CASE WHEN EXCLUDED.helped = 'yes' THEN dose_outcomes.returned_within_24h END,
+  updated_at = $7
 RETURNING id
 `
 

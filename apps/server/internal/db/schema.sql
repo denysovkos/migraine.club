@@ -25,7 +25,8 @@ CREATE TABLE "acute_doses" (
   "unit_is_custom" boolean NOT NULL,
   "notes" text,
   "created_at" timestamp without time zone NOT NULL,
-  "outcome_reminder_sent_at" timestamp with time zone
+  "outcome_reminder_sent_at" timestamp with time zone,
+  "return_reminder_sent_at" timestamp with time zone
 );
 
 CREATE TABLE "appointment_follow_up" (
@@ -211,7 +212,8 @@ CREATE TABLE "dose_outcomes" (
   "time_to_relief_minutes" integer,
   "notes" text,
   "created_at" timestamp without time zone NOT NULL,
-  "updated_at" timestamp without time zone NOT NULL
+  "updated_at" timestamp without time zone NOT NULL,
+  "returned_within_24h" boolean
 );
 
 CREATE TABLE "email_consent_event" (

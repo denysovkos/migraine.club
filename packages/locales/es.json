@@ -589,6 +589,10 @@
     "diaryReminder": {
       "title": "Soy Ollie",
       "body": "¿Qué tal hoy? Basta con un toque."
+    },
+    "doseReturn": {
+      "title": "¿Volvió el dolor?",
+      "body": "{medication} te ayudó ayer. ¿Duró el efecto 24 horas?"
     }
   },
   "ProtectFallback": {
@@ -2686,7 +2690,7 @@
     "alerts_coming_soon": "Próximamente",
     "alerts_coming_soon_detail": "Estamos preparando los avisos diarios de riesgo. Esta función estará disponible en breve.",
     "dose_checkin_title": "Preguntar cómo funcionó una toma",
-    "dose_checkin_description": "Unas 2 horas después de registrar un medicamento agudo, te preguntamos si te ayudó. Tus respuestas se incluyen en el informe de medicación.",
+    "dose_checkin_description": "Unas 2 horas después de registrar un medicamento agudo, te preguntamos si te ayudó. Si fue así, al día siguiente te preguntamos si el dolor volvió. Tus respuestas se incluyen en el informe de medicación.",
     "dose_checkin_error": "No se pudo cambiar este ajuste.",
     "moh_alert_title": "Avisos de abuso de medicación",
     "moh_alert_description": "Cuando los días con medicación para crisis del último mes se acercan al nivel asociado a la cefalea por abuso de medicación, te avisamos una vez.",
@@ -3021,7 +3025,10 @@
     "done": "Volver a hoy",
     "not_found": "Esta toma ya no está en tu diario.",
     "save_error": "No se pudo guardar. Inténtalo de nuevo.",
-    "load_error": "No se pudo cargar esta toma."
+    "load_error": "No se pudo cargar esta toma.",
+    "return_question": "¿Volvió el dolor en las 24 horas siguientes?",
+    "return_no": "No, no volvió",
+    "return_yes": "Sí, volvió"
   },
   "DataImport": {
     "step_1": "En Migraine Buddy, abre el menú y elige Export Reports, luego Listing Report, luego Other.",
@@ -3685,5 +3692,33 @@
     "substance_rimegepant": "Rimegepant",
     "substance_other": "Otro medicamento",
     "outcome_insurer_switch": "Cambio obligado (seguro o medicamento más barato)"
+  },
+  "AcuteAssessment": {
+    "title": "¿Funciona lo bastante bien?",
+    "intro": "Tus respuestas de los últimos {days} días. Un tratamiento funcionó si ayudó en unas 2 horas y el dolor no volvió en 24 horas.",
+    "worked": "Funcionó y duró 24 horas",
+    "worked_value": "{worked} de {judged}",
+    "wore_off": "Ayudó, pero el dolor volvió",
+    "partly": "Ayudó solo en parte",
+    "not_helped": "No ayudó",
+    "back_to_normal": "Vuelta a la actividad normal",
+    "unanswered": "Sin responder todavía",
+    "verdict_works": "Funciona en al menos 3 de cada 4 tratamientos. Cumple el objetivo de la Federación Europea de Cefaleas.",
+    "verdict_falls_short": "Funciona en menos de 3 de cada 4 tratamientos. Enséñaselo a tu médico: otra dosis, forma, momento o medicamento puede funcionar mejor. No lo cambies por tu cuenta.",
+    "verdict_too_few": "{judged} de los {needed} tratamientos con respuesta necesarios para valorar.",
+    "open_title": "Por responder",
+    "open_action": "Responder",
+    "note": "Las dosis repetidas en 24 horas cuentan como un tratamiento. Otra dosis más tarde en esas 24 horas cuenta como que el dolor volvió. Es un resumen de tu diario, no un diagnóstico.",
+    "load_error": "No se pudo cargar. Inténtalo más tarde.",
+    "usage_title": "Uso y alivio",
+    "mode_rolling": "Últimos 30 días",
+    "mode_month": "Este mes",
+    "usage_days": "Días de uso",
+    "success_rate": "Ayudó",
+    "median_relief": "Tiempo mediano hasta el alivio",
+    "minutes": "{value} min",
+    "second_dose": "Segunda dosis en 24 horas",
+    "empty": "Aún no hay dosis de medicación aguda en este periodo.",
+    "log_dose": "Registrar una dosis"
   }
 }

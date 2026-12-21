@@ -76,6 +76,27 @@ func TestAcuteReport(t *testing.T) {
 	require.Empty(t, e.Do(apitest.Request{Path: "/api/acute-meds-report", User: "other"}).Map(t)["medications"])
 }
 
+func TestAcuteAssessment(t *testing.T) {
+	e := newEnv(t)
+	med := fixture.Medication(t, e.Deps.Pool, "u", "Suma")
+	for _, day := range []string{"2026-02-01", "2026-02-10", "2026-02-20", "2026-03-01"} {
+		e.Exec(`WITH d AS (INSERT INTO acute_doses (user_id, medication_id, taken_at) VALUES ('u', $1, $2::timestamptz) RETURNING id)
+			INSERT INTO dose_outcomes (user_id, dose_id, helped, back_to_normal_function, returned_within_24h) SELECT 'u', id, 'yes', true, false FROM d`, med, day+"T08:00:00Z")
+	}
+	e.Exec(`INSERT INTO acute_doses (user_id, medication_id, taken_at) VALUES ('u', $1, '2026-03-18T08:00:00Z')`, med)
+	m := e.Do(apitest.Request{Path: "/api/acute-meds-assessment", User: "u"}).Map(t)
+	require.Equal(t, map[string]any{"medicationId": med, "medicationLabel": "Suma", "treatments": 5.0, "judged": 4.0, "worked": 4.0,
+		"woreOff": 0.0, "partly": 0.0, "notHelped": 0.0, "unanswered": 1.0, "backToNormal": 4.0, "verdict": "WORKS"}, m["medications"].([]any)[0])
+	open := m["openQuestions"].([]any)
+	require.Len(t, open, 1)
+	require.Equal(t, "2026-03-18T08:00:00.000Z", open[0].(map[string]any)["takenAt"])
+
+	other := e.Do(apitest.Request{Path: "/api/acute-meds-assessment", User: "other"}).Map(t)
+	require.Equal(t, []any{}, other["medications"])
+	require.Equal(t, []any{}, other["openQuestions"])
+	require.Equal(t, 401, e.Do(apitest.Request{Path: "/api/acute-meds-assessment"}).Status)
+}
+
 func TestAppointmentPreps(t *testing.T) {
 	e := newEnv(t)
 	res := e.Do(apitest.Request{Method: "POST", Path: "/api/appointment-preps", User: "u", Body: map[string]any{

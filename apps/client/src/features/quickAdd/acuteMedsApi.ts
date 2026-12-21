@@ -78,6 +78,8 @@ export type DoseForCheckIn = {
     helped: 'yes' | 'partly' | 'no';
     backToNormalFunction: boolean | null;
     timeToReliefMinutes: number | null;
+    /** Null until the "did the pain come back?" question is answered. */
+    returnedWithin24h: boolean | null;
   } | null;
 };
 
@@ -94,6 +96,46 @@ export async function fetchDoseForCheckIn(doseId: string): Promise<DoseForCheckI
     throw new Error('Failed to load dose');
   }
   return res.json() as Promise<DoseForCheckIn>;
+}
+
+/** Answer whether the pain came back within 24 hours of a dose that helped. */
+export async function saveDoseReturned(doseId: string, returned: boolean): Promise<void> {
+  const res = await fetch(`/api/acute-doses/${encodeURIComponent(doseId)}/return`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ returned }),
+  });
+  if (!res.ok) {
+    throw new Error('Failed to save answer');
+  }
+}
+
+export type AcuteAssessment = {
+  days: number;
+  minJudged: number;
+  medications: Array<{
+    medicationId: string;
+    medicationLabel: string;
+    treatments: number;
+    judged: number;
+    worked: number;
+    woreOff: number;
+    partly: number;
+    notHelped: number;
+    unanswered: number;
+    backToNormal: number;
+    verdict: 'WORKS' | 'FALLS_SHORT' | 'TOO_FEW';
+  }>;
+  openQuestions: Array<{ doseId: string; medicationLabel: string; takenAt: string }>;
+};
+
+/** How well each acute medication worked over the last months. */
+export async function fetchAcuteAssessment(signal?: AbortSignal): Promise<AcuteAssessment> {
+  const res = await fetch('/api/acute-meds-assessment', { cache: 'no-store', signal });
+  if (!res.ok) {
+    throw new Error('Failed to load assessment');
+  }
+  return res.json() as Promise<AcuteAssessment>;
 }
 
 export async function fetchDoseCheckInEnabled(): Promise<boolean> {

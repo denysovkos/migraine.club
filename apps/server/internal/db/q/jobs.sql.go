@@ -238,6 +238,20 @@ func (q *Queries) ClaimDoseOutcomeReminders(ctx context.Context, sentAt *jsontim
 	return items, nil
 }
 
+const claimDoseReturn = `-- name: ClaimDoseReturn :execrows
+UPDATE acute_doses SET return_reminder_sent_at = $1 WHERE id = $2 AND return_reminder_sent_at IS NULL
+`
+
+// Marks the "did the pain come back?" push of a dose as sent; 0 rows when an
+// overlapping run already claimed it.
+func (q *Queries) ClaimDoseReturn(ctx context.Context, sentAt *jsontime.Time, iD string) (int64, error) {
+	result, err := q.db.Exec(ctx, claimDoseReturn, sentAt, iD)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected(), nil
+}
+
 const claimMohAlertLevel = `-- name: ClaimMohAlertLevel :many
 INSERT INTO user_outcome_settings (user_id, preferred_window_days, moh_alert_level, moh_alert_notified_at)
 VALUES ($1, 28, $2, $3)
@@ -409,6 +423,61 @@ func (q *Queries) DiaryReminderCandidates(ctx context.Context) ([]DiaryReminderC
 			&i.ReminderTime,
 			&i.SentDate,
 			&i.Ignored,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const doseReturnCandidates = `-- name: DoseReturnCandidates :many
+SELECT d.id, d.user_id, m.custom_name, mc.canonical_name
+FROM acute_doses d
+INNER JOIN user_medications m ON d.medication_id = m.id AND m.user_id = d.user_id
+INNER JOIN dose_outcomes o ON o.dose_id = d.id
+LEFT JOIN medications_catalog mc ON m.catalog_medication_id = mc.id
+WHERE d.return_reminder_sent_at IS NULL
+  AND d.taken_at <= $1 AND d.taken_at > $2
+  AND m.is_acute = true
+  AND o.helped = 'yes' AND o.returned_within_24h IS NULL
+  AND NOT EXISTS (SELECT 1 FROM acute_doses l INNER JOIN user_medications lm ON l.medication_id = lm.id
+    WHERE l.user_id = d.user_id AND lm.is_acute = true AND (l.taken_at, l.id) > (d.taken_at, d.id))
+  AND COALESCE((SELECT s.acute_outcome_reminder_enabled FROM user_outcome_settings s WHERE s.user_id = d.user_id), true)
+  AND EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = d.user_id)
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = d.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
+ORDER BY d.taken_at
+LIMIT $3
+`
+
+type DoseReturnCandidatesRow struct {
+	ID            string  `json:"id"`
+	UserID        string  `json:"userId"`
+	CustomName    *string `json:"customName"`
+	CanonicalName *string `json:"canonicalName"`
+}
+
+// Doses that helped, taken in the window, not yet asked about "did the pain
+// come back?". A later acute dose means the pain is already accounted for, so
+// only the last dose qualifies. The local time of day is checked per user.
+func (q *Queries) DoseReturnCandidates(ctx context.Context, dueBefore jsontime.Time, notBefore jsontime.Time, lim int32) ([]DoseReturnCandidatesRow, error) {
+	rows, err := q.db.Query(ctx, doseReturnCandidates, dueBefore, notBefore, lim)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []DoseReturnCandidatesRow{}
+	for rows.Next() {
+		var i DoseReturnCandidatesRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.UserID,
+			&i.CustomName,
+			&i.CanonicalName,
 		); err != nil {
 			return nil, err
 		}

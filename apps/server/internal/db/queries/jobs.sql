@@ -203,3 +203,30 @@ UPDATE user_outcome_settings
 SET diary_reminder_sent_date = @today::text, diary_reminder_ignored = @ignored, updated_at = now()
 WHERE user_id = @user_id AND (diary_reminder_sent_date IS NULL OR diary_reminder_sent_date < @today::text)
 RETURNING user_id;
+
+-- name: DoseReturnCandidates :many
+-- Doses that helped, taken in the window, not yet asked about "did the pain
+-- come back?". A later acute dose means the pain is already accounted for, so
+-- only the last dose qualifies. The local time of day is checked per user.
+SELECT d.id, d.user_id, m.custom_name, mc.canonical_name
+FROM acute_doses d
+INNER JOIN user_medications m ON d.medication_id = m.id AND m.user_id = d.user_id
+INNER JOIN dose_outcomes o ON o.dose_id = d.id
+LEFT JOIN medications_catalog mc ON m.catalog_medication_id = mc.id
+WHERE d.return_reminder_sent_at IS NULL
+  AND d.taken_at <= @due_before AND d.taken_at > @not_before
+  AND m.is_acute = true
+  AND o.helped = 'yes' AND o.returned_within_24h IS NULL
+  AND NOT EXISTS (SELECT 1 FROM acute_doses l INNER JOIN user_medications lm ON l.medication_id = lm.id
+    WHERE l.user_id = d.user_id AND lm.is_acute = true AND (l.taken_at, l.id) > (d.taken_at, d.id))
+  AND COALESCE((SELECT s.acute_outcome_reminder_enabled FROM user_outcome_settings s WHERE s.user_id = d.user_id), true)
+  AND EXISTS (SELECT 1 FROM push_subscription p WHERE p.user_id = d.user_id)
+  AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = d.user_id AND c.withdrawn_at IS NULL
+    AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
+ORDER BY d.taken_at
+LIMIT @lim;
+
+-- name: ClaimDoseReturn :execrows
+-- Marks the "did the pain come back?" push of a dose as sent; 0 rows when an
+-- overlapping run already claimed it.
+UPDATE acute_doses SET return_reminder_sent_at = @sent_at WHERE id = @id AND return_reminder_sent_at IS NULL;

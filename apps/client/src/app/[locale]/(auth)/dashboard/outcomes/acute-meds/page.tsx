@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 
 import { AcuteMedTimingCard } from '@/features/dashboard/migrennity/AcuteMedTimingCard';
 import { TitleBar } from '@/features/dashboard/TitleBar';
+import { AcuteAssessmentView } from '@/features/outcomes/AcuteAssessmentView';
 import { AcuteMedsReportView } from '@/features/outcomes/AcuteMedsReportView';
 
 export default async function AcuteMedsReportPage() {
@@ -15,7 +16,10 @@ export default async function AcuteMedsReportPage() {
       <div className="mb-4">
         <AcuteMedTimingCard />
       </div>
-      <AcuteMedsReportView />
+      <div className="space-y-8">
+        <AcuteAssessmentView />
+        <AcuteMedsReportView />
+      </div>
     </>
   );
 }

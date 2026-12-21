@@ -35,7 +35,7 @@ func TestGetDoseForCheckIn(t *testing.T) {
 	}})
 	require.Equal(t, 200, res.Status, string(res.Body))
 	m = e.Do(apitest.Request{Path: "/api/acute-doses/" + doseID, User: "u"}).Map(t)
-	require.Equal(t, map[string]any{"helped": "partly", "backToNormalFunction": true, "timeToReliefMinutes": nil}, m["outcome"])
+	require.Equal(t, map[string]any{"helped": "partly", "backToNormalFunction": true, "timeToReliefMinutes": nil, "returnedWithin24h": nil}, m["outcome"])
 
 	// Another user, an unknown id and a malformed id are all "not found".
 	for _, c := range []struct{ user, id string }{{"other", doseID}, {"u", "00000000-0000-0000-0000-000000000000"}, {"u", "not-a-uuid"}} {
@@ -47,6 +47,61 @@ func TestGetDoseForCheckIn(t *testing.T) {
 	require.Equal(t, 401, e.Do(apitest.Request{Path: "/api/acute-doses/" + doseID}).Status)
 	e.Exec(`UPDATE user_consent SET withdrawn_at = now() WHERE user_id = 'u' AND consent_type = 'health_data'`)
 	require.Equal(t, 403, e.Do(apitest.Request{Path: "/api/acute-doses/" + doseID, User: "u"}).Status)
+}
+
+func TestDoseReturn(t *testing.T) {
+	e := newEnv(t)
+	suma := fixture.Medication(t, e.Deps.Pool, "u", "Sumatriptan")
+	naproxen := fixture.Medication(t, e.Deps.Pool, "u", "Naproxen")
+	insert := func(med string, ago time.Duration) string {
+		var id string
+		require.NoError(t, e.Deps.Pool.QueryRow(t.Context(), `INSERT INTO acute_doses (user_id, medication_id, taken_at) VALUES ('u', $1, $2) RETURNING id`,
+			med, time.Now().Add(-ago)).Scan(&id))
+		return id
+	}
+	answer := func(id, helped string) {
+		res := e.Do(apitest.Request{Method: "POST", Path: "/api/dose-outcomes", User: "u", Body: map[string]any{"doseId": id, "helped": helped}})
+		require.Equal(t, 200, res.Status, string(res.Body))
+	}
+	put := func(user, id string, body any) int {
+		return e.Do(apitest.Request{Method: "PUT", Path: "/api/acute-doses/" + id + "/return", User: user, Body: body}).Status
+	}
+	returned := func(id string) any {
+		return e.Do(apitest.Request{Path: "/api/acute-doses/" + id, User: "u"}).Map(t)["outcome"].(map[string]any)["returnedWithin24h"]
+	}
+	yes, no := map[string]any{"returned": true}, map[string]any{"returned": false}
+
+	dose, together, older := insert(suma, 30*time.Hour), insert(naproxen, 29*time.Hour), insert(suma, 60*time.Hour)
+	require.Equal(t, 409, put("u", dose, no), "nothing to ask before the first answer")
+	answer(dose, "yes")
+	answer(together, "yes")
+	answer(older, "yes")
+	require.Equal(t, 200, put("u", dose, no))
+	require.Equal(t, false, returned(dose))
+	require.Equal(t, false, returned(together), "taken for the same pain")
+	require.Nil(t, returned(older))
+	require.Equal(t, 200, put("u", dose, yes))
+	require.Equal(t, true, returned(dose))
+
+	// Re-saving "helped" keeps the answer; "partly" drops it and closes the question.
+	answer(dose, "yes")
+	require.Equal(t, true, returned(dose))
+	answer(dose, "partly")
+	require.Nil(t, returned(dose))
+	require.Equal(t, 409, put("u", dose, no))
+
+	recent := insert(suma, 23*time.Hour)
+	answer(recent, "yes")
+	require.Equal(t, 409, put("u", recent, no), "24 hours are not over")
+
+	for _, bad := range []any{map[string]any{}, map[string]any{"returned": "no"}, map[string]any{"returned": nil}} {
+		require.Equal(t, 400, put("u", older, bad))
+	}
+	require.Equal(t, 404, put("other", older, yes))
+	require.Nil(t, returned(older))
+	require.Equal(t, 404, put("u", "not-a-uuid", yes))
+	require.Equal(t, 404, put("u", "00000000-0000-0000-0000-000000000000", yes))
+	require.Equal(t, 401, put("", older, yes))
 }
 
 var settingSwitchPaths = []string{"/api/user/dose-checkin", "/api/user/moh-alerts", "/api/user/monthly-summary", "/api/user/weekly-recap"}

@@ -582,6 +582,8 @@ export const acuteDosesSchema = pgTable(
     notes: text('notes'),
     // When the "did it help?" push for this dose was claimed, so it goes out once.
     outcomeReminderSentAt: timestamp('outcome_reminder_sent_at', { mode: 'date', withTimezone: true }),
+    // The same for the "did the pain come back?" push a day after the dose.
+    returnReminderSentAt: timestamp('return_reminder_sent_at', { mode: 'date', withTimezone: true }),
     createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
   },
   (table) => {
@@ -611,6 +613,8 @@ export const doseOutcomesSchema = pgTable(
     helped: text('helped').$type<DoseHelpedType>().notNull(),
     backToNormalFunction: boolean('back_to_normal_function'),
     timeToReliefMinutes: integer('time_to_relief_minutes'),
+    // Whether the pain came back within 24 hours of a dose that helped. Null until answered.
+    returnedWithin24h: boolean('returned_within_24h'),
     notes: text('notes'),
     createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
     updatedAt: timestamp('updated_at', { mode: 'date' })

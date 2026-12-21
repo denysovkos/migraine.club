@@ -68,6 +68,7 @@ func Mount(r chi.Router, d *app.Deps) {
 	r.Get("/api/reports/monthly-summary", h.monthlySummary)
 	r.Get("/api/moh-status", h.moh)
 	r.Get("/api/acute-meds-report", h.acuteReport)
+	r.Get("/api/acute-meds-assessment", h.acuteAssessment)
 	r.Get("/api/appointment-preps", h.listDrafts)
 	r.Post("/api/appointment-preps", h.createDraft)
 	r.Get("/api/appointment-preps/{id}", h.getDraft)
@@ -284,6 +285,20 @@ func (h handlers) acuteReport(w http.ResponseWriter, r *http.Request) {
 	res, err := acutemeds.Report(r.Context(), h.d.Q, uid, mode, h.d.Clock())
 	if err != nil {
 		validationOrInternal(w, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, res)
+}
+
+func (h handlers) acuteAssessment(w http.ResponseWriter, r *http.Request) {
+	uid, ok := h.gate(w, r)
+	if !ok {
+		return
+	}
+	res, err := acutemeds.Assess(r.Context(), h.d.Q, uid, h.d.Clock())
+	if err != nil {
+		h.d.Log.Error("Failed to assess acute treatment", "userId", uid, "error", err)
+		httpx.Unhandled(w)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, res)

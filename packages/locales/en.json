@@ -589,6 +589,10 @@
     "diaryReminder": {
       "title": "Ollie here",
       "body": "How was today? One tap is enough."
+    },
+    "doseReturn": {
+      "title": "Did the pain come back?",
+      "body": "{medication} helped yesterday. Did it hold for 24 hours?"
     }
   },
   "ProtectFallback": {
@@ -2686,7 +2690,7 @@
     "alerts_coming_soon": "Coming soon",
     "alerts_coming_soon_detail": "Daily risk alerts are being set up. This feature will be available shortly.",
     "dose_checkin_title": "Ask how a dose worked",
-    "dose_checkin_description": "About 2 hours after you log an acute medication, we ask whether it helped. Your answers go into the medication report.",
+    "dose_checkin_description": "About 2 hours after you log an acute medication, we ask whether it helped. If it did, we ask a day later whether the pain came back. Your answers go into the medication report.",
     "dose_checkin_error": "Couldn't update this setting.",
     "moh_alert_title": "Medication-overuse alerts",
     "moh_alert_description": "When acute medication days in the last month approach the level linked to medication-overuse headache, we let you know once.",
@@ -3021,7 +3025,10 @@
     "done": "Back to today",
     "not_found": "This dose is no longer in your diary.",
     "save_error": "Couldn't save. Please try again.",
-    "load_error": "Couldn't load this dose."
+    "load_error": "Couldn't load this dose.",
+    "return_question": "Did the pain come back within 24 hours?",
+    "return_no": "No, it stayed away",
+    "return_yes": "Yes, it came back"
   },
   "DataImport": {
     "step_1": "In Migraine Buddy, open the menu and choose Export Reports, then Listing Report, then Other.",
@@ -3685,5 +3692,33 @@
     "substance_rimegepant": "Rimegepant",
     "substance_other": "Another medicine",
     "outcome_insurer_switch": "Had to switch (insurer or cheaper medicine)"
+  },
+  "AcuteAssessment": {
+    "title": "Is it working well enough?",
+    "intro": "Your answers from the last {days} days. A treatment worked when it helped within about 2 hours and the pain stayed away for 24 hours.",
+    "worked": "Worked and lasted 24 hours",
+    "worked_value": "{worked} of {judged}",
+    "wore_off": "Helped, then the pain came back",
+    "partly": "Helped only partly",
+    "not_helped": "Didn't help",
+    "back_to_normal": "Back to normal activities",
+    "unanswered": "Not answered yet",
+    "verdict_works": "Works in at least 3 of 4 treatments. That meets the goal of the European Headache Federation.",
+    "verdict_falls_short": "Works in fewer than 3 of 4 treatments. Show this to your doctor: another dose, form, timing or medication may work better. Please don't change it on your own.",
+    "verdict_too_few": "{judged} of {needed} answered treatments needed for an assessment.",
+    "open_title": "Still to answer",
+    "open_action": "Answer",
+    "note": "Repeat doses within 24 hours count as one treatment. Another dose later in those 24 hours counts as the pain coming back. This is a summary of your diary, not a diagnosis.",
+    "load_error": "Couldn't load this. Please try again later.",
+    "usage_title": "Use and relief",
+    "mode_rolling": "Last 30 days",
+    "mode_month": "This month",
+    "usage_days": "Days taken",
+    "success_rate": "Helped",
+    "median_relief": "Median time to relief",
+    "minutes": "{value} min",
+    "second_dose": "Second dose within 24 hours",
+    "empty": "No acute doses in this period yet.",
+    "log_dose": "Log a dose"
   }
 }
