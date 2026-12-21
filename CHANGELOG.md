@@ -1,3 +1,10 @@
+# [1.32.0](https://github.com/denysovkos/migraine.club/compare/v1.31.0...v1.32.0) (2026-12-21)
+
+### Features
+
+* **preventives:** compare the time before and after a switch ([#112](https://github.com/denysovkos/migraine.club/issues/112)) ([1cb2900](https://github.com/denysovkos/migraine.club/commit/1cb29000503c70e687092b0df7437ba58478c833))
+* **reports:** add preventive treatment history for the doctor ([#111](https://github.com/denysovkos/migraine.club/issues/111)) ([56c68a5](https://github.com/denysovkos/migraine.club/commit/56c68a57e266665d46ee779782d417c5ad0803e4))
+
 # [1.31.0](https://github.com/denysovkos/migraine.club/compare/v1.30.0...v1.31.0) (2026-12-15)
 
 ### Features
