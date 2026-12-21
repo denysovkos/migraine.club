@@ -1182,7 +1182,16 @@
     "shortcut_reports": "Reports",
     "shortcut_reports_sub": "For your doctor",
     "next_recap_title": "Your week with Ollie",
-    "next_recap_detail": "{range}: see how it went"
+    "next_recap_detail": "{range}: see how it went",
+    "reminder_offer_title": "A daily reminder",
+    "reminder_offer_detail": "A gentle reminder, skipped once the day is logged.",
+    "reminder_offer_install": "On iPhone, add the app to your Home Screen first. Then you can get reminders.",
+    "reminder_offer_how": "Show me how",
+    "reminder_offer_action": "Remind me at {time}",
+    "reminder_offer_done": "Done. We’ll remind you at {time}. Change it any time in settings.",
+    "reminder_offer_blocked": "Notifications are not allowed. You can turn them on in your browser settings.",
+    "reminder_offer_error": "Couldn’t turn the reminder on. Try again.",
+    "reminder_offer_dismiss": "Not now"
   },
   "DashboardNav": {
     "home_aria": "{name} home",

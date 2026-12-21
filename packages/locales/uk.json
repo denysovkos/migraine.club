@@ -1182,7 +1182,16 @@
     "shortcut_reports": "Звіти",
     "shortcut_reports_sub": "Для лікаря",
     "next_recap_title": "Твій тиждень з Оллі",
-    "next_recap_detail": "{range}: як минуло"
+    "next_recap_detail": "{range}: як минуло",
+    "reminder_offer_title": "Один короткий запис на день",
+    "reminder_offer_detail": "М’яке нагадування. Не надходить, якщо день уже записано.",
+    "reminder_offer_install": "На iPhone спершу додай застосунок на початковий екран, тоді нагадування запрацюють.",
+    "reminder_offer_how": "Покажи як",
+    "reminder_offer_action": "Нагадувати о {time}",
+    "reminder_offer_done": "Готово. Нагадаємо о {time}. Змінити можна в налаштуваннях.",
+    "reminder_offer_blocked": "Сповіщення не дозволені. Увімкнути їх можна в налаштуваннях браузера.",
+    "reminder_offer_error": "Не вдалося ввімкнути нагадування. Спробуй ще раз.",
+    "reminder_offer_dismiss": "Не зараз"
   },
   "DashboardNav": {
     "home_aria": "Головна {name}",

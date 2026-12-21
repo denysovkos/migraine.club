@@ -15,6 +15,7 @@ import { DoseCheckInSetting } from './DoseCheckInSetting';
 import { MohAlertSetting } from './MohAlertSetting';
 import { MonthlySummarySetting } from './MonthlySummarySetting';
 import { ProdromeFollowUpSetting } from './ProdromeFollowUpSetting';
+import { isIOS, isStandalone, subscribeToPush } from './push';
 import { WeeklyRecapSetting } from './WeeklyRecapSetting';
 
 type NotificationStatus
@@ -32,48 +33,6 @@ type AlertsSettings = {
   timezone: string | null;
   migrationPending?: boolean;
 };
-
-/**
- * Check if the current browser is iOS Safari
- */
-function isIOS(): boolean {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-  const userAgent = window.navigator.userAgent.toLowerCase();
-  return /iphone|ipad|ipod/.test(userAgent);
-}
-
-/**
- * Check if running as a PWA (standalone mode)
- */
-function isStandalone(): boolean {
-  if (typeof window === 'undefined') {
-    return false;
-  }
-  return (
-    window.matchMedia('(display-mode: standalone)').matches
-    || (window.navigator as unknown as { standalone?: boolean }).standalone === true
-  );
-}
-
-/**
- * Convert a base64 string to Uint8Array for applicationServerKey
- */
-function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding)
-    .replace(/-/g, '+')
-    .replace(/_/g, '/');
-
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(new ArrayBuffer(rawData.length));
-
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
 
 export function NotificationSettingsForm() {
   const t = useTranslations('NotificationSettings');
@@ -206,68 +165,20 @@ export function NotificationSettingsForm() {
     setError(null);
 
     try {
-      // Request notification permission
-      const permission = await Notification.requestPermission();
-
-      if (permission === 'denied') {
-        setStatus('denied');
-        setLoading(false);
-        return;
-      }
-
-      if (permission !== 'granted') {
-        setError(t('permission_not_granted'));
-        setLoading(false);
-        return;
-      }
-
-      // Get service worker registration
-      const registration = await navigator.serviceWorker.ready;
-
-      // Get VAPID public key
       const vapidKey = Env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
       if (!vapidKey) {
         setError(t('vapid_not_configured'));
-        setLoading(false);
         return;
       }
 
-      // Subscribe to push
-      const subscription = await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidKey),
-      });
-
-      // Extract keys
-      const p256dh = subscription.getKey('p256dh');
-      const auth = subscription.getKey('auth');
-
-      if (!p256dh || !auth) {
-        throw new Error(t('subscribe_error'));
+      const permission = await subscribeToPush(vapidKey, t('subscribe_error'));
+      if (permission === 'denied') {
+        setStatus('denied');
+        return;
       }
-
-      // Convert keys to base64
-      const subscriptionData = {
-        endpoint: subscription.endpoint,
-        keys: {
-          p256dh: btoa(String.fromCharCode.apply(null, Array.from(new Uint8Array(p256dh)))),
-          auth: btoa(String.fromCharCode.apply(null, Array.from(new Uint8Array(auth)))),
-        },
-        expirationTime: subscription.expirationTime,
-      };
-
-      // Send to server
-      const response = await fetch('/api/push/subscribe', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(subscriptionData),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || t('subscribe_error'));
+      if (permission !== 'granted') {
+        setError(t('permission_not_granted'));
+        return;
       }
 
       setStatus('enabled');

@@ -1182,7 +1182,16 @@
     "shortcut_reports": "Informes",
     "shortcut_reports_sub": "Para tu médico",
     "next_recap_title": "Tu semana con Ollie",
-    "next_recap_detail": "{range}: mira cómo fue"
+    "next_recap_detail": "{range}: mira cómo fue",
+    "reminder_offer_title": "Un registro breve al día",
+    "reminder_offer_detail": "Un recordatorio suave, que se omite si el día ya está registrado.",
+    "reminder_offer_install": "En iPhone, añade primero la app a la pantalla de inicio. Así podrás recibir recordatorios.",
+    "reminder_offer_how": "Ver cómo",
+    "reminder_offer_action": "Recordarme a las {time}",
+    "reminder_offer_done": "Listo. Te avisaremos a las {time}. Puedes cambiarlo en los ajustes.",
+    "reminder_offer_blocked": "Las notificaciones no están permitidas. Puedes activarlas en los ajustes del navegador.",
+    "reminder_offer_error": "No se pudo activar el recordatorio. Inténtalo de nuevo.",
+    "reminder_offer_dismiss": "Ahora no"
   },
   "DashboardNav": {
     "home_aria": "Inicio de {name}",
