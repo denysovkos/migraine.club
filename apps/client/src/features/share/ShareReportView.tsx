@@ -121,6 +121,7 @@ type ShareData = {
       hit6: any[];
       midas: any[];
       msq21: any[];
+      mibs4?: any[];
     };
   };
 };
@@ -585,6 +586,7 @@ function DoctorGradeQuestionnairesSection({
   const hit6 = doctorGrade.questionnaires.hit6 ?? [];
   const midas = doctorGrade.questionnaires.midas ?? [];
 
+  const latestMibs4 = doctorGrade.questionnaires.mibs4?.[0] ?? null;
   const latestHit6 = hit6[0] ?? null;
   const latestMidas = midas[0] ?? null;
 
@@ -646,6 +648,13 @@ function DoctorGradeQuestionnairesSection({
           {t('questionnaire_trend_note')}
         </p>
       </div>
+
+      {latestMibs4 && (
+        <div className="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm lg:col-span-2">
+          <h3 className="font-medium text-slate-700">MIBS-4</h3>
+          <span className="text-xs text-slate-500">{`${t('latest')}: ${latestMibs4.scoreTotal ?? '—'}/12`}</span>
+        </div>
+      )}
     </div>
   );
 }

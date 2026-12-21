@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { midasGrade, scoreHit6, scoreMidas, scoreMsq21 } from './scoring';
+import { mibs4Severity, midasGrade, scoreHit6, scoreMibs4, scoreMidas, scoreMsq21 } from './scoring';
 
 describe('HIT-6 scoring', () => {
   it('maps answers to points and sums correctly', () => {
@@ -66,5 +66,16 @@ describe('MSQ v2.1 scoring', () => {
     expect(d.emotional).toBeLessThanOrEqual(100);
     expect(d.total).toBeGreaterThanOrEqual(0);
     expect(d.total).toBeLessThanOrEqual(100);
+  });
+});
+
+describe('MIBS-4 scoring', () => {
+  it('adds 0, 1, 2 or 3 points per item and names the burden', () => {
+    const res = scoreMibs4({ q1: 'NOT_APPLICABLE', q2: 'RARELY', q3: 'SOMETIMES', q4: 'ALWAYS' });
+
+    expect(res.scoreTotal).toBe(6);
+    expect(res.scoreDetails.severity).toBe('severe');
+    expect([0, 1, 2, 3, 4, 5, 12].map(mibs4Severity)).toEqual(['none', 'mild', 'mild', 'moderate', 'moderate', 'severe', 'severe']);
+    expect(() => scoreMibs4({ q1: 'NEVER' })).toThrow();
   });
 });

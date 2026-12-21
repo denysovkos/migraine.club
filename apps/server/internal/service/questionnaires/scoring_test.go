@@ -44,3 +44,20 @@ func TestMsq21(t *testing.T) {
 	require.Equal(t, 44.3, d["total"])
 	require.Equal(t, int32(44), s.Total)
 }
+
+func TestMibs4(t *testing.T) {
+	s, err := Score("MIBS4", map[string]any{"q1": "NOT_APPLICABLE", "q2": "RARELY", "q3": "SOMETIMES", "q4": "ALWAYS"})
+	require.NoError(t, err)
+	require.Equal(t, int32(6), s.Total)
+	require.Equal(t, map[string]any{"severity": "severe"}, s.Details)
+	s, err = Score("MIBS4", map[string]any{"q1": "OFTEN", "q2": "OFTEN", "q3": "ALWAYS", "q4": "ALWAYS"})
+	require.NoError(t, err)
+	require.Equal(t, int32(12), s.Total)
+	for total, want := range map[int32]string{0: "none", 1: "mild", 2: "mild", 3: "moderate", 4: "moderate", 5: "severe", 12: "severe"} {
+		require.Equal(t, want, Mibs4Severity(total))
+	}
+	for _, bad := range []map[string]any{{"q1": "NEVER"}, {"q1": "NEVER", "q2": "NEVER", "q3": "NEVER", "q4": "VERY_OFTEN"}} {
+		_, err = Score("MIBS4", bad)
+		require.IsType(t, &zod.Error{}, err)
+	}
+}

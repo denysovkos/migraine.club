@@ -380,7 +380,7 @@ func (h handlers) questionnaires(ctx context.Context, uid string) (*httpx.Object
 	if err != nil {
 		return nil, err
 	}
-	by := map[string][]any{"HIT6": {}, "MIDAS": {}, "MSQ21": {}}
+	by := map[string][]any{"HIT6": {}, "MIDAS": {}, "MSQ21": {}, "MIBS4": {}}
 	for _, r := range rows {
 		if _, ok := by[r.Type]; !ok {
 			continue
@@ -396,5 +396,5 @@ func (h handlers) questionnaires(ctx context.Context, uid string) (*httpx.Object
 		by[r.Type] = append(by[r.Type], httpx.O("id", r.ID, "type", r.Type, "takenAt", jsontime.Format(r.TakenAt.Time),
 			"scoreTotal", score, "scoreDetails", details))
 	}
-	return httpx.O("hit6", by["HIT6"], "midas", by["MIDAS"], "msq21", by["MSQ21"]), nil
+	return httpx.O("hit6", by["HIT6"], "midas", by["MIDAS"], "msq21", by["MSQ21"], "mibs4", by["MIBS4"]), nil
 }

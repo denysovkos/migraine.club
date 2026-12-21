@@ -894,6 +894,7 @@ export const QuestionnaireType = {
   HIT6: 'HIT6',
   MIDAS: 'MIDAS',
   MSQ21: 'MSQ21',
+  MIBS4: 'MIBS4',
 } as const;
 export type QuestionnaireTypeType = (typeof QuestionnaireType)[keyof typeof QuestionnaireType];
 

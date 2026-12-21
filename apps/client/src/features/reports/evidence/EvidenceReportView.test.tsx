@@ -37,7 +37,7 @@ function report(overrides: Partial<EvidenceReport> = {}): EvidenceReport {
       recordedDays: 57,
       totalDays: 59,
     },
-    questionnaires: [{ type: 'HIT6', score: 64, takenOn: '2026-02-10' }],
+    questionnaires: [{ type: 'HIT6', score: 64, takenOn: '2026-02-10' }, { type: 'MIBS4', score: 5, takenOn: '2026-02-11' }],
     preventives: [
       { name: 'Topiramate', kind: 'oral', dose: '50 mg', startDate: '2025-06-01', status: 'stopped', stoppedOn: '2026-01-15', stopReason: 'side_effects' },
       { name: 'Erenumab', kind: 'injection', dose: null, startDate: '2026-01-20', status: 'active', stoppedOn: null, stopReason: null },
@@ -80,6 +80,7 @@ describe('EvidenceReportView', () => {
     expect(rows[2]).toHaveTextContent('26/28');
 
     expect(within(article).getByText('HIT-6: 64 on February 10, 2026')).toBeInTheDocument();
+    expect(within(article).getByText('MIBS-4: 5 on February 11, 2026')).toBeInTheDocument();
     expect(within(article).getByText('Topiramate')).toBeInTheDocument();
     expect(within(article).getByText(/June 1, 2025 to January 15, 2026 · Stopped because: Side effects/)).toBeInTheDocument();
     expect(within(article).getByText('Since January 20, 2026')).toBeInTheDocument();
@@ -159,7 +160,7 @@ describe('EvidenceReportView', () => {
     await screen.findByRole('article');
 
     expect(screen.getByTestId('evidence-low-coverage')).toBeInTheDocument();
-    expect(screen.getByText('No MIDAS or HIT-6 results in this period.')).toBeInTheDocument();
+    expect(screen.getByText('No MIDAS, HIT-6 or MIBS-4 results in this period.')).toBeInTheDocument();
     expect(screen.getByText('No preventive treatments in this period.')).toBeInTheDocument();
     expect(screen.getAllByText('–').length).toBeGreaterThanOrEqual(2);
   });

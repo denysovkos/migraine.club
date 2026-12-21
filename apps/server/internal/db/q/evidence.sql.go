@@ -62,7 +62,7 @@ func (q *Queries) EvidencePreventives(ctx context.Context, userID string, toDate
 
 const evidenceQuestionnaires = `-- name: EvidenceQuestionnaires :many
 SELECT type, score_total, taken_at FROM questionnaire_responses
-WHERE user_id = $1 AND type IN ('MIDAS', 'HIT6') AND taken_at >= $2 AND taken_at < $3
+WHERE user_id = $1 AND type IN ('MIDAS', 'HIT6', 'MIBS4') AND taken_at >= $2 AND taken_at < $3
 ORDER BY taken_at ASC
 LIMIT 200
 `

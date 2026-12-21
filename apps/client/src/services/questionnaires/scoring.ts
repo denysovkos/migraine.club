@@ -4,6 +4,7 @@ export const QuestionnaireType = {
   HIT6: 'HIT6',
   MIDAS: 'MIDAS',
   MSQ21: 'MSQ21',
+  MIBS4: 'MIBS4',
 } as const;
 export type QuestionnaireTypeType = (typeof QuestionnaireType)[keyof typeof QuestionnaireType];
 
@@ -151,6 +152,46 @@ export function scoreMsq21(answers: unknown): {
   };
 }
 
+// --------------------
+// MIBS-4 (Migraine Interictal Burden Scale, Buse et al. 2009)
+// --------------------
+
+export const Mibs4Answer = {
+  NOT_APPLICABLE: 'NOT_APPLICABLE',
+  NEVER: 'NEVER',
+  RARELY: 'RARELY',
+  SOMETIMES: 'SOMETIMES',
+  OFTEN: 'OFTEN',
+  ALWAYS: 'ALWAYS',
+} as const;
+export type Mibs4AnswerType = (typeof Mibs4Answer)[keyof typeof Mibs4Answer];
+export type Mibs4Severity = 'none' | 'mild' | 'moderate' | 'severe';
+
+const MIBS4_POINTS: Record<Mibs4AnswerType, number> = { NOT_APPLICABLE: 0, NEVER: 0, RARELY: 1, SOMETIMES: 2, OFTEN: 3, ALWAYS: 3 };
+
+const Mibs4AnswersSchema = z.object({
+  q1: z.nativeEnum(Mibs4Answer),
+  q2: z.nativeEnum(Mibs4Answer),
+  q3: z.nativeEnum(Mibs4Answer),
+  q4: z.nativeEnum(Mibs4Answer),
+});
+
+export function mibs4Severity(total: number): Mibs4Severity {
+  if (total <= 0) {
+    return 'none';
+  }
+  if (total <= 2) {
+    return 'mild';
+  }
+  return total <= 4 ? 'moderate' : 'severe';
+}
+
+export function scoreMibs4(answers: unknown): { answers: any; scoreTotal: number; scoreDetails: { severity: Mibs4Severity } } {
+  const a = Mibs4AnswersSchema.parse(answers);
+  const scoreTotal = Object.values(a).reduce((sum, v) => sum + MIBS4_POINTS[v], 0);
+  return { answers: a, scoreTotal, scoreDetails: { severity: mibs4Severity(scoreTotal) } };
+}
+
 export function scoreQuestionnaire(args: { type: QuestionnaireTypeType; answers: unknown }): {
   normalizedAnswers: any;
   scoreTotal: number | null;
@@ -167,6 +208,10 @@ export function scoreQuestionnaire(args: { type: QuestionnaireTypeType; answers:
     }
     case QuestionnaireType.MSQ21: {
       const res = scoreMsq21(args.answers);
+      return { normalizedAnswers: res.answers, scoreTotal: res.scoreTotal, scoreDetails: res.scoreDetails };
+    }
+    case QuestionnaireType.MIBS4: {
+      const res = scoreMibs4(args.answers);
       return { normalizedAnswers: res.answers, scoreTotal: res.scoreTotal, scoreDetails: res.scoreDetails };
     }
     default: {
