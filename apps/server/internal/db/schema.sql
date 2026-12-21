@@ -472,6 +472,20 @@ CREATE TABLE "preventive_weekly_check_in" (
   "created_at" timestamp without time zone NOT NULL
 );
 
+CREATE TABLE "prior_preventive" (
+  "id" uuid NOT NULL,
+  "user_id" text NOT NULL,
+  "substance" text NOT NULL,
+  "custom_name" text,
+  "dose_text" text,
+  "start_month" text,
+  "end_month" text,
+  "outcome" text NOT NULL,
+  "note" text,
+  "updated_at" timestamp without time zone NOT NULL,
+  "created_at" timestamp without time zone NOT NULL
+);
+
 CREATE TABLE "program_adherence_event" (
   "id" integer NOT NULL,
   "enrollment_id" integer NOT NULL,

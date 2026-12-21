@@ -53,6 +53,7 @@ var Tables = []Spec{
 	{"preventive_weekly_check_in", "user_id", nil},
 	{"preventive_status_change", "user_id", nil},
 	{"preventive_reminder_log", "user_id", nil},
+	{"prior_preventive", "user_id", nil},
 	{"questionnaire_responses", "user_id", nil},
 	{"user_outcome_settings", "user_id", nil},
 	{"insight_test_plan", "user_id", nil},

@@ -482,6 +482,20 @@ type PreventiveWeeklyCheckIn struct {
 	CreatedAt          jsontime.Time `json:"createdAt"`
 }
 
+type PriorPreventive struct {
+	ID         string        `json:"id"`
+	UserID     string        `json:"userId"`
+	Substance  string        `json:"substance"`
+	CustomName *string       `json:"customName"`
+	DoseText   *string       `json:"doseText"`
+	StartMonth *string       `json:"startMonth"`
+	EndMonth   *string       `json:"endMonth"`
+	Outcome    string        `json:"outcome"`
+	Note       *string       `json:"note"`
+	UpdatedAt  jsontime.Time `json:"updatedAt"`
+	CreatedAt  jsontime.Time `json:"createdAt"`
+}
+
 type ProgramAdherenceEvent struct {
 	ID           int32           `json:"id"`
 	EnrollmentID int32           `json:"enrollmentId"`

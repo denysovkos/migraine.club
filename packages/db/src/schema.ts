@@ -849,6 +849,45 @@ export const preventiveStatusChangeSchema = pgTable(
   },
 );
 
+// Preventives tried before (or outside) the app, for the treatment dossier.
+export const PriorPreventiveOutcome = {
+  NOT_EFFECTIVE: 'not_effective',
+  NOT_TOLERATED: 'not_tolerated',
+  NOT_SUITABLE: 'not_suitable',
+  HELPED: 'helped',
+  OTHER: 'other',
+} as const;
+export type PriorPreventiveOutcomeType
+  = (typeof PriorPreventiveOutcome)[keyof typeof PriorPreventiveOutcome];
+
+export const priorPreventiveSchema = pgTable(
+  'prior_preventive',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id').notNull(),
+    // A known substance key, or 'other' with the name the user typed.
+    substance: text('substance').notNull(),
+    customName: text('custom_name'),
+    doseText: text('dose_text'),
+    // YYYY-MM: people rarely remember the day. Null for a drug never taken.
+    startMonth: text('start_month'),
+    endMonth: text('end_month'),
+    outcome: text('outcome').$type<PriorPreventiveOutcomeType>().notNull(),
+    // Side effects, or why it was not suitable, in the user's words.
+    note: text('note'),
+    updatedAt: timestamp('updated_at', { mode: 'date' })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+    createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
+  },
+  (table) => {
+    return {
+      userIdIdx: index('prior_preventive_user_id_idx').on(table.userId),
+    };
+  },
+);
+
 // Questionnaire runs (Features F33/F34/F35)
 export const QuestionnaireType = {
   HIT6: 'HIT6',
