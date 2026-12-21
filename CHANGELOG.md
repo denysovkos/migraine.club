@@ -1,3 +1,9 @@
+# [1.35.0](https://github.com/denysovkos/migraine.club/compare/v1.34.0...v1.35.0) (2026-12-21)
+
+### Features
+
+* **reports:** export the doctor PDF in German and fix its monthly figures ([#118](https://github.com/denysovkos/migraine.club/issues/118)) ([80568d8](https://github.com/denysovkos/migraine.club/commit/80568d84552256eb58714a4577cdf346b4dca6e7))
+
 # [1.34.0](https://github.com/denysovkos/migraine.club/compare/v1.33.0...v1.34.0) (2026-12-21)
 
 ### Features
