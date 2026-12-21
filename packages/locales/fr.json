@@ -2794,7 +2794,21 @@
     "three_month_threshold_chronic": "Votre période de référence comptait 15 jours de céphalée ou plus, une baisse de 30 % compte donc comme une réponse, comme pour la migraine chronique.",
     "add_to_calendar": "Ajouter au calendrier",
     "add_to_calendar_hint": "Télécharge le programme en fichier calendrier avec un rappel pour chaque dose.",
-    "history_link": "Ajouter des traitements antérieurs et imprimer l'historique"
+    "history_link": "Ajouter des traitements antérieurs et imprimer l'historique",
+    "stop_reason_insurer_switch": "Changement imposé (assurance ou médicament moins cher)",
+    "switch_title": "Avant et après le changement",
+    "switch_subtitle": "{next} à la place de {previous} depuis le {date}",
+    "switch_measure": "Pour 28 jours",
+    "switch_side_effect_weeks": "Semaines avec effets secondaires",
+    "switch_side_effect_value": "{weeks} sur {total}",
+    "switch_recorded": "Jours renseignés",
+    "switch_more": "{value} jours de migraine de plus pour 28 jours qu'avant le changement.",
+    "switch_fewer": "{value} jours de migraine de moins pour 28 jours qu'avant le changement.",
+    "switch_same": "Autant de jours de migraine qu'avant le changement.",
+    "switch_too_early": "Il est trop tôt pour comparer. Il faut 28 jours avec le nouveau traitement après les 2 premières semaines.",
+    "switch_short_before": "Le traitement précédent a duré trop peu de temps pour comparer.",
+    "switch_low_coverage": "Moins de 80 % des jours ont une entrée dans le journal, la comparaison n'est donc pas encore fiable.",
+    "switch_note": "La migraine varie aussi d'elle-même : une différence ne prouve pas que le médicament en est la cause. N'arrêtez et ne modifiez pas un traitement sans votre médecin."
   },
   "Factors": {
     "trigger_title": "Déclencheurs",
@@ -3376,7 +3390,8 @@
     "kind_device": "Dispositif",
     "kind_supplement": "Complément",
     "kind_other": "Autre",
-    "footer": "Créé avec Migraine Club à partir des propres données de la personne."
+    "footer": "Créé avec Migraine Club à partir des propres données de la personne.",
+    "reason_insurer_switch": "Changement imposé (assurance ou médicament moins cher)"
   },
   "MonthlySummary": {
     "meta_title": "Bilan mensuel",
@@ -3648,6 +3663,7 @@
     "substance_eptinezumab": "Eptinézumab",
     "substance_atogepant": "Atogépant",
     "substance_rimegepant": "Rimégépant",
-    "substance_other": "Autre médicament"
+    "substance_other": "Autre médicament",
+    "outcome_insurer_switch": "Changement imposé (assurance ou médicament moins cher)"
   }
 }

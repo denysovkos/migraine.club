@@ -62,7 +62,7 @@ var (
 		zod.F("note", zod.Nullish(zod.String().Trim().Max(500))),
 	)
 	stopSchema = zod.Object(
-		zod.F("reason", zod.Enum("side_effects", "not_helping", "completed", "cost", "other")),
+		zod.F("reason", zod.Enum("side_effects", "not_helping", "insurer_switch", "completed", "cost", "other")),
 		zod.F("reasonNote", zod.Nullish(zod.String().Trim().Max(500))),
 	)
 )
@@ -107,6 +107,7 @@ func Mount(r chi.Router, d *app.Deps) {
 	r.Post("/api/preventives/{id}/resume", h.status("active"))
 	r.Post("/api/preventives/{id}/stop", h.stop)
 	r.Get("/api/preventives/{id}/summary", h.summary)
+	r.Get("/api/preventives/{id}/switch", h.switched)
 	r.Get("/api/preventives/{id}/calendar.ics", h.calendar)
 	r.Post("/api/preventives/{id}/weekly-checkin", h.checkIn)
 }
@@ -366,6 +367,21 @@ func (h handlers) summary(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, res)
+}
+
+// switched is the before/after comparison of a change of preventive, null
+// when the plan is not part of one.
+func (h handlers) switched(w http.ResponseWriter, r *http.Request) {
+	uid, ok := h.gate(w, r)
+	if !ok {
+		return
+	}
+	res, err := h.svc.Switch(r.Context(), uid, chi.URLParam(r, "id"))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, httpx.O("switch", res))
 }
 
 func (h handlers) checkIn(w http.ResponseWriter, r *http.Request) {

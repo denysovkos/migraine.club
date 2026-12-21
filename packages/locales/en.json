@@ -2794,7 +2794,21 @@
     "three_month_threshold_chronic": "Your baseline had 15 or more headache days, so a 30% fall counts as a response, as for chronic migraine.",
     "add_to_calendar": "Add to calendar",
     "add_to_calendar_hint": "Download the schedule as a calendar file with a reminder for each dose.",
-    "history_link": "Add earlier treatments and print your history"
+    "history_link": "Add earlier treatments and print your history",
+    "stop_reason_insurer_switch": "Had to switch (insurer or cheaper medicine)",
+    "switch_title": "Before and after the switch",
+    "switch_subtitle": "{previous} replaced by {next} on {date}",
+    "switch_measure": "Per 28 days",
+    "switch_side_effect_weeks": "Weeks with side effects",
+    "switch_side_effect_value": "{weeks} of {total}",
+    "switch_recorded": "Days recorded",
+    "switch_more": "{value} more migraine days per 28 days than before the switch.",
+    "switch_fewer": "{value} fewer migraine days per 28 days than before the switch.",
+    "switch_same": "The same number of migraine days as before the switch.",
+    "switch_too_early": "Too early to compare. It needs 28 days on the new treatment after the first 2 weeks.",
+    "switch_short_before": "The earlier treatment ran for too short a time to compare.",
+    "switch_low_coverage": "Fewer than 80% of the days have a diary entry, so the comparison is not reliable yet.",
+    "switch_note": "Migraine also varies on its own, so a difference does not prove the medicine caused it. Do not stop or change a treatment without your doctor."
   },
   "Factors": {
     "trigger_title": "Triggers",
@@ -3376,7 +3390,8 @@
     "kind_device": "Device",
     "kind_supplement": "Supplement",
     "kind_other": "Other",
-    "footer": "Created with Migraine Club from the person's own records."
+    "footer": "Created with Migraine Club from the person's own records.",
+    "reason_insurer_switch": "Had to switch (insurer or cheaper medicine)"
   },
   "MonthlySummary": {
     "meta_title": "Monthly summary",
@@ -3648,6 +3663,7 @@
     "substance_eptinezumab": "Eptinezumab",
     "substance_atogepant": "Atogepant",
     "substance_rimegepant": "Rimegepant",
-    "substance_other": "Another medicine"
+    "substance_other": "Another medicine",
+    "outcome_insurer_switch": "Had to switch (insurer or cheaper medicine)"
   }
 }

@@ -9,7 +9,7 @@ export type Substance = typeof SUBSTANCES[number];
 export const PRIOR_OUTCOMES = ['not_effective', 'not_tolerated', 'not_suitable', 'helped', 'other'] as const;
 export type PriorOutcome = typeof PRIOR_OUTCOMES[number];
 /** Tracked plans add their own ways to end, or not to have ended. */
-export type Outcome = PriorOutcome | 'completed' | 'cost' | 'ongoing';
+export type Outcome = PriorOutcome | 'insurer_switch' | 'completed' | 'cost' | 'ongoing';
 
 export type Treatment = {
   id: string;

@@ -122,7 +122,7 @@ func PlanOutcome(status string, stopReason *string) string {
 			return "not_tolerated"
 		case "not_helping":
 			return "not_effective"
-		case "completed", "cost":
+		case "completed", "cost", "insurer_switch":
 			return *stopReason
 		}
 	}

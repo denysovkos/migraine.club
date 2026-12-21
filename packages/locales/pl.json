@@ -2794,7 +2794,21 @@
     "three_month_threshold_chronic": "W okresie wyjściowym było 15 lub więcej dni z bólem głowy, więc za odpowiedź uznaje się spadek o 30%, jak w migrenie przewlekłej.",
     "add_to_calendar": "Dodaj do kalendarza",
     "add_to_calendar_hint": "Pobierz harmonogram jako plik kalendarza z przypomnieniem o każdej dawce.",
-    "history_link": "Dodaj wcześniejsze leczenie i wydrukuj historię"
+    "history_link": "Dodaj wcześniejsze leczenie i wydrukuj historię",
+    "stop_reason_insurer_switch": "Wymuszona zmiana (ubezpieczyciel lub tańszy lek)",
+    "switch_title": "Przed zmianą i po zmianie",
+    "switch_subtitle": "{date}: {next} zamiast {previous}",
+    "switch_measure": "Na 28 dni",
+    "switch_side_effect_weeks": "Tygodnie z działaniami niepożądanymi",
+    "switch_side_effect_value": "{weeks} z {total}",
+    "switch_recorded": "Zapisane dni",
+    "switch_more": "O {value} dni z migreną więcej na 28 dni niż przed zmianą.",
+    "switch_fewer": "O {value} dni z migreną mniej na 28 dni niż przed zmianą.",
+    "switch_same": "Tyle samo dni z migreną co przed zmianą.",
+    "switch_too_early": "Za wcześnie na porównanie. Potrzeba 28 dni nowego leczenia po pierwszych 2 tygodniach.",
+    "switch_short_before": "Wcześniejsze leczenie trwało zbyt krótko, by je porównać.",
+    "switch_low_coverage": "Mniej niż 80% dni ma wpis w dzienniku, więc porównanie nie jest jeszcze wiarygodne.",
+    "switch_note": "Migrena zmienia się też sama z siebie, więc różnica nie dowodzi, że powodem jest lek. Nie przerywaj ani nie zmieniaj leczenia bez lekarza."
   },
   "Factors": {
     "trigger_title": "Czynniki wyzwalające",
@@ -3376,7 +3390,8 @@
     "kind_device": "Urządzenie",
     "kind_supplement": "Suplement",
     "kind_other": "Inne",
-    "footer": "Utworzono w Migraine Club na podstawie własnych zapisów tej osoby."
+    "footer": "Utworzono w Migraine Club na podstawie własnych zapisów tej osoby.",
+    "reason_insurer_switch": "Wymuszona zmiana (ubezpieczyciel lub tańszy lek)"
   },
   "MonthlySummary": {
     "meta_title": "Podsumowanie miesiąca",
@@ -3648,6 +3663,7 @@
     "substance_eptinezumab": "Eptinezumab",
     "substance_atogepant": "Atogepant",
     "substance_rimegepant": "Rimegepant",
-    "substance_other": "Inny lek"
+    "substance_other": "Inny lek",
+    "outcome_insurer_switch": "Wymuszona zmiana (ubezpieczyciel lub tańszy lek)"
   }
 }

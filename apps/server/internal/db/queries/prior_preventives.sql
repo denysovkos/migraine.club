@@ -21,3 +21,8 @@ SELECT plan_id, side_effects, count(*)::int AS weeks
 FROM preventive_weekly_check_in
 WHERE user_id = @user_id AND side_effects <> 'none'
 GROUP BY plan_id, side_effects;
+
+-- name: SideEffectsBetween :many
+-- The severities of a plan's weekly check-ins for weeks starting in the range.
+SELECT side_effects FROM preventive_weekly_check_in
+WHERE user_id = @user_id AND plan_id = @plan_id AND week_start_local_date BETWEEN @from_date AND @to_date;

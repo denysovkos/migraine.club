@@ -7,6 +7,8 @@ package q
 
 import (
 	"context"
+
+	"github.com/denysovkos/migraine.club/internal/jsontime"
 )
 
 const createPriorPreventive = `-- name: CreatePriorPreventive :one
@@ -129,6 +131,37 @@ func (q *Queries) SideEffectWeeksByPlan(ctx context.Context, userID string) ([]S
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const sideEffectsBetween = `-- name: SideEffectsBetween :many
+SELECT side_effects FROM preventive_weekly_check_in
+WHERE user_id = $1 AND plan_id = $2 AND week_start_local_date BETWEEN $3 AND $4
+`
+
+// The severities of a plan's weekly check-ins for weeks starting in the range.
+func (q *Queries) SideEffectsBetween(ctx context.Context, userID string, planID string, fromDate jsontime.Date, toDate jsontime.Date) ([]string, error) {
+	rows, err := q.db.Query(ctx, sideEffectsBetween,
+		userID,
+		planID,
+		fromDate,
+		toDate,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var side_effects string
+		if err := rows.Scan(&side_effects); err != nil {
+			return nil, err
+		}
+		items = append(items, side_effects)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

@@ -2794,7 +2794,21 @@
     "three_month_threshold_chronic": "Im Ausgangszeitraum gab es 15 oder mehr Kopfschmerztage, daher gilt wie bei chronischer Migräne eine Abnahme um 30 % als Ansprechen.",
     "add_to_calendar": "Zum Kalender hinzufügen",
     "add_to_calendar_hint": "Lade den Plan als Kalenderdatei mit einer Erinnerung für jede Dosis herunter.",
-    "history_link": "Frühere Prophylaxen ergänzen und Übersicht drucken"
+    "history_link": "Frühere Prophylaxen ergänzen und Übersicht drucken",
+    "stop_reason_insurer_switch": "Wechsel nötig (Kasse oder günstigeres Mittel)",
+    "switch_title": "Vor und nach dem Wechsel",
+    "switch_subtitle": "{previous} am {date} durch {next} ersetzt",
+    "switch_measure": "Pro 28 Tage",
+    "switch_side_effect_weeks": "Wochen mit Nebenwirkungen",
+    "switch_side_effect_value": "{weeks} von {total}",
+    "switch_recorded": "Erfasste Tage",
+    "switch_more": "{value} Migränetage mehr pro 28 Tage als vor dem Wechsel.",
+    "switch_fewer": "{value} Migränetage weniger pro 28 Tage als vor dem Wechsel.",
+    "switch_same": "Genauso viele Migränetage wie vor dem Wechsel.",
+    "switch_too_early": "Noch zu früh für einen Vergleich. Nötig sind 28 Tage mit der neuen Behandlung nach den ersten 2 Wochen.",
+    "switch_short_before": "Die frühere Behandlung lief zu kurz für einen Vergleich.",
+    "switch_low_coverage": "Für weniger als 80 % der Tage gibt es einen Tagebucheintrag, der Vergleich ist daher noch nicht verlässlich.",
+    "switch_note": "Migräne schwankt auch von selbst. Ein Unterschied beweist also nicht, dass das Medikament der Grund ist. Beende oder ändere eine Behandlung nur mit ärztlicher Rücksprache."
   },
   "Factors": {
     "trigger_title": "Auslöser",
@@ -3376,7 +3390,8 @@
     "kind_device": "Gerät",
     "kind_supplement": "Nahrungsergänzung",
     "kind_other": "Anderes",
-    "footer": "Erstellt mit Migraine Club aus den eigenen Aufzeichnungen der Person."
+    "footer": "Erstellt mit Migraine Club aus den eigenen Aufzeichnungen der Person.",
+    "reason_insurer_switch": "Wechsel nötig (Kasse oder günstigeres Mittel)"
   },
   "MonthlySummary": {
     "meta_title": "Monatsübersicht",
@@ -3648,6 +3663,7 @@
     "substance_eptinezumab": "Eptinezumab",
     "substance_atogepant": "Atogepant",
     "substance_rimegepant": "Rimegepant",
-    "substance_other": "Anderes Medikament"
+    "substance_other": "Anderes Medikament",
+    "outcome_insurer_switch": "Wechsel nötig (Kasse oder günstigeres Mittel)"
   }
 }

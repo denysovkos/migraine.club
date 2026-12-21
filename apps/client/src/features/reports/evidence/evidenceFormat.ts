@@ -31,7 +31,7 @@ export function coveragePercent(recorded: number, total: number): number {
 /** Coverage below this share means the figures are a lower bound worth flagging. */
 export const LOW_COVERAGE_PERCENT = 80;
 
-export const STOP_REASONS = ['side_effects', 'not_helping', 'completed', 'cost', 'other'] as const;
+export const STOP_REASONS = ['side_effects', 'not_helping', 'insurer_switch', 'completed', 'cost', 'other'] as const;
 export const PLAN_KINDS = ['oral', 'injection', 'infusion', 'device', 'supplement', 'other'] as const;
 
 /** The translation key for a known value, or null for anything else. */

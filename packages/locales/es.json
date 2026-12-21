@@ -2794,7 +2794,21 @@
     "three_month_threshold_chronic": "Tu periodo inicial tuvo 15 o más días de cefalea, así que una bajada del 30 % cuenta como respuesta, como en la migraña crónica.",
     "add_to_calendar": "Añadir al calendario",
     "add_to_calendar_hint": "Descarga la pauta como archivo de calendario con un aviso para cada dosis.",
-    "history_link": "Añadir tratamientos anteriores e imprimir el historial"
+    "history_link": "Añadir tratamientos anteriores e imprimir el historial",
+    "stop_reason_insurer_switch": "Cambio obligado (seguro o medicamento más barato)",
+    "switch_title": "Antes y después del cambio",
+    "switch_subtitle": "{next} en lugar de {previous} desde el {date}",
+    "switch_measure": "Por 28 días",
+    "switch_side_effect_weeks": "Semanas con efectos secundarios",
+    "switch_side_effect_value": "{weeks} de {total}",
+    "switch_recorded": "Días registrados",
+    "switch_more": "{value} días de migraña más por 28 días que antes del cambio.",
+    "switch_fewer": "{value} días de migraña menos por 28 días que antes del cambio.",
+    "switch_same": "Los mismos días de migraña que antes del cambio.",
+    "switch_too_early": "Aún es pronto para comparar. Hacen falta 28 días con el nuevo tratamiento tras las 2 primeras semanas.",
+    "switch_short_before": "El tratamiento anterior duró demasiado poco para comparar.",
+    "switch_low_coverage": "Menos del 80 % de los días tiene una entrada en el diario, así que la comparación aún no es fiable.",
+    "switch_note": "La migraña también varía por sí sola, así que una diferencia no demuestra que se deba al medicamento. No dejes ni cambies un tratamiento sin tu médico."
   },
   "Factors": {
     "trigger_title": "Desencadenantes",
@@ -3376,7 +3390,8 @@
     "kind_device": "Dispositivo",
     "kind_supplement": "Suplemento",
     "kind_other": "Otro",
-    "footer": "Creado con Migraine Club a partir de los registros de la propia persona."
+    "footer": "Creado con Migraine Club a partir de los registros de la propia persona.",
+    "reason_insurer_switch": "Cambio obligado (seguro o medicamento más barato)"
   },
   "MonthlySummary": {
     "meta_title": "Resumen mensual",
@@ -3648,6 +3663,7 @@
     "substance_eptinezumab": "Eptinezumab",
     "substance_atogepant": "Atogepant",
     "substance_rimegepant": "Rimegepant",
-    "substance_other": "Otro medicamento"
+    "substance_other": "Otro medicamento",
+    "outcome_insurer_switch": "Cambio obligado (seguro o medicamento más barato)"
   }
 }
