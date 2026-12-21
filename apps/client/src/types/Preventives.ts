@@ -32,6 +32,7 @@ export type PreventivePlanStatusType
 export const PreventiveStopReason = {
   SIDE_EFFECTS: 'side_effects',
   NOT_HELPING: 'not_helping',
+  INSURER_SWITCH: 'insurer_switch',
   COMPLETED: 'completed',
   COST: 'cost',
   OTHER: 'other',
@@ -194,6 +195,7 @@ export const PreventiveStopSchema = z.object({
   reason: z.enum([
     PreventiveStopReason.SIDE_EFFECTS,
     PreventiveStopReason.NOT_HELPING,
+    PreventiveStopReason.INSURER_SWITCH,
     PreventiveStopReason.COMPLETED,
     PreventiveStopReason.COST,
     PreventiveStopReason.OTHER,

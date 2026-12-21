@@ -50,11 +50,13 @@ const { fetchPreventiveSummaryMock, tMock } = vi.hoisted(() => ({
 }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => tMock,
 }));
 
 vi.mock('@/features/preventives/preventivesApi', () => ({
   fetchPreventiveSummary: fetchPreventiveSummaryMock,
+  fetchPreventiveSwitch: vi.fn(async () => null),
   pausePreventivePlan: vi.fn(async () => {}),
   resumePreventivePlan: vi.fn(async () => {}),
   stopPreventivePlan: vi.fn(async () => {}),

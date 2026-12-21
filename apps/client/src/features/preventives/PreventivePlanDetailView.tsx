@@ -30,6 +30,7 @@ import {
 } from '@/types/Preventives';
 import { trackEvent } from '@/utils/analytics';
 import { cn } from '@/utils/Helpers';
+import { SwitchComparisonCard } from './SwitchComparisonCard';
 
 const WEEKDAYS = [
   { id: 1, label: 'Mon' },
@@ -356,6 +357,8 @@ export function PreventivePlanDetailView(props: { planId: string }) {
           <div className="text-sm text-muted-foreground">{responderLabel}</div>
         </div>
       </div>
+
+      <SwitchComparisonCard planId={summary.plan.id} />
 
       {summary.evaluationLong && <ThreeMonthEvaluationCard evaluation={summary.evaluationLong} />}
 

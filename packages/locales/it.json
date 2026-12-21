@@ -2794,7 +2794,21 @@
     "three_month_threshold_chronic": "Il tuo periodo di riferimento aveva 15 o più giorni di cefalea, quindi un calo del 30% conta come risposta, come nell'emicrania cronica.",
     "add_to_calendar": "Aggiungi al calendario",
     "add_to_calendar_hint": "Scarica lo schema come file di calendario con un promemoria per ogni dose.",
-    "history_link": "Aggiungi terapie precedenti e stampa la storia"
+    "history_link": "Aggiungi terapie precedenti e stampa la storia",
+    "stop_reason_insurer_switch": "Cambio imposto (assicurazione o farmaco meno caro)",
+    "switch_title": "Prima e dopo il cambio",
+    "switch_subtitle": "{next} al posto di {previous} dal {date}",
+    "switch_measure": "Ogni 28 giorni",
+    "switch_side_effect_weeks": "Settimane con effetti collaterali",
+    "switch_side_effect_value": "{weeks} su {total}",
+    "switch_recorded": "Giorni registrati",
+    "switch_more": "{value} giorni di emicrania in più ogni 28 giorni rispetto a prima del cambio.",
+    "switch_fewer": "{value} giorni di emicrania in meno ogni 28 giorni rispetto a prima del cambio.",
+    "switch_same": "Gli stessi giorni di emicrania di prima del cambio.",
+    "switch_too_early": "È troppo presto per un confronto. Servono 28 giorni con la nuova terapia dopo le prime 2 settimane.",
+    "switch_short_before": "La terapia precedente è durata troppo poco per un confronto.",
+    "switch_low_coverage": "Meno dell'80% dei giorni ha una voce nel diario, quindi il confronto non è ancora affidabile.",
+    "switch_note": "L'emicrania varia anche da sola, quindi una differenza non dimostra che dipenda dal farmaco. Non interrompere né cambiare una terapia senza il medico."
   },
   "Factors": {
     "trigger_title": "Fattori scatenanti",
@@ -3376,7 +3390,8 @@
     "kind_device": "Dispositivo",
     "kind_supplement": "Integratore",
     "kind_other": "Altro",
-    "footer": "Creato con Migraine Club a partire dai dati registrati dalla persona."
+    "footer": "Creato con Migraine Club a partire dai dati registrati dalla persona.",
+    "reason_insurer_switch": "Cambio imposto (assicurazione o farmaco meno caro)"
   },
   "MonthlySummary": {
     "meta_title": "Riepilogo mensile",
@@ -3648,6 +3663,7 @@
     "substance_eptinezumab": "Eptinezumab",
     "substance_atogepant": "Atogepant",
     "substance_rimegepant": "Rimegepant",
-    "substance_other": "Altro farmaco"
+    "substance_other": "Altro farmaco",
+    "outcome_insurer_switch": "Cambio imposto (assicurazione o farmaco meno caro)"
   }
 }

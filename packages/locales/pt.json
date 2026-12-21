@@ -2794,7 +2794,21 @@
     "three_month_threshold_chronic": "O seu período inicial teve 15 ou mais dias de cefaleia, por isso uma queda de 30% conta como resposta, como na enxaqueca crónica.",
     "add_to_calendar": "Adicionar ao calendário",
     "add_to_calendar_hint": "Descarrega o plano como ficheiro de calendário com um lembrete para cada dose.",
-    "history_link": "Adicionar tratamentos anteriores e imprimir o histórico"
+    "history_link": "Adicionar tratamentos anteriores e imprimir o histórico",
+    "stop_reason_insurer_switch": "Troca obrigatória (plano de saúde ou remédio mais barato)",
+    "switch_title": "Antes e depois da troca",
+    "switch_subtitle": "{next} no lugar de {previous} desde {date}",
+    "switch_measure": "Por 28 dias",
+    "switch_side_effect_weeks": "Semanas com efeitos colaterais",
+    "switch_side_effect_value": "{weeks} de {total}",
+    "switch_recorded": "Dias registrados",
+    "switch_more": "{value} dias de enxaqueca a mais por 28 dias do que antes da troca.",
+    "switch_fewer": "{value} dias de enxaqueca a menos por 28 dias do que antes da troca.",
+    "switch_same": "O mesmo número de dias de enxaqueca de antes da troca.",
+    "switch_too_early": "Ainda é cedo para comparar. São necessários 28 dias com o novo tratamento após as 2 primeiras semanas.",
+    "switch_short_before": "O tratamento anterior durou pouco tempo para comparar.",
+    "switch_low_coverage": "Menos de 80% dos dias têm registro no diário, então a comparação ainda não é confiável.",
+    "switch_note": "A enxaqueca também varia sozinha, então uma diferença não prova que a causa seja o remédio. Não pare nem mude um tratamento sem o seu médico."
   },
   "Factors": {
     "trigger_title": "Gatilhos",
@@ -3376,7 +3390,8 @@
     "kind_device": "Dispositivo",
     "kind_supplement": "Suplemento",
     "kind_other": "Outro",
-    "footer": "Criado com o Migraine Club a partir dos registos da própria pessoa."
+    "footer": "Criado com o Migraine Club a partir dos registos da própria pessoa.",
+    "reason_insurer_switch": "Troca obrigatória (plano de saúde ou remédio mais barato)"
   },
   "MonthlySummary": {
     "meta_title": "Resumo mensal",
@@ -3648,6 +3663,7 @@
     "substance_eptinezumab": "Eptinezumabe",
     "substance_atogepant": "Atogepanto",
     "substance_rimegepant": "Rimegepanto",
-    "substance_other": "Outro medicamento"
+    "substance_other": "Outro medicamento",
+    "outcome_insurer_switch": "Troca obrigatória (plano de saúde ou remédio mais barato)"
   }
 }

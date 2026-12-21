@@ -659,6 +659,7 @@ export type PreventivePlanStatusType
 export const PreventiveStopReason = {
   SIDE_EFFECTS: 'side_effects',
   NOT_HELPING: 'not_helping',
+  INSURER_SWITCH: 'insurer_switch',
   COMPLETED: 'completed',
   COST: 'cost',
   OTHER: 'other',

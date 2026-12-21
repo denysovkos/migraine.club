@@ -25,5 +25,6 @@ func TestPlanOutcome(t *testing.T) {
 	require.Equal(t, "not_effective", treatments.PlanOutcome("stopped", r("not_helping")))
 	require.Equal(t, "completed", treatments.PlanOutcome("stopped", r("completed")))
 	require.Equal(t, "cost", treatments.PlanOutcome("stopped", r("cost")))
+	require.Equal(t, "insurer_switch", treatments.PlanOutcome("stopped", r("insurer_switch")))
 	require.Equal(t, "other", treatments.PlanOutcome("stopped", nil))
 }

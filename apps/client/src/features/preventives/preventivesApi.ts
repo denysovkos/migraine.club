@@ -220,6 +220,36 @@ export async function fetchPreventiveSummary(id: string): Promise<PreventivePlan
   return res.json();
 }
 
+export type SwitchPeriod = {
+  from: string;
+  to: string;
+  totalDays: number;
+  recordedDays: number;
+  migraineDaysPerMonth: number;
+  headacheDaysPerMonth: number;
+  medicationDaysPerMonth: number;
+  checkIns: number;
+  sideEffectWeeks: number;
+  worstSideEffects: 'none' | 'mild' | 'moderate' | 'severe';
+};
+
+export type PreventiveSwitch = {
+  previous: { id: string; name: string; doseText: string | null };
+  next: { id: string; name: string; doseText: string | null };
+  switchedOn: string;
+  stopReason: string | null;
+  status: 'READY' | 'TOO_EARLY' | 'SHORT_BEFORE' | 'LOW_COVERAGE';
+  before: SwitchPeriod | null;
+  after: SwitchPeriod | null;
+  migraineDaysChange: number | null;
+};
+
+/** The change of preventive this plan is part of, or null when there is none. */
+export async function fetchPreventiveSwitch(id: string, signal?: AbortSignal): Promise<PreventiveSwitch | null> {
+  const res = await fetch(`/api/preventives/${id}/switch`, { cache: 'no-store', signal });
+  return res.ok ? (await res.json() as { switch: PreventiveSwitch | null }).switch : null;
+}
+
 export async function submitWeeklyCheckIn(id: string, payload: {
   weekStartLocalDate: string;
   sideEffects: 'none' | 'mild' | 'moderate' | 'severe';
