@@ -311,6 +311,11 @@ export function PreventiveTreatmentsPage() {
 
       {!loading && !error && plans.length > 0 && planList}
 
+      <Link href="/dashboard/reports/treatments" className="flex min-h-11 items-center gap-1 text-sm font-medium text-primary hover:underline">
+        {t('history_link')}
+        <ChevronRight className="size-4" />
+      </Link>
+
       <BottomSheet
         open={addOpen}
         onOpenChange={(open) => {

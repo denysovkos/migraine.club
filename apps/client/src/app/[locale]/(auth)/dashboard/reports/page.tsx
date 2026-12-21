@@ -1,4 +1,4 @@
-import { CalendarCheck2, CalendarRange, FileText, Scale } from 'lucide-react';
+import { CalendarCheck2, CalendarRange, ClipboardList, FileText, Scale } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import Link from 'next/link';
 
@@ -62,6 +62,22 @@ export default async function ReportsPage() {
             </div>
             <Button asChild className="min-h-11">
               <Link href="/dashboard/reports/appointment-prep">{t('appointment_prep_button')}</Link>
+            </Button>
+          </div>
+        </div>
+        <div className="rounded-lg border bg-card p-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 text-base font-semibold">
+                <ClipboardList className="size-5" />
+                {t('treatments_title')}
+              </div>
+              <div className="mt-1 text-sm text-muted-foreground">
+                {t('treatments_description')}
+              </div>
+            </div>
+            <Button asChild className="min-h-11">
+              <Link href="/dashboard/reports/treatments">{t('treatments_button')}</Link>
             </Button>
           </div>
         </div>

@@ -187,6 +187,11 @@ func (m PreventiveWeeklyCheckIn) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "userId", "planId", "weekStartLocalDate", "sideEffects", "stillTaking", "note", "createdAt"})
 }
 
+// MarshalJSON writes prior_preventive rows with Drizzle's key order.
+func (m PriorPreventive) MarshalJSON() ([]byte, error) {
+	return marshalOrdered(m, []string{"id", "userId", "substance", "customName", "doseText", "startMonth", "endMonth", "outcome", "note", "updatedAt", "createdAt"})
+}
+
 // MarshalJSON writes program_adherence_event rows with Drizzle's key order.
 func (m ProgramAdherenceEvent) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "enrollmentId", "userId", "programId", "localDate", "attackId", "signal", "source", "payload", "createdAt"})
@@ -273,7 +278,7 @@ func (m WeatherPainIndexSnapshot) MarshalJSON() ([]byte, error) {
 }
 
 func allModels() []any {
-	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, EmailConsentEvent{}, EmailPreference{}, EmailSend{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
+	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, EmailConsentEvent{}, EmailPreference{}, EmailSend{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, PriorPreventive{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
 }
 
 // OnUpdateColumns lists, per table, the columns Drizzle refreshed on every
@@ -297,6 +302,7 @@ var OnUpdateColumns = map[string][]string{
 	"insight_test_plan":               {"updated_at"},
 	"intake_response":                 {"updated_at"},
 	"preventive_plan":                 {"updated_at"},
+	"prior_preventive":                {"updated_at"},
 	"program_enrollment":              {"updated_at"},
 	"program_settings":                {"updated_at"},
 	"push_subscription":               {"updated_at"},
@@ -349,6 +355,7 @@ var Tables = map[string]Table{
 	"preventive_reminder_log":          {Keys: []string{"id", "userId", "planId", "localDate", "timeSlot", "sentAt"}, Columns: []string{"id", "user_id", "plan_id", "local_date", "time_slot", "sent_at"}, Scan: scanAll[PreventiveReminderLog]},
 	"preventive_status_change":         {Keys: []string{"id", "userId", "planId", "fromStatus", "toStatus", "changedAt", "reason", "reasonNote"}, Columns: []string{"id", "user_id", "plan_id", "from_status", "to_status", "changed_at", "reason", "reason_note"}, Scan: scanAll[PreventiveStatusChange]},
 	"preventive_weekly_check_in":       {Keys: []string{"id", "userId", "planId", "weekStartLocalDate", "sideEffects", "stillTaking", "note", "createdAt"}, Columns: []string{"id", "user_id", "plan_id", "week_start_local_date", "side_effects", "still_taking", "note", "created_at"}, Scan: scanAll[PreventiveWeeklyCheckIn]},
+	"prior_preventive":                 {Keys: []string{"id", "userId", "substance", "customName", "doseText", "startMonth", "endMonth", "outcome", "note", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "substance", "custom_name", "dose_text", "start_month", "end_month", "outcome", "note", "updated_at", "created_at"}, Scan: scanAll[PriorPreventive]},
 	"program_adherence_event":          {Keys: []string{"id", "enrollmentId", "userId", "programId", "localDate", "attackId", "signal", "source", "payload", "createdAt"}, Columns: []string{"id", "enrollment_id", "user_id", "program_id", "local_date", "attack_id", "signal", "source", "payload", "created_at"}, Scan: scanAll[ProgramAdherenceEvent]},
 	"program_enrollment":               {Keys: []string{"id", "userId", "programId", "status", "targetPayload", "startDate", "endDate", "baselineWindowStart", "baselineWindowEnd", "evaluationWindowStart", "evaluationWindowEnd", "rampDays", "timezone", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "program_id", "status", "target_payload", "start_date", "end_date", "baseline_window_start", "baseline_window_end", "evaluation_window_start", "evaluation_window_end", "ramp_days", "timezone", "created_at", "updated_at"}, Scan: scanAll[ProgramEnrollment]},
 	"program_notification_log":         {Keys: []string{"id", "userId", "programId", "kind", "localDate", "attackId", "sentAt"}, Columns: []string{"id", "user_id", "program_id", "kind", "local_date", "attack_id", "sent_at"}, Scan: scanAll[ProgramNotificationLog]},
