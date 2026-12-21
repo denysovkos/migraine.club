@@ -893,6 +893,33 @@ export const priorPreventiveSchema = pgTable(
   },
 );
 
+// "I feel one coming": warning signs logged before any pain, and whether pain
+// followed. An attack that starts within two days answers it by itself.
+export const prodromeLogSchema = pgTable(
+  'prodrome_log',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id').notNull(),
+    // UTC without a time zone, like episode.start_time it is compared with.
+    feltAt: timestamp('felt_at', { mode: 'date' }).notNull(),
+    symptoms: jsonb('symptoms').$type<string[]>().notNull().default([]),
+    // The user's own answer; null until given.
+    painCame: boolean('pain_came'),
+    // When the "did it come?" push was claimed, so it goes out once.
+    followUpSentAt: timestamp('follow_up_sent_at', { mode: 'date', withTimezone: true }),
+    updatedAt: timestamp('updated_at', { mode: 'date' })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+    createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
+  },
+  (table) => {
+    return {
+      userFeltAtIdx: index('prodrome_log_user_id_felt_at_idx').on(table.userId, table.feltAt),
+    };
+  },
+);
+
 // Questionnaire runs (Features F33/F34/F35)
 export const QuestionnaireType = {
   HIT6: 'HIT6',
@@ -950,6 +977,8 @@ export const userOutcomeSettingsSchema = pgTable(
     // sent for.
     monthlySummaryEnabled: boolean('monthly_summary_enabled').notNull().default(true),
     monthlySummarySentMonth: text('monthly_summary_sent_month'),
+    // The "did it come?" push after logged warning signs.
+    prodromeFollowUpEnabled: boolean('prodrome_follow_up_enabled').notNull().default(true),
     weeklyRecapEnabled: boolean('weekly_recap_enabled').notNull().default(true),
     // The Monday (YYYY-MM-DD) of the last week whose recap was sent.
     weeklyRecapSentWeek: text('weekly_recap_sent_week'),

@@ -593,6 +593,10 @@
     "doseReturn": {
       "title": "A dor voltou?",
       "body": "{medication} ajudou ontem. O efeito durou 24 horas?"
+    },
+    "prodrome": {
+      "title": "A crise veio?",
+      "body": "Ontem você sentiu que vinha uma. Um toque mostra se seus sinais são confiáveis."
     }
   },
   "ProtectFallback": {
@@ -2704,7 +2708,10 @@
     "diary_reminder_title": "Lembrete diário do diário",
     "diary_reminder_description": "Um lembrete gentil no horário que você escolher. Pulado quando hoje já está registrado ou há uma crise em andamento, e fica mais espaçado se você estiver ocupado.",
     "diary_reminder_time": "Lembrar às",
-    "diary_reminder_error": "Não foi possível atualizar o lembrete. Tente de novo."
+    "diary_reminder_error": "Não foi possível atualizar o lembrete. Tente de novo.",
+    "prodrome_title": "Acompanhamento dos sinais de alerta",
+    "prodrome_description": "Um dia depois de registrar sinais, perguntamos se a dor veio. Só se nenhuma crise foi registrada.",
+    "prodrome_error": "Não foi possível alterar esta configuração."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efeitos colaterais",
@@ -2989,7 +2996,8 @@
     "waiting_for_connection": "Aguardando conexão",
     "signin_needed": "Entre novamente para sincronizar as entradas salvas neste dispositivo.",
     "synced_toast": "{count, plural, one {# entrada offline sincronizada} other {# entradas offline sincronizadas}}",
-    "failed_toast": "Algumas entradas offline não puderam ser sincronizadas. Toque no aviso no topo para revisá-las."
+    "failed_toast": "Algumas entradas offline não puderam ser sincronizadas. Toque no aviso no topo para revisá-las.",
+    "kind_prodrome": "Sinais de alerta"
   },
   "AppUpdate": {
     "ready": "Uma nova versão do app está pronta.",
@@ -3720,5 +3728,29 @@
     "second_dose": "Segunda dose em 24 horas",
     "empty": "Ainda não há doses de medicação aguda neste período.",
     "log_dose": "Registrar uma dose"
+  },
+  "Prodrome": {
+    "button": "Sinto que vem uma",
+    "sheet_title": "O que você percebe?",
+    "sheet_hint": "Escolha o que se aplica ou apenas salve. Nenhuma crise é iniciada. Amanhã perguntamos se a dor veio.",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "saved": "Anotado. Perguntamos amanhã.",
+    "save_error": "Não foi possível salvar. Tente novamente.",
+    "open_title": "Você sentiu que vinha uma",
+    "open_waiting": "Se a dor começar, registre a crise e isto se fecha sozinho.",
+    "question": "A dor veio?",
+    "yes": "Sim",
+    "no": "Não",
+    "remove": "Remover",
+    "answered": "Obrigado, anotado.",
+    "card_title": "Seus sinais de alerta",
+    "card_empty": "Toque em \"Sinto que vem uma\" no Início quando notar algo. Depois de {needed} respostas você vê com que frequência a crise realmente vem. Até agora: {answered}.",
+    "card_value": "{followed} de {answered}",
+    "card_value_label": "vezes a dor veio em até 2 dias",
+    "card_median": "Em geral, cerca de {hours} horas depois.",
+    "card_signs": "Por sinal",
+    "card_note": "É o seu próprio registro, não uma previsão. Se os sinais forem confiáveis, pergunte ao médico o que faz sentido nesta fase inicial.",
+    "log_attack": "Registrar a crise"
   }
 }

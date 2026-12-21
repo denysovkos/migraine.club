@@ -421,6 +421,13 @@
       "when": 1797884848226,
       "tag": "0059_dose_return",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1797885353025,
+      "tag": "0060_prodrome_log",
+      "breakpoints": true
     }
   ]
 }

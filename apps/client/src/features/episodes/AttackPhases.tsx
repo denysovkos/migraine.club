@@ -1,11 +1,10 @@
 'use client';
 
 import type { AttackPhases } from './attackPhases';
-import { Check } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { PostdromeSymptom, ProdromeSymptom } from '@/types/Episode';
-import { cn } from '@/utils/Helpers';
-import { hasPhases, parseHours, PHASE_HOUR_OPTIONS, phaseSymptomKey, toggle } from './attackPhases';
+import { hasPhases, parseHours, PHASE_HOUR_OPTIONS, phaseSymptomKey } from './attackPhases';
+import { SignChips } from './SignChips';
 
 type Phase = 'prodrome' | 'postdrome';
 
@@ -36,33 +35,7 @@ export function AttackPhasesFields({ value, onChange }: { value: AttackPhases; o
       <fieldset className="space-y-2" data-testid={`${phase}-fields`}>
         <legend className="text-sm font-medium">{t(`${phase}_title`)}</legend>
         <p className="text-xs text-muted-foreground">{t(`${phase}_hint`)}</p>
-        <div className="flex flex-wrap gap-2">
-          {SIGNS[phase].map((sign) => {
-            const checked = selected.includes(sign);
-            return (
-              <label
-                key={sign}
-                className={cn(
-                  'relative inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-sm motion-safe:transition-colors',
-                  'has-[:focus-visible]:shadow-[var(--mc-ring)]',
-                  checked
-                    ? 'border-transparent bg-[var(--mc-brand)] text-[var(--mc-brand-fg)]'
-                    : 'border-[var(--mc-border)] bg-[var(--mc-surface)] text-[var(--mc-fg)] hover:border-[var(--mc-border-strong)]',
-                )}
-              >
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  onChange={() => setSigns(toggle(selected, sign))}
-                  // Invisible but covering the chip, so a tap anywhere toggles it.
-                  className="absolute inset-0 size-full cursor-pointer appearance-none rounded-full opacity-0"
-                />
-                {checked && <Check className="-ml-0.5 size-3.5" aria-hidden="true" />}
-                {t(phaseSymptomKey(phase, sign))}
-              </label>
-            );
-          })}
-        </div>
+        <SignChips phase={phase} signs={SIGNS[phase]} selected={selected} onChange={setSigns} />
         {selected.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor={hoursId} className="text-sm">{t(`${phase}_hours_label`)}</label>

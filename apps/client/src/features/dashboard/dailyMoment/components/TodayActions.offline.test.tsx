@@ -14,6 +14,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: refreshMock }) 
 vi.mock('@/features/quickAdd/quickAddApi', () => ({ quickAddStartEpisodeNow: startMock }));
 vi.mock('@/features/quickAdd/TakeMedicationSheet', () => ({ TakeMedicationSheet: () => null }));
 vi.mock('@/features/cycle/CycleToggleChip', () => ({ CycleToggleChip: () => null }));
+vi.mock('@/features/prodrome/ProdromeSheet', () => ({ ProdromeSheet: ({ open }: { open: boolean }) => (open ? <p>prodrome-sheet</p> : null) }));
 vi.mock('@/features/episodes/attackTypePrefs', () => ({ setLastAttackType: vi.fn() }));
 vi.mock('@/features/snackbar', () => ({ showSnackbar: showSnackbarMock }));
 
@@ -57,5 +58,29 @@ describe('TodayActions: start attack', () => {
     await startMigraine();
 
     await waitFor(() => expect(showSnackbarMock).toHaveBeenCalledWith({ message: 'An attack is already in progress.' }));
+  });
+});
+
+describe('TodayActions: I feel one coming', () => {
+  const props = { ongoingAttackType: null, ongoingEpisodeId: null };
+
+  it('opens the warning signs sheet', async () => {
+    render(<TodayActions {...props} hasOngoingAttack={false} />);
+
+    expect(screen.queryByText('prodrome-sheet')).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'button' }));
+
+    expect(screen.getByText('prodrome-sheet')).toBeInTheDocument();
+  });
+
+  it('is not offered during an attack or while signs wait for an answer', () => {
+    const { rerender } = render(<TodayActions {...props} hasOngoingAttack />);
+
+    expect(screen.queryByRole('button', { name: 'button' })).not.toBeInTheDocument();
+
+    rerender(<TodayActions {...props} hasOngoingAttack={false} prodromeOpen />);
+
+    expect(screen.queryByRole('button', { name: 'button' })).not.toBeInTheDocument();
   });
 });

@@ -14,6 +14,7 @@ import { DiaryReminderSetting } from './DiaryReminderSetting';
 import { DoseCheckInSetting } from './DoseCheckInSetting';
 import { MohAlertSetting } from './MohAlertSetting';
 import { MonthlySummarySetting } from './MonthlySummarySetting';
+import { ProdromeFollowUpSetting } from './ProdromeFollowUpSetting';
 import { WeeklyRecapSetting } from './WeeklyRecapSetting';
 
 type NotificationStatus
@@ -676,6 +677,11 @@ export function NotificationSettingsForm() {
       {status === 'enabled' && (
         <div className="border-t pt-6">
           <DoseCheckInSetting />
+        </div>
+      )}
+      {status === 'enabled' && (
+        <div className="border-t pt-6">
+          <ProdromeFollowUpSetting />
         </div>
       )}
       {status === 'enabled' && (

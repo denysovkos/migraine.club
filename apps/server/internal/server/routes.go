@@ -23,6 +23,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/api/milestones"
 	"github.com/denysovkos/migraine.club/internal/api/outcomes"
 	"github.com/denysovkos/migraine.club/internal/api/preventives"
+	"github.com/denysovkos/migraine.club/internal/api/prodrome"
 	"github.com/denysovkos/migraine.club/internal/api/programs"
 	pushapi "github.com/denysovkos/migraine.club/internal/api/push"
 	"github.com/denysovkos/migraine.club/internal/api/questionnaires"
@@ -50,6 +51,7 @@ func mountAPI(r chi.Router, d *app.Deps) {
 	milestones.Mount(r, d)
 	quests.Mount(r, d)
 	treatments.Mount(r, d)
+	prodrome.Mount(r, d)
 	meds.Mount(r, d)
 	factors.Mount(r, d)
 	cycle.Mount(r, d)

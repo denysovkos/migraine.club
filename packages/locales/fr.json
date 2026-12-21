@@ -593,6 +593,10 @@
     "doseReturn": {
       "title": "La douleur est-elle revenue ?",
       "body": "{medication} a été efficace hier. L'effet a-t-il tenu 24 heures ?"
+    },
+    "prodrome": {
+      "title": "La crise est-elle venue ?",
+      "body": "Hier, vous avez senti une crise arriver. Un geste suffit pour savoir si vos signes sont fiables."
     }
   },
   "ProtectFallback": {
@@ -2704,7 +2708,10 @@
     "diary_reminder_title": "Rappel quotidien du journal",
     "diary_reminder_description": "Un petit rappel à l'heure de votre choix. Ignoré si aujourd'hui est déjà noté ou si une crise est en cours, et plus espacé si vous êtes occupé.",
     "diary_reminder_time": "Me rappeler à",
-    "diary_reminder_error": "Impossible de modifier le rappel. Réessayez."
+    "diary_reminder_error": "Impossible de modifier le rappel. Réessayez.",
+    "prodrome_title": "Suivi des signes avant-coureurs",
+    "prodrome_description": "Un jour après avoir noté des signes, nous vous demandons si la douleur est venue. Seulement si aucune crise n'a été notée.",
+    "prodrome_error": "Impossible de modifier ce réglage."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effets secondaires",
@@ -2989,7 +2996,8 @@
     "waiting_for_connection": "En attente de connexion",
     "signin_needed": "Reconnectez-vous pour synchroniser les entrées enregistrées sur cet appareil.",
     "synced_toast": "{count, plural, one {# entrée hors ligne synchronisée} other {# entrées hors ligne synchronisées}}",
-    "failed_toast": "Certaines entrées hors ligne n'ont pas pu être synchronisées. Touchez le bandeau en haut pour les voir."
+    "failed_toast": "Certaines entrées hors ligne n'ont pas pu être synchronisées. Touchez le bandeau en haut pour les voir.",
+    "kind_prodrome": "Signes avant-coureurs"
   },
   "AppUpdate": {
     "ready": "Une nouvelle version de l'application est prête.",
@@ -3720,5 +3728,29 @@
     "second_dose": "Deuxième prise en 24 heures",
     "empty": "Aucune prise de traitement de crise sur cette période.",
     "log_dose": "Noter une prise"
+  },
+  "Prodrome": {
+    "button": "Je sens qu'une crise arrive",
+    "sheet_title": "Que remarquez-vous ?",
+    "sheet_hint": "Choisissez ce qui correspond ou enregistrez simplement. Aucune crise n'est lancée. Demain, nous vous demanderons si la douleur est venue.",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "saved": "C'est noté. Nous vous demanderons demain.",
+    "save_error": "Enregistrement impossible. Veuillez réessayer.",
+    "open_title": "Vous avez senti une crise arriver",
+    "open_waiting": "Si la douleur commence, notez la crise et cette entrée se fermera d'elle-même.",
+    "question": "La douleur est-elle venue ?",
+    "yes": "Oui",
+    "no": "Non",
+    "remove": "Supprimer",
+    "answered": "Merci, c'est noté.",
+    "card_title": "Vos signes avant-coureurs",
+    "card_empty": "Touchez « Je sens qu'une crise arrive » sur l'accueil dès que vous remarquez quelque chose. Après {needed} réponses, vous verrez combien de fois une crise suit vraiment. Pour l'instant : {answered}.",
+    "card_value": "{followed} sur {answered}",
+    "card_value_label": "fois où la douleur a suivi sous 2 jours",
+    "card_median": "En général environ {hours} heures plus tard.",
+    "card_signs": "Par signe",
+    "card_note": "C'est votre propre relevé, pas une prévision. Si vos signes sont fiables, demandez à votre médecin ce qui est utile à ce stade précoce.",
+    "log_attack": "Noter la crise"
   }
 }

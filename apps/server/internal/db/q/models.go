@@ -498,6 +498,17 @@ type PriorPreventive struct {
 	CreatedAt  jsontime.Time `json:"createdAt"`
 }
 
+type ProdromeLog struct {
+	ID             string          `json:"id"`
+	UserID         string          `json:"userId"`
+	FeltAt         jsontime.Time   `json:"feltAt"`
+	Symptoms       json.RawMessage `json:"symptoms"`
+	PainCame       *bool           `json:"painCame"`
+	FollowUpSentAt *jsontime.Time  `json:"followUpSentAt"`
+	UpdatedAt      jsontime.Time   `json:"updatedAt"`
+	CreatedAt      jsontime.Time   `json:"createdAt"`
+}
+
 type ProgramAdherenceEvent struct {
 	ID           int32           `json:"id"`
 	EnrollmentID int32           `json:"enrollmentId"`
@@ -684,6 +695,7 @@ type UserOutcomeSetting struct {
 	DiaryReminderSentDate       *string        `json:"diaryReminderSentDate"`
 	DiaryReminderIgnored        int32          `json:"diaryReminderIgnored"`
 	MonthlyQuestsEnabled        bool           `json:"monthlyQuestsEnabled"`
+	ProdromeFollowUpEnabled     bool           `json:"prodromeFollowUpEnabled"`
 }
 
 type UserWeatherSetting struct {

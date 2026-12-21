@@ -593,6 +593,10 @@
     "doseReturn": {
       "title": "Did the pain come back?",
       "body": "{medication} helped yesterday. Did it hold for 24 hours?"
+    },
+    "prodrome": {
+      "title": "Did the attack come?",
+      "body": "Yesterday you felt one coming. One tap shows how reliable your signs are."
     }
   },
   "ProtectFallback": {
@@ -2704,7 +2708,10 @@
     "diary_reminder_title": "Daily diary reminder",
     "diary_reminder_description": "A gentle nudge at a time you choose. Skipped when today is already logged or an attack is going on, and it eases off if you're busy.",
     "diary_reminder_time": "Remind me at",
-    "diary_reminder_error": "Couldn't update the reminder. Try again."
+    "diary_reminder_error": "Couldn't update the reminder. Try again.",
+    "prodrome_title": "Follow-up on warning signs",
+    "prodrome_description": "A day after you log that you feel one coming, we ask whether the pain came. Only if no attack was logged.",
+    "prodrome_error": "Couldn't update this setting."
   },
   "Preventives": {
     "stop_reason_side_effects": "Side effects",
@@ -2989,7 +2996,8 @@
     "waiting_for_connection": "Waiting for a connection",
     "signin_needed": "Sign in again to sync the entries saved on this device.",
     "synced_toast": "{count, plural, one {# offline entry synced} other {# offline entries synced}}",
-    "failed_toast": "Some offline entries couldn't sync. Tap the banner at the top to review them."
+    "failed_toast": "Some offline entries couldn't sync. Tap the banner at the top to review them.",
+    "kind_prodrome": "Warning signs"
   },
   "AppUpdate": {
     "ready": "A new version of the app is ready.",
@@ -3720,5 +3728,29 @@
     "second_dose": "Second dose within 24 hours",
     "empty": "No acute doses in this period yet.",
     "log_dose": "Log a dose"
+  },
+  "Prodrome": {
+    "button": "I feel one coming",
+    "sheet_title": "What do you notice?",
+    "sheet_hint": "Pick any that fit, or just save. No attack is started. We ask tomorrow whether the pain came.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "saved": "Noted. We'll ask you tomorrow.",
+    "save_error": "Couldn't save. Please try again.",
+    "open_title": "You felt one coming",
+    "open_waiting": "If the pain starts, log the attack and this closes by itself.",
+    "question": "Did the pain come?",
+    "yes": "Yes",
+    "no": "No",
+    "remove": "Remove",
+    "answered": "Thank you, noted.",
+    "card_title": "Your warning signs",
+    "card_empty": "Tap \"I feel one coming\" on Home when you notice something. After {needed} answers you see how often an attack really follows. So far: {answered}.",
+    "card_value": "{followed} of {answered}",
+    "card_value_label": "times pain followed within 2 days",
+    "card_median": "Usually about {hours} hours later.",
+    "card_signs": "By sign",
+    "card_note": "Your own record, not a forecast. If your signs are reliable, ask your doctor what makes sense at this early stage.",
+    "log_attack": "Log the attack"
   }
 }

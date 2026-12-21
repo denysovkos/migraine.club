@@ -104,7 +104,7 @@ func TestDoseReturn(t *testing.T) {
 	require.Equal(t, 401, put("", older, yes))
 }
 
-var settingSwitchPaths = []string{"/api/user/dose-checkin", "/api/user/moh-alerts", "/api/user/monthly-summary", "/api/user/weekly-recap"}
+var settingSwitchPaths = []string{"/api/user/dose-checkin", "/api/user/moh-alerts", "/api/user/monthly-summary", "/api/user/weekly-recap", "/api/user/prodrome-follow-up"}
 
 func TestSettingSwitches(t *testing.T) {
 	for _, path := range settingSwitchPaths {
