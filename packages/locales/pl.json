@@ -1571,7 +1571,8 @@
     "pdf_ready": "PDF dla lekarza jest gotowy. Pobieranie zaraz się rozpocznie.",
     "pdf_error": "Nie udało się wyeksportować PDF dla lekarza.",
     "share_cta": "Utwórz link dla lekarza",
-    "pdf_cta": "Eksportuj PDF dla lekarza"
+    "pdf_cta": "Eksportuj PDF dla lekarza",
+    "pdf_language": "Język pliku PDF"
   },
   "ShareLinks": {
     "title": "Udostępnij lekarzowi",

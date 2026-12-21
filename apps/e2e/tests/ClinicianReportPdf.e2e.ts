@@ -31,11 +31,65 @@ test.describe('clinician report PDF', () => {
     expect(pdf.byteLength).toBeGreaterThan(1200);
   });
 
+  test('previews and exports the report in German', async ({ page }) => {
+    await query(
+      `INSERT INTO episode (user_id, start_time, end_time, intensity, pain_location, pain_type, symptoms)
+       VALUES ($1, now() - interval '3 day', now() - interval '3 day' + interval '2 hour', 4, 'LEFT', 'PRESSURE', '["NAUSEA"]')`,
+      [E2E_USER_ID],
+    );
+    await page.goto('/de/dashboard/reports/clinician');
+
+    // The app language is the default, and the doctor's can be chosen instead.
+    await expect(page.getByLabel('Report language')).toHaveValue('de');
+
+    await page.goto('/en/dashboard/reports/clinician');
+
+    await expect(page.getByLabel('Report language')).toHaveValue('en');
+
+    await page.getByLabel('Report language').selectOption({ label: 'Deutsch' });
+    await page.getByLabel('Template').selectOption('full');
+    await page.getByRole('button', { name: 'Continue to preview' }).click();
+
+    const preview = page.frameLocator('iframe[title="Clinician report preview"]');
+
+    await expect(preview.getByRole('heading', { name: 'Migraine Club Arztbericht' })).toBeVisible();
+    await expect(preview.getByText('Migränetage im Zeitraum')).toBeVisible();
+    await expect(preview.getByRole('cell', { name: 'Übelkeit' }).first()).toBeVisible();
+
+    const modelResponse = page.waitForResponse('**/api/reports/clinician/model');
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Download PDF' }).click();
+    const model = await (await modelResponse).json();
+    await downloadPromise;
+
+    expect(model.language).toBe('de');
+    expect(model.disclaimers[0]).toBe('Dieser Bericht dient nur der Information und stellt keine Diagnose dar.');
+  });
+
+  test('exports an appointment prep in the language chosen for the doctor', async ({ page }) => {
+    const created = await page.request.post('/api/appointment-preps', { data: { appointmentDate: '2027-02-01' } });
+    const { id } = await created.json();
+    await page.goto(`/en/dashboard/reports/appointment-prep/${id}`);
+    await page.getByLabel('PDF language').selectOption('de');
+
+    const modelResponse = page.waitForResponse('**/api/reports/clinician/model');
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Export clinician PDF' }).click();
+
+    expect((await (await modelResponse).json()).language).toBe('de');
+
+    await downloadPromise;
+  });
+
   test('the model API validates configs and covers only the caller', async ({ page }) => {
     const invalid = await page.request.post('/api/reports/clinician/model', { data: { template: 'nope' } });
 
     expect(invalid.status()).toBe(400);
     expect((await invalid.json()).error).toBe('Invalid config');
+
+    const language = await page.request.post('/api/reports/clinician/model', { data: { language: 'xx' } });
+
+    expect(language.status()).toBe(400);
 
     const badJson = await page.request.post('/api/reports/clinician/model', { data: Buffer.from('{bad'), headers: { 'content-type': 'application/json' } });
 

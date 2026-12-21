@@ -1,4 +1,5 @@
 import type { AppointmentPrepSnapshot } from '@migraine/db/appointmentPrep';
+import type { ClinicianReportLanguage } from '@/services/reports/clinician/config';
 import { requestClinicianReportPdf } from '@/features/reports/clinician/clinicianPdf';
 
 export type AppointmentPrepDraftListItem = {
@@ -109,11 +110,12 @@ export async function createAppointmentPrepShareLink(prepId: string): Promise<st
   return `${window.location.origin}/share/${payload.token}`;
 }
 
-export async function exportAppointmentPrepPdf(prepId: string): Promise<Blob> {
+export async function exportAppointmentPrepPdf(prepId: string, language: ClinicianReportLanguage): Promise<Blob> {
   const response = await requestClinicianReportPdf({
     template: 'quick',
     rangePreset: 'last90',
     appointmentPrepId: prepId,
+    language,
   });
   if (!response.ok) {
     throw new Error('Failed to export appointment prep PDF');

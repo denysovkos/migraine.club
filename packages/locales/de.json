@@ -1571,7 +1571,8 @@
     "pdf_ready": "Arzt-PDF ist bereit. Der Download sollte gleich starten.",
     "pdf_error": "Arzt-PDF konnte nicht exportiert werden.",
     "share_cta": "Link für die Arztpraxis erstellen",
-    "pdf_cta": "Arzt-PDF exportieren"
+    "pdf_cta": "Arzt-PDF exportieren",
+    "pdf_language": "Sprache des PDFs"
   },
   "ShareLinks": {
     "title": "Mit der Arztpraxis teilen",

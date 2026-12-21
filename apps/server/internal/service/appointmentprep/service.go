@@ -200,7 +200,7 @@ func (s *Service) Create(ctx context.Context, uid string, in Input) (string, err
 		for _, v := range intensities {
 			sum += float64(v)
 		}
-		avg = jsx.Round(sum / float64(len(intensities)))
+		avg = jsx.Round(sum/float64(len(intensities))*10) / 10
 	}
 	t := res.Totals
 	snapshot := httpx.O("compareWindowDays", window,

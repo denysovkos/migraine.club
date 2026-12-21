@@ -14,6 +14,16 @@ export const clinicianReportSectionIds = [
   'cycle_hormones',
 ] as const;
 
+/** The languages the report can be exported in: what the doctor reads. */
+export const clinicianReportLanguages = ['en', 'de'] as const;
+
+export type ClinicianReportLanguage = (typeof clinicianReportLanguages)[number];
+
+/** The app's language when the report exists in it, English otherwise. */
+export function defaultReportLanguage(locale: string): ClinicianReportLanguage {
+  return clinicianReportLanguages.find(language => language === locale) ?? 'en';
+}
+
 export type ClinicianReportSectionId = (typeof clinicianReportSectionIds)[number];
 
 export const clinicianReportConfigSchema = z.object({
@@ -22,6 +32,7 @@ export const clinicianReportConfigSchema = z.object({
   from: YmdSchema.optional(),
   to: YmdSchema.optional(),
   appointmentPrepId: z.string().guid().optional(),
+  language: z.enum(clinicianReportLanguages).default('en'),
   sections: z
     .object({
       cover: z.boolean().default(true),

@@ -1571,7 +1571,8 @@
     "pdf_ready": "Le PDF clinique est prêt. Le téléchargement devrait commencer sous peu.",
     "pdf_error": "Échec de l'export du PDF clinique.",
     "share_cta": "Créer un lien de partage pour le médecin",
-    "pdf_cta": "Exporter le PDF clinique"
+    "pdf_cta": "Exporter le PDF clinique",
+    "pdf_language": "Langue du PDF"
   },
   "ShareLinks": {
     "title": "Partager avec un médecin",
