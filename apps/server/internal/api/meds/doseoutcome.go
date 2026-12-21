@@ -30,6 +30,8 @@ func mountDoseCheckIn(r chi.Router, h handlers) {
 	r.Put("/api/user/moh-alerts", h.putSwitch(mohAlertSwitch))
 	r.Get("/api/user/monthly-summary", h.getSwitch(monthlySummarySwitch))
 	r.Put("/api/user/monthly-summary", h.putSwitch(monthlySummarySwitch))
+	r.Get("/api/user/prodrome-follow-up", h.getSwitch(prodromeFollowUpSwitch))
+	r.Put("/api/user/prodrome-follow-up", h.putSwitch(prodromeFollowUpSwitch))
 	r.Get("/api/user/weekly-recap", h.getSwitch(weeklyRecapSwitch))
 	r.Put("/api/user/weekly-recap", h.putSwitch(weeklyRecapSwitch))
 }
@@ -152,6 +154,11 @@ var (
 		read: func(s q.UserOutcomeSetting) bool { return s.MonthlySummaryEnabled },
 		set: func(ctx context.Context, qs *q.Queries, uid string, on bool) error {
 			return qs.SetMonthlySummaryEnabled(ctx, uid, on)
+		}}
+	prodromeFollowUpSwitch = settingSwitch{name: "warning sign follow-up",
+		read: func(s q.UserOutcomeSetting) bool { return s.ProdromeFollowUpEnabled },
+		set: func(ctx context.Context, qs *q.Queries, uid string, on bool) error {
+			return qs.SetProdromeFollowUpEnabled(ctx, uid, on)
 		}}
 	weeklyRecapSwitch = settingSwitch{name: "weekly recap",
 		read: func(s q.UserOutcomeSetting) bool { return s.WeeklyRecapEnabled },

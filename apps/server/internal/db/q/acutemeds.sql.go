@@ -275,6 +275,17 @@ func (q *Queries) SetMonthlySummaryEnabled(ctx context.Context, userID string, e
 	return err
 }
 
+const setProdromeFollowUpEnabled = `-- name: SetProdromeFollowUpEnabled :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, prodrome_follow_up_enabled)
+VALUES ($1, 28, $2)
+ON CONFLICT (user_id) DO UPDATE SET prodrome_follow_up_enabled = EXCLUDED.prodrome_follow_up_enabled, updated_at = now()
+`
+
+func (q *Queries) SetProdromeFollowUpEnabled(ctx context.Context, userID string, enabled bool) error {
+	_, err := q.db.Exec(ctx, setProdromeFollowUpEnabled, userID, enabled)
+	return err
+}
+
 const setWeeklyRecapEnabled = `-- name: SetWeeklyRecapEnabled :exec
 INSERT INTO user_outcome_settings (user_id, preferred_window_days, weekly_recap_enabled)
 VALUES ($1, 28, $2)

@@ -20,12 +20,14 @@ import { SleepRegularityCard } from '@/features/dashboard/migrennity/SleepRegula
 import { TodayTimeline } from '@/features/dashboard/migrennity/TodayTimeline';
 import { SupplyBanner } from '@/features/medications/supply/SupplyBanner';
 import { MilestoneCard } from '@/features/milestones/MilestoneCard';
+import { ProdromeCard } from '@/features/prodrome/ProdromeCard';
 import { QuestsCard } from '@/features/quests/QuestsCard';
 import { useDataVersion } from '@/hooks/useDataVersion';
 
 const DashboardIndexPage = () => {
   const [episodesRefreshToken, setEpisodesRefreshToken] = useState(0);
   const [ongoing, setOngoing] = useState<Episode | null>(null);
+  const [prodromeOpen, setProdromeOpen] = useState(false);
 
   // Fetched again when the service worker has a newer copy.
   const dataVersion = useDataVersion('/api/episodes/recent');
@@ -79,11 +81,14 @@ const DashboardIndexPage = () => {
           />
         )}
 
+        <ProdromeCard refreshToken={episodesRefreshToken} onOpenChange={setProdromeOpen} />
+
         <TodayActions
           refreshToken={episodesRefreshToken}
           hasOngoingAttack={hasOngoing}
           ongoingAttackType={ongoingAttackType}
           ongoingEpisodeId={ongoingId}
+          prodromeOpen={prodromeOpen}
           onDidLog={onDidLog}
         />
 

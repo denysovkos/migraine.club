@@ -593,6 +593,10 @@
     "doseReturn": {
       "title": "Kam der Schmerz zurück?",
       "body": "{medication} hat gestern geholfen. Hat die Wirkung 24 Stunden gehalten?"
+    },
+    "prodrome": {
+      "title": "Kam die Attacke?",
+      "body": "Gestern hast du eine kommen gespürt. Ein Tippen zeigt, wie verlässlich deine Vorboten sind."
     }
   },
   "ProtectFallback": {
@@ -2704,7 +2708,10 @@
     "diary_reminder_title": "Tägliche Tagebuch-Erinnerung",
     "diary_reminder_description": "Ein sanfter Hinweis zu einer Uhrzeit deiner Wahl. Entfällt, wenn heute schon eingetragen ist oder eine Attacke läuft, und wird seltener, wenn du gerade viel um die Ohren hast.",
     "diary_reminder_time": "Erinnere mich um",
-    "diary_reminder_error": "Die Erinnerung konnte nicht geändert werden. Versuch es erneut."
+    "diary_reminder_error": "Die Erinnerung konnte nicht geändert werden. Versuch es erneut.",
+    "prodrome_title": "Nachfrage zu Vorboten",
+    "prodrome_description": "Einen Tag nachdem du Vorboten eingetragen hast, fragen wir, ob der Schmerz kam. Nur wenn keine Attacke eingetragen wurde.",
+    "prodrome_error": "Die Einstellung konnte nicht geändert werden."
   },
   "Preventives": {
     "stop_reason_side_effects": "Nebenwirkungen",
@@ -2989,7 +2996,8 @@
     "waiting_for_connection": "Warte auf Verbindung",
     "signin_needed": "Melde dich erneut an, um die auf diesem Gerät gespeicherten Einträge zu synchronisieren.",
     "synced_toast": "{count, plural, one {# Offline-Eintrag synchronisiert} other {# Offline-Einträge synchronisiert}}",
-    "failed_toast": "Einige Offline-Einträge konnten nicht synchronisiert werden. Tippe oben auf das Banner, um sie anzusehen."
+    "failed_toast": "Einige Offline-Einträge konnten nicht synchronisiert werden. Tippe oben auf das Banner, um sie anzusehen.",
+    "kind_prodrome": "Vorboten"
   },
   "AppUpdate": {
     "ready": "Eine neue Version der App ist bereit.",
@@ -3720,5 +3728,29 @@
     "second_dose": "Zweite Einnahme innerhalb von 24 Stunden",
     "empty": "In diesem Zeitraum gibt es noch keine Einnahmen von Akutmedikamenten.",
     "log_dose": "Einnahme eintragen"
+  },
+  "Prodrome": {
+    "button": "Ich spüre, dass eine kommt",
+    "sheet_title": "Was fällt dir auf?",
+    "sheet_hint": "Wähle, was passt, oder speichere einfach. Es wird keine Attacke gestartet. Morgen fragen wir, ob der Schmerz kam.",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "saved": "Notiert. Wir fragen dich morgen.",
+    "save_error": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
+    "open_title": "Du hast eine kommen gespürt",
+    "open_waiting": "Wenn der Schmerz beginnt, trage die Attacke ein, dann schließt sich das von selbst.",
+    "question": "Kam der Schmerz?",
+    "yes": "Ja",
+    "no": "Nein",
+    "remove": "Entfernen",
+    "answered": "Danke, notiert.",
+    "card_title": "Deine Vorboten",
+    "card_empty": "Tippe auf der Startseite auf „Ich spüre, dass eine kommt“, wenn dir etwas auffällt. Nach {needed} Antworten siehst du, wie oft wirklich eine Attacke folgt. Bisher: {answered}.",
+    "card_value": "{followed} von {answered}",
+    "card_value_label": "Mal folgte Schmerz innerhalb von 2 Tagen",
+    "card_median": "Meist etwa {hours} Stunden später.",
+    "card_signs": "Nach Anzeichen",
+    "card_note": "Deine eigenen Aufzeichnungen, keine Vorhersage. Wenn deine Vorboten verlässlich sind, frag deine Ärztin oder deinen Arzt, was in dieser frühen Phase sinnvoll ist.",
+    "log_attack": "Attacke eintragen"
   }
 }

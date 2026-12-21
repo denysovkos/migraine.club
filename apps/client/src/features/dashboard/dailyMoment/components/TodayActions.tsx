@@ -1,6 +1,6 @@
 'use client';
 
-import { Activity, Pill, Sparkles } from 'lucide-react';
+import { Activity, Eye, Pill, Sparkles } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -9,6 +9,7 @@ import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { CycleToggleChip } from '@/features/cycle/CycleToggleChip';
 import { setLastAttackType } from '@/features/episodes/attackTypePrefs';
+import { ProdromeSheet } from '@/features/prodrome/ProdromeSheet';
 import { quickAddStartEpisodeNow } from '@/features/quickAdd/quickAddApi';
 import { TakeMedicationSheet } from '@/features/quickAdd/TakeMedicationSheet';
 import { showSnackbar } from '@/features/snackbar';
@@ -37,12 +38,16 @@ export function TodayActions(props: {
   hasOngoingAttack: boolean;
   ongoingAttackType: 'migraine' | 'headache' | null;
   ongoingEpisodeId: number | null;
+  /** Warning signs already wait for an answer: no button for new ones. */
+  prodromeOpen?: boolean;
   onDidLog?: () => void;
 }) {
   const router = useRouter();
   const tHome = useTranslations('DashboardHome');
   const tEpisodes = useTranslations('Episodes');
   const tOffline = useTranslations('OfflineSync');
+  const tProdrome = useTranslations('Prodrome');
+  const [prodromeSheetOpen, setProdromeSheetOpen] = useState(false);
   const [takeOpen, setTakeOpen] = useState(false);
   const [startOpen, setStartOpen] = useState(false);
 
@@ -87,6 +92,18 @@ export function TodayActions(props: {
             />
           )}
 
+          {canStartNew && !props.prodromeOpen && (
+            <Tile
+              icon={(
+                <div className="flex size-10 items-center justify-center rounded-2xl bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                  <Eye className="size-5" />
+                </div>
+              )}
+              title={tProdrome('button')}
+              onClick={() => setProdromeSheetOpen(true)}
+            />
+          )}
+
           {canUpgradeToMigraine && (
             <Tile
               icon={(
@@ -119,6 +136,8 @@ export function TodayActions(props: {
         episodeId={props.hasOngoingAttack ? props.ongoingEpisodeId : null}
         onDidLog={() => props.onDidLog?.()}
       />
+
+      <ProdromeSheet open={prodromeSheetOpen} onOpenChange={setProdromeSheetOpen} onDidLog={props.onDidLog} />
 
       <BottomSheet open={startOpen} onOpenChange={setStartOpen} title={tHome('start_attack_sheet_title')}>
         <div className="space-y-2">

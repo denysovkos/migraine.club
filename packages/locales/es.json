@@ -593,6 +593,10 @@
     "doseReturn": {
       "title": "¿Volvió el dolor?",
       "body": "{medication} te ayudó ayer. ¿Duró el efecto 24 horas?"
+    },
+    "prodrome": {
+      "title": "¿Llegó el ataque?",
+      "body": "Ayer sentiste que venía uno. Un toque muestra lo fiables que son tus señales."
     }
   },
   "ProtectFallback": {
@@ -2704,7 +2708,10 @@
     "diary_reminder_title": "Recordatorio diario del diario",
     "diary_reminder_description": "Un aviso amable a la hora que elijas. Se omite si hoy ya está registrado o hay un ataque en curso, y se espacia si estás ocupado.",
     "diary_reminder_time": "Recuérdame a las",
-    "diary_reminder_error": "No se pudo actualizar el recordatorio. Inténtalo de nuevo."
+    "diary_reminder_error": "No se pudo actualizar el recordatorio. Inténtalo de nuevo.",
+    "prodrome_title": "Seguimiento de las señales de aviso",
+    "prodrome_description": "Un día después de registrar señales, te preguntamos si llegó el dolor. Solo si no registraste un ataque.",
+    "prodrome_error": "No se pudo cambiar este ajuste."
   },
   "Preventives": {
     "stop_reason_side_effects": "Efectos secundarios",
@@ -2989,7 +2996,8 @@
     "waiting_for_connection": "Esperando conexión",
     "signin_needed": "Vuelve a iniciar sesión para sincronizar las entradas guardadas en este dispositivo.",
     "synced_toast": "{count, plural, one {# entrada sin conexión sincronizada} other {# entradas sin conexión sincronizadas}}",
-    "failed_toast": "Algunas entradas sin conexión no se pudieron sincronizar. Toca el aviso de arriba para revisarlas."
+    "failed_toast": "Algunas entradas sin conexión no se pudieron sincronizar. Toca el aviso de arriba para revisarlas.",
+    "kind_prodrome": "Señales de aviso"
   },
   "AppUpdate": {
     "ready": "Hay una nueva versión de la app lista.",
@@ -3720,5 +3728,29 @@
     "second_dose": "Segunda dosis en 24 horas",
     "empty": "Aún no hay dosis de medicación aguda en este periodo.",
     "log_dose": "Registrar una dosis"
+  },
+  "Prodrome": {
+    "button": "Siento que viene una",
+    "sheet_title": "¿Qué notas?",
+    "sheet_hint": "Elige lo que encaje o simplemente guarda. No se inicia ningún ataque. Mañana te preguntamos si llegó el dolor.",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "saved": "Anotado. Te preguntamos mañana.",
+    "save_error": "No se pudo guardar. Inténtalo de nuevo.",
+    "open_title": "Sentiste que venía una",
+    "open_waiting": "Si empieza el dolor, registra el ataque y esto se cierra solo.",
+    "question": "¿Llegó el dolor?",
+    "yes": "Sí",
+    "no": "No",
+    "remove": "Quitar",
+    "answered": "Gracias, anotado.",
+    "card_title": "Tus señales de aviso",
+    "card_empty": "Toca «Siento que viene una» en Inicio cuando notes algo. Tras {needed} respuestas verás con qué frecuencia llega de verdad un ataque. Por ahora: {answered}.",
+    "card_value": "{followed} de {answered}",
+    "card_value_label": "veces llegó el dolor en 2 días",
+    "card_median": "Normalmente unas {hours} horas después.",
+    "card_signs": "Por señal",
+    "card_note": "Es tu propio registro, no un pronóstico. Si tus señales son fiables, pregunta a tu médico qué conviene hacer en esta fase temprana.",
+    "log_attack": "Registrar el ataque"
   }
 }

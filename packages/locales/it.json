@@ -593,6 +593,10 @@
     "doseReturn": {
       "title": "Il dolore è tornato?",
       "body": "{medication} ha aiutato ieri. L'effetto è durato 24 ore?"
+    },
+    "prodrome": {
+      "title": "L'attacco è arrivato?",
+      "body": "Ieri hai sentito che ne arrivava uno. Un tocco mostra quanto sono affidabili i tuoi segnali."
     }
   },
   "ProtectFallback": {
@@ -2704,7 +2708,10 @@
     "diary_reminder_title": "Promemoria giornaliero del diario",
     "diary_reminder_description": "Un promemoria gentile all'ora che scegli. Salta i giorni già registrati o con un attacco in corso, e si dirada se sei impegnato.",
     "diary_reminder_time": "Ricordamelo alle",
-    "diary_reminder_error": "Impossibile aggiornare il promemoria. Riprova."
+    "diary_reminder_error": "Impossibile aggiornare il promemoria. Riprova.",
+    "prodrome_title": "Domanda sui segnali premonitori",
+    "prodrome_description": "Un giorno dopo aver registrato i segnali, ti chiediamo se il dolore è arrivato. Solo se non hai registrato un attacco.",
+    "prodrome_error": "Impossibile modificare l'impostazione."
   },
   "Preventives": {
     "stop_reason_side_effects": "Effetti collaterali",
@@ -2989,7 +2996,8 @@
     "waiting_for_connection": "In attesa di connessione",
     "signin_needed": "Accedi di nuovo per sincronizzare le voci salvate su questo dispositivo.",
     "synced_toast": "{count, plural, one {# voce offline sincronizzata} other {# voci offline sincronizzate}}",
-    "failed_toast": "Alcune voci offline non sono state sincronizzate. Tocca il banner in alto per controllarle."
+    "failed_toast": "Alcune voci offline non sono state sincronizzate. Tocca il banner in alto per controllarle.",
+    "kind_prodrome": "Segnali premonitori"
   },
   "AppUpdate": {
     "ready": "È pronta una nuova versione dell'app.",
@@ -3720,5 +3728,29 @@
     "second_dose": "Seconda dose entro 24 ore",
     "empty": "Nessuna dose di farmaci per l'attacco in questo periodo.",
     "log_dose": "Registra una dose"
+  },
+  "Prodrome": {
+    "button": "Sento che ne arriva una",
+    "sheet_title": "Che cosa noti?",
+    "sheet_hint": "Scegli ciò che corrisponde o salva e basta. Non viene avviato nessun attacco. Domani ti chiediamo se il dolore è arrivato.",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "saved": "Annotato. Te lo chiediamo domani.",
+    "save_error": "Impossibile salvare. Riprova.",
+    "open_title": "Hai sentito che ne arrivava una",
+    "open_waiting": "Se il dolore inizia, registra l'attacco e questa voce si chiude da sola.",
+    "question": "È arrivato il dolore?",
+    "yes": "Sì",
+    "no": "No",
+    "remove": "Rimuovi",
+    "answered": "Grazie, annotato.",
+    "card_title": "I tuoi segnali premonitori",
+    "card_empty": "Tocca «Sento che ne arriva una» nella Home quando noti qualcosa. Dopo {needed} risposte vedrai quanto spesso segue davvero un attacco. Finora: {answered}.",
+    "card_value": "{followed} su {answered}",
+    "card_value_label": "volte il dolore è arrivato entro 2 giorni",
+    "card_median": "Di solito circa {hours} ore dopo.",
+    "card_signs": "Per segnale",
+    "card_note": "È il tuo registro, non una previsione. Se i segnali sono affidabili, chiedi al medico che cosa ha senso fare in questa fase iniziale.",
+    "log_attack": "Registra l'attacco"
   }
 }

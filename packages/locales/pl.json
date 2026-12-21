@@ -593,6 +593,10 @@
     "doseReturn": {
       "title": "Czy ból wrócił?",
       "body": "{medication}: wczoraj pomogło. Czy działanie utrzymało się 24 godziny?"
+    },
+    "prodrome": {
+      "title": "Czy atak przyszedł?",
+      "body": "Wczoraj zapisano objawy zwiastujące. Jedno dotknięcie pokaże, czy są wiarygodne."
     }
   },
   "ProtectFallback": {
@@ -2704,7 +2708,10 @@
     "diary_reminder_title": "Codzienne przypomnienie o dzienniku",
     "diary_reminder_description": "Delikatne przypomnienie o wybranej porze. Pomijane, gdy dziś już zapisano albo trwa atak, i rzadsze, gdy masz dużo na głowie.",
     "diary_reminder_time": "Przypomnij o",
-    "diary_reminder_error": "Nie udało się zmienić przypomnienia. Spróbuj ponownie."
+    "diary_reminder_error": "Nie udało się zmienić przypomnienia. Spróbuj ponownie.",
+    "prodrome_title": "Pytanie o objawy zwiastujące",
+    "prodrome_description": "Dzień po zapisaniu objawów zapytamy, czy ból przyszedł. Tylko jeśli nie zapisano ataku.",
+    "prodrome_error": "Nie udało się zmienić ustawienia."
   },
   "Preventives": {
     "stop_reason_side_effects": "Działania niepożądane",
@@ -2989,7 +2996,8 @@
     "waiting_for_connection": "Czekam na połączenie",
     "signin_needed": "Zaloguj się ponownie, aby zsynchronizować wpisy zapisane na tym urządzeniu.",
     "synced_toast": "Zsynchronizowano wpisy offline: {count, plural, one {#} few {#} many {#} other {#}}",
-    "failed_toast": "Części wpisów offline nie udało się zsynchronizować. Dotknij paska u góry, aby je przejrzeć."
+    "failed_toast": "Części wpisów offline nie udało się zsynchronizować. Dotknij paska u góry, aby je przejrzeć.",
+    "kind_prodrome": "Objawy zwiastujące"
   },
   "AppUpdate": {
     "ready": "Nowa wersja aplikacji jest gotowa.",
@@ -3720,5 +3728,29 @@
     "second_dose": "Druga dawka w ciągu 24 godzin",
     "empty": "W tym okresie nie ma jeszcze dawek leków doraźnych.",
     "log_dose": "Zapisz dawkę"
+  },
+  "Prodrome": {
+    "button": "Czuję, że nadchodzi",
+    "sheet_title": "Co zauważasz?",
+    "sheet_hint": "Wybierz, co pasuje, albo po prostu zapisz. Atak nie zostanie rozpoczęty. Jutro zapytamy, czy ból przyszedł.",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "saved": "Zapisane. Zapytamy jutro.",
+    "save_error": "Nie udało się zapisać. Spróbuj ponownie.",
+    "open_title": "Zapisano: czuję, że nadchodzi",
+    "open_waiting": "Jeśli zacznie się ból, zapisz atak, a ten wpis zamknie się sam.",
+    "question": "Czy ból przyszedł?",
+    "yes": "Tak",
+    "no": "Nie",
+    "remove": "Usuń",
+    "answered": "Dziękujemy, zapisane.",
+    "card_title": "Twoje objawy zwiastujące",
+    "card_empty": "Dotknij „Czuję, że nadchodzi” na stronie głównej, gdy coś zauważysz. Po {needed} odpowiedziach zobaczysz, jak często naprawdę pojawia się atak. Do tej pory: {answered}.",
+    "card_value": "{followed} z {answered}",
+    "card_value_label": "razy ból pojawił się w ciągu 2 dni",
+    "card_median": "Zwykle po około {hours} godz.",
+    "card_signs": "Według objawu",
+    "card_note": "To Twoje zapiski, nie prognoza. Jeśli objawy są wiarygodne, zapytaj lekarza, co ma sens na tym wczesnym etapie.",
+    "log_attack": "Zapisz atak"
   }
 }

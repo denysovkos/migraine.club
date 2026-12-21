@@ -31,6 +31,11 @@ INSERT INTO user_outcome_settings (user_id, preferred_window_days, moh_alert_ena
 VALUES (@user_id, 28, @enabled)
 ON CONFLICT (user_id) DO UPDATE SET moh_alert_enabled = EXCLUDED.moh_alert_enabled, updated_at = now();
 
+-- name: SetProdromeFollowUpEnabled :exec
+INSERT INTO user_outcome_settings (user_id, preferred_window_days, prodrome_follow_up_enabled)
+VALUES (@user_id, 28, @enabled)
+ON CONFLICT (user_id) DO UPDATE SET prodrome_follow_up_enabled = EXCLUDED.prodrome_follow_up_enabled, updated_at = now();
+
 -- name: SetMonthlySummaryEnabled :exec
 INSERT INTO user_outcome_settings (user_id, preferred_window_days, monthly_summary_enabled)
 VALUES (@user_id, 28, @enabled)
