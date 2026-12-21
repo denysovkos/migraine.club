@@ -1,3 +1,11 @@
+# [1.33.0](https://github.com/denysovkos/migraine.club/compare/v1.32.0...v1.33.0) (2026-12-21)
+
+### Features
+
+* **acute:** assess acute treatment and ask whether the pain came back ([#114](https://github.com/denysovkos/migraine.club/issues/114)) ([dbff8e5](https://github.com/denysovkos/migraine.club/commit/dbff8e5f6ba97573c2f2ad55b5772c0f7fe27bc0))
+* **prodrome:** log "I feel one coming" and learn how reliable it is ([#115](https://github.com/denysovkos/migraine.club/issues/115)) ([a0eb5d5](https://github.com/denysovkos/migraine.club/commit/a0eb5d52fa597892f1b0eba24d7ee2e66ca850ba))
+* **questionnaires:** add MIBS-4 for the burden between attacks ([#113](https://github.com/denysovkos/migraine.club/issues/113)) ([3087693](https://github.com/denysovkos/migraine.club/commit/30876934788d2991515032c056c36a7532abc27b))
+
 # [1.32.0](https://github.com/denysovkos/migraine.club/compare/v1.31.0...v1.32.0) (2026-12-21)
 
 ### Features
