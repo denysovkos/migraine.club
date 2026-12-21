@@ -1,3 +1,9 @@
+# [1.34.0](https://github.com/denysovkos/migraine.club/compare/v1.33.0...v1.34.0) (2026-12-21)
+
+### Features
+
+* **dashboard:** offer the diary reminder after the first entry ([#116](https://github.com/denysovkos/migraine.club/issues/116)) ([f5d2844](https://github.com/denysovkos/migraine.club/commit/f5d2844d11ddc3029a4f7a11713a172317f6929f))
+
 # [1.33.0](https://github.com/denysovkos/migraine.club/compare/v1.32.0...v1.33.0) (2026-12-21)
 
 ### Features
