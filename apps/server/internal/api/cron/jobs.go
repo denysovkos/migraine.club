@@ -44,7 +44,15 @@ func Mount(r chi.Router, d *app.Deps) {
 		}})
 	mount(r, d, Job{Name: "dose-outcome-reminders", Description: "Dose outcome reminder cron - runs hourly", RunOnGet: true,
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
-			return base.DoseOutcomeReminders(ctx, d.Clock(), dl)
+			res, err := base.DoseOutcomeReminders(ctx, d.Clock(), dl)
+			if err != nil {
+				return nil, err
+			}
+			ret, err := base.DoseReturnReminders(ctx, d.Clock(), dl)
+			if err != nil {
+				return nil, err
+			}
+			return res.Set("return", ret), nil
 		}})
 	mount(r, d, Job{Name: "moh-alerts", Description: "Medication-overuse alert cron - runs hourly", RunOnGet: true,
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {

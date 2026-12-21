@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
@@ -18,7 +19,13 @@ type ReportResponse = {
   }>;
 };
 
+const MODES = [['rolling30', 'mode_rolling'], ['calendarMonth', 'mode_month']] as const;
+
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+
+/** How often each acute medication was used and how fast it helped. */
 export function AcuteMedsReportView() {
+  const t = useTranslations('AcuteAssessment');
   const [mode, setMode] = useState<'rolling30' | 'calendarMonth'>('rolling30');
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState<ReportResponse | null>(null);
@@ -33,68 +40,62 @@ export function AcuteMedsReportView() {
         return res.json();
       })
       .then(json => setData(json))
+      .catch(() => setData(null))
       .finally(() => setLoading(false));
   }, [mode]);
 
-  if (loading) {
-    return <div className="text-sm text-muted-foreground">Loading report…</div>;
-  }
-
-  if (!data || data.medications.length === 0) {
-    return (
-      <div className="rounded-xl border bg-card p-4">
-        <div className="text-sm text-muted-foreground">
-          No acute dose data yet. Log a dose from your dashboard quick kit or attack card.
-        </div>
-        <Button asChild className="mt-3">
-          <Link href="/dashboard">Log a dose</Link>
-        </Button>
-      </div>
-    );
-  }
-
   return (
-    <div className="space-y-3">
+    <section className="space-y-3" aria-labelledby="acute-usage-title">
+      <h2 id="acute-usage-title" className="text-lg font-semibold">{t('usage_title')}</h2>
       <div className="flex gap-2">
-        <Button
-          type="button"
-          variant={mode === 'rolling30' ? 'default' : 'outline'}
-          onClick={() => setMode('rolling30')}
-        >
-          Rolling 30
-        </Button>
-        <Button
-          type="button"
-          variant={mode === 'calendarMonth' ? 'default' : 'outline'}
-          onClick={() => setMode('calendarMonth')}
-        >
-          Calendar month
-        </Button>
+        {MODES.map(([value, label]) => (
+          <Button
+            key={value}
+            type="button"
+            variant={mode === value ? 'default' : 'outline'}
+            aria-pressed={mode === value}
+            onClick={() => setMode(value)}
+          >
+            {t(label)}
+          </Button>
+        ))}
       </div>
 
-      <div className="rounded-xl border bg-card p-3">
-        <div className="grid grid-cols-5 gap-2 text-xs font-medium text-muted-foreground">
-          <div>Medication</div>
-          <div>Usage days</div>
-          <div>Success rate</div>
-          <div>Median relief</div>
-          <div>2nd dose needed</div>
+      {loading && <div className="mc-card h-32 animate-pulse" aria-busy="true" />}
+
+      {!loading && !data && <p role="alert" className="text-sm text-muted-foreground">{t('load_error')}</p>}
+
+      {!loading && data?.medications.length === 0 && (
+        <div className="mc-card p-4">
+          <p className="text-sm text-muted-foreground">{t('empty')}</p>
+          <Button asChild className="mt-3">
+            <Link href="/dashboard">{t('log_dose')}</Link>
+          </Button>
         </div>
-        <div className="mt-2 space-y-2">
+      )}
+
+      {!loading && data && data.medications.length > 0 && (
+        <div className="grid gap-4 lg:grid-cols-2">
           {data.medications.map(m => (
-            <div key={m.medicationId} className="grid grid-cols-5 gap-2 rounded-md border bg-background p-2 text-sm">
-              <div className="min-w-0 truncate">{m.medicationLabel}</div>
-              <div>{m.usageDays}</div>
-              <div>{m.successRate === null ? '—' : `${Math.round(m.successRate * 100)}%`}</div>
-              <div>{m.medianTimeToReliefMinutes === null ? '—' : `${m.medianTimeToReliefMinutes} min`}</div>
-              <div>
-                {Math.round(m.needingSecondDosePct * 100)}
-                %
-              </div>
-            </div>
+            <article key={m.medicationId} className="mc-card p-4" aria-label={m.medicationLabel}>
+              <h3 className="break-words text-base font-semibold">{m.medicationLabel}</h3>
+              <dl className="mt-2 divide-y text-sm">
+                {([
+                  ['usage_days', String(m.usageDays)],
+                  ['success_rate', m.successRate === null ? '–' : percent(m.successRate)],
+                  ['median_relief', m.medianTimeToReliefMinutes === null ? '–' : t('minutes', { value: m.medianTimeToReliefMinutes })],
+                  ['second_dose', percent(m.needingSecondDosePct)],
+                ] as const).map(([key, value]) => (
+                  <div key={key} className="flex justify-between gap-3 py-2">
+                    <dt className="text-muted-foreground">{t(key)}</dt>
+                    <dd className="tabular-nums">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </article>
           ))}
         </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
 }

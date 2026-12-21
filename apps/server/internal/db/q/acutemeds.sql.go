@@ -61,9 +61,61 @@ func (q *Queries) AcuteReportRows(ctx context.Context, userID string, fromTs jso
 	return items, nil
 }
 
+const assessmentDoses = `-- name: AssessmentDoses :many
+SELECT d.id AS dose_id, d.medication_id, m.custom_name, c.canonical_name, d.taken_at,
+  o.helped, o.back_to_normal_function, o.returned_within_24h
+FROM acute_doses d
+INNER JOIN user_medications m ON d.medication_id = m.id AND m.user_id = d.user_id
+LEFT JOIN medications_catalog c ON m.catalog_medication_id = c.id
+LEFT JOIN dose_outcomes o ON d.id = o.dose_id
+WHERE d.user_id = $1 AND m.is_acute = true AND d.taken_at >= $2 AND d.taken_at <= $3
+ORDER BY d.taken_at, d.id
+`
+
+type AssessmentDosesRow struct {
+	DoseID               string        `json:"doseId"`
+	MedicationID         string        `json:"medicationId"`
+	CustomName           *string       `json:"customName"`
+	CanonicalName        *string       `json:"canonicalName"`
+	TakenAt              jsontime.Time `json:"takenAt"`
+	Helped               *string       `json:"helped"`
+	BackToNormalFunction *bool         `json:"backToNormalFunction"`
+	ReturnedWithin24h    *bool         `json:"returnedWithin24h"`
+}
+
+// Every acute dose since @since with its answers, oldest first.
+func (q *Queries) AssessmentDoses(ctx context.Context, userID string, since jsontime.Time, until jsontime.Time) ([]AssessmentDosesRow, error) {
+	rows, err := q.db.Query(ctx, assessmentDoses, userID, since, until)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []AssessmentDosesRow{}
+	for rows.Next() {
+		var i AssessmentDosesRow
+		if err := rows.Scan(
+			&i.DoseID,
+			&i.MedicationID,
+			&i.CustomName,
+			&i.CanonicalName,
+			&i.TakenAt,
+			&i.Helped,
+			&i.BackToNormalFunction,
+			&i.ReturnedWithin24h,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const doseWithOutcome = `-- name: DoseWithOutcome :one
 SELECT d.id AS dose_id, d.taken_at, d.dose, d.unit, d.attack_id, m.custom_name, c.canonical_name, m.is_acute,
-  o.helped, o.back_to_normal_function, o.time_to_relief_minutes
+  o.helped, o.back_to_normal_function, o.time_to_relief_minutes, o.returned_within_24h
 FROM acute_doses d
 INNER JOIN user_medications m ON d.medication_id = m.id AND m.user_id = d.user_id
 LEFT JOIN medications_catalog c ON m.catalog_medication_id = c.id
@@ -84,6 +136,7 @@ type DoseWithOutcomeRow struct {
 	Helped               *string       `json:"helped"`
 	BackToNormalFunction *bool         `json:"backToNormalFunction"`
 	TimeToReliefMinutes  *int32        `json:"timeToReliefMinutes"`
+	ReturnedWithin24h    *bool         `json:"returnedWithin24h"`
 }
 
 func (q *Queries) DoseWithOutcome(ctx context.Context, userID string, iD string) (DoseWithOutcomeRow, error) {
@@ -101,6 +154,7 @@ func (q *Queries) DoseWithOutcome(ctx context.Context, userID string, iD string)
 		&i.Helped,
 		&i.BackToNormalFunction,
 		&i.TimeToReliefMinutes,
+		&i.ReturnedWithin24h,
 	)
 	return i, err
 }
@@ -157,6 +211,34 @@ ON CONFLICT (user_id) DO UPDATE SET diary_reminder_enabled = EXCLUDED.diary_remi
 // user who turns it back on starts fresh.
 func (q *Queries) SetDiaryReminder(ctx context.Context, userID string, enabled bool, reminderTime string) error {
 	_, err := q.db.Exec(ctx, setDiaryReminder, userID, enabled, reminderTime)
+	return err
+}
+
+const setDoseReturned = `-- name: SetDoseReturned :exec
+UPDATE dose_outcomes SET returned_within_24h = $1::boolean, updated_at = $2
+WHERE dose_outcomes.user_id = $3 AND dose_outcomes.helped = 'yes'
+  AND dose_outcomes.dose_id IN (SELECT d.id FROM acute_doses d WHERE d.user_id = $3 AND d.taken_at >= $4 AND d.taken_at <= $5)
+`
+
+type SetDoseReturnedParams struct {
+	Returned bool          `json:"returned"`
+	Now      jsontime.Time `json:"now"`
+	UserID   string        `json:"userId"`
+	FromTs   jsontime.Time `json:"fromTs"`
+	ToTs     jsontime.Time `json:"toTs"`
+}
+
+// Records whether the pain came back within a day of a dose that helped. It
+// is the same pain for every dose taken together with it, so doses within
+// two hours get the answer too.
+func (q *Queries) SetDoseReturned(ctx context.Context, arg SetDoseReturnedParams) error {
+	_, err := q.db.Exec(ctx, setDoseReturned,
+		arg.Returned,
+		arg.Now,
+		arg.UserID,
+		arg.FromTs,
+		arg.ToTs,
+	)
 	return err
 }
 

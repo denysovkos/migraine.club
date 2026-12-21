@@ -589,6 +589,10 @@
     "diaryReminder": {
       "title": "Tu Ollie",
       "body": "Jak minął dzień? Wystarczy jedno dotknięcie."
+    },
+    "doseReturn": {
+      "title": "Czy ból wrócił?",
+      "body": "{medication}: wczoraj pomogło. Czy działanie utrzymało się 24 godziny?"
     }
   },
   "ProtectFallback": {
@@ -2686,7 +2690,7 @@
     "alerts_coming_soon": "Wkrótce",
     "alerts_coming_soon_detail": "Przygotowujemy codzienne ostrzeżenia o ryzyku. Ta funkcja będzie dostępna wkrótce.",
     "dose_checkin_title": "Pytaj, jak zadziałała dawka",
-    "dose_checkin_description": "Około 2 godziny po zapisaniu leku doraźnego zapytamy, czy pomógł. Odpowiedzi trafiają do raportu o lekach.",
+    "dose_checkin_description": "Około 2 godziny po zapisaniu leku doraźnego zapytamy, czy pomógł. Jeśli tak, dzień później zapytamy, czy ból wrócił. Odpowiedzi trafiają do raportu o lekach.",
     "dose_checkin_error": "Nie udało się zmienić tego ustawienia.",
     "moh_alert_title": "Ostrzeżenia o nadużywaniu leków",
     "moh_alert_description": "Gdy liczba dni z lekami doraźnymi w ostatnim miesiącu zbliża się do progu związanego z bólem głowy z nadużywania leków, powiadomimy Cię raz.",
@@ -3021,7 +3025,10 @@
     "done": "Wróć do dzisiaj",
     "not_found": "Tej dawki nie ma już w dzienniku.",
     "save_error": "Nie udało się zapisać. Spróbuj ponownie.",
-    "load_error": "Nie udało się wczytać tej dawki."
+    "load_error": "Nie udało się wczytać tej dawki.",
+    "return_question": "Czy ból wrócił w ciągu 24 godzin?",
+    "return_no": "Nie, nie wrócił",
+    "return_yes": "Tak, wrócił"
   },
   "DataImport": {
     "step_1": "W Migraine Buddy otwórz menu i wybierz Export Reports, potem Listing Report, potem Other.",
@@ -3685,5 +3692,33 @@
     "substance_rimegepant": "Rimegepant",
     "substance_other": "Inny lek",
     "outcome_insurer_switch": "Wymuszona zmiana (ubezpieczyciel lub tańszy lek)"
+  },
+  "AcuteAssessment": {
+    "title": "Czy działa wystarczająco dobrze?",
+    "intro": "Twoje odpowiedzi z ostatnich {days} dni. Leczenie zadziałało, jeśli pomogło w około 2 godziny, a ból nie wrócił przez 24 godziny.",
+    "worked": "Zadziałało na 24 godziny",
+    "worked_value": "{worked} z {judged}",
+    "wore_off": "Pomogło, ale ból wrócił",
+    "partly": "Pomogło tylko częściowo",
+    "not_helped": "Nie pomogło",
+    "back_to_normal": "Powrót do zwykłych zajęć",
+    "unanswered": "Jeszcze bez odpowiedzi",
+    "verdict_works": "Działa w co najmniej 3 na 4 przypadki. To spełnia cel Europejskiej Federacji Bólu Głowy.",
+    "verdict_falls_short": "Działa w mniej niż 3 na 4 przypadki. Pokaż to lekarzowi: inna dawka, postać, pora przyjęcia lub inny lek mogą działać lepiej. Nie zmieniaj niczego bez konsultacji.",
+    "verdict_too_few": "Do oceny potrzeba przypadków z odpowiedzią: {needed}. Teraz jest: {judged}.",
+    "open_title": "Do uzupełnienia",
+    "open_action": "Odpowiedz",
+    "note": "Kolejne dawki w ciągu 24 godzin liczą się jako jedno leczenie. Następna dawka później w tym czasie oznacza powrót bólu. To podsumowanie dziennika, nie diagnoza.",
+    "load_error": "Nie udało się wczytać. Spróbuj później.",
+    "usage_title": "Stosowanie i ulga",
+    "mode_rolling": "Ostatnie 30 dni",
+    "mode_month": "Ten miesiąc",
+    "usage_days": "Dni przyjmowania",
+    "success_rate": "Pomogło",
+    "median_relief": "Mediana czasu do ulgi",
+    "minutes": "{value} min",
+    "second_dose": "Druga dawka w ciągu 24 godzin",
+    "empty": "W tym okresie nie ma jeszcze dawek leków doraźnych.",
+    "log_dose": "Zapisz dawkę"
   }
 }

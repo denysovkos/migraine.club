@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { fetchDoseCheckInEnabled, fetchDoseForCheckIn, fetchMohAlertEnabled, setDoseCheckInEnabled, setMohAlertEnabled } from './acuteMedsApi';
+import { fetchAcuteAssessment, fetchDoseCheckInEnabled, fetchDoseForCheckIn, fetchMohAlertEnabled, saveDoseReturned, setDoseCheckInEnabled, setMohAlertEnabled } from './acuteMedsApi';
 
 const respond = (status: number, body: unknown) => vi.fn(async () => new Response(JSON.stringify(body), { status }));
 
@@ -87,5 +87,31 @@ describe('medication-overuse alert switch', () => {
 
     await expect(fetchMohAlertEnabled()).rejects.toThrow();
     await expect(setMohAlertEnabled(false)).rejects.toThrow();
+  });
+});
+
+describe('saveDoseReturned', () => {
+  it('puts the answer and throws when it is refused', async () => {
+    const fetch = respond(200, { doseId: 'd1', returned: true });
+    vi.stubGlobal('fetch', fetch);
+    await saveDoseReturned('d1', true);
+
+    expect(fetch).toHaveBeenCalledWith('/api/acute-doses/d1/return', expect.objectContaining({ method: 'PUT', body: '{"returned":true}' }));
+
+    vi.stubGlobal('fetch', respond(409, { error: 'too early' }));
+
+    await expect(saveDoseReturned('d1', true)).rejects.toThrow('Failed to save answer');
+  });
+});
+
+describe('fetchAcuteAssessment', () => {
+  it('returns the assessment and throws on an error', async () => {
+    vi.stubGlobal('fetch', respond(200, { medications: [] }));
+
+    await expect(fetchAcuteAssessment()).resolves.toEqual({ medications: [] });
+
+    vi.stubGlobal('fetch', respond(500, {}));
+
+    await expect(fetchAcuteAssessment()).rejects.toThrow('Failed to load assessment');
   });
 });

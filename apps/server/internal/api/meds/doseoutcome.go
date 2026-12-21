@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
@@ -12,6 +13,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/auth"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
+	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/service/meds"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
@@ -21,6 +23,7 @@ import (
 // switch for the medication-overuse alert.
 func mountDoseCheckIn(r chi.Router, h handlers) {
 	r.Get("/api/acute-doses/{id}", h.getDose)
+	r.Put("/api/acute-doses/{id}/return", h.putReturn)
 	r.Get("/api/user/dose-checkin", h.getSwitch(doseCheckInSwitch))
 	r.Put("/api/user/dose-checkin", h.putSwitch(doseCheckInSwitch))
 	r.Get("/api/user/moh-alerts", h.getSwitch(mohAlertSwitch))
@@ -56,11 +59,74 @@ func (h handlers) getDose(w http.ResponseWriter, r *http.Request) {
 	var outcome any
 	if row.Helped != nil {
 		outcome = httpx.O("helped", *row.Helped, "backToNormalFunction", row.BackToNormalFunction,
-			"timeToReliefMinutes", row.TimeToReliefMinutes)
+			"timeToReliefMinutes", row.TimeToReliefMinutes, "returnedWithin24h", row.ReturnedWithin24h)
 	}
 	httpx.JSON(w, http.StatusOK, httpx.O("doseId", row.DoseID, "medicationLabel", meds.Label(row.CustomName, row.CanonicalName),
 		"takenAt", row.TakenAt, "dose", row.Dose, "unit", row.Unit, "attackId", row.AttackID, "isAcute", row.IsAcute,
 		"outcome", outcome))
+}
+
+// takenTogether is how close two doses are to treat the same pain.
+const takenTogether = 2 * time.Hour
+
+var returnSchema = zod.Object(zod.F("returned", zod.Boolean()))
+
+// putReturn records whether the pain came back within 24 hours of a dose. It
+// can be answered once those 24 hours are over, for a dose that helped.
+func (h handlers) putReturn(w http.ResponseWriter, r *http.Request) {
+	uid, ok := h.gate(w, r)
+	if !ok {
+		return
+	}
+	id := chi.URLParam(r, "id")
+	if _, err := uuid.Parse(id); err != nil {
+		httpx.Error(w, http.StatusNotFound, "Dose not found")
+		return
+	}
+	body, err := httpx.ReadJSON(r)
+	if err != nil {
+		httpx.Error(w, http.StatusBadRequest, "Invalid JSON")
+		return
+	}
+	var in struct {
+		Returned bool `json:"returned"`
+	}
+	if err := zod.ParseInto(returnSchema, body, &in); err != nil {
+		var zerr *zod.Error
+		if errors.As(err, &zerr) {
+			httpx.ValidationError(w, zerr)
+			return
+		}
+		httpx.Unhandled(w)
+		return
+	}
+	row, err := h.d.Q.DoseWithOutcome(r.Context(), uid, id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		httpx.Error(w, http.StatusNotFound, "Dose not found")
+		return
+	}
+	if err != nil {
+		h.d.Log.Error("Failed to load dose", "userId", uid, "doseId", id, "error", err)
+		httpx.Unhandled(w)
+		return
+	}
+	now := h.d.Clock()
+	if now.Sub(row.TakenAt.Time) < 24*time.Hour {
+		httpx.Error(w, http.StatusConflict, "This can be answered 24 hours after the dose")
+		return
+	}
+	if row.Helped == nil || *row.Helped != "yes" {
+		httpx.Error(w, http.StatusConflict, "Only a dose that helped can be answered")
+		return
+	}
+	err = h.d.Q.SetDoseReturned(r.Context(), q.SetDoseReturnedParams{Returned: in.Returned, Now: jsontime.New(now), UserID: uid,
+		FromTs: jsontime.New(row.TakenAt.Add(-takenTogether)), ToTs: jsontime.New(row.TakenAt.Add(takenTogether))})
+	if err != nil {
+		h.d.Log.Error("Failed to save dose return", "userId", uid, "doseId", id, "error", err)
+		httpx.Unhandled(w)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, httpx.O("doseId", id, "returned", in.Returned))
 }
 
 // settingSwitch is an on/off user setting stored in user_outcome_settings,

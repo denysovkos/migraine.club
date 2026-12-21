@@ -36,6 +36,7 @@ type AcuteDose struct {
 	Notes                 *string        `json:"notes"`
 	CreatedAt             jsontime.Time  `json:"createdAt"`
 	OutcomeReminderSentAt *jsontime.Time `json:"outcomeReminderSentAt"`
+	ReturnReminderSentAt  *jsontime.Time `json:"returnReminderSentAt"`
 }
 
 type AppointmentFollowUp struct {
@@ -222,6 +223,7 @@ type DoseOutcome struct {
 	Notes                *string       `json:"notes"`
 	CreatedAt            jsontime.Time `json:"createdAt"`
 	UpdatedAt            jsontime.Time `json:"updatedAt"`
+	ReturnedWithin24h    *bool         `json:"returnedWithin24h"`
 }
 
 type EmailConsentEvent struct {

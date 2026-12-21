@@ -9,7 +9,7 @@ func (m ActionPlan) MarshalJSON() ([]byte, error) {
 
 // MarshalJSON writes acute_doses rows with Drizzle's key order.
 func (m AcuteDose) MarshalJSON() ([]byte, error) {
-	return marshalOrdered(m, []string{"id", "userId", "medicationId", "attackId", "takenAt", "dose", "unit", "unitIsCustom", "notes", "outcomeReminderSentAt", "createdAt"})
+	return marshalOrdered(m, []string{"id", "userId", "medicationId", "attackId", "takenAt", "dose", "unit", "unitIsCustom", "notes", "outcomeReminderSentAt", "returnReminderSentAt", "createdAt"})
 }
 
 // MarshalJSON writes appointment_follow_up rows with Drizzle's key order.
@@ -79,7 +79,7 @@ func (m DoctorVerificationFile) MarshalJSON() ([]byte, error) {
 
 // MarshalJSON writes dose_outcomes rows with Drizzle's key order.
 func (m DoseOutcome) MarshalJSON() ([]byte, error) {
-	return marshalOrdered(m, []string{"id", "userId", "doseId", "helped", "backToNormalFunction", "timeToReliefMinutes", "notes", "createdAt", "updatedAt"})
+	return marshalOrdered(m, []string{"id", "userId", "doseId", "helped", "backToNormalFunction", "timeToReliefMinutes", "returnedWithin24h", "notes", "createdAt", "updatedAt"})
 }
 
 // MarshalJSON writes email_consent_event rows with Drizzle's key order.
@@ -319,7 +319,7 @@ var OnUpdateColumns = map[string][]string{
 // table's sqlc model.
 var Tables = map[string]Table{
 	"action_plan":                      {Keys: []string{"userId", "steps", "redFlags", "customRedFlags", "doctorName", "doctorPhone", "emergencyPhone", "notes", "reviewedOn", "updatedAt", "createdAt"}, Columns: []string{"user_id", "steps", "red_flags", "custom_red_flags", "doctor_name", "doctor_phone", "emergency_phone", "notes", "reviewed_on", "updated_at", "created_at"}, Scan: scanAll[ActionPlan]},
-	"acute_doses":                      {Keys: []string{"id", "userId", "medicationId", "attackId", "takenAt", "dose", "unit", "unitIsCustom", "notes", "outcomeReminderSentAt", "createdAt"}, Columns: []string{"id", "user_id", "medication_id", "attack_id", "taken_at", "dose", "unit", "unit_is_custom", "notes", "outcome_reminder_sent_at", "created_at"}, Scan: scanAll[AcuteDose]},
+	"acute_doses":                      {Keys: []string{"id", "userId", "medicationId", "attackId", "takenAt", "dose", "unit", "unitIsCustom", "notes", "outcomeReminderSentAt", "returnReminderSentAt", "createdAt"}, Columns: []string{"id", "user_id", "medication_id", "attack_id", "taken_at", "dose", "unit", "unit_is_custom", "notes", "outcome_reminder_sent_at", "return_reminder_sent_at", "created_at"}, Scan: scanAll[AcuteDose]},
 	"appointment_follow_up":            {Keys: []string{"id", "userId", "appointmentPrepId", "changes", "recommendations", "monitor", "nextVisitDate", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "appointment_prep_id", "changes", "recommendations", "monitor", "next_visit_date", "created_at", "updated_at"}, Scan: scanAll[AppointmentFollowUp]},
 	"appointment_prep":                 {Keys: []string{"id", "userId", "appointmentDate", "visitLabel", "clinicianName", "visitReason", "topConcerns", "doctorQuestions", "personalNotes", "compareWindowDays", "generatedSnapshot", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "appointment_date", "visit_label", "clinician_name", "visit_reason", "top_concerns", "doctor_questions", "personal_notes", "compare_window_days", "generated_snapshot", "created_at", "updated_at"}, Scan: scanAll[AppointmentPrep]},
 	"community_comment":                {Keys: []string{"id", "postId", "authorId", "parentCommentId", "body", "isAnonymous", "visibility", "createdAt", "updatedAt"}, Columns: []string{"id", "post_id", "author_id", "parent_comment_id", "body", "is_anonymous", "visibility", "created_at", "updated_at"}, Scan: scanAll[CommunityComment]},
@@ -333,7 +333,7 @@ var Tables = map[string]Table{
 	"doctor_share_link":                {Keys: []string{"id", "userId", "token", "label", "recipientName", "patientDisplayName", "expiresAt", "dateRangeStart", "dateRangeEnd", "appointmentPrepId", "accessCount", "lastAccessedAt", "isRevoked", "claimedByClinicianId", "claimedAt", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "token", "label", "recipient_name", "patient_display_name", "expires_at", "date_range_start", "date_range_end", "appointment_prep_id", "access_count", "last_accessed_at", "is_revoked", "claimed_by_clinician_id", "claimed_at", "created_at", "updated_at"}, Scan: scanAll[DoctorShareLink]},
 	"doctor_verification_application":  {Keys: []string{"id", "userId", "status", "fullName", "country", "specialty", "verificationMethod", "licenseNumber", "clinicEmail", "applicantStatementAccepted", "submittedAt", "reviewedAt", "reviewedByAdminId", "adminNotes", "userFacingNote", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "status", "full_name", "country", "specialty", "verification_method", "license_number", "clinic_email", "applicant_statement_accepted", "submitted_at", "reviewed_at", "reviewed_by_admin_id", "admin_notes", "user_facing_note", "created_at", "updated_at"}, Scan: scanAll[DoctorVerificationApplication]},
 	"doctor_verification_file":         {Keys: []string{"id", "applicationId", "originalName", "storedName", "relativePath", "mimeType", "sizeBytes", "createdAt"}, Columns: []string{"id", "application_id", "original_name", "stored_name", "relative_path", "mime_type", "size_bytes", "created_at"}, Scan: scanAll[DoctorVerificationFile]},
-	"dose_outcomes":                    {Keys: []string{"id", "userId", "doseId", "helped", "backToNormalFunction", "timeToReliefMinutes", "notes", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "dose_id", "helped", "back_to_normal_function", "time_to_relief_minutes", "notes", "created_at", "updated_at"}, Scan: scanAll[DoseOutcome]},
+	"dose_outcomes":                    {Keys: []string{"id", "userId", "doseId", "helped", "backToNormalFunction", "timeToReliefMinutes", "returnedWithin24h", "notes", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "dose_id", "helped", "back_to_normal_function", "time_to_relief_minutes", "returned_within_24h", "notes", "created_at", "updated_at"}, Scan: scanAll[DoseOutcome]},
 	"email_consent_event":              {Keys: []string{"id", "userId", "topic", "subscribed", "source", "createdAt"}, Columns: []string{"id", "user_id", "topic", "subscribed", "source", "created_at"}, Scan: scanAll[EmailConsentEvent]},
 	"email_preference":                 {Keys: []string{"userId", "monthlySummary", "locale", "showNumbers", "suppressedAt", "suppressedReason", "updatedAt", "createdAt"}, Columns: []string{"user_id", "monthly_summary", "locale", "show_numbers", "suppressed_at", "suppressed_reason", "updated_at", "created_at"}, Scan: scanAll[EmailPreference]},
 	"email_send":                       {Keys: []string{"id", "userId", "kind", "periodKey", "status", "providerId", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "kind", "period_key", "status", "provider_id", "updated_at", "created_at"}, Scan: scanAll[EmailSend]},

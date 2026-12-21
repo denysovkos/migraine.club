@@ -589,6 +589,10 @@
     "diaryReminder": {
       "title": "Hier ist Ollie",
       "body": "Wie war dein Tag? Ein Tipp genügt."
+    },
+    "doseReturn": {
+      "title": "Kam der Schmerz zurück?",
+      "body": "{medication} hat gestern geholfen. Hat die Wirkung 24 Stunden gehalten?"
     }
   },
   "ProtectFallback": {
@@ -2686,7 +2690,7 @@
     "alerts_coming_soon": "Bald verfügbar",
     "alerts_coming_soon_detail": "Tägliche Risikowarnungen werden gerade eingerichtet. Diese Funktion ist in Kürze verfügbar.",
     "dose_checkin_title": "Nachfragen, wie eine Einnahme gewirkt hat",
-    "dose_checkin_description": "Etwa 2 Stunden nach einem Akutmedikament fragen wir, ob es geholfen hat. Deine Antworten fließen in den Medikamentenbericht.",
+    "dose_checkin_description": "Etwa 2 Stunden nach einem Akutmedikament fragen wir, ob es geholfen hat. Wenn ja, fragen wir einen Tag später, ob der Schmerz zurückkam. Deine Antworten fließen in den Medikamentenbericht.",
     "dose_checkin_error": "Die Einstellung konnte nicht geändert werden.",
     "moh_alert_title": "Hinweise auf Medikamentenübergebrauch",
     "moh_alert_description": "Wenn sich die Tage mit Akutmedikamenten im letzten Monat der Grenze für Kopfschmerz durch Medikamentenübergebrauch nähern, sagen wir dir einmal Bescheid.",
@@ -3021,7 +3025,10 @@
     "done": "Zurück zu heute",
     "not_found": "Diese Einnahme ist nicht mehr in deinem Tagebuch.",
     "save_error": "Speichern fehlgeschlagen. Bitte versuche es erneut.",
-    "load_error": "Diese Einnahme konnte nicht geladen werden."
+    "load_error": "Diese Einnahme konnte nicht geladen werden.",
+    "return_question": "Kam der Schmerz innerhalb von 24 Stunden zurück?",
+    "return_no": "Nein, er blieb weg",
+    "return_yes": "Ja, er kam zurück"
   },
   "DataImport": {
     "step_1": "Öffne in Migraine Buddy das Menü und wähle Export Reports, dann Listing Report, dann Other.",
@@ -3685,5 +3692,33 @@
     "substance_rimegepant": "Rimegepant",
     "substance_other": "Anderes Medikament",
     "outcome_insurer_switch": "Wechsel nötig (Kasse oder günstigeres Mittel)"
+  },
+  "AcuteAssessment": {
+    "title": "Wirkt es gut genug?",
+    "intro": "Deine Antworten der letzten {days} Tage. Eine Behandlung hat gewirkt, wenn sie nach etwa 2 Stunden geholfen hat und der Schmerz 24 Stunden wegblieb.",
+    "worked": "Gewirkt, 24 Stunden lang",
+    "worked_value": "{worked} von {judged}",
+    "wore_off": "Geholfen, dann kam der Schmerz zurück",
+    "partly": "Nur teilweise geholfen",
+    "not_helped": "Nicht geholfen",
+    "back_to_normal": "Zurück im normalen Alltag",
+    "unanswered": "Noch nicht beantwortet",
+    "verdict_works": "Wirkt bei mindestens 3 von 4 Behandlungen. Das entspricht dem Ziel der Europäischen Kopfschmerzföderation.",
+    "verdict_falls_short": "Wirkt bei weniger als 3 von 4 Behandlungen. Zeig das deiner Ärztin oder deinem Arzt: Eine andere Dosis, Form, Einnahmezeit oder ein anderes Mittel wirkt vielleicht besser. Bitte ändere nichts auf eigene Faust.",
+    "verdict_too_few": "{judged} von {needed} beantworteten Behandlungen, die für eine Einschätzung nötig sind.",
+    "open_title": "Noch zu beantworten",
+    "open_action": "Beantworten",
+    "note": "Weitere Einnahmen innerhalb von 24 Stunden zählen als eine Behandlung. Eine spätere Einnahme in diesen 24 Stunden zählt als Rückkehr des Schmerzes. Das ist eine Zusammenfassung deines Tagebuchs, keine Diagnose.",
+    "load_error": "Das konnte nicht geladen werden. Bitte versuche es später noch einmal.",
+    "usage_title": "Einnahme und Wirkung",
+    "mode_rolling": "Letzte 30 Tage",
+    "mode_month": "Dieser Monat",
+    "usage_days": "Einnahmetage",
+    "success_rate": "Geholfen",
+    "median_relief": "Mittlere Zeit bis zur Linderung",
+    "minutes": "{value} Min.",
+    "second_dose": "Zweite Einnahme innerhalb von 24 Stunden",
+    "empty": "In diesem Zeitraum gibt es noch keine Einnahmen von Akutmedikamenten.",
+    "log_dose": "Einnahme eintragen"
   }
 }
