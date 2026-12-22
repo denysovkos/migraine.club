@@ -3900,5 +3900,18 @@
     "of": "{count} z {total}",
     "recent": "Ostatnie",
     "remove": "Usuń {treatment}, {when}"
+  },
+  "InjectionCycles": {
+    "title": "Przed następnym zastrzykiem",
+    "per_week": "Dni z migreną na tydzień, w {count, plural, one {# cyklu} other {# cyklach}}",
+    "earlier": "Reszta cyklu",
+    "last": "Ostatnie {days} dni przed następnym",
+    "higher": "W {count} z {total} cykli dni z migreną były częstsze w ostatnich dniach przed zastrzykiem.",
+    "show_cycles": "Pokaż każdy cykl",
+    "cycle": "Cykl",
+    "of_days": "{count} z {days} dni",
+    "waiting": "Po {needed} pełnych cyklach pojawi się tu porównanie dni z migreną w ostatnich dniach przed zastrzykiem z resztą cyklu. Zapisuj każdy zastrzyk i wypełniaj dzienniczek. Na razie: {count} z {needed}.",
+    "skipped": "{count, plural, one {# cykl pominięto} few {# cykle pominięto} many {# cykli pominięto} other {# cyklu pominięto}}: zbyt wiele dni bez wpisu albo zastrzyk znacznie wcześniej lub później niż planowano.",
+    "note": "To zliczone własne wpisy. Nie pokazują, dlaczego dni się różnią, a badania nie są zgodne, czy działanie słabnie przed następnym zastrzykiem. Porozmawiaj z lekarzem, zanim coś zmienisz."
   }
 }

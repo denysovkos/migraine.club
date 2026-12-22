@@ -57,6 +57,7 @@ vi.mock('next-intl', () => ({
 vi.mock('@/features/preventives/preventivesApi', () => ({
   fetchPreventiveSummary: fetchPreventiveSummaryMock,
   fetchPreventiveSwitch: vi.fn(async () => null),
+  fetchInjectionCycles: vi.fn(async () => null),
   pausePreventivePlan: vi.fn(async () => {}),
   resumePreventivePlan: vi.fn(async () => {}),
   stopPreventivePlan: vi.fn(async () => {}),

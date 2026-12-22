@@ -3900,5 +3900,18 @@
     "of": "{count} of {total}",
     "recent": "Latest",
     "remove": "Remove {treatment}, {when}"
+  },
+  "InjectionCycles": {
+    "title": "Before the next injection",
+    "per_week": "Migraine days per week, over {count, plural, one {# cycle} other {# cycles}}",
+    "earlier": "Rest of the cycle",
+    "last": "Last {days} days before the next",
+    "higher": "In {count} of {total} cycles, migraine days were more frequent in the last days before the injection.",
+    "show_cycles": "Show each cycle",
+    "cycle": "Cycle",
+    "of_days": "{count} of {days} days",
+    "waiting": "After {needed} complete cycles, this compares your migraine days in the last days before an injection with the rest of the cycle. Log each injection and fill in your diary. So far: {count} of {needed}.",
+    "skipped": "{count, plural, one {# cycle is left out} other {# cycles are left out}}: too many days without an entry, or an injection much earlier or later than planned.",
+    "note": "Your own entries, counted. This doesn't show why the days differ, and studies disagree on whether the effect fades before the next injection. Talk to your doctor before changing anything."
   }
 }

@@ -3900,5 +3900,18 @@
     "of": "{count} su {total}",
     "recent": "Recenti",
     "remove": "Rimuovi {treatment}, {when}"
+  },
+  "InjectionCycles": {
+    "title": "Prima della prossima iniezione",
+    "per_week": "Giorni di emicrania a settimana, su {count, plural, one {# ciclo} other {# cicli}}",
+    "earlier": "Resto del ciclo",
+    "last": "Ultimi {days} giorni prima della prossima",
+    "higher": "In {count} cicli su {total}, i giorni di emicrania sono stati più frequenti negli ultimi giorni prima dell’iniezione.",
+    "show_cycles": "Mostra ogni ciclo",
+    "cycle": "Ciclo",
+    "of_days": "{count} su {days} giorni",
+    "waiting": "Dopo {needed} cicli completi, qui trovi i tuoi giorni di emicrania negli ultimi giorni prima di un’iniezione a confronto con il resto del ciclo. Registra ogni iniezione e compila il diario. Finora: {count} su {needed}.",
+    "skipped": "{count, plural, one {# ciclo non è conteggiato} other {# cicli non sono conteggiati}}: troppi giorni senza dati o un’iniezione molto prima o dopo il previsto.",
+    "note": "Sono i tuoi dati, contati. Non mostra perché i giorni sono diversi, e gli studi non concordano sul fatto che l’effetto cali prima della prossima iniezione. Parla con il tuo medico prima di cambiare qualcosa."
   }
 }

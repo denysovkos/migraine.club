@@ -3900,5 +3900,18 @@
     "of": "{count} von {total}",
     "recent": "Zuletzt",
     "remove": "{treatment}, {when} entfernen"
+  },
+  "InjectionCycles": {
+    "title": "Vor der nächsten Injektion",
+    "per_week": "Migränetage pro Woche, über {count, plural, one {# Zyklus} other {# Zyklen}}",
+    "earlier": "Übriger Zyklus",
+    "last": "Letzte {days} Tage vor der nächsten",
+    "higher": "In {count} von {total} Zyklen waren Migränetage in den letzten Tagen vor der Injektion häufiger.",
+    "show_cycles": "Alle Zyklen zeigen",
+    "cycle": "Zyklus",
+    "of_days": "{count} von {days} Tagen",
+    "waiting": "Nach {needed} vollständigen Zyklen siehst du hier deine Migränetage in den letzten Tagen vor einer Injektion im Vergleich zum übrigen Zyklus. Trage jede Injektion ein und fülle dein Tagebuch aus. Bisher: {count} von {needed}.",
+    "skipped": "{count, plural, one {# Zyklus zählt nicht mit} other {# Zyklen zählen nicht mit}}: zu viele Tage ohne Eintrag oder eine Injektion deutlich früher oder später als geplant.",
+    "note": "Deine eigenen Einträge, gezählt. Das zeigt nicht, warum sich die Tage unterscheiden, und Studien sind sich uneinig, ob die Wirkung vor der nächsten Injektion nachlässt. Sprich mit deiner Ärztin oder deinem Arzt, bevor du etwas änderst."
   }
 }

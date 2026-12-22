@@ -108,6 +108,7 @@ func Mount(r chi.Router, d *app.Deps) {
 	r.Post("/api/preventives/{id}/stop", h.stop)
 	r.Get("/api/preventives/{id}/summary", h.summary)
 	r.Get("/api/preventives/{id}/switch", h.switched)
+	r.Get("/api/preventives/{id}/cycles", h.cycles)
 	r.Get("/api/preventives/{id}/calendar.ics", h.calendar)
 	r.Post("/api/preventives/{id}/weekly-checkin", h.checkIn)
 }
@@ -382,6 +383,19 @@ func (h handlers) switched(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, httpx.O("switch", res))
+}
+
+func (h handlers) cycles(w http.ResponseWriter, r *http.Request) {
+	uid, ok := h.gate(w, r)
+	if !ok {
+		return
+	}
+	res, err := h.svc.Cycles(r.Context(), uid, chi.URLParam(r, "id"))
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, httpx.O("cycles", res))
 }
 
 func (h handlers) checkIn(w http.ResponseWriter, r *http.Request) {
