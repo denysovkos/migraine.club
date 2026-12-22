@@ -12,9 +12,15 @@ import (
 )
 
 const deleteIntake = `-- name: DeleteIntake :exec
-DELETE FROM medication_intakes WHERE user_id = $1 AND id = $2
+WITH paired AS (
+  DELETE FROM acute_doses d USING medication_intakes mi
+  WHERE mi.user_id = $1 AND mi.id = $2
+    AND d.user_id = mi.user_id AND d.medication_id = mi.user_medication_id AND d.taken_at = mi.taken_at
+)
+DELETE FROM medication_intakes WHERE medication_intakes.user_id = $1 AND medication_intakes.id = $2
 `
 
+// Removes the intake and the acute dose saved with it (same medicine, same time).
 func (q *Queries) DeleteIntake(ctx context.Context, userID string, iD string) error {
 	_, err := q.db.Exec(ctx, deleteIntake, userID, iD)
 	return err
@@ -234,12 +240,21 @@ func (q *Queries) OwnedUserMed(ctx context.Context, userID string, iD string) (O
 }
 
 const patchAcuteDose = `-- name: PatchAcuteDose :exec
+WITH paired AS (
+  UPDATE medication_intakes p SET
+    dose = CASE WHEN $1::bool THEN $2 ELSE p.dose END,
+    unit = CASE WHEN $3::bool THEN $4 ELSE p.unit END,
+    unit_is_custom = CASE WHEN $5::bool THEN $6::bool ELSE p.unit_is_custom END,
+    taken_at = COALESCE($7, p.taken_at)
+  FROM acute_doses o
+  WHERE o.user_id = $8 AND o.id = $9 AND p.user_id = o.user_id AND p.user_medication_id = o.medication_id AND p.taken_at = o.taken_at
+)
 UPDATE acute_doses SET
-  dose = CASE WHEN $1::bool THEN $2 ELSE dose END,
-  unit = CASE WHEN $3::bool THEN $4 ELSE unit END,
-  unit_is_custom = CASE WHEN $5::bool THEN $6::bool ELSE unit_is_custom END,
-  taken_at = COALESCE($7, taken_at)
-WHERE user_id = $8 AND id = $9
+  dose = CASE WHEN $1::bool THEN $2 ELSE acute_doses.dose END,
+  unit = CASE WHEN $3::bool THEN $4 ELSE acute_doses.unit END,
+  unit_is_custom = CASE WHEN $5::bool THEN $6::bool ELSE acute_doses.unit_is_custom END,
+  taken_at = COALESCE($7, acute_doses.taken_at)
+WHERE acute_doses.user_id = $8 AND acute_doses.id = $9
 `
 
 type PatchAcuteDoseParams struct {
@@ -254,6 +269,7 @@ type PatchAcuteDoseParams struct {
 	ID              string         `json:"id"`
 }
 
+// Changes the acute dose and the intake saved with it (same medicine, same time).
 func (q *Queries) PatchAcuteDose(ctx context.Context, arg PatchAcuteDoseParams) error {
 	_, err := q.db.Exec(ctx, patchAcuteDose,
 		arg.SetDose,
@@ -270,12 +286,21 @@ func (q *Queries) PatchAcuteDose(ctx context.Context, arg PatchAcuteDoseParams) 
 }
 
 const patchIntake = `-- name: PatchIntake :exec
+WITH paired AS (
+  UPDATE acute_doses p SET
+    dose = CASE WHEN $1::bool THEN $2 ELSE p.dose END,
+    unit = CASE WHEN $3::bool THEN $4 ELSE p.unit END,
+    unit_is_custom = CASE WHEN $5::bool THEN $6::bool ELSE p.unit_is_custom END,
+    taken_at = COALESCE($7, p.taken_at)
+  FROM medication_intakes o
+  WHERE o.user_id = $8 AND o.id = $9 AND p.user_id = o.user_id AND p.medication_id = o.user_medication_id AND p.taken_at = o.taken_at
+)
 UPDATE medication_intakes SET
-  dose = CASE WHEN $1::bool THEN $2 ELSE dose END,
-  unit = CASE WHEN $3::bool THEN $4 ELSE unit END,
-  unit_is_custom = CASE WHEN $5::bool THEN $6::bool ELSE unit_is_custom END,
-  taken_at = COALESCE($7, taken_at)
-WHERE user_id = $8 AND id = $9
+  dose = CASE WHEN $1::bool THEN $2 ELSE medication_intakes.dose END,
+  unit = CASE WHEN $3::bool THEN $4 ELSE medication_intakes.unit END,
+  unit_is_custom = CASE WHEN $5::bool THEN $6::bool ELSE medication_intakes.unit_is_custom END,
+  taken_at = COALESCE($7, medication_intakes.taken_at)
+WHERE medication_intakes.user_id = $8 AND medication_intakes.id = $9
 `
 
 type PatchIntakeParams struct {
@@ -290,6 +315,7 @@ type PatchIntakeParams struct {
 	ID              string         `json:"id"`
 }
 
+// Changes the intake and the acute dose saved with it (same medicine, same time).
 func (q *Queries) PatchIntake(ctx context.Context, arg PatchIntakeParams) error {
 	_, err := q.db.Exec(ctx, patchIntake,
 		arg.SetDose,

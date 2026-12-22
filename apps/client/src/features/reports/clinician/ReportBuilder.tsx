@@ -15,19 +15,9 @@ import {
   defaultReportLanguage,
 } from '@/services/reports/clinician/config';
 import { trackEvent } from '@/utils/analytics';
+import { downloadBlob } from '@/utils/downloadBlob';
 
 type Step = 1 | 2;
-
-function downloadBlob(args: { blob: Blob; filename: string }) {
-  const href = URL.createObjectURL(args.blob);
-  const a = document.createElement('a');
-  a.href = href;
-  a.download = args.filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(href);
-}
 
 export function ReportBuilder() {
   const t = useTranslations('ReportBuilder');

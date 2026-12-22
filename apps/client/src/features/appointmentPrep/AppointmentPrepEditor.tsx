@@ -11,6 +11,7 @@ import { DashboardSection } from '@/features/dashboard/DashboardSection';
 import { ReportLanguageSelect } from '@/features/reports/clinician/ReportLanguageSelect';
 import { showSnackbar } from '@/features/snackbar';
 import { defaultReportLanguage } from '@/services/reports/clinician/config';
+import { downloadBlob } from '@/utils/downloadBlob';
 import {
   createAppointmentPrepShareLink,
   exportAppointmentPrepPdf,
@@ -27,17 +28,6 @@ function linesToList(value: string) {
 
 function listToLines(value: string[] | null | undefined) {
   return (value ?? []).join('\n');
-}
-
-function downloadBlob(args: { blob: Blob; filename: string }) {
-  const href = URL.createObjectURL(args.blob);
-  const a = document.createElement('a');
-  a.href = href;
-  a.download = args.filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(href);
 }
 
 type DraftState = AppointmentPrepDraft & {

@@ -69,26 +69,52 @@ WHERE user_id = @user_id AND id = @id;
 SELECT id FROM medication_intakes WHERE user_id = @user_id AND id = @id LIMIT 1;
 
 -- name: DeleteIntake :exec
-DELETE FROM medication_intakes WHERE user_id = @user_id AND id = @id;
+-- Removes the intake and the acute dose saved with it (same medicine, same time).
+WITH paired AS (
+  DELETE FROM acute_doses d USING medication_intakes mi
+  WHERE mi.user_id = @user_id AND mi.id = @id
+    AND d.user_id = mi.user_id AND d.medication_id = mi.user_medication_id AND d.taken_at = mi.taken_at
+)
+DELETE FROM medication_intakes WHERE medication_intakes.user_id = @user_id AND medication_intakes.id = @id;
 
 -- name: OwnedAcuteDoseID :one
 SELECT id FROM acute_doses WHERE user_id = @user_id AND id = @id LIMIT 1;
 
 -- name: PatchIntake :exec
+-- Changes the intake and the acute dose saved with it (same medicine, same time).
+WITH paired AS (
+  UPDATE acute_doses p SET
+    dose = CASE WHEN @set_dose::bool THEN sqlc.narg(dose) ELSE p.dose END,
+    unit = CASE WHEN @set_unit::bool THEN sqlc.narg(unit) ELSE p.unit END,
+    unit_is_custom = CASE WHEN @set_unit_is_custom::bool THEN @unit_is_custom::bool ELSE p.unit_is_custom END,
+    taken_at = COALESCE(sqlc.narg(taken_at), p.taken_at)
+  FROM medication_intakes o
+  WHERE o.user_id = @user_id AND o.id = @id AND p.user_id = o.user_id AND p.medication_id = o.user_medication_id AND p.taken_at = o.taken_at
+)
 UPDATE medication_intakes SET
-  dose = CASE WHEN @set_dose::bool THEN sqlc.narg(dose) ELSE dose END,
-  unit = CASE WHEN @set_unit::bool THEN sqlc.narg(unit) ELSE unit END,
-  unit_is_custom = CASE WHEN @set_unit_is_custom::bool THEN @unit_is_custom::bool ELSE unit_is_custom END,
-  taken_at = COALESCE(sqlc.narg(taken_at), taken_at)
-WHERE user_id = @user_id AND id = @id;
+  dose = CASE WHEN @set_dose::bool THEN sqlc.narg(dose) ELSE medication_intakes.dose END,
+  unit = CASE WHEN @set_unit::bool THEN sqlc.narg(unit) ELSE medication_intakes.unit END,
+  unit_is_custom = CASE WHEN @set_unit_is_custom::bool THEN @unit_is_custom::bool ELSE medication_intakes.unit_is_custom END,
+  taken_at = COALESCE(sqlc.narg(taken_at), medication_intakes.taken_at)
+WHERE medication_intakes.user_id = @user_id AND medication_intakes.id = @id;
 
 -- name: PatchAcuteDose :exec
+-- Changes the acute dose and the intake saved with it (same medicine, same time).
+WITH paired AS (
+  UPDATE medication_intakes p SET
+    dose = CASE WHEN @set_dose::bool THEN sqlc.narg(dose) ELSE p.dose END,
+    unit = CASE WHEN @set_unit::bool THEN sqlc.narg(unit) ELSE p.unit END,
+    unit_is_custom = CASE WHEN @set_unit_is_custom::bool THEN @unit_is_custom::bool ELSE p.unit_is_custom END,
+    taken_at = COALESCE(sqlc.narg(taken_at), p.taken_at)
+  FROM acute_doses o
+  WHERE o.user_id = @user_id AND o.id = @id AND p.user_id = o.user_id AND p.user_medication_id = o.medication_id AND p.taken_at = o.taken_at
+)
 UPDATE acute_doses SET
-  dose = CASE WHEN @set_dose::bool THEN sqlc.narg(dose) ELSE dose END,
-  unit = CASE WHEN @set_unit::bool THEN sqlc.narg(unit) ELSE unit END,
-  unit_is_custom = CASE WHEN @set_unit_is_custom::bool THEN @unit_is_custom::bool ELSE unit_is_custom END,
-  taken_at = COALESCE(sqlc.narg(taken_at), taken_at)
-WHERE user_id = @user_id AND id = @id;
+  dose = CASE WHEN @set_dose::bool THEN sqlc.narg(dose) ELSE acute_doses.dose END,
+  unit = CASE WHEN @set_unit::bool THEN sqlc.narg(unit) ELSE acute_doses.unit END,
+  unit_is_custom = CASE WHEN @set_unit_is_custom::bool THEN @unit_is_custom::bool ELSE acute_doses.unit_is_custom END,
+  taken_at = COALESCE(sqlc.narg(taken_at), acute_doses.taken_at)
+WHERE acute_doses.user_id = @user_id AND acute_doses.id = @id;
 
 -- name: InsertAcuteDose :one
 INSERT INTO acute_doses (user_id, medication_id, attack_id, taken_at, dose, unit, unit_is_custom, notes)

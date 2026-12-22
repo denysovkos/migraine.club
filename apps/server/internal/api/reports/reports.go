@@ -17,6 +17,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/service/appointmentprep"
 	"github.com/denysovkos/migraine.club/internal/service/consent"
 	"github.com/denysovkos/migraine.club/internal/service/evidence"
+	"github.com/denysovkos/migraine.club/internal/service/headachecalendar"
 	"github.com/denysovkos/migraine.club/internal/service/monthsummary"
 	"github.com/denysovkos/migraine.club/internal/service/reports"
 	"github.com/denysovkos/migraine.club/internal/zod"
@@ -56,16 +57,19 @@ type handlers struct {
 	preps    *appointmentprep.Service
 	evidence *evidence.Service
 	monthly  *monthsummary.Service
+	calendar *headachecalendar.Service
 }
 
 // Mount registers the routes.
 func Mount(r chi.Router, d *app.Deps) {
 	h := handlers{d: d, rep: &reports.Service{Q: d.Q, Now: d.Clock}, preps: &appointmentprep.Service{Q: d.Q, Now: d.Clock},
-		evidence: &evidence.Service{Q: d.Q, Now: d.Clock}, monthly: &monthsummary.Service{Q: d.Q, Now: d.Clock}}
+		evidence: &evidence.Service{Q: d.Q, Now: d.Clock}, monthly: &monthsummary.Service{Q: d.Q, Now: d.Clock},
+		calendar: &headachecalendar.Service{Q: d.Q, Now: d.Clock}}
 	r.Get("/api/reports/clinician/preview", h.preview)
 	r.Post("/api/reports/clinician/model", h.model)
 	r.Get("/api/reports/evidence", h.evidenceReport)
 	r.Get("/api/reports/monthly-summary", h.monthlySummary)
+	r.Get("/api/reports/calendar", h.headacheCalendar)
 	r.Get("/api/moh-status", h.moh)
 	r.Get("/api/acute-meds-report", h.acuteReport)
 	r.Get("/api/acute-meds-assessment", h.acuteAssessment)
@@ -189,17 +193,9 @@ func (h handlers) monthlySummary(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	month, present := r.URL.Query()["month"]
-	m := ""
-	if present {
-		m = month[0]
-		if m == "" {
-			m = "invalid"
-		}
-	}
-	sum, err := h.monthly.Build(r.Context(), uid, m)
+	sum, err := h.monthly.Build(r.Context(), uid, monthParam(r))
 	if errors.Is(err, monthsummary.ErrInvalidMonth) {
-		httpx.JSON(w, http.StatusBadRequest, httpx.O("error", "month must be YYYY-MM, from 2000-01 to the current month"))
+		invalidMonth(w)
 		return
 	}
 	if err != nil {
@@ -209,6 +205,43 @@ func (h handlers) monthlySummary(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	httpx.JSON(w, http.StatusOK, sum)
+}
+
+// monthParam is ?month=, "" when absent; an empty one is not a month.
+func monthParam(r *http.Request) string {
+	month, present := r.URL.Query()["month"]
+	if present && month[0] == "" {
+		return "invalid"
+	}
+	if !present {
+		return ""
+	}
+	return month[0]
+}
+
+func invalidMonth(w http.ResponseWriter) {
+	httpx.JSON(w, http.StatusBadRequest, httpx.O("error", "month must be YYYY-MM, from 2000-01 to the current month"))
+}
+
+// headacheCalendar is GET /api/reports/calendar?month=YYYY-MM (default the
+// previous month in the user's timezone).
+func (h handlers) headacheCalendar(w http.ResponseWriter, r *http.Request) {
+	uid, ok := h.gate(w, r)
+	if !ok {
+		return
+	}
+	cal, err := h.calendar.Build(r.Context(), uid, monthParam(r))
+	if errors.Is(err, monthsummary.ErrInvalidMonth) {
+		invalidMonth(w)
+		return
+	}
+	if err != nil {
+		h.d.Log.Error("Failed to build headache calendar", "userId", uid, "error", err)
+		httpx.Unhandled(w)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
+	httpx.JSON(w, http.StatusOK, cal)
 }
 
 // gate is auth plus health-data consent.

@@ -289,3 +289,35 @@ func TestSuggestionsForSeveralMedications(t *testing.T) {
 		{"Bare", nil, nil},
 	}, got)
 }
+
+// Taking a medicine writes an intake and an acute dose. Undo and Edit used to
+// change the intake alone, so an undone dose still counted towards overuse.
+func TestUndoAndEditReachThePairedDose(t *testing.T) {
+	e := newEnv(t)
+	taken := iso(e.Deps.Clock().Add(-2 * time.Hour))
+	log := func(user string) (intake, dose string) {
+		res := e.Do(apitest.Request{Method: "POST", Path: "/api/quick-add/medication-intake", User: user,
+			Body: map[string]any{"customName": "Naproxen", "dose": "250", "unit": "mg", "takenAt": taken, "recordAcuteDose": true}})
+		require.Equal(t, 201, res.Status, string(res.Body))
+		m := res.Map(t)
+		return m["intakeId"].(string), m["acuteDoseId"].(string)
+	}
+	intake, dose := log("u")
+	_, theirs := log("other")
+	e.Exec(`INSERT INTO acute_doses (user_id, medication_id, taken_at) SELECT user_id, medication_id, taken_at - interval '1 hour' FROM acute_doses WHERE id = $1`, dose)
+
+	earlier := e.Deps.Clock().Add(-26 * time.Hour).UTC().Truncate(time.Millisecond)
+	path := "/api/quick-add/medication-intake/"
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "PATCH", Path: path + intake, User: "u", Body: map[string]any{"dose": "500", "takenAt": iso(earlier)}}).Status)
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM acute_doses WHERE id = $1 AND dose = '500' AND unit = 'mg' AND taken_at = $2`, dose, earlier))
+
+	// The other way round: editing the dose moves its intake.
+	later := earlier.Add(time.Hour)
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "PATCH", Path: path + "acute:" + dose, User: "u", Body: map[string]any{"takenAt": iso(later)}}).Status)
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM medication_intakes WHERE id = $1 AND dose = '500' AND taken_at = $2`, intake, later))
+
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "DELETE", Path: path + intake, User: "u"}).Status)
+	require.Equal(t, 0, e.Count(`SELECT count(*) FROM acute_doses WHERE id = $1`, dose))
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM acute_doses WHERE user_id = 'u'`), "a dose taken at another time stays")
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM acute_doses WHERE id = $1 AND dose = '250'`, theirs), "another user's dose at the same time stays")
+}

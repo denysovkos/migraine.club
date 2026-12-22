@@ -182,7 +182,15 @@ SELECT mi.taken_at, mi.medication_name, um.custom_name, mc.canonical_name
 FROM medication_intakes mi
 LEFT JOIN user_medications um ON mi.user_medication_id = um.id AND um.user_id = mi.user_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
-WHERE mi.user_id = $1 AND mi.taken_at >= $2 AND mi.taken_at < $3 LIMIT 200
+WHERE mi.user_id = $1 AND mi.taken_at >= $2 AND mi.taken_at < $3
+UNION ALL
+SELECT d.taken_at, NULL::text AS medication_name, um.custom_name, mc.canonical_name
+FROM acute_doses d
+INNER JOIN user_medications um ON d.medication_id = um.id AND um.user_id = d.user_id
+LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
+WHERE d.user_id = $1 AND um.is_acute = true AND d.taken_at >= $2 AND d.taken_at < $3
+  AND NOT EXISTS (SELECT 1 FROM medication_intakes p WHERE p.user_id = d.user_id AND p.user_medication_id = d.medication_id AND p.taken_at = d.taken_at)
+LIMIT 200
 `
 
 type PrepIntakeRowsRow struct {
@@ -192,6 +200,8 @@ type PrepIntakeRowsRow struct {
 	CanonicalName  *string       `json:"canonicalName"`
 }
 
+// A medicine is logged as an intake, an acute dose, or both at once (same
+// medicine, same time), so doses without such an intake are added.
 func (q *Queries) PrepIntakeRows(ctx context.Context, userID string, fromTs jsontime.Time, toTs jsontime.Time) ([]PrepIntakeRowsRow, error) {
 	rows, err := q.db.Query(ctx, prepIntakeRows, userID, fromTs, toTs)
 	if err != nil {
@@ -408,6 +418,13 @@ FROM medication_intakes mi
 LEFT JOIN user_medications um ON mi.user_medication_id = um.id AND um.user_id = mi.user_id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = $1 AND mi.taken_at >= $2 AND mi.taken_at < $3
+UNION ALL
+SELECT d.attack_id AS episode_id, d.taken_at, NULL::text AS medication_name, um.custom_name, mc.canonical_name
+FROM acute_doses d
+INNER JOIN user_medications um ON d.medication_id = um.id AND um.user_id = d.user_id
+LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
+WHERE d.user_id = $1 AND um.is_acute = true AND d.taken_at >= $2 AND d.taken_at < $3
+  AND NOT EXISTS (SELECT 1 FROM medication_intakes p WHERE p.user_id = d.user_id AND p.user_medication_id = d.medication_id AND p.taken_at = d.taken_at)
 `
 
 type ReportIntakesRow struct {
@@ -418,6 +435,8 @@ type ReportIntakesRow struct {
 	CanonicalName  *string       `json:"canonicalName"`
 }
 
+// A medicine is logged as an intake, an acute dose, or both at once (same
+// medicine, same time), so doses without such an intake are added.
 func (q *Queries) ReportIntakes(ctx context.Context, userID string, fromTs jsontime.Time, toTs jsontime.Time) ([]ReportIntakesRow, error) {
 	rows, err := q.db.Query(ctx, reportIntakes, userID, fromTs, toTs)
 	if err != nil {

@@ -45,19 +45,37 @@ WHERE user_id = @user_id
 ORDER BY start_time DESC;
 
 -- name: ShareIntakes :many
+-- A medicine is logged as an intake, an acute dose, or both at once (same
+-- medicine, same time), so doses without such an intake are added.
 SELECT mi.episode_id, mi.taken_at, mi.dose, mi.unit, mi.medication_name, um.custom_name, mc.canonical_name
 FROM medication_intakes mi
 LEFT JOIN user_medications um ON mi.user_medication_id = um.id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = @user_id AND mi.episode_id = ANY(@episode_ids::int[])
-ORDER BY mi.taken_at DESC;
+UNION ALL
+SELECT d.attack_id AS episode_id, d.taken_at, d.dose, d.unit, NULL::text AS medication_name, um.custom_name, mc.canonical_name
+FROM acute_doses d
+INNER JOIN user_medications um ON d.medication_id = um.id AND um.user_id = d.user_id
+LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
+WHERE d.user_id = @user_id AND d.attack_id = ANY(@episode_ids::int[])
+  AND NOT EXISTS (SELECT 1 FROM medication_intakes p WHERE p.user_id = d.user_id AND p.user_medication_id = d.medication_id AND p.taken_at = d.taken_at)
+ORDER BY taken_at DESC;
 
 -- name: ShareMedicationNames :many
+-- A medicine is logged as an intake, an acute dose, or both at once (same
+-- medicine, same time), so doses without such an intake are added.
 SELECT mi.taken_at, mi.medication_name, um.custom_name, mc.canonical_name
 FROM medication_intakes mi
 LEFT JOIN user_medications um ON mi.user_medication_id = um.id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
-WHERE mi.user_id = @user_id AND mi.taken_at >= @from_time AND mi.taken_at < @to_time;
+WHERE mi.user_id = @user_id AND mi.taken_at >= @from_time AND mi.taken_at < @to_time
+UNION ALL
+SELECT d.taken_at, NULL::text AS medication_name, um.custom_name, mc.canonical_name
+FROM acute_doses d
+INNER JOIN user_medications um ON d.medication_id = um.id AND um.user_id = d.user_id
+LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
+WHERE d.user_id = @user_id AND d.taken_at >= @from_time AND d.taken_at < @to_time
+  AND NOT EXISTS (SELECT 1 FROM medication_intakes p WHERE p.user_id = d.user_id AND p.user_medication_id = d.medication_id AND p.taken_at = d.taken_at);
 
 -- name: ShareQuestionnaires :many
 SELECT id, type, taken_at, score_total, score_details FROM questionnaire_responses
