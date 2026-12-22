@@ -1,3 +1,9 @@
+# [1.37.0](https://github.com/denysovkos/migraine.club/compare/v1.36.0...v1.37.0) (2026-12-22)
+
+### Features
+
+* **treatments:** devices and nerve blocks in the "did it help?" loop, and 12-week injection reminders ([#122](https://github.com/denysovkos/migraine.club/issues/122)) ([16c849c](https://github.com/denysovkos/migraine.club/commit/16c849c151ab41838174d9f2683ea17f75ce5d6d))
+
 # [1.36.0](https://github.com/denysovkos/migraine.club/compare/v1.35.0...v1.36.0) (2026-12-22)
 
 ### Features
