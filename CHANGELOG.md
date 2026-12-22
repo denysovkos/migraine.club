@@ -1,3 +1,9 @@
+## [1.38.2](https://github.com/denysovkos/migraine.club/compare/v1.38.1...v1.38.2) (2026-12-22)
+
+### Bug Fixes
+
+* **ui:** keep date and time fields inside their columns on iPhone ([#125](https://github.com/denysovkos/migraine.club/issues/125)) ([5bd9840](https://github.com/denysovkos/migraine.club/commit/5bd9840d7f480ac726ef8a610580392dbae398f6))
+
 ## [1.38.1](https://github.com/denysovkos/migraine.club/compare/v1.38.0...v1.38.1) (2026-12-22)
 
 ### Bug Fixes
