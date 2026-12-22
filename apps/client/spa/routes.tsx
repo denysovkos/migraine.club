@@ -9,6 +9,7 @@
  *   'as-needed': English has none).
  * - Async (server) components run in the route loader with `<Outlet />` as
  *   their children; the element they return is what the route renders.
+ *   Async components nested in that element run there too (resolveAsync).
  *   Client components render directly. Params and searchParams are passed
  *   as already-settled promises, so `use()` never suspends.
  * - redirect() and notFound() thrown from those functions become react-router
@@ -18,6 +19,7 @@ import type { ComponentType, ReactNode } from 'react';
 import type { LoaderFunctionArgs, RouteObject } from 'react-router';
 import type { Metadata } from './metadata';
 
+import { cloneElement, isValidElement } from 'react';
 import { Navigate, Outlet, useLoaderData, useRouteError } from 'react-router';
 import { GlobalError } from './GlobalError';
 import { LocaleRoot } from './LocaleRoot';
@@ -62,6 +64,34 @@ export function settled<T>(value: T): Promise<T> {
 
 function isAsync(fn: unknown): boolean {
   return typeof fn === 'function' && fn.constructor.name === 'AsyncFunction';
+}
+
+/**
+ * Runs the async components among node's children, however deep, and puts
+ * what they return in their place. In the browser React calls such a
+ * component again, with a new promise, each time it retries a suspended
+ * render, and gives up with error #482 when that never settles in time.
+ */
+export async function resolveAsync(node: ReactNode): Promise<ReactNode> {
+  if (Array.isArray(node)) {
+    return Promise.all(node.map(resolveAsync));
+  }
+  if (!isValidElement<{ children?: ReactNode }>(node)) {
+    return node;
+  }
+  if (isAsync(node.type)) {
+    const Component = node.type as unknown as (props: unknown) => Promise<ReactNode>;
+    const element = <>{await resolveAsync(await Component(node.props))}</>;
+    return node.key === null ? element : cloneElement(element, { key: node.key });
+  }
+  const { children } = node.props;
+  if (Array.isArray(children)) {
+    const resolved = await Promise.all(children.map(resolveAsync));
+    // Spread, as the JSX had them: an array as one child would need keys.
+    return resolved.some((c, i) => c !== children[i]) ? cloneElement(node, undefined, ...resolved) : node;
+  }
+  const resolved = await resolveAsync(children);
+  return resolved === children ? node : cloneElement(node, undefined, resolved);
 }
 
 type Node = { segment: string; layout?: string; page?: string; children: Map<string, Node> };
@@ -152,7 +182,7 @@ function moduleRoute(file: string, kind: 'layout' | 'page', locale: string | und
         metadata = await mod.generateMetadata({ params: settled(p), searchParams: settled(searchParamsOf(new URL(request.url))) });
       }
       if (isAsync(mod.default)) {
-        const element = await (mod.default as (props: any) => Promise<ReactNode>)(props);
+        const element = await resolveAsync(await (mod.default as (props: any) => Promise<ReactNode>)(props));
         return { element, metadata };
       }
       const Component = mod.default as ComponentType<any>;

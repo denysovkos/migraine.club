@@ -4,6 +4,11 @@ import { reportModelFixture } from '@/services/reports/clinician/modelFixture';
 
 import { requestClinicianReportPdf } from './clinicianPdf';
 
+// In the browser this is a URL; here react-pdf reads the file from disk.
+vi.mock('@/services/reports/clinician/pdfFontFiles', () => ({
+  pdfFontFiles: { regular: 'src/assets/fonts/Inter-Regular.ttf', bold: 'src/assets/fonts/Inter-Bold.ttf' },
+}));
+
 const realFetch = globalThis.fetch;
 
 /** Answers the model API; everything else (react-pdf's wasm) loads for real. */

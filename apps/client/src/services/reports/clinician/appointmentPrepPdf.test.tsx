@@ -4,10 +4,15 @@ import { renderToString } from '@react-pdf/renderer';
 import { act } from '@testing-library/react';
 import { isValidElement } from 'react';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AppointmentPrepPdfDocument } from './appointmentPrepPdf';
 import { reportModelFixture } from './modelFixture';
+
+// In the browser this is a URL; here react-pdf reads the file from disk.
+vi.mock('./pdfFontFiles', () => ({
+  pdfFontFiles: { regular: 'src/assets/fonts/Inter-Regular.ttf', bold: 'src/assets/fonts/Inter-Bold.ttf' },
+}));
 
 function extractElementText(node: ReactNode): string {
   if (typeof node === 'string' || typeof node === 'number') {
@@ -48,6 +53,11 @@ describe('AppointmentPrepPdfDocument', () => {
     const extractedText = extractElementText(documentTree);
 
     expect(rendered.startsWith('%PDF-')).toBe(true);
+    // Built-in Helvetica has no Cyrillic or Polish letters.
+    expect(rendered).toMatch(/\+Inter/);
+    expect(rendered).not.toContain('Helvetica');
+    // Cover, details, visuals: none spills onto a page of its own.
+    expect(rendered.match(/\/Type \/Page\b/g)).toHaveLength(3);
     expect(extractedText).toContain('Migraine Club');
     expect(extractedText).toContain('Next Appointment Prep');
     expect(extractedText).not.toContain('Warm-clinical visit summary');

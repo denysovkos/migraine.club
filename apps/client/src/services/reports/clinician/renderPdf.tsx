@@ -11,6 +11,7 @@ import {
 
 import { AppointmentPrepPdfDocument } from '@/services/reports/clinician/appointmentPrepPdf';
 import { PdfBrandFooter, PdfBrandHeader } from '@/services/reports/clinician/pdfBrand';
+import { PDF_FONT } from '@/services/reports/clinician/pdfFonts';
 import { PDF_COLORS, PDF_PAGE_BOTTOM, PDF_PAGE_TOP, PDF_PAGE_X } from '@/services/reports/clinician/pdfTheme';
 import { reportTexts } from '@/services/reports/clinician/reportTexts';
 
@@ -20,17 +21,17 @@ const styles = StyleSheet.create({
     paddingBottom: PDF_PAGE_BOTTOM,
     paddingHorizontal: PDF_PAGE_X,
     fontSize: 9.5,
-    fontFamily: 'Helvetica',
+    fontFamily: PDF_FONT,
     color: PDF_COLORS.ink,
     backgroundColor: PDF_COLORS.paper,
   },
-  header: { fontSize: 18, marginBottom: 3, fontFamily: 'Helvetica-Bold', color: PDF_COLORS.ink },
+  header: { fontSize: 18, marginBottom: 3, fontWeight: 'bold', color: PDF_COLORS.ink },
   subheader: { fontSize: 10, marginBottom: 14, color: PDF_COLORS.muted },
   sectionTitle: {
     fontSize: 8,
     marginTop: 6,
     marginBottom: 6,
-    fontFamily: 'Helvetica-Bold',
+    fontWeight: 'bold',
     color: PDF_COLORS.action,
     textTransform: 'uppercase',
     letterSpacing: 0.8,
@@ -45,18 +46,18 @@ const styles = StyleSheet.create({
     flexBasis: 0,
   },
   label: { fontSize: 7.5, color: PDF_COLORS.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
-  value: { fontSize: 13, marginTop: 3, fontFamily: 'Helvetica-Bold', color: PDF_COLORS.ink },
+  value: { fontSize: 12, marginTop: 3, fontWeight: 'bold', color: PDF_COLORS.ink },
   table: { border: `1 solid ${PDF_COLORS.line}`, borderRadius: 4, marginTop: 4 },
   tr: { flexDirection: 'row', borderBottom: `1 solid ${PDF_COLORS.line}` },
   thead: { flexDirection: 'row', backgroundColor: PDF_COLORS.tint, borderBottom: `1 solid ${PDF_COLORS.line}` },
-  th: { paddingVertical: 5, paddingHorizontal: 5, fontSize: 7.5, fontFamily: 'Helvetica-Bold', color: PDF_COLORS.action },
-  td: { paddingVertical: 4, paddingHorizontal: 5, fontSize: 8 },
+  th: { paddingVertical: 5, paddingHorizontal: 5, fontSize: 7, fontWeight: 'bold', color: PDF_COLORS.action },
+  td: { paddingVertical: 4, paddingHorizontal: 5, fontSize: 7.5, lineHeight: 1.15 },
   paragraph: { fontSize: 9.5, marginBottom: 6, lineHeight: 1.45 },
-  note: { marginTop: 8, fontSize: 8, lineHeight: 1.45, color: PDF_COLORS.muted },
+  note: { marginTop: 8, fontSize: 7.5, lineHeight: 1.45, color: PDF_COLORS.muted },
   listItem: { fontSize: 9.5, marginBottom: 4, lineHeight: 1.4 },
   metaRow: { flexDirection: 'row', marginBottom: 6 },
   metaLabel: { width: 90, color: PDF_COLORS.muted },
-  metaValue: { flexGrow: 1, flexBasis: 0, fontFamily: 'Helvetica-Bold' },
+  metaValue: { flexGrow: 1, flexBasis: 0, fontWeight: 'bold' },
   barRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
   barLabel: { width: 72, fontSize: 8, color: PDF_COLORS.muted },
   barTrack: { flexGrow: 1, flexBasis: 0, height: 8, borderRadius: 4, backgroundColor: PDF_COLORS.canvas },
