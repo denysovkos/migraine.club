@@ -1,6 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
 import { isValidElement, use } from 'react';
-import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
+import { createMemoryRouter, matchRoutes, RouterProvider, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { errorBoundary, resolveAsync, routes, settled } from './routes';
@@ -158,4 +158,24 @@ describe('routes', () => {
     expect(asyncComponents).toEqual([]);
     expect(elements).toBeGreaterThan(20);
   }, 30_000);
+
+  // Clerk walks through its steps on paths below these pages: the emailed
+  // code, the second factor, the return from Google.
+  it.each([
+    '/sign-up',
+    '/sign-up/verify-email-address',
+    '/es/sign-up/verify-email-address',
+    '/sign-in',
+    '/sign-in/factor-one',
+    '/de/sign-in/sso-callback',
+    '/dashboard/settings/account',
+    '/dashboard/settings/account/security',
+    '/dashboard/user-profile/security',
+  ])('renders a page, not an empty layout, on %s', (path) => {
+    const leaf = matchRoutes(routes(), path)?.at(-1)?.route;
+
+    expect(leaf?.path).toMatch(/\/\*$/);
+    expect(leaf?.loader).toBeTypeOf('function');
+    expect(leaf?.Component?.name).toBe('RouteElement');
+  });
 });

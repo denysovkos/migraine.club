@@ -201,6 +201,13 @@ function build(node: Node, locale: string | undefined, skipLayoutAt?: string): R
   const out: RouteObject[] = [];
   for (const child of node.children.values()) {
     const path = pathOf(child.segment);
+    const splat = [...child.children.values()].find(c => pathOf(c.segment) === '*');
+    if (path && splat?.page && child.children.size === 1 && !child.page && !child.layout) {
+      // One route for the page and everything below it: as a parent with an
+      // index route, only the bare path would render the page.
+      out.push({ path: `${path}/*`, ...moduleRoute(splat.page, 'page', locale) });
+      continue;
+    }
     const nested: RouteObject[] = [];
     if (child.page) {
       nested.push({ index: true, ...moduleRoute(child.page, 'page', locale) });
