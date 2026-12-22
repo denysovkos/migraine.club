@@ -9,6 +9,7 @@ import {
 } from '@react-pdf/renderer';
 
 import { PdfBrandFooter, PdfBrandHeader, PdfLogoMark } from '@/services/reports/clinician/pdfBrand';
+import { PDF_FONT } from '@/services/reports/clinician/pdfFonts';
 import { PDF_COLORS, PDF_PAGE_BOTTOM, PDF_PAGE_TOP, PDF_PAGE_X } from '@/services/reports/clinician/pdfTheme';
 import { reportTexts } from '@/services/reports/clinician/reportTexts';
 
@@ -17,8 +18,8 @@ const styles = StyleSheet.create({
     paddingTop: PDF_PAGE_TOP,
     paddingBottom: PDF_PAGE_BOTTOM,
     paddingHorizontal: PDF_PAGE_X,
-    fontSize: 9,
-    fontFamily: 'Helvetica',
+    fontSize: 8.5,
+    fontFamily: PDF_FONT,
     backgroundColor: PDF_COLORS.canvas,
     color: PDF_COLORS.ink,
   },
@@ -53,7 +54,7 @@ const styles = StyleSheet.create({
     border: `1 solid ${PDF_COLORS.wave}`,
   },
   visitPillText: {
-    fontSize: 8,
+    fontSize: 7.5,
     color: PDF_COLORS.action,
     textTransform: 'uppercase',
   },
@@ -64,7 +65,7 @@ const styles = StyleSheet.create({
     color: PDF_COLORS.ink,
   },
   subtitle: {
-    fontSize: 9,
+    fontSize: 8.5,
     color: PDF_COLORS.muted,
     lineHeight: 1.4,
   },
@@ -83,7 +84,7 @@ const styles = StyleSheet.create({
     border: `1 solid ${PDF_COLORS.line}`,
   },
   identityLabel: {
-    fontSize: 8,
+    fontSize: 7.5,
     color: PDF_COLORS.muted,
     textTransform: 'uppercase',
     marginBottom: 3,
@@ -108,7 +109,7 @@ const styles = StyleSheet.create({
     border: `1 solid ${PDF_COLORS.line}`,
   },
   metricLabel: {
-    fontSize: 8,
+    fontSize: 7.5,
     color: PDF_COLORS.muted,
     textTransform: 'uppercase',
     marginBottom: 4,
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   metricHint: {
-    fontSize: 8,
+    fontSize: 7.5,
     color: PDF_COLORS.muted,
     lineHeight: 1.35,
   },
@@ -146,13 +147,13 @@ const styles = StyleSheet.create({
     color: PDF_COLORS.ink,
   },
   sectionIntro: {
-    fontSize: 9,
+    fontSize: 8.5,
     color: PDF_COLORS.muted,
     lineHeight: 1.35,
     marginBottom: 6,
   },
   paragraph: {
-    fontSize: 9,
+    fontSize: 8.5,
     lineHeight: 1.45,
     color: PDF_COLORS.ink,
     marginBottom: 6,
@@ -172,7 +173,7 @@ const styles = StyleSheet.create({
   },
   bulletText: {
     flex: 1,
-    fontSize: 9,
+    fontSize: 8.5,
     lineHeight: 1.4,
     color: PDF_COLORS.ink,
   },
@@ -184,13 +185,13 @@ const styles = StyleSheet.create({
     border: `1 solid ${PDF_COLORS.line}`,
   },
   visitNoteLabel: {
-    fontSize: 9,
+    fontSize: 8.5,
     textTransform: 'uppercase',
     color: PDF_COLORS.action,
     marginBottom: 4,
   },
   visitNoteText: {
-    fontSize: 9,
+    fontSize: 8.5,
     lineHeight: 1.45,
     color: PDF_COLORS.ink,
   },
@@ -199,7 +200,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 2,
   },
   disclaimerText: {
-    fontSize: 8,
+    fontSize: 7.5,
     lineHeight: 1.35,
     color: PDF_COLORS.muted,
     marginBottom: 2,
@@ -214,7 +215,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
   },
   detailSubtitle: {
-    fontSize: 9,
+    fontSize: 8.5,
     color: PDF_COLORS.muted,
     lineHeight: 1.4,
   },
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
     border: `1 solid ${PDF_COLORS.wave}`,
   },
   infoPillLabel: {
-    fontSize: 8,
+    fontSize: 7.5,
     color: PDF_COLORS.action,
     textTransform: 'uppercase',
     marginBottom: 2,
@@ -279,7 +280,7 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   explanationText: {
-    fontSize: 9,
+    fontSize: 8.5,
     lineHeight: 1.45,
     color: PDF_COLORS.ink,
   },
@@ -296,7 +297,7 @@ const styles = StyleSheet.create({
     border: `1 solid ${PDF_COLORS.line}`,
   },
   scoreLabel: {
-    fontSize: 8,
+    fontSize: 7.5,
     color: PDF_COLORS.faint,
     textTransform: 'uppercase',
     marginBottom: 5,
@@ -308,7 +309,7 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   scoreHint: {
-    fontSize: 9,
+    fontSize: 8.5,
     color: PDF_COLORS.muted,
     lineHeight: 1.35,
   },
@@ -339,7 +340,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   chartValue: {
-    fontSize: 9,
+    fontSize: 8.5,
     color: PDF_COLORS.action,
     marginBottom: 4,
   },
@@ -350,7 +351,7 @@ const styles = StyleSheet.create({
     backgroundColor: PDF_COLORS.action,
   },
   chartLabel: {
-    fontSize: 8,
+    fontSize: 7.5,
     color: PDF_COLORS.muted,
     marginTop: 5,
     textAlign: 'center',

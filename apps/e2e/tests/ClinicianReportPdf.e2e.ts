@@ -29,6 +29,9 @@ test.describe('clinician report PDF', () => {
 
     expect(pdf.subarray(0, 5).toString()).toBe('%PDF-');
     expect(pdf.byteLength).toBeGreaterThan(1200);
+    // Inter has the Cyrillic and Polish letters built-in Helvetica lacks.
+    expect(pdf.toString('latin1')).toMatch(/\+Inter/);
+    expect(pdf.toString('latin1')).not.toContain('Helvetica');
   });
 
   test('previews and exports the report in German', async ({ page }) => {

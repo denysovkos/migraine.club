@@ -4,13 +4,18 @@ import { renderToString } from '@react-pdf/renderer';
 import { act } from '@testing-library/react';
 import { isValidElement } from 'react';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { reportModelFixture } from './modelFixture';
 import { keepWordsWhole, PdfBrandFooter, PdfBrandHeader } from './pdfBrand';
 import { PDF_COLORS } from './pdfTheme';
 import { ClinicianReportPdfDocument, CoverPage, SummaryPage } from './renderPdf';
 import { reportTexts } from './reportTexts';
+
+// In the browser this is a URL; here react-pdf reads the file from disk.
+vi.mock('./pdfFontFiles', () => ({
+  pdfFontFiles: { regular: 'src/assets/fonts/Inter-Regular.ttf', bold: 'src/assets/fonts/Inter-Bold.ttf' },
+}));
 
 /** Every element of a react-pdf tree, with function components expanded. */
 function walk(node: ReactNode, out: ReactElement[] = []): ReactElement[] {
@@ -73,6 +78,22 @@ describe('clinician PDF', () => {
     });
 
     expect(rendered.startsWith('%PDF-')).toBe(true);
+    // Built-in Helvetica has no Cyrillic or Polish letters.
+    expect(rendered).toMatch(/\+Inter-Regular/);
+    expect(rendered).toMatch(/\+Inter-Bold/);
+    expect(rendered).not.toContain('Helvetica');
+  });
+
+  it('fits a full page of attacks with two-line rows on one page', async () => {
+    const row = { date: '2026-03-10', durationHours: 26.5, maxSeverity: 4, symptoms: ['NAUSEA', 'PHOTOPHOBIA', 'PHONOPHOBIA'], acuteMeds: ['Суматриптан 50 mg', 'Naproxen'], effectiveness: null, impact: 3 };
+    const rows = Array.from({ length: 24 }, (_, i) => ({ ...row, date: `2026-03-${String(i + 1).padStart(2, '0')}` }));
+    const model: ClinicianReportModel = { ...plain, language: 'de', sections: ['attacks'], attacks: { total: 24, pageSize: 24, pages: [rows] } };
+    let rendered = '';
+    await act(async () => {
+      rendered = await renderToString(<ClinicianReportPdfDocument model={model} />);
+    });
+
+    expect(rendered.match(/\/Type \/Page\b/g)).toHaveLength(1);
   });
 
   it('puts the brand header and footer on every page', () => {

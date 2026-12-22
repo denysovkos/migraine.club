@@ -1,9 +1,9 @@
-import { render, screen } from '@testing-library/react';
-import { use } from 'react';
+import { act, render, screen } from '@testing-library/react';
+import { isValidElement, use } from 'react';
 import { createMemoryRouter, RouterProvider, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { errorBoundary, routes, settled } from './routes';
+import { errorBoundary, resolveAsync, routes, settled } from './routes';
 import { notFound, redirect } from './shims/next-navigation';
 
 vi.mock('./NotFoundPage', () => ({ NotFoundPage: () => <h1>404</h1> }));
@@ -33,6 +33,50 @@ describe('settled', () => {
     setup(Page);
 
     expect(screen.getByText('x')).toBeInTheDocument();
+  });
+});
+
+describe('resolveAsync', () => {
+  /** Needs more than React's one microtask, as a page's three translators do. */
+  async function Slow({ name }: { name: string }) {
+    await new Promise(resolve => setTimeout(resolve, 1));
+    return <b>{name}</b>;
+  }
+
+  it('renders async components nested in a page, once each and in place', async () => {
+    const calls: string[] = [];
+    async function Outer() {
+      calls.push('outer');
+      return (
+        <ul>
+          {['a', 'b'].map(name => <Slow key={name} name={name} />)}
+        </ul>
+      );
+    }
+    const page = await resolveAsync(
+      <main>
+        <h1>Title</h1>
+        <section><Outer /></section>
+      </main>,
+    );
+    const { container, rerender } = render(<>{page}</>);
+    await act(async () => rerender(<>{page}</>));
+
+    expect(container.innerHTML).toBe('<main><h1>Title</h1><section><ul><b>a</b><b>b</b></ul></section></main>');
+    expect(calls).toEqual(['outer']);
+  });
+
+  it('leaves everything else as it was', async () => {
+    const page = (
+      <main>
+        <p>one</p>
+        {(() => 'render prop') as never}
+      </main>
+    );
+
+    expect(await resolveAsync(page)).toBe(page);
+    expect(await resolveAsync(null)).toBeNull();
+    expect(await resolveAsync('text')).toBe('text');
   });
 });
 
@@ -91,4 +135,27 @@ describe('routes', () => {
 
     expect(top?.children?.map(c => c.path)).toContain(':token');
   });
+
+  it.each(['/', '/product', '/install', '/community'])('leaves no async component for React to run on %s', async (path) => {
+    const router = createMemoryRouter(routes(), { initialEntries: [path] });
+    await vi.waitFor(() => expect(router.state.initialized).toBe(true), 20_000);
+    const page = Object.values(router.state.loaderData).at(-1) as { element: React.ReactNode };
+    const asyncComponents: string[] = [];
+    let elements = 0;
+    (function walk(node: React.ReactNode) {
+      if (Array.isArray(node)) {
+        node.forEach(walk);
+      } else if (isValidElement<{ children?: React.ReactNode }>(node)) {
+        elements++;
+        if (typeof node.type === 'function' && node.type.constructor.name === 'AsyncFunction') {
+          asyncComponents.push(node.type.name);
+        }
+        walk(node.props.children);
+      }
+    })(page.element);
+    router.dispose();
+
+    expect(asyncComponents).toEqual([]);
+    expect(elements).toBeGreaterThan(20);
+  }, 30_000);
 });

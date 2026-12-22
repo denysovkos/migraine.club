@@ -1,23 +1,20 @@
 import type { HeadacheCalendar } from './calendarApi';
 import type { CalendarRow } from './calendarRows';
 import type { ReportTextKey, ReportTexts } from '@/services/reports/clinician/reportTexts';
-import { Document, Font, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
+import { Document, Page, StyleSheet, Text, View } from '@react-pdf/renderer';
 
 import { PdfBrandFooter, PdfLogoMark } from '@/services/reports/clinician/pdfBrand';
+import { PDF_FONT } from '@/services/reports/clinician/pdfFonts';
 import { PDF_COLORS, PDF_PAGE_X, SITE_LABEL } from '@/services/reports/clinician/pdfTheme';
 import { monthLabel } from '../evidence/evidenceFormat';
-import { calendarFonts } from './calendarFonts';
 import { calendarRows, letter, triggerLegend } from './calendarRows';
-
-const FAMILY = 'Inter';
-Font.register({ family: FAMILY, fonts: [{ src: calendarFonts.regular }, { src: calendarFonts.bold, fontWeight: 'bold' }] });
 
 const HEAD_HEIGHT = 74;
 const ROW_HEIGHT = 12.6;
 const RULE = `0.5 solid ${PDF_COLORS.line}`;
 
 const styles = StyleSheet.create({
-  page: { fontFamily: FAMILY, fontSize: 7, color: PDF_COLORS.ink, backgroundColor: PDF_COLORS.paper, paddingTop: 20, paddingBottom: 40, paddingHorizontal: PDF_PAGE_X },
+  page: { fontFamily: PDF_FONT, fontSize: 7, color: PDF_COLORS.ink, backgroundColor: PDF_COLORS.paper, paddingTop: 20, paddingBottom: 40, paddingHorizontal: PDF_PAGE_X },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 },
   title: { fontSize: 15, fontWeight: 'bold' },
   site: { fontSize: 7, color: PDF_COLORS.faint, marginTop: 1 },

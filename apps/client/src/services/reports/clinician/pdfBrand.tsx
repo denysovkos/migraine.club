@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
   },
   brandName: {
     fontSize: 12,
-    fontFamily: 'Helvetica-Bold',
+    fontWeight: 'bold',
     color: PDF_COLORS.ink,
   },
   brandSite: {

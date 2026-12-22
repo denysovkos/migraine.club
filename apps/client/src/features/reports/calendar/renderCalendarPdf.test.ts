@@ -5,8 +5,8 @@ import { calendarFixture } from './calendarFixture';
 import { calendarFilename, renderCalendarPdf } from './renderCalendarPdf';
 
 // The browser loads the fonts by URL, Node from disk.
-vi.mock('./calendarFonts', () => ({
-  calendarFonts: { regular: 'src/assets/fonts/Inter-Regular.ttf', bold: 'src/assets/fonts/Inter-Bold.ttf' },
+vi.mock('@/services/reports/clinician/pdfFontFiles', () => ({
+  pdfFontFiles: { regular: 'src/assets/fonts/Inter-Regular.ttf', bold: 'src/assets/fonts/Inter-Bold.ttf' },
 }));
 
 async function pages(blob: Blob): Promise<number> {
