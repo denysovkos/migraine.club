@@ -28,6 +28,8 @@
 
 # Migraine Club
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-denysovkos-migraine-club-d13536e9/badge.svg)](https://www.tensorblock.co/mcp/servers/github-denysovkos-migraine-club-d13536e9)
+
 **Migraine Club** (product name: **Migrennity**) is a migraine and headache diary that runs as an installable web app. It is built around one constraint: logging has to work while you are in pain. An attack needs only a pain level and a start time, and everything else can be added later.
 
 From that diary the app produces the numbers a neurologist asks for, such as monthly migraine days, acute medication days and questionnaire scores, and packages them into a report you can hand over or share by link.
