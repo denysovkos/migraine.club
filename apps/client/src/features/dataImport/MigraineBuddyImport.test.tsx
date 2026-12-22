@@ -1,14 +1,15 @@
-import type { ImportSummary } from './importApi';
+import type { ImportSummary, Mapping, MappingProposal } from './importApi';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MigraineBuddyImport } from './MigraineBuddyImport';
 
 const { importMigraineBuddy } = vi.hoisted(() => ({
-  importMigraineBuddy: vi.fn<(csv: string, dryRun: boolean) => Promise<ImportSummary>>(),
+  importMigraineBuddy: vi.fn<(csv: string, dryRun: boolean, mapping?: Mapping) => Promise<ImportSummary>>(),
 }));
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: () => (key: string, vars?: Record<string, unknown>) =>
     vars ? `${key} ${JSON.stringify(vars)}` : key,
 }));
@@ -56,7 +57,7 @@ describe('MigraineBuddyImport', () => {
     fireEvent.click(screen.getByRole('button', { name: 'import_button {"count":2}' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent('done {"count":2}');
-    expect(importMigraineBuddy).toHaveBeenLastCalledWith('file text', false);
+    expect(importMigraineBuddy).toHaveBeenLastCalledWith('file text', false, undefined);
   });
 
   it('can be cancelled without importing', async () => {
@@ -96,5 +97,41 @@ describe('MigraineBuddyImport', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('error_not_migraine_buddy'));
 
     expect(screen.queryByTestId('import-preview')).not.toBeInTheDocument();
+  });
+
+  it('lets the user check a file it does not know, and imports with that mapping', async () => {
+    const mapping: MappingProposal = {
+      fields: { started: 0, painLevel: 1 },
+      dateOrder: 'dmy',
+      headers: ['Inicio', 'Dolor', 'Otro'],
+      dateOptions: [],
+      example: { values: ['13/2/26 14:30', '7', '4'], started: '2026-02-13T14:30', lastedMinutes: null, painLevel: 7 },
+    };
+    const changed: MappingProposal = { ...mapping, fields: { started: 0, painLevel: 2 }, example: { ...mapping.example, painLevel: 4 } };
+    importMigraineBuddy.mockResolvedValueOnce(summary({ mapping }));
+    importMigraineBuddy.mockResolvedValueOnce(summary({ mapping: changed }));
+    importMigraineBuddy.mockResolvedValueOnce(summary({ dryRun: false }));
+    render(<MigraineBuddyImport />);
+    pick('file text');
+    await screen.findByTestId('import-mapping');
+
+    expect(screen.queryByTestId('import-preview')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('map_pain'), { target: { value: '2' } });
+
+    expect(await screen.findByText('map_pain_value {"value":4}')).toBeInTheDocument();
+    expect(importMigraineBuddy).toHaveBeenLastCalledWith('file text', true, { fields: { started: 0, painLevel: 2 }, dateOrder: 'dmy' });
+
+    // Back and forth keeps the choice.
+    fireEvent.click(screen.getByRole('button', { name: 'map_next' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'map_back' }));
+
+    expect(screen.getByLabelText('map_pain')).toHaveValue('2');
+
+    fireEvent.click(screen.getByRole('button', { name: 'map_next' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'import_button {"count":2}' }));
+
+    expect(await screen.findByRole('status')).toHaveTextContent('done {"count":2}');
+    expect(importMigraineBuddy).toHaveBeenLastCalledWith('file text', false, changed);
   });
 });

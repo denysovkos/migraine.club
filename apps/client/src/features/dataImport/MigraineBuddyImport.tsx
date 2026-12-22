@@ -1,24 +1,28 @@
 'use client';
 
-import type { ImportSummary } from './importApi';
+import type { ImportSummary, Mapping, MappingProposal } from './importApi';
 import { Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
+import { ColumnMapping } from './ColumnMapping';
 import { ImportError, importMigraineBuddy, MAX_FILE_BYTES } from './importApi';
 
 type State
   = | { step: 'idle' }
     | { step: 'checking' }
-    | { step: 'preview'; csv: string; summary: ImportSummary }
-    | { step: 'importing'; csv: string; summary: ImportSummary }
+    | { step: 'mapping'; csv: string; summary: ImportSummary; mapping: MappingProposal; busy: boolean }
+    | { step: 'preview'; csv: string; summary: ImportSummary; mapping?: MappingProposal }
+    | { step: 'importing'; csv: string; summary: ImportSummary; mapping?: MappingProposal }
     | { step: 'done'; summary: ImportSummary };
 
 /**
  * Imports attacks from a Migraine Buddy CSV export: the file is checked
- * first (a dry run), and nothing is saved until the user confirms.
+ * first (a dry run), and nothing is saved until the user confirms. For a file
+ * the server does not know, such as an export in another language, the user
+ * checks its reading of the columns in between.
  */
 export function MigraineBuddyImport() {
   const t = useTranslations('DataImport');
@@ -44,7 +48,10 @@ export function MigraineBuddyImport() {
     setState({ step: 'checking' });
     try {
       const csv = await file.text();
-      setState({ step: 'preview', csv, summary: await importMigraineBuddy(csv, true) });
+      const summary = await importMigraineBuddy(csv, true);
+      setState(summary.mapping
+        ? { step: 'mapping', csv, summary, mapping: summary.mapping, busy: false }
+        : { step: 'preview', csv, summary });
     } catch (e) {
       fail(e);
     } finally {
@@ -54,19 +61,33 @@ export function MigraineBuddyImport() {
     }
   };
 
+  const remap = async (mapping: Mapping) => {
+    if (state.step !== 'mapping') {
+      return;
+    }
+    // The choice shows at once, the example follows with the answer.
+    setState({ ...state, mapping: { ...state.mapping, ...mapping }, busy: true });
+    try {
+      const summary = await importMigraineBuddy(state.csv, true, mapping);
+      setState({ step: 'mapping', csv: state.csv, summary, mapping: summary.mapping ?? state.mapping, busy: false });
+    } catch (e) {
+      fail(e);
+    }
+  };
+
   const confirm = async () => {
     if (state.step !== 'preview') {
       return;
     }
     setState({ ...state, step: 'importing' });
     try {
-      setState({ step: 'done', summary: await importMigraineBuddy(state.csv, false) });
+      setState({ step: 'done', summary: await importMigraineBuddy(state.csv, false, state.mapping) });
     } catch (e) {
       fail(e);
     }
   };
 
-  const busy = state.step === 'checking' || state.step === 'importing';
+  const busy = state.step === 'checking' || state.step === 'importing' || (state.step === 'mapping' && state.busy);
 
   return (
     <div className="space-y-3">
@@ -89,6 +110,16 @@ export function MigraineBuddyImport() {
         {state.step === 'checking' ? t('checking') : t('choose_file')}
       </Button>
 
+      {state.step === 'mapping' && (
+        <ColumnMapping
+          mapping={state.mapping}
+          busy={state.busy}
+          onChange={mapping => void remap(mapping)}
+          onNext={() => setState({ step: 'preview', csv: state.csv, summary: state.summary, mapping: state.mapping })}
+          onCancel={() => setState({ step: 'idle' })}
+        />
+      )}
+
       {(state.step === 'preview' || state.step === 'importing') && (
         <div className="space-y-3 rounded-lg border bg-card p-4 text-sm" data-testid="import-preview">
           {state.summary.found === 0
@@ -108,6 +139,15 @@ export function MigraineBuddyImport() {
             <Button onClick={() => void confirm()} disabled={state.step === 'importing' || state.summary.imported === 0}>
               {state.step === 'importing' ? t('importing') : t('import_button', { count: state.summary.imported })}
             </Button>
+            {state.mapping && (
+              <Button
+                variant="outline"
+                disabled={state.step === 'importing'}
+                onClick={() => setState({ step: 'mapping', csv: state.csv, summary: state.summary, mapping: state.mapping!, busy: false })}
+              >
+                {t('map_back')}
+              </Button>
+            )}
             <Button variant="ghost" onClick={() => setState({ step: 'idle' })} disabled={state.step === 'importing'}>
               {t('cancel')}
             </Button>

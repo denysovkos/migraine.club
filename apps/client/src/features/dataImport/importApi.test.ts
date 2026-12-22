@@ -17,8 +17,18 @@ describe('importMigraineBuddy', () => {
     await expect(importMigraineBuddy('csv text', true)).resolves.toEqual(summary);
     expect(fetch).toHaveBeenCalledWith('/api/import/migraine-buddy', expect.objectContaining({
       method: 'POST',
-      body: JSON.stringify({ csv: 'csv text', dryRun: true }),
+      body: JSON.stringify({ csv: 'csv text', dryRun: true, timeZone: new Intl.DateTimeFormat().resolvedOptions().timeZone }),
     }));
+  });
+
+  it('sends only the choices of a mapping', async () => {
+    const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    const proposal = { fields: { started: 1 }, dateOrder: 'dmy' as const, headers: ['a'], dateOptions: [] };
+
+    await importMigraineBuddy('x', false, proposal);
+
+    expect(JSON.parse(fetch.mock.calls[0]![1].body as string).mapping).toEqual({ fields: { started: 1 }, dateOrder: 'dmy' });
   });
 
   it.each([
