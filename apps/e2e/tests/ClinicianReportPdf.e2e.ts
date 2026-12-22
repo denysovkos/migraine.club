@@ -42,6 +42,7 @@ test.describe('clinician report PDF', () => {
     // The app language is the default, and the doctor's can be chosen instead.
     await expect(page.getByRole('main').getByText('Arztbericht erstellen')).toBeVisible();
     await expect(page.getByLabel('Sprache des Berichts')).toHaveValue('de');
+    await expect(page.locator('a[href$="/dashboard/reports"]').filter({ hasText: 'Berichte' }).first()).toBeAttached();
 
     // A custom range without dates is explained, not sent.
     await page.getByLabel('Zeitraum').selectOption({ label: 'Eigener Zeitraum' });

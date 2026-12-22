@@ -54,7 +54,7 @@ export default async function DashboardLayout(props: {
   menu.push(
     { href: '/dashboard/programs', label: t('programs'), icon: 'programs' },
     { href: '/dashboard/questionnaires', label: t('questionnaires'), icon: 'questionnaires' },
-    { href: '/dashboard/reports', label: 'Reports', icon: 'reports' },
+    { href: '/dashboard/reports', label: t('reports'), icon: 'reports' },
     { href: '/dashboard/community', label: t('community'), icon: 'community' },
     { href: '/dashboard/share', label: t('share'), icon: 'share' },
     { href: '/dashboard/clinician', label: t('clinician_portal'), clinicianOnly: true, icon: 'doctor_verifications' },
