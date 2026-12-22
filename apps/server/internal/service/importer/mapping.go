@@ -179,9 +179,16 @@ func (t *Table) mostly(i int, fits func(string) bool) bool {
 	return n > 0 && n*2 >= len(cells)
 }
 
-func isDateTime(s string) bool { return dateTimeRe.MatchString(s) }
-func isLasted(s string) bool   { _, ok := parseLasted(s); return ok }
-func isPain(s string) bool     { _, ok := parsePain(s); return ok }
+func isDateTime(s string) bool {
+	s, _ = splitRemark(s)
+	return dateTimeRe.MatchString(s)
+}
+func isLasted(s string) bool {
+	s, _ = splitRemark(s)
+	_, ok := parseLasted(s)
+	return ok
+}
+func isPain(s string) bool { _, ok := parsePain(s); return ok }
 func isOffset(s string) bool {
 	n, err := strconv.Atoi(s)
 	return err == nil && n >= -720 && n <= 840 && n%15 == 0
@@ -248,6 +255,9 @@ func (t *Table) Propose(m Mapping) Proposal {
 	var dates []string
 	if ok {
 		dates = t.column(col)
+		for i := range dates {
+			dates[i], _ = splitRemark(dates[i])
+		}
 	}
 	orders := t.dateOrders(dates)
 	if p.DateOrder == "" && len(orders) > 0 {
@@ -258,7 +268,8 @@ func (t *Table) Propose(m Mapping) Proposal {
 	p.Example.Values = slices.Clone(row)
 	cell := func(key string) string {
 		if i, ok := m.Fields[key]; ok && i < len(row) {
-			return row[i]
+			v, _ := splitRemark(row[i])
+			return v
 		}
 		return ""
 	}
@@ -332,7 +343,7 @@ func (t *Table) exampleRow(m Mapping, orders []string) []string {
 				continue
 			}
 			score++
-			if key == "started" && t.differs(r[i], orders) {
+			if at, _ := splitRemark(r[i]); key == "started" && t.differs(at, orders) {
 				score += 1000
 			}
 			if key == "started" && isDateTime(r[i]) || key == "painLevel" && isPain(r[i]) || key == "lasted" && isLasted(r[i]) {
@@ -362,14 +373,15 @@ func (t *Table) Attacks(m Mapping, zone *time.Location) ([]Attack, []RowError) {
 	var attacks []Attack
 	var errs []RowError
 	for i, r := range t.rows {
-		a, reason := mbAttack(func(name string) string {
+		a, bad := mbAttack(func(name string) string {
 			if c, ok := cols[name]; ok && c < len(r) {
 				return r[c]
 			}
 			return ""
 		}, by)
-		if reason != "" {
-			errs = append(errs, RowError{Row: t.lines[i], Reason: reason})
+		if bad != nil {
+			bad.Row = t.lines[i]
+			errs = append(errs, *bad)
 			continue
 		}
 		a.Row = t.lines[i]

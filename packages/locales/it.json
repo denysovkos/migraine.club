@@ -3106,7 +3106,9 @@
     "map_which_date": "Qual è la data giusta?",
     "map_which_date_hint": "Nel file c'è scritto {value}. Non è chiaro quale sia il giorno e quale il mese.",
     "map_next": "Avanti",
-    "map_back": "Cambia colonne"
+    "map_back": "Cambia colonne",
+    "preview_skipped_row": "Riga {row}, {field}: {value}",
+    "map_offset": "Differenza UTC"
   },
   "ClinicianPortal": {
     "title": "Portale medico",

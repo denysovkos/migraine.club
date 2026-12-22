@@ -3106,7 +3106,9 @@
     "map_which_date": "Qual data está certa?",
     "map_which_date_hint": "No arquivo está {value}. Não dá para saber qual é o dia e qual é o mês.",
     "map_next": "Avançar",
-    "map_back": "Alterar colunas"
+    "map_back": "Alterar colunas",
+    "preview_skipped_row": "Linha {row}, {field}: {value}",
+    "map_offset": "Diferença UTC"
   },
   "ClinicianPortal": {
     "title": "Portal clínico",

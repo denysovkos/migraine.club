@@ -3106,7 +3106,9 @@
     "map_which_date": "Яка дата правильна?",
     "map_which_date_hint": "У файлі стоїть {value}. Незрозуміло, де день, а де місяць.",
     "map_next": "Далі",
-    "map_back": "Змінити колонки"
+    "map_back": "Змінити колонки",
+    "preview_skipped_row": "Рядок {row}, {field}: {value}",
+    "map_offset": "Зсув від UTC"
   },
   "ClinicianPortal": {
     "title": "Портал лікаря",

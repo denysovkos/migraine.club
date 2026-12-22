@@ -23,7 +23,8 @@ const EXPORT = [
 const SPANISH = [
   '"#","Iniciado","Duró","Desfase UTC inicial (min)","Desfase UTC final (min)","Geohash","Tipos de ataque","Lugar del ataque","Intensidad del dolor","Actividades afectadas","Posibles desencadenantes","Síntomas","Síntoma más molesto","Síntomas premonitorios","Posiciones del dolor","Medicación útil","Medicación algo útil","Medicación no útil","Medicación dudosa","Alivio útil","Alivio algo útil","Alivio no útil","Alivio dudoso","Notas"',
   '"1","2/3/23 14:00","05h 30m","60","60","","Migraña","","8","","Estrés","Náuseas","","","Sien izquierda","1x Sumatriptán 50mg","","","","","","","","Nota propia"',
-  '"2","4/3/23 08:15","02h 00m","60","60","","Cefalea","","3","","","","","","Frente","","","","","","","","",""',
+  '"2","4/3/23 08:15","02h 00m, (empezó mientras dormía)","60","60","","Cefalea","","3","","","","","","Frente","","","","","","","","",""',
+  '"3","5/3/23 08:15","ni idea","60","60","","Cefalea","","3","","","","","","Frente","","","","","","","","",""',
   '',
 ].join('\n');
 
@@ -101,6 +102,9 @@ test.describe('Migraine Buddy import', () => {
 
     expect(await importedCount(E2E_USER_ID)).toBe(0);
 
+    // A row it cannot read is named with the cell that is the problem.
+    await expect(page.getByTestId('import-preview')).toContainText('Line 4, Duration: ni idea');
+
     await page.getByTestId('import-preview').getByRole('button', { name: 'Import 2 attacks' }).click();
 
     await expect(page.getByRole('status')).toContainText('Imported attacks: 2.');
@@ -112,6 +116,15 @@ test.describe('Migraine Buddy import', () => {
 
     expect(attack).toMatchObject({ intensity: 4, pain_location: 'LEFT', symptoms: ['NAUSEA'] });
     expect(attack!.notes).toContain('Nota propia');
+
+    // A remark behind the duration does not cost the attack, nor get lost.
+    const [asleep] = await query<{ minutes: string; notes: string }>(
+      `SELECT EXTRACT(EPOCH FROM end_time - start_time) / 60 AS minutes, notes FROM episode WHERE user_id = $1 AND start_time = '2023-03-04 07:15'`,
+      [E2E_USER_ID],
+    );
+
+    expect(Number(asleep!.minutes)).toBe(120);
+    expect(asleep!.notes).toContain('empezó mientras dormía');
 
     // Without the check nothing is imported.
     const blind = await page.request.post('/api/import/migraine-buddy', { data: { csv: SPANISH } });

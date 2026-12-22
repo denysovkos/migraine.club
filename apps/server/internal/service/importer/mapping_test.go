@@ -38,7 +38,7 @@ func TestSpanishListingReport(t *testing.T) {
 	require.True(t, p.Complete())
 
 	attacks, errs := tb.Attacks(p.Mapping, time.UTC)
-	require.Equal(t, []RowError{{Row: 7, Reason: "unreadable start time"}}, errs)
+	require.Equal(t, []RowError{{Row: 7, Reason: "unreadable start time", Field: "started", Value: "sin fecha"}}, errs)
 	require.Len(t, attacks, 2)
 	a := attacks[0]
 	require.Equal(t, time.Date(2024, 11, 16, 12, 12, 0, 0, time.UTC), a.Start, "the offset column counts")
@@ -115,7 +115,7 @@ func TestMappingLimits(t *testing.T) {
 	require.Nil(t, p.Example.PainLevel)
 	attacks, errs := tb.Attacks(Mapping{Fields: map[string]int{"started": 0, "painLevel": 1}, DateOrder: "dmy"}, time.UTC)
 	require.Len(t, attacks, 1)
-	require.Equal(t, []RowError{{Row: 2, Reason: "unreadable pain level"}}, errs)
+	require.Equal(t, []RowError{{Row: 2, Reason: "unreadable pain level", Field: "painLevel", Value: "mucho"}}, errs)
 }
 
 func TestParseLasted(t *testing.T) {
@@ -132,4 +132,35 @@ func TestParseLasted(t *testing.T) {
 		_, ok := parseLasted(in)
 		require.False(t, ok, in)
 	}
+}
+
+// Migraine Buddy marks an attack that began at night behind its duration.
+func TestRemarkBehindTheDuration(t *testing.T) {
+	tb := table(t, `"#","Iniciado","Duró","Intensidad del dolor","Notas"
+"1","10/12/26 09:04","10h 14m, (empezó mientras dormía)","6","mal día"
+"2","13/12/26 23:10, (empezó mientras dormía)","1h 05m","4",""
+"3","14/12/26 08:00","(empezó mientras dormía)","4",""
+"4","15/12/26 08:00","mucho rato (empezó mientras dormía)","4",""
+`)
+	p := tb.Propose(tb.Guess())
+	require.Equal(t, 1, p.Fields["started"])
+	require.Equal(t, 2, p.Fields["lasted"])
+	require.Equal(t, "dmy", p.DateOrder)
+	require.Equal(t, 614, *p.Example.LastedMinutes)
+
+	attacks, errs := tb.Attacks(p.Mapping, time.UTC)
+	require.Equal(t, []RowError{{Row: 5, Reason: "unreadable duration", Field: "lasted", Value: "mucho rato (empezó mientras dormía)"}}, errs)
+	require.Len(t, attacks, 3)
+	require.Equal(t, 10*time.Hour+14*time.Minute, attacks[0].End.Sub(attacks[0].Start))
+	require.Equal(t, "Imported from Migraine Buddy.\nStart and duration: empezó mientras dormía\n\nmal día", attacks[0].Notes)
+	require.Equal(t, time.Date(2026, 12, 13, 23, 10, 0, 0, time.UTC), attacks[1].Start)
+	require.Contains(t, attacks[1].Notes, "empezó mientras dormía")
+	require.Nil(t, attacks[2].End, "a remark alone is no duration")
+
+	// The same in an English export.
+	attacks, errs, err := ParseMigraineBuddy("\"#\",\"Started\",\"Lasted\",\"Pain Level\"\n\"1\",\"12/9/26 23:10\",\"10h 14m, (started while sleeping)\",\"6\"\n")
+	require.NoError(t, err)
+	require.Empty(t, errs)
+	require.Equal(t, 10*time.Hour+14*time.Minute, attacks[0].End.Sub(attacks[0].Start))
+	require.Contains(t, attacks[0].Notes, "started while sleeping")
 }

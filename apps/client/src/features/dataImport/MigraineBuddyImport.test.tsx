@@ -22,7 +22,7 @@ const summary = (over: Partial<ImportSummary> = {}): ImportSummary => ({
   found: 3,
   imported: 2,
   duplicates: 1,
-  skipped: [{ row: 10, reason: 'unreadable start time' }],
+  skipped: [{ row: 10, reason: 'unreadable start time', field: 'started', value: 'not a date' }],
   from: '2024-01-01',
   to: '2024-11-16',
   dryRun: true,
@@ -52,6 +52,7 @@ describe('MigraineBuddyImport', () => {
     expect(await screen.findByText('preview_found {"count":3,"from":"2024-01-01","to":"2024-11-16"}')).toBeInTheDocument();
     expect(screen.getByText('preview_duplicates {"count":1}')).toBeInTheDocument();
     expect(screen.getByText('preview_skipped {"count":1,"rows":"10"}')).toBeInTheDocument();
+    expect(screen.getByText('preview_skipped_row {"row":10,"field":"map_started","value":"not a date"}')).toBeInTheDocument();
     expect(importMigraineBuddy).toHaveBeenCalledWith('file text', true);
 
     fireEvent.click(screen.getByRole('button', { name: 'import_button {"count":2}' }));

@@ -17,9 +17,9 @@ func TestParseMigraineBuddy(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, attacks, 3)
 	require.Equal(t, []RowError{
-		{Row: 10, Reason: "unreadable start time"},
-		{Row: 11, Reason: "unreadable pain level"},
-		{Row: 12, Reason: "unreadable duration"},
+		{Row: 10, Reason: "unreadable start time", Field: "started", Value: "not a date"},
+		{Row: 11, Reason: "unreadable pain level", Field: "painLevel", Value: "12"},
+		{Row: 12, Reason: "unreadable duration", Field: "lasted", Value: "forever"},
 	}, errs)
 
 	// 13:12 at UTC+1 is 12:12 UTC.
@@ -95,10 +95,10 @@ func TestPainLocation(t *testing.T) {
 
 func TestIntensityScale(t *testing.T) {
 	for pain, want := range map[string]int{"0": 1, "1": 1, "2": 1, "3": 2, "5": 3, "8": 4, "9": 5, "10": 5} {
-		a, reason := mbAttack(func(c string) string {
+		a, bad := mbAttack(func(c string) string {
 			return map[string]string{"Started": "1/1/24 10:00", "Pain Level": pain}[c]
 		}, mbRules)
-		require.Empty(t, reason)
+		require.Nil(t, bad)
 		require.Equal(t, want, a.Intensity, pain)
 	}
 }

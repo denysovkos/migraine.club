@@ -52,7 +52,7 @@ func TestImportMigraineBuddy(t *testing.T) {
 	require.Equal(t, "2024-01-01", m["from"])
 	require.Equal(t, "2024-11-16", m["to"])
 	require.Len(t, m["skipped"], 3)
-	require.Equal(t, map[string]any{"row": float64(10), "reason": "unreadable start time"}, m["skipped"].([]any)[0])
+	require.Equal(t, map[string]any{"row": float64(10), "reason": "unreadable start time", "field": "started", "value": "not a date"}, m["skipped"].([]any)[0])
 	require.Equal(t, 0, e.Count(`SELECT count(*) FROM episode`))
 
 	res = e.Do(apitest.Request{Method: "POST", Path: path, User: "u", Body: map[string]any{"csv": csv}})

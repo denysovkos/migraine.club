@@ -3106,7 +3106,9 @@
     "map_which_date": "Which date is right?",
     "map_which_date_hint": "Your file says {value}. The day and the month could be either way round.",
     "map_next": "Next",
-    "map_back": "Change columns"
+    "map_back": "Change columns",
+    "preview_skipped_row": "Line {row}, {field}: {value}",
+    "map_offset": "UTC offset"
   },
   "ClinicianPortal": {
     "title": "Clinician portal",
