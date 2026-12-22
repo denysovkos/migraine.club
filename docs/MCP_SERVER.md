@@ -38,12 +38,16 @@ The endpoints are inert until this is done, in
   client ID.
 - **Publish DCR support**: only if a client you care about cannot do CIMD. DCR
   is deprecated in the MCP spec and adds a public registration endpoint.
-- **Default scopes for dynamic clients**: `openid profile migraine:read`.
-
-  These apply to a client that sends no `scope`. `migraine:write` is
-  deliberately **not** a default: such a connection cannot write. A client that
-  follows the `scope` in the `401` challenge asks for both scopes, and the user
-  sees them on the consent screen.
+- **Default scopes for dynamic clients**: `openid profile migraine:read
+  migraine:write`. A client that sends no `scope` gets these, so it can log
+  attacks as well as read. The user sees both on the consent screen and
+  approves them there.
+- **Allowed scopes for dynamic clients**: the same four. Without
+  `migraine:write` Clerk answers `invalid_scope` to a client that asks for write
+  access, and that client cannot connect at all.
+- **Redirect URLs of the public client** (the client ID on the help page): for
+  assistants without CIMD, such as Meta's Muse
+  (`https://agent.meta.ai/api/hatch/oauth/callback`).
 - **Agents → MCP servers**: `https://www.migraine.club/api/mcp`, exactly the
   `resource` in the metadata. Clerk's checks on that page should all be green.
 

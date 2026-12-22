@@ -3,7 +3,9 @@ import { useTranslations } from 'next-intl';
 /**
  * Public connection details for the MCP server.
  *
- * The client ID is not a secret — OAuth sends it in the authorization URL, so
+ * Most assistants need only the URL: they identify themselves to Clerk by their
+ * own metadata document (CIMD). The client ID is for those that cannot.
+ * It is not a secret — OAuth sends it in the authorization URL, so
  * it is visible to anyone who starts the flow. The client secret is never
  * published; the connector uses PKCE and does not need one.
  */
@@ -69,11 +71,7 @@ export function AiConnectorGuide() {
 
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">{t('details_title')}</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field label={t('field_url')} value={MCP_SERVER_URL} />
-          <Field label={t('field_client_id')} value={MCP_CLIENT_ID} />
-        </div>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t('field_secret_note')}</p>
+        <Field label={t('field_url')} value={MCP_SERVER_URL} />
       </section>
 
       <section className="space-y-4">
@@ -83,7 +81,6 @@ export function AiConnectorGuide() {
           <Step index={2} title={t('step2_title')}>{t('step2_body')}</Step>
           <Step index={3} title={t('step3_title')}>{t('step3_body')}</Step>
           <Step index={4} title={t('step4_title')}>{t('step4_body')}</Step>
-          <Step index={5} title={t('step5_title')}>{t('step5_body')}</Step>
         </ol>
       </section>
 
@@ -117,6 +114,14 @@ export function AiConnectorGuide() {
           <div>
             <dt className="font-medium">{t('trouble_stale_title')}</dt>
             <dd className="text-muted-foreground">{t('trouble_stale_body')}</dd>
+          </div>
+          <div>
+            <dt className="font-medium">{t('trouble_client_id_title')}</dt>
+            <dd className="space-y-3 text-muted-foreground">
+              <p>{t('trouble_client_id_body')}</p>
+              <Field label={t('field_client_id')} value={MCP_CLIENT_ID} />
+              <p>{t('field_secret_note')}</p>
+            </dd>
           </div>
         </dl>
       </section>
