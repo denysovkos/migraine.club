@@ -1,3 +1,9 @@
+# [1.39.0](https://github.com/denysovkos/migraine.club/compare/v1.38.3...v1.39.0) (2026-12-22)
+
+### Features
+
+* **mcp:** connect an AI assistant with the server URL alone ([#127](https://github.com/denysovkos/migraine.club/issues/127)) ([f30c881](https://github.com/denysovkos/migraine.club/commit/f30c881f96fec8e5553dc483531b66dbf3cfa0e5))
+
 ## [1.38.3](https://github.com/denysovkos/migraine.club/compare/v1.38.2...v1.38.3) (2026-12-22)
 
 ### Bug Fixes
