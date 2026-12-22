@@ -1,3 +1,11 @@
+# [1.36.0](https://github.com/denysovkos/migraine.club/compare/v1.35.0...v1.36.0) (2026-12-22)
+
+### Features
+
+* **reports:** headache calendar for the doctor, in German or English ([#121](https://github.com/denysovkos/migraine.club/issues/121)) ([698f325](https://github.com/denysovkos/migraine.club/commit/698f325e47467911cf8d43f16596242a375fcf0a))
+* **reports:** translate the clinician report builder into all languages ([#120](https://github.com/denysovkos/migraine.club/issues/120)) ([d25a77b](https://github.com/denysovkos/migraine.club/commit/d25a77b700dab30acf6120d324de0b1608bf8e68))
+* **seo:** submit changed pages to IndexNow daily ([#119](https://github.com/denysovkos/migraine.club/issues/119)) ([7f8aa9e](https://github.com/denysovkos/migraine.club/commit/7f8aa9e2379029e83af1d46dfeb3002a93a7c286))
+
 # [1.35.0](https://github.com/denysovkos/migraine.club/compare/v1.34.0...v1.35.0) (2026-12-21)
 
 ### Features
