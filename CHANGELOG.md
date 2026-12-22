@@ -1,3 +1,9 @@
+## [1.40.1](https://github.com/denysovkos/migraine.club/compare/v1.40.0...v1.40.1) (2026-12-22)
+
+### Bug Fixes
+
+* **import:** read durations with a remark, name unreadable cells ([#130](https://github.com/denysovkos/migraine.club/issues/130)) ([3df014a](https://github.com/denysovkos/migraine.club/commit/3df014a893ac95703ab6afabecb0b637d827683c))
+
 # [1.40.0](https://github.com/denysovkos/migraine.club/compare/v1.39.0...v1.40.0) (2026-12-22)
 
 ### Features
