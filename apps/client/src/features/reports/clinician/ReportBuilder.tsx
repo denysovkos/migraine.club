@@ -2,7 +2,7 @@
 
 import type { ClinicianReportConfig } from '@/services/reports/clinician/config';
 import { DateTime } from 'luxon';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -30,6 +30,7 @@ function downloadBlob(args: { blob: Blob; filename: string }) {
 }
 
 export function ReportBuilder() {
+  const t = useTranslations('ReportBuilder');
   const locale = useLocale();
   const [step, setStep] = useState<Step>(1);
   const [loadingPreview, setLoadingPreview] = useState(false);
@@ -63,6 +64,13 @@ export function ReportBuilder() {
 
   const generatePreview = async () => {
     setError(null);
+    setGenerationFailed(false);
+    if (!clinicianReportConfigSchema.safeParse(config).success) {
+      setError(t('range_invalid'));
+      return;
+    }
+    // A PDF made from earlier settings must not be shared as this one.
+    setPdfBlob(null);
     setLoadingPreview(true);
     try {
       const res = await fetch(previewUrl, { cache: 'no-store' });
@@ -74,7 +82,7 @@ export function ReportBuilder() {
       setStep(2);
       trackEvent('report_preview_generated', { template: config.template });
     } catch {
-      setError('Could not generate preview. Please retry.');
+      setError(t('preview_error'));
       trackEvent('report_generation_failed', { errorCode: 'PREVIEW_FAILED' });
     } finally {
       setLoadingPreview(false);
@@ -104,7 +112,7 @@ export function ReportBuilder() {
       trackEvent('report_pdf_downloaded', { template: config.template });
     } catch (e) {
       setGenerationFailed(true);
-      setError('PDF generation failed. Please retry or export HTML.');
+      setError(t('pdf_error'));
       trackEvent('report_generation_failed', {
         errorCode: e instanceof Error ? e.message : 'PDF_FAILED',
       });
@@ -124,7 +132,7 @@ export function ReportBuilder() {
         return;
       }
       await navigator.share({
-        title: 'Migraine Club Clinician Report',
+        title: t('pdf_share_title'),
         files: [file],
       });
       trackEvent('report_shared');
@@ -138,7 +146,7 @@ export function ReportBuilder() {
       const absoluteUrl = new URL(previewUrl, window.location.origin).toString();
       await navigator.clipboard.writeText(absoluteUrl);
     } catch {
-      setError('Could not copy preview link.');
+      setError(t('copy_error'));
     }
   };
 
@@ -155,14 +163,14 @@ export function ReportBuilder() {
   return (
     <div className="mx-auto max-w-5xl space-y-4">
       <div className="rounded-lg border bg-card p-4">
-        <div className="text-lg font-semibold">Clinician report builder</div>
+        <div className="text-lg font-semibold">{t('page_title')}</div>
         <div className="mt-1 text-sm text-muted-foreground">
-          Create a doctor-scannable export from your migraine tracking data.
+          {t('page_intro')}
         </div>
         <div className="mt-3 flex items-center gap-2 text-sm">
-          <span className={step === 1 ? 'font-semibold' : 'text-muted-foreground'}>1. Configure</span>
+          <span className={step === 1 ? 'font-semibold' : 'text-muted-foreground'}>{t('step_configure')}</span>
           <span className="text-muted-foreground">-</span>
-          <span className={step === 2 ? 'font-semibold' : 'text-muted-foreground'}>2. Preview & export</span>
+          <span className={step === 2 ? 'font-semibold' : 'text-muted-foreground'}>{t('step_preview')}</span>
         </div>
       </div>
 
@@ -170,7 +178,7 @@ export function ReportBuilder() {
         <div className="space-y-4 rounded-lg border bg-card p-4">
           <div className="grid gap-3 md:grid-cols-2">
             <div>
-              <label htmlFor="report-template" className="text-xs text-muted-foreground">Template</label>
+              <label htmlFor="report-template" className="text-xs text-muted-foreground">{t('template_label')}</label>
               <select
                 id="report-template"
                 className="mt-1 h-11 w-full rounded-md border bg-background px-3 text-sm"
@@ -181,13 +189,13 @@ export function ReportBuilder() {
                   trackEvent('report_template_selected', { template });
                 }}
               >
-                <option value="quick">Quick (1-2 pages)</option>
-                <option value="full">Full (5-10 pages)</option>
-                <option value="custom">Custom</option>
+                <option value="quick">{t('template_quick')}</option>
+                <option value="full">{t('template_full')}</option>
+                <option value="custom">{t('template_custom')}</option>
               </select>
             </div>
             <div>
-              <label htmlFor="report-date-range" className="text-xs text-muted-foreground">Date range</label>
+              <label htmlFor="report-date-range" className="text-xs text-muted-foreground">{t('range_label')}</label>
               <select
                 id="report-date-range"
                 className="mt-1 h-11 w-full rounded-md border bg-background px-3 text-sm"
@@ -198,14 +206,14 @@ export function ReportBuilder() {
                   trackEvent('report_range_selected', { rangePreset });
                 }}
               >
-                <option value="last30">Last 30 days</option>
-                <option value="last90">Last 90 days</option>
-                <option value="last180">Last 180 days</option>
-                <option value="custom">Custom range</option>
+                <option value="last30">{t('range_last30')}</option>
+                <option value="last90">{t('range_last90')}</option>
+                <option value="last180">{t('range_last180')}</option>
+                <option value="custom">{t('range_custom')}</option>
               </select>
             </div>
             <ReportLanguageSelect
-              label="Report language"
+              label={t('language_label')}
               value={config.language}
               onChange={language => setConfig(prev => ({ ...prev, language }))}
             />
@@ -214,22 +222,22 @@ export function ReportBuilder() {
           {config.rangePreset === 'custom' && (
             <div className="grid gap-3 md:grid-cols-2">
               <div>
-                <label htmlFor="report-range-from" className="text-xs text-muted-foreground">From</label>
+                <label htmlFor="report-range-from" className="text-xs text-muted-foreground">{t('range_from')}</label>
                 <Input
                   id="report-range-from"
                   type="date"
                   value={config.from ?? ''}
-                  onChange={e => setConfig(prev => ({ ...prev, from: e.target.value }))}
+                  onChange={e => setConfig(prev => ({ ...prev, from: e.target.value || undefined }))}
                   className="mt-1 h-11"
                 />
               </div>
               <div>
-                <label htmlFor="report-range-to" className="text-xs text-muted-foreground">To</label>
+                <label htmlFor="report-range-to" className="text-xs text-muted-foreground">{t('range_to')}</label>
                 <Input
                   id="report-range-to"
                   type="date"
                   value={config.to ?? ''}
-                  onChange={e => setConfig(prev => ({ ...prev, to: e.target.value }))}
+                  onChange={e => setConfig(prev => ({ ...prev, to: e.target.value || undefined }))}
                   className="mt-1 h-11"
                 />
               </div>
@@ -238,7 +246,7 @@ export function ReportBuilder() {
 
           {config.template === 'custom' && (
             <div className="rounded-md border p-3">
-              <div className="mb-2 text-sm font-medium">Sections</div>
+              <div className="mb-2 text-sm font-medium">{t('sections_title')}</div>
               <div className="grid gap-2 md:grid-cols-2">
                 {Object.keys(config.sections).map(key => (
                   <label key={key} className="inline-flex items-center gap-2 text-sm">
@@ -253,19 +261,23 @@ export function ReportBuilder() {
                         },
                       }))}
                     />
-                    {key}
+                    {t(`section_${key as keyof ClinicianReportConfig['sections']}`)}
                   </label>
                 ))}
               </div>
             </div>
           )}
 
+          {error && (
+            <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">{error}</div>
+          )}
+
           <div className="flex flex-wrap gap-2">
             <Button className="min-h-11" disabled={loadingPreview} onClick={generatePreview}>
-              {loadingPreview ? 'Generating preview...' : 'Continue to preview'}
+              {loadingPreview ? t('preview_loading') : t('preview_button')}
             </Button>
             <Button variant="outline" asChild className="min-h-11">
-              <Link href="/dashboard/reports">Back to reports</Link>
+              <Link href="/dashboard/reports">{t('back')}</Link>
             </Button>
           </div>
         </div>
@@ -276,16 +288,16 @@ export function ReportBuilder() {
           <div className="rounded-lg border bg-card p-4">
             <div className="mb-3 flex flex-wrap gap-2">
               <Button onClick={exportPdf} disabled={downloading} className="min-h-11">
-                {downloading ? 'Preparing PDF...' : 'Download PDF'}
+                {downloading ? t('pdf_loading') : t('pdf_button')}
               </Button>
               {canShareFiles && pdfBlob && (
                 <Button variant="outline" onClick={sharePdf} className="min-h-11">
-                  Share
+                  {t('share')}
                 </Button>
               )}
               {!canShareFiles && (
                 <Button variant="outline" onClick={copyPreviewLink} className="min-h-11">
-                  Copy download link
+                  {t('copy_link')}
                 </Button>
               )}
               <Button
@@ -293,23 +305,30 @@ export function ReportBuilder() {
                 className="min-h-11"
                 onClick={() => iframeRef.current?.contentWindow?.print()}
               >
-                Print
+                {t('print')}
               </Button>
-              <Button variant="outline" className="min-h-11" onClick={() => setStep(1)}>
-                Edit configuration
+              <Button
+                variant="outline"
+                className="min-h-11"
+                onClick={() => {
+                  setError(null);
+                  setStep(1);
+                }}
+              >
+                {t('edit')}
               </Button>
             </div>
 
             {error && (
-              <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+              <div className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
                 {error}
                 {generationFailed && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     <Button size="sm" variant="outline" onClick={exportPdf}>
-                      Retry
+                      {t('retry')}
                     </Button>
                     <Button size="sm" variant="outline" onClick={exportHtmlFallback}>
-                      Export HTML
+                      {t('export_html')}
                     </Button>
                   </div>
                 )}
@@ -320,7 +339,7 @@ export function ReportBuilder() {
           <div className="rounded-lg border bg-card p-2">
             <iframe
               ref={iframeRef}
-              title="Clinician report preview"
+              title={t('preview_title')}
               srcDoc={previewHtml}
               className="h-[70vh] w-full rounded-md border bg-white"
               sandbox="allow-downloads allow-modals allow-same-origin"

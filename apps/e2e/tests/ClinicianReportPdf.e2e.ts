@@ -40,7 +40,14 @@ test.describe('clinician report PDF', () => {
     await page.goto('/de/dashboard/reports/clinician');
 
     // The app language is the default, and the doctor's can be chosen instead.
-    await expect(page.getByLabel('Report language')).toHaveValue('de');
+    await expect(page.getByRole('main').getByText('Arztbericht erstellen')).toBeVisible();
+    await expect(page.getByLabel('Sprache des Berichts')).toHaveValue('de');
+
+    // A custom range without dates is explained, not sent.
+    await page.getByLabel('Zeitraum').selectOption({ label: 'Eigener Zeitraum' });
+    await page.getByRole('button', { name: 'Weiter zur Vorschau' }).click();
+
+    await expect(page.getByRole('alert').filter({ hasText: 'Wähle ein Start- und ein Enddatum' })).toBeVisible();
 
     await page.goto('/en/dashboard/reports/clinician');
 
