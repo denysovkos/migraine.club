@@ -19,6 +19,14 @@ const EXPORT = [
   '',
 ].join('\n');
 
+/** A Spanish export: the same columns, dates that fit both day-first and month-first. */
+const SPANISH = [
+  '"#","Iniciado","Duró","Desfase UTC inicial (min)","Desfase UTC final (min)","Geohash","Tipos de ataque","Lugar del ataque","Intensidad del dolor","Actividades afectadas","Posibles desencadenantes","Síntomas","Síntoma más molesto","Síntomas premonitorios","Posiciones del dolor","Medicación útil","Medicación algo útil","Medicación no útil","Medicación dudosa","Alivio útil","Alivio algo útil","Alivio no útil","Alivio dudoso","Notas"',
+  '"1","2/3/23 14:00","05h 30m","60","60","","Migraña","","8","","Estrés","Náuseas","","","Sien izquierda","1x Sumatriptán 50mg","","","","","","","","Nota propia"',
+  '"2","4/3/23 08:15","02h 00m","60","60","","Cefalea","","3","","","","","","Frente","","","","","","","","",""',
+  '',
+].join('\n');
+
 async function importedCount(userId: string): Promise<number> {
   const [row] = await query<{ n: string }>(
     `SELECT count(*) AS n FROM episode WHERE user_id = $1 AND notes LIKE 'Imported from Migraine Buddy.%'`,
@@ -66,6 +74,50 @@ test.describe('Migraine Buddy import', () => {
 
     expect(await again.json()).toMatchObject({ imported: 0, duplicates: 2 });
     expect(await importedCount(E2E_USER_ID)).toBe(2);
+  });
+
+  test('imports an export in another language after a check of its columns', async ({ page }) => {
+    await page.goto('/en/dashboard/settings/privacy');
+    await page.locator('#migraine-buddy-file').setInputFiles({ name: 'MigraineBuddy.csv', mimeType: 'text/csv', buffer: Buffer.from(SPANISH) });
+    const mapping = page.getByTestId('import-mapping');
+
+    await expect(mapping.getByLabel('Start')).toHaveValue('1');
+    await expect(mapping).toContainText('5 h 30 min');
+    await expect(mapping).toContainText('8 out of 10');
+    // The file does not tell the day from the month, so it asks.
+    await expect(mapping.getByRole('button', { name: 'Next' })).toBeDisabled();
+
+    // A wrong column shows at once, and picking the right one mends it.
+    await mapping.getByLabel('Pain').selectOption({ label: 'Notas' });
+
+    await expect(mapping).toContainText('We can\'t read this. Choose another column.');
+
+    await mapping.getByLabel('Pain').selectOption({ label: 'Intensidad del dolor' });
+
+    await expect(mapping).toContainText('8 out of 10');
+
+    await mapping.getByRole('radio', { name: /March 2, 2023/ }).check();
+    await mapping.getByRole('button', { name: 'Next' }).click();
+
+    expect(await importedCount(E2E_USER_ID)).toBe(0);
+
+    await page.getByTestId('import-preview').getByRole('button', { name: 'Import 2 attacks' }).click();
+
+    await expect(page.getByRole('status')).toContainText('Imported attacks: 2.');
+
+    const [attack] = await query<{ intensity: number; pain_location: string; symptoms: string[]; notes: string }>(
+      `SELECT intensity, pain_location, symptoms, notes FROM episode WHERE user_id = $1 AND start_time = '2023-03-02 13:00'`,
+      [E2E_USER_ID],
+    );
+
+    expect(attack).toMatchObject({ intensity: 4, pain_location: 'LEFT', symptoms: ['NAUSEA'] });
+    expect(attack!.notes).toContain('Nota propia');
+
+    // Without the check nothing is imported.
+    const blind = await page.request.post('/api/import/migraine-buddy', { data: { csv: SPANISH } });
+
+    expect(blind.status()).toBe(400);
+    expect(await blind.json()).toMatchObject({ code: 'MAPPING_REQUIRED' });
   });
 
   test('refuses a file that is not a Migraine Buddy export', async ({ page }) => {

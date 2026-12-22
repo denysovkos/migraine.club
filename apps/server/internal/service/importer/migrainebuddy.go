@@ -80,7 +80,7 @@ func ParseMigraineBuddy(data string) ([]Attack, []RowError, error) {
 			}
 			return ""
 		}
-		a, reason := mbAttack(get)
+		a, reason := mbAttack(get, mbRules)
 		if reason != "" {
 			errs = append(errs, RowError{Row: line, Reason: reason})
 			continue
@@ -105,54 +105,80 @@ func isBlank(rec []string) bool {
 
 var lastedRe = regexp.MustCompile(`^(?:(\d+)d\s*)?(\d+)h\s*(\d+)m$`)
 
-func mbAttack(get func(string) string) (Attack, string) {
-	local, err := parseMBTime(get("Started"))
+// rules is how the cells of a table are read.
+type rules struct {
+	time   func(string) (time.Time, error)    // local time, as if UTC
+	lasted func(string) (time.Duration, bool) // how long it lasted
+	pain   func(string) (int, bool)           // 0-10
+	zone   *time.Location                     // of times without an offset
+	words  *vocab
+}
+
+var mbRules = rules{time: parseMBTime, lasted: parseMBLasted, pain: parseMBPain, zone: time.UTC, words: &englishVocab}
+
+func parseMBLasted(s string) (time.Duration, bool) {
+	m := lastedRe.FindStringSubmatch(s)
+	if m == nil {
+		return 0, false
+	}
+	d, _ := strconv.Atoi(cmp.Or(m[1], "0"))
+	h, _ := strconv.Atoi(m[2])
+	mins, _ := strconv.Atoi(m[3])
+	return time.Duration(d*24+h)*time.Hour + time.Duration(mins)*time.Minute, true
+}
+
+func parseMBPain(s string) (int, bool) {
+	n, err := strconv.Atoi(s)
+	return n, err == nil && n >= 0 && n <= 10
+}
+
+func mbAttack(get func(string) string, by rules) (Attack, string) {
+	local, err := by.time(get("Started"))
 	if err != nil {
 		return Attack{}, "unreadable start time"
 	}
-	offset := 0
+	start := time.Date(local.Year(), local.Month(), local.Day(), local.Hour(), local.Minute(), 0, 0, by.zone).UTC()
 	if s := get("Start UTC Offset (min)"); s != "" {
-		if offset, err = strconv.Atoi(s); err != nil {
+		offset, err := strconv.Atoi(s)
+		if err != nil {
 			return Attack{}, "unreadable UTC offset"
 		}
+		start = local.Add(-time.Duration(offset) * time.Minute)
 	}
-	a := Attack{Start: local.Add(-time.Duration(offset) * time.Minute)}
+	a := Attack{Start: start}
 	if s := get("Lasted"); s != "" {
-		m := lastedRe.FindStringSubmatch(s)
-		if m == nil {
+		d, ok := by.lasted(s)
+		if !ok {
 			return Attack{}, "unreadable duration"
 		}
-		d, _ := strconv.Atoi(cmp.Or(m[1], "0"))
-		h, _ := strconv.Atoi(m[2])
-		mins, _ := strconv.Atoi(m[3])
-		end := a.Start.Add(time.Duration(d*24+h)*time.Hour + time.Duration(mins)*time.Minute)
+		end := a.Start.Add(d)
 		a.End = &end
 	}
-	pain, err := strconv.Atoi(get("Pain Level"))
-	if err != nil || pain < 0 || pain > 10 {
+	pain, ok := by.pain(get("Pain Level"))
+	if !ok {
 		return Attack{}, "unreadable pain level"
 	}
 	a.Intensity = max(1, (pain+1)/2)
 
 	a.AttackType = "migraine"
-	if types := strings.ToLower(get("Attack Types")); strings.Contains(types, "headache") && !strings.Contains(types, "migraine") {
+	if types := strings.ToLower(get("Attack Types")); containsAny(types, by.words.headache) && !containsAny(types, by.words.migraine) {
 		a.AttackType = "headache"
 	}
 	positions := splitList(get("Pain Positions"))
-	a.PainLocation = painLocation(positions)
+	a.PainLocation = painLocation(positions, by.words)
 	a.PainOther = limited(strings.Join(positions, ", "), 200)
 
 	symptoms := append(splitList(get("Symptoms")), splitList(get("Most Bothersome Symptom"))...)
 	var otherSymptoms []string
 	a.PainType = "OTHER"
 	for _, s := range dedupe(symptoms) {
-		if t := painType(s); t != "" {
+		if t := match(s, by.words.painTypes); t != "" {
 			if a.PainType == "OTHER" {
 				a.PainType = t
 			}
 			continue
 		}
-		if code := match(s, symptomWords); code != "" {
+		if code := match(s, by.words.symptoms); code != "" {
 			if !slices.Contains(a.Symptoms, code) {
 				a.Symptoms = append(a.Symptoms, code)
 			}
@@ -167,7 +193,7 @@ func mbAttack(get func(string) string) (Attack, string) {
 
 	var otherTriggers []string
 	for _, s := range dedupe(splitList(get("Potential Triggers"))) {
-		if code := match(s, triggerWords); code != "" {
+		if code := match(s, by.words.triggers); code != "" {
 			if !slices.Contains(a.Triggers, code) {
 				a.Triggers = append(a.Triggers, code)
 			}
@@ -179,7 +205,7 @@ func mbAttack(get func(string) string) (Attack, string) {
 		a.Triggers = append(a.Triggers, "OTHER")
 	}
 	a.TriggersOther = limited(strings.Join(otherTriggers, ", "), 500)
-	a.Notes = mbNotes(get)
+	a.Notes = mbNotes(get, by.words)
 	return a, ""
 }
 
@@ -266,48 +292,40 @@ func match(s string, table []keyword) string {
 	return ""
 }
 
-func painType(s string) string {
-	l := strings.ToLower(s)
-	switch {
-	case strings.Contains(l, "throbbing") || strings.Contains(l, "pulsating"):
-		return "THROBBING"
-	case strings.Contains(l, "stabbing"):
-		return "STABBING"
-	case strings.Contains(l, "pressing") || strings.Contains(l, "pressure pain") || strings.Contains(l, "tight"):
-		return "PRESSURE"
-	case strings.Contains(l, "burning"):
-		return "BURNING"
-	}
-	return ""
+func containsAny(lower string, words []string) bool {
+	return slices.ContainsFunc(words, func(w string) bool { return strings.Contains(lower, w) })
 }
 
 // painLocation reduces Migraine Buddy's pain positions to one location.
-func painLocation(positions []string) string {
+func painLocation(positions []string, words *vocab) string {
 	if len(positions) == 0 {
 		return "OTHER"
 	}
-	all := func(f func(string) bool) bool {
-		return !slices.ContainsFunc(positions, func(p string) bool { return !f(p) })
+	all := func(w []string) bool {
+		return !slices.ContainsFunc(positions, func(p string) bool { return !containsAny(strings.ToLower(p), w) })
 	}
-	has := func(p, w string) bool { return strings.Contains(strings.ToLower(p), w) }
 	switch {
-	case all(func(p string) bool { return has(p, "back of head") || has(p, "occipit") }):
+	case all(words.back):
 		return "OCCIPITAL"
-	case all(func(p string) bool { return has(p, "forehead") || has(p, "front") }):
+	case all(words.front):
 		return "FRONTAL"
-	case all(func(p string) bool { return has(p, "left") }):
+	case all(words.left):
 		return "LEFT"
-	case all(func(p string) bool { return has(p, "right") }):
+	case all(words.right):
 		return "RIGHT"
+	}
+	if words.unknownPlaceIsOther && !all(slices.Concat(words.back, words.front, words.left, words.right)) {
+		return "OTHER"
 	}
 	return "WHOLE_HEAD"
 }
 
 // mbNotes keeps what has no episode field: medications by how they helped,
 // non-drug relief, affected activities, and the user's own notes.
-func mbNotes(get func(string) string) string {
+func mbNotes(get func(string) string, words *vocab) string {
 	lines := []string{"Imported from Migraine Buddy."}
 	for _, c := range []struct{ col, label string }{
+		{"Medication", "Medication"},
 		{"Helpful Medication", "Medication, helpful"},
 		{"Somewhat Helpful Medication", "Medication, somewhat helpful"},
 		{"Unhelpful Medication", "Medication, not helpful"},
@@ -319,7 +337,8 @@ func mbNotes(get func(string) string) string {
 		{"Premonitory Symptoms", "Premonitory symptoms"},
 		{"Affected Activities", "Affected activities"},
 	} {
-		if items := splitList(get(c.col)); len(items) > 0 {
+		items := slices.DeleteFunc(splitList(get(c.col)), func(s string) bool { return containsAny(strings.ToLower(s), words.none) })
+		if len(items) > 0 {
 			lines = append(lines, c.label+": "+strings.Join(items, ", "))
 		}
 	}

@@ -99,3 +99,64 @@ func TestImportMigraineBuddyRefuses(t *testing.T) {
 	require.Equal(t, "NOT_MIGRAINE_BUDDY", res.Map(t)["code"])
 	require.Equal(t, 0, e.Count(`SELECT count(*) FROM episode`))
 }
+
+func TestImportWithMapping(t *testing.T) {
+	e := newEnv(t)
+	b, err := os.ReadFile("../../service/importer/testdata/migraine_buddy_es.csv")
+	require.NoError(t, err)
+	csv := string(b)
+	post := func(user string, body map[string]any) apitest.Response {
+		return e.Do(apitest.Request{Method: "POST", Path: path, User: user, Body: body})
+	}
+
+	// The dry run offers a mapping; without one nothing is imported.
+	res := post("u", map[string]any{"csv": csv, "dryRun": true})
+	require.Equal(t, 200, res.Status, string(res.Body))
+	m := res.Map(t)
+	require.Equal(t, float64(2), m["imported"])
+	mapping := m["mapping"].(map[string]any)
+	require.Equal(t, "Iniciado", mapping["headers"].([]any)[1])
+	require.Equal(t, "2024-11-16T13:12", mapping["example"].(map[string]any)["started"])
+	res = post("u", map[string]any{"csv": csv})
+	require.Equal(t, 400, res.Status)
+	require.Equal(t, "MAPPING_REQUIRED", res.Map(t)["code"])
+	require.Equal(t, 0, e.Count(`SELECT count(*) FROM episode`))
+
+	good := map[string]any{"fields": mapping["fields"], "dateOrder": mapping["dateOrder"]}
+	res = post("u", map[string]any{"csv": csv, "mapping": good})
+	require.Equal(t, 200, res.Status, string(res.Body))
+	require.Equal(t, float64(2), res.Map(t)["imported"])
+	require.NotContains(t, res.Map(t), "mapping")
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'u' AND start_time = '2024-11-16 12:12' AND intensity = 4 AND pain_location = 'LEFT'`))
+	require.Equal(t, 0, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'other'`))
+	require.Equal(t, float64(2), post("other", map[string]any{"csv": csv, "mapping": good}).Map(t)["imported"], "another user's attacks are no duplicates")
+
+	// An English export never asks.
+	require.NotContains(t, post("u", map[string]any{"csv": sample(t), "dryRun": true}).Map(t), "mapping")
+
+	for name, bad := range map[string]any{
+		"unknown field":  map[string]any{"fields": map[string]any{"nope": 1}, "dateOrder": "dmy"},
+		"no such column": map[string]any{"fields": map[string]any{"started": 1, "painLevel": 99}, "dateOrder": "dmy"},
+		"negative":       map[string]any{"fields": map[string]any{"started": -1, "painLevel": 8}, "dateOrder": "dmy"},
+		"no pain":        map[string]any{"fields": map[string]any{"started": 1}, "dateOrder": "dmy"},
+		"no order":       map[string]any{"fields": map[string]any{"started": 1, "painLevel": 8}, "dateOrder": ""},
+		"bad order":      map[string]any{"fields": map[string]any{"started": 1, "painLevel": 8}, "dateOrder": "x"},
+		"not an object":  "x",
+	} {
+		require.Equal(t, 400, post("u", map[string]any{"csv": csv, "mapping": bad}).Status, name)
+	}
+	require.Equal(t, 2, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'u'`))
+}
+
+func TestImportWithoutOffsetsUsesTheTimeZone(t *testing.T) {
+	e := newEnv(t)
+	body := func(zone string) map[string]any {
+		return map[string]any{"csv": "Inicio;Dolor\n14/11/2024 09:15;6\n", "timeZone": zone,
+			"mapping": map[string]any{"fields": map[string]any{"started": 0, "painLevel": 1}, "dateOrder": "dmy"}}
+	}
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "POST", Path: path, User: "u", Body: body("Europe/Madrid")}).Status)
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'u' AND start_time = '2024-11-14 08:15'`))
+	// An unknown zone falls back to the user's own, here none: UTC.
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "POST", Path: path, User: "other", Body: body("Mars/Base")}).Status)
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM episode WHERE user_id = 'other' AND start_time = '2024-11-14 09:15'`))
+}

@@ -89,7 +89,7 @@ func TestPainLocation(t *testing.T) {
 		"RIGHT":      {"Right Temple"},
 		"WHOLE_HEAD": {"Left Temple", "Right Eye"},
 	} {
-		require.Equal(t, want, painLocation(in), in)
+		require.Equal(t, want, painLocation(in, &englishVocab), in)
 	}
 }
 
@@ -97,7 +97,7 @@ func TestIntensityScale(t *testing.T) {
 	for pain, want := range map[string]int{"0": 1, "1": 1, "2": 1, "3": 2, "5": 3, "8": 4, "9": 5, "10": 5} {
 		a, reason := mbAttack(func(c string) string {
 			return map[string]string{"Started": "1/1/24 10:00", "Pain Level": pain}[c]
-		})
+		}, mbRules)
 		require.Empty(t, reason)
 		require.Equal(t, want, a.Intensity, pain)
 	}

@@ -28,6 +28,8 @@ type Summary struct {
 	From       *string    `json:"from"`
 	To         *string    `json:"to"`
 	DryRun     bool       `json:"dryRun"`
+	// Mapping is how the columns were read, for a file the user has to check.
+	Mapping *Proposal `json:"mapping,omitempty"`
 }
 
 // Service writes imported attacks as episodes.
