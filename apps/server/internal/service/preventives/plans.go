@@ -104,6 +104,15 @@ func (s *Service) List(ctx context.Context, uid string) ([]*httpx.Object, error)
 	if err != nil {
 		return nil, err
 	}
+	taken, err := s.lastTaken(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
+	_, loc, err := s.timezone(ctx, uid)
+	if err != nil {
+		return nil, err
+	}
+	today := luxon.ISODate(s.Now().In(loc))
 	counts := map[string]int{}
 	for _, r := range rows {
 		counts[normalizeName(r.Name)]++
@@ -118,6 +127,7 @@ func (s *Service) List(ctx context.Context, uid string) ([]*httpx.Object, error)
 			"createdAt", jsontime.Format(r.CreatedAt.Time), "updatedAt", jsontime.Format(r.UpdatedAt.Time),
 			"reminderTimes", rawOr(r.ReminderTimes, "[]"), "remindersEnabled", r.RemindersEnabled,
 			"isDuplicateName", counts[normalizeName(r.Name)] > 1,
+			"nextDueDate", nextDueJSON(planOf(r), taken[r.ID], today),
 		))
 	}
 	return out, nil

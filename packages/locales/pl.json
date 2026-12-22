@@ -597,6 +597,15 @@
     "prodrome": {
       "title": "Czy atak przyszedł?",
       "body": "Wczoraj zapisano objawy zwiastujące. Jedno dotknięcie pokaże, czy są wiarygodne."
+    },
+    "deviceOutcome": {
+      "title": "Czy pomogło: {treatment}?",
+      "body": "To było około 2 godzin temu. Wystarczy jedno dotknięcie.",
+      "nerveBlock": "blokada nerwu"
+    },
+    "appointmentAhead": {
+      "title": "{medication}: termin za {days} dni",
+      "body": "To dobry moment, aby sprawdzić, czy masz umówioną wizytę."
     }
   },
   "ProtectFallback": {
@@ -2207,7 +2216,9 @@
     "open_app": "Otwórz aplikację",
     "relax": "Odpręż się",
     "relax_sub": "Oddech i relaksacja",
-    "my_plan": "Mój plan"
+    "my_plan": "Mój plan",
+    "used_device": "Użyto urządzenia",
+    "device_title": "Którego?"
   },
   "ReliefTools": {
     "menu_title": "Coś, co złagodzi ból",
@@ -2853,7 +2864,11 @@
     "switch_too_early": "Za wcześnie na porównanie. Potrzeba 28 dni nowego leczenia po pierwszych 2 tygodniach.",
     "switch_short_before": "Wcześniejsze leczenie trwało zbyt krótko, by je porównać.",
     "switch_low_coverage": "Mniej niż 80% dni ma wpis w dzienniku, więc porównanie nie jest jeszcze wiarygodne.",
-    "switch_note": "Migrena zmienia się też sama z siebie, więc różnica nie dowodzi, że powodem jest lek. Nie przerywaj ani nie zmieniaj leczenia bez lekarza."
+    "switch_note": "Migrena zmienia się też sama z siebie, więc różnica nie dowodzi, że powodem jest lek. Nie przerywaj ani nie zmieniaj leczenia bez lekarza.",
+    "schedule_every_twelve_weeks": "Co 12 tygodni",
+    "long_interval_hint": "Podaj dzień ostatniego lub pierwszego zastrzyku. Przy włączonych przypomnieniach damy też znać dwa tygodnie przed następnym, aby można było sprawdzić termin wizyty. Zapisuj każdy zastrzyk, a kolejna data będzie liczona od niego.",
+    "next_due": "Następny: {date}",
+    "next_overdue": "Termin minął {date}"
   },
   "Factors": {
     "trigger_title": "Czynniki wyzwalające",
@@ -3011,7 +3026,8 @@
     "signin_needed": "Zaloguj się ponownie, aby zsynchronizować wpisy zapisane na tym urządzeniu.",
     "synced_toast": "Zsynchronizowano wpisy offline: {count, plural, one {#} few {#} many {#} other {#}}",
     "failed_toast": "Części wpisów offline nie udało się zsynchronizować. Dotknij paska u góry, aby je przejrzeć.",
-    "kind_prodrome": "Objawy zwiastujące"
+    "kind_prodrome": "Objawy zwiastujące",
+    "kind_device": "Urządzenie lub blokada"
   },
   "AppUpdate": {
     "ready": "Nowa wersja aplikacji jest gotowa.",
@@ -3848,5 +3864,41 @@
     "previous_month": "Poprzedni miesiąc",
     "next_month": "Następny miesiąc",
     "partial_month": "Ten miesiąc jeszcze trwa, więc liczby mogą się zmienić."
+  },
+  "DeviceTreatments": {
+    "title": "Urządzenia i blokady nerwów",
+    "intro": "Cefaly, Nerivio, blokada nerwu i podobne. Nigdy nie liczą się jako dni z lekiem.",
+    "quick_link": "Urządzenie lub blokada",
+    "log": "Zapisz zabieg",
+    "kind_label": "Co zostało użyte?",
+    "kind_nerve_block": "Blokada nerwu",
+    "kind_other": "Inne",
+    "custom_label": "Nazwa",
+    "purpose_label": "W jakim celu?",
+    "purpose_acute": "Przeciw bólowi",
+    "purpose_preventive": "Zapobiegawczo",
+    "when_label": "Kiedy",
+    "duration_label": "Minuty (opcjonalnie)",
+    "minutes": "{value} min",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "saved": "Zabieg zapisany",
+    "save_error": "Nie udało się zapisać. Spróbuj ponownie.",
+    "load_error": "Nie udało się wczytać. Spróbuj później.",
+    "not_found": "Tego zabiegu nie ma już w dzienniczku.",
+    "question": "Czy pomogło?",
+    "yes": "Pomogło",
+    "partly": "Częściowo",
+    "no": "Nie pomogło",
+    "answer_saved": "Zapisano. Dziękujemy.",
+    "done": "Wróć do dzisiaj",
+    "window": "Ostatnie {days} dni",
+    "sessions": "Liczba użyć",
+    "days": "Dni",
+    "helped": "Pomogło",
+    "helped_partly": "Pomogło częściowo",
+    "of": "{count} z {total}",
+    "recent": "Ostatnie",
+    "remove": "Usuń {treatment}, {when}"
   }
 }

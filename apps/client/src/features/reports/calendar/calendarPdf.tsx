@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
   weekend: { backgroundColor: PDF_COLORS.canvas },
   cell: { borderRight: RULE, paddingVertical: 1.8, textAlign: 'center' },
   text: { borderRight: RULE, paddingVertical: 1.8, paddingHorizontal: 3 },
+  longRemarks: { fontSize: 5.8, paddingVertical: 0.6, lineHeight: 1 },
   remarks: { borderRight: RULE, paddingVertical: 1.8, paddingHorizontal: 3, flexGrow: 1, flexBasis: 0 },
   bold: { fontWeight: 'bold' },
   notesTitle: { fontSize: 11, fontWeight: 'bold', marginBottom: 8 },
@@ -74,7 +75,9 @@ const EFFECT: { key: ReportTextKey; value: (r: CalendarRow) => string }[] = [
   { key: 'cal_col_partial', value: r => r.partial },
   { key: 'cal_col_poor', value: r => r.poor },
 ];
-const MEDICINE_WIDTH = 112;
+/** Remarks longer than this are set smaller, so a full month still fits one page. */
+const LONG_REMARK = 40;
+const MEDICINE_WIDTH = 100;
 const EFFECT_WIDTH = 23;
 
 function RotatedHead({ label, width }: { label: string; width: number }) {
@@ -112,7 +115,7 @@ function Row({ row }: { row: CalendarRow }) {
       ))}
       <Text style={[styles.text, { width: MEDICINE_WIDTH }]}>{row.medicine}</Text>
       {EFFECT.map(c => <Text key={c.key} style={[styles.cell, { width: EFFECT_WIDTH }]}>{c.value(row)}</Text>)}
-      <Text style={styles.remarks}>{row.remarks}</Text>
+      <Text style={[styles.remarks, row.remarks.length > LONG_REMARK ? styles.longRemarks : {}]}>{row.remarks}</Text>
     </View>
   );
 }

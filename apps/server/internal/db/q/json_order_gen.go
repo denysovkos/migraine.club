@@ -62,6 +62,11 @@ func (m DailyDiaryEntry) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "userId", "localDate", "timezone", "dayType", "createdFrom", "impact", "notes", "bedTimeLocal", "wakeTimeLocal", "updatedAt", "createdAt"})
 }
 
+// MarshalJSON writes device_treatment rows with Drizzle's key order.
+func (m DeviceTreatment) MarshalJSON() ([]byte, error) {
+	return marshalOrdered(m, []string{"id", "userId", "attackId", "kind", "customName", "purpose", "durationMinutes", "usedAt", "helped", "reminderSentAt", "updatedAt", "createdAt"})
+}
+
 // MarshalJSON writes doctor_share_link rows with Drizzle's key order.
 func (m DoctorShareLink) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "userId", "token", "label", "recipientName", "patientDisplayName", "expiresAt", "dateRangeStart", "dateRangeEnd", "appointmentPrepId", "accessCount", "lastAccessedAt", "isRevoked", "claimedByClinicianId", "claimedAt", "createdAt", "updatedAt"})
@@ -283,7 +288,7 @@ func (m WeatherPainIndexSnapshot) MarshalJSON() ([]byte, error) {
 }
 
 func allModels() []any {
-	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, EmailConsentEvent{}, EmailPreference{}, EmailSend{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, PriorPreventive{}, ProdromeLog{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
+	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DeviceTreatment{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, EmailConsentEvent{}, EmailPreference{}, EmailSend{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, PriorPreventive{}, ProdromeLog{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
 }
 
 // OnUpdateColumns lists, per table, the columns Drizzle refreshed on every
@@ -298,6 +303,7 @@ var OnUpdateColumns = map[string][]string{
 	"cycle_bleeding_day":              {"updated_at"},
 	"cycle_settings":                  {"updated_at"},
 	"daily_diary_entry":               {"updated_at"},
+	"device_treatment":                {"updated_at"},
 	"doctor_share_link":               {"updated_at"},
 	"doctor_verification_application": {"updated_at"},
 	"dose_outcomes":                   {"updated_at"},
@@ -336,6 +342,7 @@ var Tables = map[string]Table{
 	"cycle_bleeding_day":               {Keys: []string{"id", "userId", "localDate", "bleeding", "flow", "source", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "local_date", "bleeding", "flow", "source", "created_at", "updated_at"}, Scan: scanAll[CycleBleedingDay]},
 	"cycle_settings":                   {Keys: []string{"id", "userId", "enabled", "includeInExports", "privacyMode", "perimenstrualWindowStartDays", "perimenstrualWindowEndDays", "hormoneProfile", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "enabled", "include_in_exports", "privacy_mode", "perimenstrual_window_start_days", "perimenstrual_window_end_days", "hormone_profile", "updated_at", "created_at"}, Scan: scanAll[CycleSetting]},
 	"daily_diary_entry":                {Keys: []string{"id", "userId", "localDate", "timezone", "dayType", "createdFrom", "impact", "notes", "bedTimeLocal", "wakeTimeLocal", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "local_date", "timezone", "day_type", "created_from", "impact", "notes", "bed_time_local", "wake_time_local", "updated_at", "created_at"}, Scan: scanAll[DailyDiaryEntry]},
+	"device_treatment":                 {Keys: []string{"id", "userId", "attackId", "kind", "customName", "purpose", "durationMinutes", "usedAt", "helped", "reminderSentAt", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "attack_id", "kind", "custom_name", "purpose", "duration_minutes", "used_at", "helped", "reminder_sent_at", "updated_at", "created_at"}, Scan: scanAll[DeviceTreatment]},
 	"doctor_share_link":                {Keys: []string{"id", "userId", "token", "label", "recipientName", "patientDisplayName", "expiresAt", "dateRangeStart", "dateRangeEnd", "appointmentPrepId", "accessCount", "lastAccessedAt", "isRevoked", "claimedByClinicianId", "claimedAt", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "token", "label", "recipient_name", "patient_display_name", "expires_at", "date_range_start", "date_range_end", "appointment_prep_id", "access_count", "last_accessed_at", "is_revoked", "claimed_by_clinician_id", "claimed_at", "created_at", "updated_at"}, Scan: scanAll[DoctorShareLink]},
 	"doctor_verification_application":  {Keys: []string{"id", "userId", "status", "fullName", "country", "specialty", "verificationMethod", "licenseNumber", "clinicEmail", "applicantStatementAccepted", "submittedAt", "reviewedAt", "reviewedByAdminId", "adminNotes", "userFacingNote", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "status", "full_name", "country", "specialty", "verification_method", "license_number", "clinic_email", "applicant_statement_accepted", "submitted_at", "reviewed_at", "reviewed_by_admin_id", "admin_notes", "user_facing_note", "created_at", "updated_at"}, Scan: scanAll[DoctorVerificationApplication]},
 	"doctor_verification_file":         {Keys: []string{"id", "applicationId", "originalName", "storedName", "relativePath", "mimeType", "sizeBytes", "createdAt"}, Columns: []string{"id", "application_id", "original_name", "stored_name", "relative_path", "mime_type", "size_bytes", "created_at"}, Scan: scanAll[DoctorVerificationFile]},

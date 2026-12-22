@@ -32,7 +32,7 @@ describe('calendarRows', () => {
       good: 'B',
       partial: 'A',
       poor: '',
-      remarks: 'vorn, stechend, Nackenschmerzen',
+      remarks: 'Cefaly (teils geholfen), Nervenblockade, vorn, stechend, Nackenschmerzen',
     });
   });
 

@@ -893,6 +893,40 @@ export const priorPreventiveSchema = pgTable(
   },
 );
 
+// A session with a neuromodulation device, or a nerve block. Kept apart from
+// acute_doses and medication_intakes on purpose: these never count as
+// medication days, so they cannot distort the overuse risk.
+export const deviceTreatmentSchema = pgTable(
+  'device_treatment',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    userId: text('user_id').notNull(),
+    attackId: integer('attack_id').references(() => episodeSchema.id, { onDelete: 'set null' }),
+    // cefaly, nerivio, gammacore, relivion, nerve_block or other.
+    kind: text('kind').notNull(),
+    // Only for kind other.
+    customName: text('custom_name'),
+    // acute or preventive. Only acute sessions are asked about.
+    purpose: text('purpose').notNull().default('acute'),
+    durationMinutes: integer('duration_minutes'),
+    usedAt: timestamp('used_at', { mode: 'date', withTimezone: true }).notNull(),
+    // yes, partly or no; null until answered.
+    helped: text('helped'),
+    // When the "did it help?" push was claimed, so it goes out once.
+    reminderSentAt: timestamp('reminder_sent_at', { mode: 'date', withTimezone: true }),
+    updatedAt: timestamp('updated_at', { mode: 'date' })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+    createdAt: timestamp('created_at', { mode: 'date' }).defaultNow().notNull(),
+  },
+  (table) => {
+    return {
+      userUsedAtIdx: index('device_treatment_user_id_used_at_idx').on(table.userId, table.usedAt),
+    };
+  },
+);
+
 // "I feel one coming": warning signs logged before any pain, and whether pain
 // followed. An attack that starts within two days answers it by itself.
 export const prodromeLogSchema = pgTable(

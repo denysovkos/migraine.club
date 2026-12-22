@@ -56,6 +56,8 @@ describe('HeadacheCalendarView', () => {
       'Sumatriptan 50 mg, helped partly',
       'Sumatriptan 50 mg, effect not recorded',
       'Цитрамон, helped',
+      'Cefaly, helped partly',
+      'Nerve block, effect not recorded',
     ]);
     expect(days[2]).toHaveTextContent('Medicine only');
     expect(screen.getByText(/2 days have no entry/)).toBeInTheDocument();

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useId } from 'react';
 
 import { cn } from '@/utils/Helpers';
 
@@ -12,6 +12,7 @@ export function BottomSheet(props: {
   maxHeightClassName?: string;
 }) {
   const { open, onOpenChange, title, children, maxHeightClassName } = props;
+  const titleId = useId();
 
   useEffect(() => {
     if (!open) {
@@ -47,9 +48,10 @@ export function BottomSheet(props: {
         )}
         role="dialog"
         aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
       >
         <div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-          <div className="min-h-11 min-w-0 flex-1 break-words text-base font-semibold">
+          <div id={titleId} className="min-h-11 min-w-0 flex-1 break-words text-base font-semibold">
             {title}
           </div>
           <button

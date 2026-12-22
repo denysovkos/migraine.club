@@ -233,6 +233,37 @@ func (q *Queries) InsertPreventiveStatusChange(ctx context.Context, arg InsertPr
 	return err
 }
 
+const lastTakenDates = `-- name: LastTakenDates :many
+SELECT plan_id, to_char(max(local_date), 'YYYY-MM-DD')::text AS local_date FROM preventive_intake_event
+WHERE user_id = $1 AND state = 'taken' GROUP BY plan_id
+`
+
+type LastTakenDatesRow struct {
+	PlanID    string `json:"planId"`
+	LocalDate string `json:"localDate"`
+}
+
+// The last day each of the user's plans was logged as taken.
+func (q *Queries) LastTakenDates(ctx context.Context, userID string) ([]LastTakenDatesRow, error) {
+	rows, err := q.db.Query(ctx, lastTakenDates, userID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []LastTakenDatesRow{}
+	for rows.Next() {
+		var i LastTakenDatesRow
+		if err := rows.Scan(&i.PlanID, &i.LocalDate); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listPreventivePlans = `-- name: ListPreventivePlans :many
 SELECT id, user_id, catalog_medication_id, name, kind, dose_text, schedule_type, schedule_payload, start_date, status, paused_at, stopped_at, stop_reason, stop_reason_note, updated_at, created_at, reminder_times, reminders_enabled FROM preventive_plan WHERE user_id = $1 ORDER BY created_at DESC
 `

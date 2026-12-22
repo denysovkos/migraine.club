@@ -21,6 +21,7 @@ export const RESET_TABLES: readonly ResetTable[] = [
   { table: schema.preventiveWeeklyCheckInSchema, owner: schema.preventiveWeeklyCheckInSchema.userId },
   { table: schema.preventiveIntakeEventSchema, owner: schema.preventiveIntakeEventSchema.userId },
   { table: schema.preventivePlanSchema, owner: schema.preventivePlanSchema.userId },
+  { table: schema.deviceTreatmentSchema, owner: schema.deviceTreatmentSchema.userId },
   { table: schema.prodromeLogSchema, owner: schema.prodromeLogSchema.userId },
   { table: schema.priorPreventiveSchema, owner: schema.priorPreventiveSchema.userId },
   { table: schema.dailyDiaryEntrySchema, owner: schema.dailyDiaryEntrySchema.userId },

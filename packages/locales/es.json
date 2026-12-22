@@ -597,6 +597,15 @@
     "prodrome": {
       "title": "¿Llegó el ataque?",
       "body": "Ayer sentiste que venía uno. Un toque muestra lo fiables que son tus señales."
+    },
+    "deviceOutcome": {
+      "title": "¿Ha ayudado: {treatment}?",
+      "body": "Fue hace unas 2 horas. Basta con un toque.",
+      "nerveBlock": "bloqueo nervioso"
+    },
+    "appointmentAhead": {
+      "title": "{medication}: toca en {days} días",
+      "body": "Buen momento para comprobar que tienes cita."
     }
   },
   "ProtectFallback": {
@@ -2207,7 +2216,9 @@
     "open_app": "Abrir la app",
     "relax": "Relajarse",
     "relax_sub": "Respiración y relajación",
-    "my_plan": "Mi plan"
+    "my_plan": "Mi plan",
+    "used_device": "He usado un dispositivo",
+    "device_title": "¿Cuál has usado?"
   },
   "ReliefTools": {
     "menu_title": "Algo para aliviar el dolor",
@@ -2853,7 +2864,11 @@
     "switch_too_early": "Aún es pronto para comparar. Hacen falta 28 días con el nuevo tratamiento tras las 2 primeras semanas.",
     "switch_short_before": "El tratamiento anterior duró demasiado poco para comparar.",
     "switch_low_coverage": "Menos del 80 % de los días tiene una entrada en el diario, así que la comparación aún no es fiable.",
-    "switch_note": "La migraña también varía por sí sola, así que una diferencia no demuestra que se deba al medicamento. No dejes ni cambies un tratamiento sin tu médico."
+    "switch_note": "La migraña también varía por sí sola, así que una diferencia no demuestra que se deba al medicamento. No dejes ni cambies un tratamiento sin tu médico.",
+    "schedule_every_twelve_weeks": "Cada 12 semanas",
+    "long_interval_hint": "Indica el día de tu última o primera inyección. Con los recordatorios activados, también te avisamos dos semanas antes de la siguiente para que revises tu cita. Registra cada inyección y la próxima fecha se calculará a partir de ella.",
+    "next_due": "Próxima: {date}",
+    "next_overdue": "Tocaba el {date}"
   },
   "Factors": {
     "trigger_title": "Desencadenantes",
@@ -3011,7 +3026,8 @@
     "signin_needed": "Vuelve a iniciar sesión para sincronizar las entradas guardadas en este dispositivo.",
     "synced_toast": "{count, plural, one {# entrada sin conexión sincronizada} other {# entradas sin conexión sincronizadas}}",
     "failed_toast": "Algunas entradas sin conexión no se pudieron sincronizar. Toca el aviso de arriba para revisarlas.",
-    "kind_prodrome": "Señales de aviso"
+    "kind_prodrome": "Señales de aviso",
+    "kind_device": "Dispositivo o bloqueo"
   },
   "AppUpdate": {
     "ready": "Hay una nueva versión de la app lista.",
@@ -3848,5 +3864,41 @@
     "previous_month": "Mes anterior",
     "next_month": "Mes siguiente",
     "partial_month": "Este mes aún no ha terminado, así que las cifras todavía cambiarán."
+  },
+  "DeviceTreatments": {
+    "title": "Dispositivos y bloqueos nerviosos",
+    "intro": "Cefaly, Nerivio, un bloqueo nervioso y similares. Nunca cuentan como días de medicación.",
+    "quick_link": "Dispositivo o bloqueo",
+    "log": "Registrar un tratamiento",
+    "kind_label": "¿Qué has usado?",
+    "kind_nerve_block": "Bloqueo nervioso",
+    "kind_other": "Otro",
+    "custom_label": "Nombre",
+    "purpose_label": "¿Para qué?",
+    "purpose_acute": "Contra el dolor",
+    "purpose_preventive": "Para prevenir",
+    "when_label": "Cuándo",
+    "duration_label": "Minutos (opcional)",
+    "minutes": "{value} min",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "saved": "Tratamiento guardado",
+    "save_error": "No se ha podido guardar. Inténtalo de nuevo.",
+    "load_error": "No se ha podido cargar. Inténtalo más tarde.",
+    "not_found": "Este tratamiento ya no está en tu diario.",
+    "question": "¿Ha ayudado?",
+    "yes": "Ayudó",
+    "partly": "En parte",
+    "no": "No ayudó",
+    "answer_saved": "Guardado. Gracias.",
+    "done": "Volver a hoy",
+    "window": "Últimos {days} días",
+    "sessions": "Veces usado",
+    "days": "Días",
+    "helped": "Ayudó",
+    "helped_partly": "Ayudó en parte",
+    "of": "{count} de {total}",
+    "recent": "Recientes",
+    "remove": "Eliminar {treatment}, {when}"
   }
 }

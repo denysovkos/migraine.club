@@ -252,6 +252,10 @@
     "cal_remark_dizziness": "Schwindel",
     "cal_remark_neck_pain": "Nackenschmerzen",
     "cal_remark_other_symptom": "anderes Symptom",
+    "cal_device_nerve_block": "Nervenblockade",
+    "cal_device_yes": "geholfen",
+    "cal_device_partly": "teils geholfen",
+    "cal_device_no": "ohne Wirkung",
     "cal_weekdays": "So,Mo,Di,Mi,Do,Fr,Sa"
   }
 }

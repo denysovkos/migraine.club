@@ -73,7 +73,7 @@ func TestHeadacheCalendar(t *testing.T) {
 
 	require.Equal(t, map[string]any{"date": "2026-02-01", "dayType": "migraine_day", "severity": 4.0, "hours": 24.0,
 		"painTypes": []any{"THROBBING"}, "painLocations": []any{"LEFT"}, "symptoms": []any{"NAUSEA", "AURA"},
-		"triggers": []any{}, "doses": []any{map[string]any{"medicine": 0.0, "dose": "50 mg", "helped": "partly"}},
+		"triggers": []any{}, "devices": []any{}, "doses": []any{map[string]any{"medicine": 0.0, "dose": "50 mg", "helped": "partly"}},
 		"notes": []any{"very bad night"}}, calendarDay(t, m, "2026-02-01"), "the trigger belongs to the day the attack began")
 	second := calendarDay(t, m, "2026-02-02")
 	require.Equal(t, 6.0, second["hours"])
@@ -138,4 +138,20 @@ func TestReportsCountAcuteDoses(t *testing.T) {
 	require.Equal(t, 200, res.Status, string(res.Body))
 	meds := res.Map(t)["medications"].(map[string]any)["topAcuteMeds"].([]any)
 	require.Equal(t, []any{map[string]any{"name": "Sumatriptan", "usageDays": 2.0}}, meds)
+}
+
+// Device sessions show on their local day, oldest first, and are not medication days.
+func TestCalendarListsDevices(t *testing.T) {
+	e := newEnv(t)
+	insert := `INSERT INTO device_treatment (user_id, kind, custom_name, used_at, helped) VALUES ($1, $2, $3, $4, $5)`
+	e.Exec(insert, "u", "other", "TENS", "2026-02-04T20:00:00Z", nil)
+	e.Exec(insert, "u", "cefaly", nil, "2026-02-04T08:00:00Z", "yes")
+	e.Exec(insert, "other", "nerivio", nil, "2026-02-04T08:00:00Z", "yes")
+	res := e.Do(apitest.Request{Path: "/api/reports/calendar?month=2026-02", User: "u"})
+	require.Equal(t, 200, res.Status, string(res.Body))
+	m := res.Map(t)
+	require.Equal(t, []any{map[string]any{"kind": "cefaly", "customName": nil, "helped": "yes"}, map[string]any{"kind": "other", "customName": "TENS", "helped": nil}},
+		m["days"].([]any)[3].(map[string]any)["devices"])
+	require.Equal(t, 0.0, m["totals"].(map[string]any)["medicationDays"])
+	require.Empty(t, m["medicines"])
 }

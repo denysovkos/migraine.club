@@ -10,7 +10,8 @@ RETURNING episode.id, episode.user_id, episode.start_time;
 SELECT id, preferred_language FROM "user" WHERE id = ANY(@ids::text[]);
 
 -- name: ReminderPlans :many
-SELECT id, user_id, name, dose_text, schedule_type, schedule_payload, start_date, reminder_times
+SELECT id, user_id, name, kind, dose_text, schedule_type, schedule_payload, start_date, reminder_times,
+  COALESCE((SELECT to_char(max(i.local_date), 'YYYY-MM-DD') FROM preventive_intake_event i WHERE i.plan_id = p.id AND i.state = 'taken'), '')::text AS last_taken
 FROM preventive_plan p WHERE p.status = 'active' AND p.reminders_enabled = true
   AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = p.user_id AND c.withdrawn_at IS NULL
     AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3;

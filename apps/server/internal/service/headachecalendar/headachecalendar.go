@@ -7,6 +7,7 @@ package headachecalendar
 import (
 	"context"
 	"math"
+	"slices"
 	"strings"
 	"time"
 
@@ -28,6 +29,14 @@ type Dose struct {
 	Helped   *string `json:"helped"`
 }
 
+// Device is a session with a neuromodulation device, or a nerve block. It is
+// listed on its day and never counted as medication.
+type Device struct {
+	Kind       string  `json:"kind"`
+	CustomName *string `json:"customName"`
+	Helped     *string `json:"helped"`
+}
+
 // Day is one local day. The attack fields cover every attack that touches
 // the day.
 type Day struct {
@@ -45,6 +54,7 @@ type Day struct {
 	Symptoms      []string `json:"symptoms"`
 	Triggers      []string `json:"triggers"`
 	Doses         []Dose   `json:"doses"`
+	Devices       []Device `json:"devices"`
 	// Notes are the user's own words, which the page prints only on request.
 	Notes []string `json:"notes"`
 }
@@ -119,7 +129,12 @@ func (s *Service) Build(ctx context.Context, uid, month string) (Calendar, error
 		return Calendar{}, err
 	}
 
-	out := compute(start, now, zone, diaryRows, eps, doses)
+	devices, err := s.Q.ListDeviceTreatments(ctx, uid, jsontime.New(start), jsontime.New(next))
+	if err != nil {
+		return Calendar{}, err
+	}
+
+	out := compute(start, now, zone, diaryRows, eps, doses, devices)
 	for _, p := range plans {
 		pv := Preventive{Name: p.Name, Dose: p.DoseText, StartDate: p.StartDate.Format(localdate.Layout)}
 		if p.StoppedAt != nil {
@@ -137,7 +152,7 @@ func day(t time.Time) time.Time {
 
 // compute lays the month's rows out by day. start is the month's first
 // instant in the user's zone.
-func compute(start, now time.Time, zone string, diaryRows []q.CalendarDiaryRow, eps []q.CalendarEpisodesRow, doses []q.CalendarDosesRow) Calendar {
+func compute(start, now time.Time, zone string, diaryRows []q.CalendarDiaryRow, eps []q.CalendarEpisodesRow, doses []q.CalendarDosesRow, devices []q.DeviceTreatment) Calendar {
 	loc := start.Location()
 	next := start.AddDate(0, 1, 0)
 	out := Calendar{Month: start.Format("2006-01"), Timezone: zone, Complete: !now.Before(next),
@@ -147,7 +162,7 @@ func compute(start, now time.Time, zone string, diaryRows []q.CalendarDiaryRow, 
 		date := d.Format(localdate.Layout)
 		byDate[date] = len(out.Days)
 		out.Days = append(out.Days, Day{Date: date, PainTypes: []string{}, PainLocations: []string{}, Symptoms: []string{},
-			Triggers: []string{}, Doses: []Dose{}, Notes: []string{}})
+			Triggers: []string{}, Doses: []Dose{}, Devices: []Device{}, Notes: []string{}})
 	}
 
 	recorded := map[string]string{}
@@ -237,6 +252,12 @@ func compute(start, now time.Time, zone string, diaryRows []q.CalendarDiaryRow, 
 			dose += " " + unit
 		}
 		out.Days[i].Doses = append(out.Days[i].Doses, Dose{Medicine: m, Dose: dose, Helped: r.Helped})
+	}
+
+	for _, r := range slices.Backward(devices) { // the query lists the newest first
+		if i, ok := byDate[localdate.String(r.UsedAt.Time, zone)]; ok {
+			out.Days[i].Devices = append(out.Days[i].Devices, Device{Kind: r.Kind, CustomName: r.CustomName, Helped: r.Helped})
+		}
 	}
 
 	out.Totals.TotalDays = len(out.Days)

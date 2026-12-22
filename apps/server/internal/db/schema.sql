@@ -152,6 +152,21 @@ CREATE TABLE "daily_diary_entry" (
   "wake_time_local" time without time zone
 );
 
+CREATE TABLE "device_treatment" (
+  "id" uuid NOT NULL,
+  "user_id" text NOT NULL,
+  "attack_id" integer,
+  "kind" text NOT NULL,
+  "custom_name" text,
+  "purpose" text NOT NULL,
+  "duration_minutes" integer,
+  "used_at" timestamp with time zone NOT NULL,
+  "helped" text,
+  "reminder_sent_at" timestamp with time zone,
+  "updated_at" timestamp without time zone NOT NULL,
+  "created_at" timestamp without time zone NOT NULL
+);
+
 CREATE TABLE "doctor_share_link" (
   "id" uuid NOT NULL,
   "user_id" text NOT NULL,

@@ -597,6 +597,15 @@
     "prodrome": {
       "title": "L'attacco è arrivato?",
       "body": "Ieri hai sentito che ne arrivava uno. Un tocco mostra quanto sono affidabili i tuoi segnali."
+    },
+    "deviceOutcome": {
+      "title": "Ha aiutato: {treatment}?",
+      "body": "È stato circa 2 ore fa. Basta un tocco.",
+      "nerveBlock": "blocco nervoso"
+    },
+    "appointmentAhead": {
+      "title": "{medication}: previsto tra {days} giorni",
+      "body": "Un buon momento per verificare di avere un appuntamento."
     }
   },
   "ProtectFallback": {
@@ -2207,7 +2216,9 @@
     "open_app": "Apri l'app",
     "relax": "Rilassati",
     "relax_sub": "Respirazione e rilassamento",
-    "my_plan": "Il mio piano"
+    "my_plan": "Il mio piano",
+    "used_device": "Ho usato un dispositivo",
+    "device_title": "Quale hai usato?"
   },
   "ReliefTools": {
     "menu_title": "Qualcosa per alleviare il dolore",
@@ -2853,7 +2864,11 @@
     "switch_too_early": "È troppo presto per un confronto. Servono 28 giorni con la nuova terapia dopo le prime 2 settimane.",
     "switch_short_before": "La terapia precedente è durata troppo poco per un confronto.",
     "switch_low_coverage": "Meno dell'80% dei giorni ha una voce nel diario, quindi il confronto non è ancora affidabile.",
-    "switch_note": "L'emicrania varia anche da sola, quindi una differenza non dimostra che dipenda dal farmaco. Non interrompere né cambiare una terapia senza il medico."
+    "switch_note": "L'emicrania varia anche da sola, quindi una differenza non dimostra che dipenda dal farmaco. Non interrompere né cambiare una terapia senza il medico.",
+    "schedule_every_twelve_weeks": "Ogni 12 settimane",
+    "long_interval_hint": "Inserisci il giorno dell’ultima o della prima iniezione. Con i promemoria attivi ti avvisiamo anche due settimane prima della prossima, così puoi verificare l’appuntamento. Registra ogni iniezione e la data successiva partirà da quella.",
+    "next_due": "Prossima: {date}",
+    "next_overdue": "Era prevista il {date}"
   },
   "Factors": {
     "trigger_title": "Fattori scatenanti",
@@ -3011,7 +3026,8 @@
     "signin_needed": "Accedi di nuovo per sincronizzare le voci salvate su questo dispositivo.",
     "synced_toast": "{count, plural, one {# voce offline sincronizzata} other {# voci offline sincronizzate}}",
     "failed_toast": "Alcune voci offline non sono state sincronizzate. Tocca il banner in alto per controllarle.",
-    "kind_prodrome": "Segnali premonitori"
+    "kind_prodrome": "Segnali premonitori",
+    "kind_device": "Dispositivo o blocco"
   },
   "AppUpdate": {
     "ready": "È pronta una nuova versione dell'app.",
@@ -3848,5 +3864,41 @@
     "previous_month": "Mese precedente",
     "next_month": "Mese successivo",
     "partial_month": "Questo mese non è ancora finito, quindi i numeri cambieranno ancora."
+  },
+  "DeviceTreatments": {
+    "title": "Dispositivi e blocchi nervosi",
+    "intro": "Cefaly, Nerivio, un blocco nervoso e simili. Non contano mai come giorni di farmaco.",
+    "quick_link": "Dispositivo o blocco",
+    "log": "Registra un trattamento",
+    "kind_label": "Che cosa hai usato?",
+    "kind_nerve_block": "Blocco nervoso",
+    "kind_other": "Altro",
+    "custom_label": "Nome",
+    "purpose_label": "Per che cosa?",
+    "purpose_acute": "Contro il dolore",
+    "purpose_preventive": "Per prevenire",
+    "when_label": "Quando",
+    "duration_label": "Minuti (facoltativo)",
+    "minutes": "{value} min",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "saved": "Trattamento salvato",
+    "save_error": "Salvataggio non riuscito. Riprova.",
+    "load_error": "Caricamento non riuscito. Riprova più tardi.",
+    "not_found": "Questo trattamento non è più nel tuo diario.",
+    "question": "Ha aiutato?",
+    "yes": "Ha aiutato",
+    "partly": "In parte",
+    "no": "Non ha aiutato",
+    "answer_saved": "Salvato. Grazie.",
+    "done": "Torna a oggi",
+    "window": "Ultimi {days} giorni",
+    "sessions": "Volte usato",
+    "days": "Giorni",
+    "helped": "Ha aiutato",
+    "helped_partly": "Ha aiutato in parte",
+    "of": "{count} su {total}",
+    "recent": "Recenti",
+    "remove": "Rimuovi {treatment}, {when}"
   }
 }

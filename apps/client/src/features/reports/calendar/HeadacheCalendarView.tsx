@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { deviceName } from '@/features/deviceTreatments/deviceApi';
 import { defaultReportLanguage } from '@/services/reports/clinician/config';
 import { trackEvent } from '@/utils/analytics';
 import { downloadBlob } from '@/utils/downloadBlob';
@@ -137,7 +138,7 @@ function CalendarLoader({ month, controls, render, filename }: {
   const { calendar } = state;
   const { totals } = calendar;
   const missing = totals.totalDays - totals.recordedDays;
-  const listed = calendar.days.filter(d => d.dayType === 'migraine_day' || d.dayType === 'headache_day' || d.doses.length > 0);
+  const listed = calendar.days.filter(d => d.dayType === 'migraine_day' || d.dayType === 'headache_day' || d.doses.length > 0 || d.devices.length > 0);
   const arrow = 'inline-flex size-11 items-center justify-center rounded-full border bg-card transition-colors hover:bg-muted';
 
   return (
@@ -219,6 +220,7 @@ function DownloadButton({ onRender, filename }: { onRender: () => Promise<Blob>;
 
 function DayItem({ day, medicines }: { day: CalendarDay; medicines: string[] }) {
   const t = useTranslations('HeadacheCalendar');
+  const tDevice = useTranslations('DeviceTreatments');
   const locale = useLocale();
   let type: 'day_migraine' | 'day_headache' | 'day_medicine' = 'day_medicine';
   if (day.dayType === 'migraine_day') {
@@ -242,6 +244,20 @@ function DayItem({ day, medicines }: { day: CalendarDay; medicines: string[] }) 
             // eslint-disable-next-line react/no-array-index-key
             <li key={i}>
               {[medicines[d.medicine], d.dose].filter(Boolean).join(' ')}
+              <span className="text-muted-foreground">
+                {', '}
+                {t(d.helped ? `helped_${d.helped}` : 'helped_unanswered')}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {day.devices.length > 0 && (
+        <ul className="mt-2 space-y-1 text-sm">
+          {day.devices.map((d, i) => (
+            // eslint-disable-next-line react/no-array-index-key -- two sessions can be identical
+            <li key={i}>
+              {deviceName(tDevice, d.kind, d.customName)}
               <span className="text-muted-foreground">
                 {', '}
                 {t(d.helped ? `helped_${d.helped}` : 'helped_unanswered')}

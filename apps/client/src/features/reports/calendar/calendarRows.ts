@@ -1,5 +1,6 @@
 import type { CalendarDay, HeadacheCalendar } from './calendarApi';
 import type { ReportTextKey, ReportTexts } from '@/services/reports/clinician/reportTexts';
+import { deviceName } from '@/features/deviceTreatments/deviceApi';
 
 /** One printed row: what goes under each column of the calendar. */
 export type CalendarRow = {
@@ -71,6 +72,10 @@ function remarks(day: CalendarDay, texts: ReportTexts): string {
   const known = (codes: string[], allowed: string[]) =>
     codes.filter(c => allowed.includes(c)).map(c => texts.t(`cal_remark_${c.toLowerCase()}` as ReportTextKey));
   return [
+    ...day.devices.map((d) => {
+      const name = deviceName(() => texts.t('cal_device_nerve_block'), d.kind, d.customName);
+      return d.helped ? `${name} (${texts.t(`cal_device_${d.helped}`)})` : name;
+    }),
     ...known(day.painLocations, REMARK_LOCATIONS),
     ...known(day.painTypes, REMARK_TYPES),
     ...day.symptoms.filter(s => s in REMARK_SYMPTOMS).map(s => texts.t(REMARK_SYMPTOMS[s]!)),
@@ -100,7 +105,7 @@ export function calendarRows(calendar: HeadacheCalendar, texts: ReportTexts): Ca
     }
     let state: CalendarRow['state'] = 'future';
     if (d) {
-      state = d.dayType === null && d.doses.length === 0 ? 'empty' : 'recorded';
+      state = d.dayType === null && d.doses.length === 0 && d.devices.length === 0 ? 'empty' : 'recorded';
     }
     return {
       ...base,

@@ -9,6 +9,7 @@ const free: Omit<CalendarDay, 'date'> = {
   symptoms: [],
   triggers: [],
   doses: [],
+  devices: [],
   notes: [],
 };
 
@@ -22,6 +23,7 @@ const changes: Record<number, Partial<CalendarDay>> = {
     symptoms: ['NAUSEA', 'AURA', 'PHOTOPHOBIA', 'NECK_PAIN'],
     triggers: ['STRESS', 'WEATHER'],
     doses: [{ medicine: 0, dose: '50 mg', helped: 'partly' }, { medicine: 0, dose: '50 mg', helped: null }, { medicine: 1, dose: '', helped: 'yes' }],
+    devices: [{ kind: 'cefaly', customName: null, helped: 'partly' }, { kind: 'nerve_block', customName: null, helped: null }],
     notes: ['Погана ніч'],
   },
   11: {

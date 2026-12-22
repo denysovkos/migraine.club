@@ -17,6 +17,8 @@ export type CalendarDay = {
   symptoms: string[];
   triggers: string[];
   doses: CalendarDose[];
+  /** Neuromodulation devices and nerve blocks. Never medication days. */
+  devices: { kind: string; customName: string | null; helped: 'yes' | 'partly' | 'no' | null }[];
   notes: string[];
 };
 

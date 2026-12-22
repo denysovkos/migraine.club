@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   recordReliefSession: vi.fn(),
   fetchActionPlan: vi.fn(),
   fetchSupply: vi.fn(),
+  logDevice: vi.fn(),
+  removeDevice: vi.fn(async () => {}),
 }));
 
 const search = vi.hoisted(() => ({ value: new URLSearchParams() }));
@@ -33,6 +35,11 @@ vi.mock('@/features/quickAdd/quickAddApi', () => ({
 vi.mock('@/libs/offline/outbox', () => ({ removeOutboxItem: mocks.removeOutboxItem }));
 vi.mock('@/features/actionPlan/actionPlanApi', () => ({ fetchActionPlan: mocks.fetchActionPlan }));
 vi.mock('@/features/medications/supply/supplyApi', () => ({ fetchSupply: mocks.fetchSupply }));
+vi.mock('@/features/deviceTreatments/deviceApi', async importOriginal => ({
+  ...await importOriginal<object>(),
+  logDevice: mocks.logDevice,
+  removeDevice: mocks.removeDevice,
+}));
 vi.mock('./relief/reliefApi', () => ({ recordReliefSession: mocks.recordReliefSession }));
 vi.mock('next-intl', () => ({
   useLocale: () => 'en',
@@ -446,5 +453,21 @@ describe('AttackMode', () => {
       // Still tappable: the cap informs, it does not block logging.
       expect(screen.getByRole('button', { name: /Rizatriptan/ })).toBeEnabled();
     });
+  });
+
+  it('logs a device against the running attack and takes it back', async () => {
+    ready({ ongoing: { id: 7, startTime: '2026-05-01T10:00:00Z', intensity: 3 } });
+    mocks.logDevice.mockResolvedValue({ queued: false, id: 'd1' });
+    render(<AttackMode />);
+    await userEvent.click(await screen.findByRole('button', { name: /took_medication/ }));
+    await userEvent.click(screen.getByRole('button', { name: 'used_device' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Nerivio' }));
+
+    expect(mocks.logDevice).toHaveBeenCalledWith({ kind: 'nerivio', purpose: 'acute', attackId: 7 }, 'Nerivio');
+    expect(await screen.findByText('status_med_logged(Nerivio)')).toBeInTheDocument();
+    expect(mocks.quickAddCreateIntake).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: 'undo' }));
+    await waitFor(() => expect(mocks.removeDevice).toHaveBeenCalledWith('d1'));
   });
 });
