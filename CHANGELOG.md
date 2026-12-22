@@ -1,3 +1,9 @@
+## [1.38.3](https://github.com/denysovkos/migraine.club/compare/v1.38.2...v1.38.3) (2026-12-22)
+
+### Bug Fixes
+
+* **auth:** show the email code page at sign-up ([#126](https://github.com/denysovkos/migraine.club/issues/126)) ([26bed73](https://github.com/denysovkos/migraine.club/commit/26bed7366205f4137b3c68a81be24a04dd2716c2))
+
 ## [1.38.2](https://github.com/denysovkos/migraine.club/compare/v1.38.1...v1.38.2) (2026-12-22)
 
 ### Bug Fixes
