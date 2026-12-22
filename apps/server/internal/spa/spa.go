@@ -181,6 +181,7 @@ var contentTypes = map[string]string{
 	".jpg":         "image/jpeg",
 	".webp":        "image/webp",
 	".woff2":       "font/woff2",
+	".ttf":         "font/ttf",
 	".xml":         "application/xml",
 	".txt":         "text/plain; charset=UTF-8",
 	".html":        "text/html; charset=UTF-8",

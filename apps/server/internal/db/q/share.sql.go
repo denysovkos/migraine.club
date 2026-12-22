@@ -336,7 +336,14 @@ FROM medication_intakes mi
 LEFT JOIN user_medications um ON mi.user_medication_id = um.id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = $1 AND mi.episode_id = ANY($2::int[])
-ORDER BY mi.taken_at DESC
+UNION ALL
+SELECT d.attack_id AS episode_id, d.taken_at, d.dose, d.unit, NULL::text AS medication_name, um.custom_name, mc.canonical_name
+FROM acute_doses d
+INNER JOIN user_medications um ON d.medication_id = um.id AND um.user_id = d.user_id
+LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
+WHERE d.user_id = $1 AND d.attack_id = ANY($2::int[])
+  AND NOT EXISTS (SELECT 1 FROM medication_intakes p WHERE p.user_id = d.user_id AND p.user_medication_id = d.medication_id AND p.taken_at = d.taken_at)
+ORDER BY taken_at DESC
 `
 
 type ShareIntakesRow struct {
@@ -349,6 +356,8 @@ type ShareIntakesRow struct {
 	CanonicalName  *string       `json:"canonicalName"`
 }
 
+// A medicine is logged as an intake, an acute dose, or both at once (same
+// medicine, same time), so doses without such an intake are added.
 func (q *Queries) ShareIntakes(ctx context.Context, userID string, episodeIds []int32) ([]ShareIntakesRow, error) {
 	rows, err := q.db.Query(ctx, shareIntakes, userID, episodeIds)
 	if err != nil {
@@ -412,6 +421,13 @@ FROM medication_intakes mi
 LEFT JOIN user_medications um ON mi.user_medication_id = um.id
 LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
 WHERE mi.user_id = $1 AND mi.taken_at >= $2 AND mi.taken_at < $3
+UNION ALL
+SELECT d.taken_at, NULL::text AS medication_name, um.custom_name, mc.canonical_name
+FROM acute_doses d
+INNER JOIN user_medications um ON d.medication_id = um.id AND um.user_id = d.user_id
+LEFT JOIN medications_catalog mc ON um.catalog_medication_id = mc.id
+WHERE d.user_id = $1 AND d.taken_at >= $2 AND d.taken_at < $3
+  AND NOT EXISTS (SELECT 1 FROM medication_intakes p WHERE p.user_id = d.user_id AND p.user_medication_id = d.medication_id AND p.taken_at = d.taken_at)
 `
 
 type ShareMedicationNamesRow struct {
@@ -421,6 +437,8 @@ type ShareMedicationNamesRow struct {
 	CanonicalName  *string       `json:"canonicalName"`
 }
 
+// A medicine is logged as an intake, an acute dose, or both at once (same
+// medicine, same time), so doses without such an intake are added.
 func (q *Queries) ShareMedicationNames(ctx context.Context, userID string, fromTime jsontime.Time, toTime jsontime.Time) ([]ShareMedicationNamesRow, error) {
 	rows, err := q.db.Query(ctx, shareMedicationNames, userID, fromTime, toTime)
 	if err != nil {
