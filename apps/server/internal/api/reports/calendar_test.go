@@ -73,7 +73,7 @@ func TestHeadacheCalendar(t *testing.T) {
 
 	require.Equal(t, map[string]any{"date": "2026-02-01", "dayType": "migraine_day", "severity": 4.0, "hours": 24.0,
 		"painTypes": []any{"THROBBING"}, "painLocations": []any{"LEFT"}, "symptoms": []any{"NAUSEA", "AURA"},
-		"triggers": []any{}, "doses": []any{map[string]any{"medicine": 0.0, "dose": "50 mg", "helped": "partly"}},
+		"triggers": []any{}, "devices": []any{}, "doses": []any{map[string]any{"medicine": 0.0, "dose": "50 mg", "helped": "partly"}},
 		"notes": []any{"very bad night"}}, calendarDay(t, m, "2026-02-01"), "the trigger belongs to the day the attack began")
 	second := calendarDay(t, m, "2026-02-02")
 	require.Equal(t, 6.0, second["hours"])
