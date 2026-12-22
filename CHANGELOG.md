@@ -1,3 +1,9 @@
+## [1.38.1](https://github.com/denysovkos/migraine.club/compare/v1.38.0...v1.38.1) (2026-12-22)
+
+### Bug Fixes
+
+* **reports:** print Cyrillic and Polish in every PDF, and stop React error [#482](https://github.com/denysovkos/migraine.club/issues/482) on marketing pages ([#124](https://github.com/denysovkos/migraine.club/issues/124)) ([602bf30](https://github.com/denysovkos/migraine.club/commit/602bf30e1831e93d1742de480484b53517ff495c))
+
 # [1.38.0](https://github.com/denysovkos/migraine.club/compare/v1.37.0...v1.38.0) (2026-12-22)
 
 ### Features
