@@ -23,7 +23,8 @@ Connect flow:
 1. The client calls `/api/mcp`, gets `401` with a `WWW-Authenticate` header
    pointing at the resource metadata.
 2. It reads the resource metadata and discovers Clerk.
-3. It registers itself (DCR), then runs authorization code + PKCE.
+3. It identifies itself (CIMD, or DCR for older clients), then runs
+   authorization code + PKCE.
 4. The user approves on Clerk's consent screen.
 
 ### Required Clerk Dashboard configuration
@@ -31,10 +32,12 @@ Connect flow:
 The endpoints are inert until this is done, in
 **OAuth applications → Settings → Client onboarding**:
 
-- **Publish DCR support**: on. Claude connectors need Dynamic Client
-  Registration today. CIMD is preferable on security grounds — it avoids a
-  public unauthenticated client-registration endpoint — but is in beta and
-  needs Clerk support to enable it for the account.
+- **Publish CIMD support**: on. Client ID Metadata Documents are generally
+  available in Clerk since September 2026, and the 2026-07-28 MCP spec prefers
+  them: a client identifies itself by an HTTPS URL, so nobody has to paste a
+  client ID.
+- **Publish DCR support**: only if a client you care about cannot do CIMD. DCR
+  is deprecated in the MCP spec and adds a public registration endpoint.
 - **Default scopes for dynamic clients**: `openid profile migraine:read`.
 
   Claude omits `scope` when it connects, so these defaults decide what a new
@@ -101,3 +104,10 @@ Every tool call writes one row to `mcp_tool_call_audit`: user, tool, client id,
 outcome, error code, duration. No arguments or payloads, so the table holds no
 health data. Writes are best-effort and never fail the tool. There is no UI for
 it yet.
+
+## Registry listing
+
+`server.json` in the repository root describes this server for the official MCP
+Registry as `io.github.denysovkos/migraine-club`.
+`.github/workflows/publish-mcp.yml` publishes it on every change to that file on
+`main`. Bump `version` with each edit.

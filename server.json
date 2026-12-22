@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.denysovkos/migraine-club",
+  "title": "Migraine.Club",
+  "description": "Read your own migraine diary and log attacks and medication from your AI assistant.",
+  "version": "1.0.0",
+  "websiteUrl": "https://www.migraine.club/mcp",
+  "repository": {
+    "url": "https://github.com/denysovkos/migraine.club",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.migraine.club/api/mcp"
+    }
+  ]
+}
