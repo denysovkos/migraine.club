@@ -160,11 +160,11 @@ function CalendarLoader({ month, controls, render, filename }: {
         {!calendar.complete && <p className="text-center text-sm text-muted-foreground">{t('partial_month')}</p>}
       </header>
 
-      <dl className="grid grid-cols-3 gap-3" data-testid="calendar-totals">
+      <dl className="grid gap-2 sm:grid-cols-3 sm:gap-3" data-testid="calendar-totals">
         {([['total_headache', totals.headacheDays], ['total_migraine', totals.migraineDays], ['total_medication', totals.medicationDays]] as const).map(([key, value]) => (
-          <div key={key} className="flex flex-col-reverse justify-end rounded-2xl border bg-card p-4">
-            <dt className="mt-1 text-xs text-muted-foreground sm:text-sm">{t(key)}</dt>
-            <dd className="text-3xl font-semibold tabular-nums">{value}</dd>
+          <div key={key} className="flex items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3 sm:flex-col-reverse sm:items-start sm:justify-end sm:gap-1 sm:p-4">
+            <dt className="text-sm text-muted-foreground">{t(key)}</dt>
+            <dd className="text-2xl font-semibold tabular-nums sm:text-3xl">{value}</dd>
           </div>
         ))}
       </dl>
@@ -208,7 +208,7 @@ function DownloadButton({ onRender, filename }: { onRender: () => Promise<Blob>;
   };
   return (
     <div>
-      <Button onClick={download} disabled={state === 'busy'} className="min-h-11">
+      <Button onClick={download} disabled={state === 'busy'} className="min-h-11 gap-2">
         <Download className="size-4" aria-hidden="true" />
         {state === 'busy' ? t('downloading') : t('download')}
       </Button>

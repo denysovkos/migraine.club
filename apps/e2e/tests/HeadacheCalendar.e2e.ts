@@ -115,4 +115,23 @@ test.describe('headache calendar', () => {
     expect(body.days[9].dayType).toBeNull();
     expect(JSON.stringify(body)).not.toContain('someone else');
   });
+
+  test('an undone dose leaves the calendar and the overuse count', async ({ page }) => {
+    const month = new Date().toISOString().slice(0, 7);
+    const names = async () => (await (await page.request.get(`/api/reports/calendar?month=${month}`)).json()).medicines as string[];
+
+    const res = await page.request.post('/api/quick-add/medication-intake', {
+      data: { customName: 'E2E Calendar Undo', recordAcuteDose: true, takenAt: new Date().toISOString() },
+    });
+
+    expect(res.status()).toBe(201);
+
+    const { intakeId, acuteDoseId } = await res.json();
+
+    expect(await names()).toContain('E2E Calendar Undo');
+
+    expect((await page.request.delete(`/api/quick-add/medication-intake/${intakeId}`)).status()).toBe(200);
+    expect(await names()).not.toContain('E2E Calendar Undo');
+    expect(await query('select id from acute_doses where id = $1', [acuteDoseId])).toHaveLength(0);
+  });
 });
