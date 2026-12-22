@@ -18,6 +18,8 @@ type State
     | { step: 'importing'; csv: string; summary: ImportSummary; mapping?: MappingProposal }
     | { step: 'done'; summary: ImportSummary };
 
+const SKIPPED_FIELD = { started: 'map_started', utcOffset: 'map_offset', lasted: 'map_lasted', painLevel: 'map_pain' } as const;
+
 /**
  * Imports attacks from a Migraine Buddy CSV export: the file is checked
  * first (a dry run), and nothing is saved until the user confirms. For a file
@@ -131,9 +133,16 @@ export function MigraineBuddyImport() {
                 </>
               )}
           {state.summary.skipped.length > 0 && (
-            <p className="text-muted-foreground">
-              {t('preview_skipped', { count: state.summary.skipped.length, rows: state.summary.skipped.slice(0, 10).map(s => s.row).join(', ') })}
-            </p>
+            <div className="space-y-1 text-muted-foreground">
+              <p>{t('preview_skipped', { count: state.summary.skipped.length, rows: state.summary.skipped.slice(0, 10).map(s => s.row).join(', ') })}</p>
+              <ul className="list-disc space-y-1 pl-5">
+                {state.summary.skipped.slice(0, 5).map(s => (
+                  <li key={s.row} className="break-words">
+                    {t('preview_skipped_row', { row: s.row, field: t(SKIPPED_FIELD[s.field]), value: s.value || '–' })}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => void confirm()} disabled={state.step === 'importing' || state.summary.imported === 0}>

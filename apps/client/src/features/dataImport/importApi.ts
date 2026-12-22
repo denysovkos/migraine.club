@@ -22,7 +22,8 @@ export type ImportSummary = {
   found: number;
   imported: number;
   duplicates: number;
-  skipped: Array<{ row: number; reason: string }>;
+  /** Rows that could not be read, with the cell that was the problem. */
+  skipped: Array<{ row: number; reason: string; field: 'started' | 'utcOffset' | 'lasted' | 'painLevel'; value: string }>;
   from: string | null;
   to: string | null;
   dryRun: boolean;

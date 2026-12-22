@@ -3106,7 +3106,9 @@
     "map_which_date": "Welches Datum stimmt?",
     "map_which_date_hint": "In deiner Datei steht {value}. Tag und Monat sind nicht eindeutig.",
     "map_next": "Weiter",
-    "map_back": "Spalten ändern"
+    "map_back": "Spalten ändern",
+    "preview_skipped_row": "Zeile {row}, {field}: {value}",
+    "map_offset": "UTC-Abweichung"
   },
   "ClinicianPortal": {
     "title": "Ärzteportal",

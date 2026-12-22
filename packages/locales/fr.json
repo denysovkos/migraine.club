@@ -3106,7 +3106,9 @@
     "map_which_date": "Quelle date est la bonne ?",
     "map_which_date_hint": "Votre fichier indique {value}. Le jour et le mois peuvent être inversés.",
     "map_next": "Suivant",
-    "map_back": "Modifier les colonnes"
+    "map_back": "Modifier les colonnes",
+    "preview_skipped_row": "Ligne {row}, {field} : {value}",
+    "map_offset": "Décalage UTC"
   },
   "ClinicianPortal": {
     "title": "Portail médecin",

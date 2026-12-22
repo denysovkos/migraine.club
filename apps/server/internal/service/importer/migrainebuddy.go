@@ -40,6 +40,24 @@ type Attack struct {
 type RowError struct {
 	Row    int    `json:"row"`
 	Reason string `json:"reason"`
+	Field  string `json:"field"` // the field key, as in a Mapping
+	Value  string `json:"value"` // the cell as it is in the file
+}
+
+// unreadable are the reasons a row is skipped, by field.
+var unreadable = map[string]string{
+	"started":   "unreadable start time",
+	"utcOffset": "unreadable UTC offset",
+	"lasted":    "unreadable duration",
+	"painLevel": "unreadable pain level",
+}
+
+func rowError(field, value string) *RowError {
+	e := &RowError{Reason: unreadable[field], Field: field}
+	if v := limited(value, 100); v != nil {
+		e.Value = *v
+	}
+	return e
 }
 
 // ParseMigraineBuddy reads the attack table of a Migraine Buddy CSV export.
@@ -80,9 +98,10 @@ func ParseMigraineBuddy(data string) ([]Attack, []RowError, error) {
 			}
 			return ""
 		}
-		a, reason := mbAttack(get, mbRules)
-		if reason != "" {
-			errs = append(errs, RowError{Row: line, Reason: reason})
+		a, bad := mbAttack(get, mbRules)
+		if bad != nil {
+			bad.Row = line
+			errs = append(errs, *bad)
 			continue
 		}
 		a.Row = line
@@ -132,31 +151,45 @@ func parseMBPain(s string) (int, bool) {
 	return n, err == nil && n >= 0 && n <= 10
 }
 
-func mbAttack(get func(string) string, by rules) (Attack, string) {
-	local, err := by.time(get("Started"))
+// remarkRe finds a remark behind a value. Migraine Buddy adds one to the
+// duration of an attack that began at night: "10h 14m, (started while sleeping)".
+var remarkRe = regexp.MustCompile(`(?s)^(.*?)[\s,;]*\(([^()]*)\)$`)
+
+// splitRemark takes a remark in brackets off the end of a cell.
+func splitRemark(s string) (value, remark string) {
+	if m := remarkRe.FindStringSubmatch(s); m != nil {
+		return m[1], strings.TrimSpace(m[2])
+	}
+	return s, ""
+}
+
+func mbAttack(get func(string) string, by rules) (Attack, *RowError) {
+	started, startRemark := splitRemark(get("Started"))
+	local, err := by.time(started)
 	if err != nil {
-		return Attack{}, "unreadable start time"
+		return Attack{}, rowError("started", get("Started"))
 	}
 	start := time.Date(local.Year(), local.Month(), local.Day(), local.Hour(), local.Minute(), 0, 0, by.zone).UTC()
 	if s := get("Start UTC Offset (min)"); s != "" {
 		offset, err := strconv.Atoi(s)
 		if err != nil {
-			return Attack{}, "unreadable UTC offset"
+			return Attack{}, rowError("utcOffset", s)
 		}
 		start = local.Add(-time.Duration(offset) * time.Minute)
 	}
 	a := Attack{Start: start}
-	if s := get("Lasted"); s != "" {
-		d, ok := by.lasted(s)
+	lasted, lastedRemark := splitRemark(get("Lasted"))
+	if lasted != "" {
+		d, ok := by.lasted(lasted)
 		if !ok {
-			return Attack{}, "unreadable duration"
+			return Attack{}, rowError("lasted", get("Lasted"))
 		}
 		end := a.Start.Add(d)
 		a.End = &end
 	}
 	pain, ok := by.pain(get("Pain Level"))
 	if !ok {
-		return Attack{}, "unreadable pain level"
+		return Attack{}, rowError("painLevel", get("Pain Level"))
 	}
 	a.Intensity = max(1, (pain+1)/2)
 
@@ -205,8 +238,8 @@ func mbAttack(get func(string) string, by rules) (Attack, string) {
 		a.Triggers = append(a.Triggers, "OTHER")
 	}
 	a.TriggersOther = limited(strings.Join(otherTriggers, ", "), 500)
-	a.Notes = mbNotes(get, by.words)
-	return a, ""
+	a.Notes = mbNotes(get, by.words, startRemark, lastedRemark)
+	return a, nil
 }
 
 // parseMBTime reads "M/D/YY H:MM" (24-hour, local time).
@@ -322,8 +355,11 @@ func painLocation(positions []string, words *vocab) string {
 
 // mbNotes keeps what has no episode field: medications by how they helped,
 // non-drug relief, affected activities, and the user's own notes.
-func mbNotes(get func(string) string, words *vocab) string {
+func mbNotes(get func(string) string, words *vocab, remarks ...string) string {
 	lines := []string{"Imported from Migraine Buddy."}
+	if timing := slices.DeleteFunc(dedupe(remarks), func(s string) bool { return s == "" }); len(timing) > 0 {
+		lines = append(lines, "Start and duration: "+strings.Join(timing, ", "))
+	}
 	for _, c := range []struct{ col, label string }{
 		{"Medication", "Medication"},
 		{"Helpful Medication", "Medication, helpful"},
