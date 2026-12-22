@@ -1,3 +1,9 @@
+# [1.40.0](https://github.com/denysovkos/migraine.club/compare/v1.39.0...v1.40.0) (2026-12-22)
+
+### Features
+
+* **import:** import Migraine Buddy exports in any language ([#128](https://github.com/denysovkos/migraine.club/issues/128)) ([3c79984](https://github.com/denysovkos/migraine.club/commit/3c799848265412b7fd8e54b064b18e884b1f9617))
+
 # [1.39.0](https://github.com/denysovkos/migraine.club/compare/v1.38.3...v1.39.0) (2026-12-22)
 
 ### Features
