@@ -597,6 +597,15 @@
     "prodrome": {
       "title": "Kam die Attacke?",
       "body": "Gestern hast du eine kommen gespürt. Ein Tippen zeigt, wie verlässlich deine Vorboten sind."
+    },
+    "deviceOutcome": {
+      "title": "Hat {treatment} geholfen?",
+      "body": "Das war vor etwa 2 Stunden. Einmal tippen genügt.",
+      "nerveBlock": "die Nervenblockade"
+    },
+    "appointmentAhead": {
+      "title": "{medication}: in {days} Tagen fällig",
+      "body": "Ein guter Zeitpunkt, um zu prüfen, ob du einen Termin hast."
     }
   },
   "ProtectFallback": {
@@ -2207,7 +2216,9 @@
     "open_app": "App öffnen",
     "relax": "Entspannen",
     "relax_sub": "Atmung und Entspannung",
-    "my_plan": "Mein Plan"
+    "my_plan": "Mein Plan",
+    "used_device": "Gerät benutzt",
+    "device_title": "Welches hast du benutzt?"
   },
   "ReliefTools": {
     "menu_title": "Etwas, das den Schmerz lindert",
@@ -2853,7 +2864,11 @@
     "switch_too_early": "Noch zu früh für einen Vergleich. Nötig sind 28 Tage mit der neuen Behandlung nach den ersten 2 Wochen.",
     "switch_short_before": "Die frühere Behandlung lief zu kurz für einen Vergleich.",
     "switch_low_coverage": "Für weniger als 80 % der Tage gibt es einen Tagebucheintrag, der Vergleich ist daher noch nicht verlässlich.",
-    "switch_note": "Migräne schwankt auch von selbst. Ein Unterschied beweist also nicht, dass das Medikament der Grund ist. Beende oder ändere eine Behandlung nur mit ärztlicher Rücksprache."
+    "switch_note": "Migräne schwankt auch von selbst. Ein Unterschied beweist also nicht, dass das Medikament der Grund ist. Beende oder ändere eine Behandlung nur mit ärztlicher Rücksprache.",
+    "schedule_every_twelve_weeks": "Alle 12 Wochen",
+    "long_interval_hint": "Trage den Tag deiner letzten oder ersten Injektion ein. Mit Erinnerungen sagen wir dir auch zwei Wochen vor der nächsten Bescheid, damit du deinen Termin prüfen kannst. Trage jede Injektion ein, dann richtet sich das nächste Datum danach.",
+    "next_due": "Nächste: {date}",
+    "next_overdue": "War fällig am {date}"
   },
   "Factors": {
     "trigger_title": "Auslöser",
@@ -3011,7 +3026,8 @@
     "signin_needed": "Melde dich erneut an, um die auf diesem Gerät gespeicherten Einträge zu synchronisieren.",
     "synced_toast": "{count, plural, one {# Offline-Eintrag synchronisiert} other {# Offline-Einträge synchronisiert}}",
     "failed_toast": "Einige Offline-Einträge konnten nicht synchronisiert werden. Tippe oben auf das Banner, um sie anzusehen.",
-    "kind_prodrome": "Vorboten"
+    "kind_prodrome": "Vorboten",
+    "kind_device": "Gerät oder Nervenblockade"
   },
   "AppUpdate": {
     "ready": "Eine neue Version der App ist bereit.",
@@ -3848,5 +3864,41 @@
     "previous_month": "Vorheriger Monat",
     "next_month": "Nächster Monat",
     "partial_month": "Dieser Monat ist noch nicht vorbei, die Zahlen ändern sich also noch."
+  },
+  "DeviceTreatments": {
+    "title": "Geräte und Nervenblockaden",
+    "intro": "Cefaly, Nerivio, eine Nervenblockade und Ähnliches. Sie zählen nie als Medikamententage.",
+    "quick_link": "Gerät oder Nervenblockade",
+    "log": "Behandlung eintragen",
+    "kind_label": "Was hast du angewendet?",
+    "kind_nerve_block": "Nervenblockade",
+    "kind_other": "Anderes",
+    "custom_label": "Name",
+    "purpose_label": "Wofür?",
+    "purpose_acute": "Gegen Schmerzen",
+    "purpose_preventive": "Zur Vorbeugung",
+    "when_label": "Wann",
+    "duration_label": "Minuten (optional)",
+    "minutes": "{value} Min.",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "saved": "Behandlung gespeichert",
+    "save_error": "Speichern fehlgeschlagen. Bitte versuche es noch einmal.",
+    "load_error": "Laden fehlgeschlagen. Bitte versuche es später noch einmal.",
+    "not_found": "Diese Behandlung ist nicht mehr in deinem Tagebuch.",
+    "question": "Hat es geholfen?",
+    "yes": "Geholfen",
+    "partly": "Teilweise",
+    "no": "Nicht geholfen",
+    "answer_saved": "Gespeichert. Danke.",
+    "done": "Zurück zu heute",
+    "window": "Letzte {days} Tage",
+    "sessions": "Anwendungen",
+    "days": "Tage",
+    "helped": "Geholfen",
+    "helped_partly": "Teilweise geholfen",
+    "of": "{count} von {total}",
+    "recent": "Zuletzt",
+    "remove": "{treatment}, {when} entfernen"
   }
 }

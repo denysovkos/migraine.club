@@ -11,6 +11,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { fetchActionPlan } from '@/features/actionPlan/actionPlanApi';
 import { hasPlan } from '@/features/actionPlan/actionPlanLogic';
 import { AttackModePlan } from '@/features/actionPlan/AttackModePlan';
+import { DEVICE_BRANDS, logDevice, removeDevice } from '@/features/deviceTreatments/deviceApi';
 import { fetchSupply } from '@/features/medications/supply/supplyApi';
 import { byMedication } from '@/features/medications/supply/supplyLogic';
 import {
@@ -31,7 +32,7 @@ type Ongoing = Omit<AttackModeOngoing, 'id'> & { id: number | null };
 
 type Status = { message: string; undo?: () => Promise<void> };
 
-type View = 'home' | 'meds' | 'pain' | 'relief' | 'plan';
+type View = 'home' | 'meds' | 'devices' | 'pain' | 'relief' | 'plan';
 
 export function AttackMode() {
   const t = useTranslations('AttackMode');
@@ -228,6 +229,21 @@ export function AttackMode() {
     });
   }
 
+  function logDeviceUse(kind: keyof typeof DEVICE_BRANDS) {
+    const name = DEVICE_BRANDS[kind];
+    return run(async () => {
+      const result = await logDevice({ kind, purpose: 'acute', ...(ongoing?.id ? { attackId: ongoing.id } : {}) }, name);
+      setView('home');
+      setStatus({
+        message: t(result.queued ? 'status_med_logged_offline' : 'status_med_logged', { name }),
+        undo: async () => {
+          await (result.queued ? removeOutboxItem(result.outboxId) : removeDevice(result.id));
+          setStatus({ message: t('status_undone') });
+        },
+      });
+    });
+  }
+
   function savePain(choice: AttackPainChoice) {
     const id = ongoing?.id;
     if (!id) {
@@ -390,7 +406,24 @@ export function AttackMode() {
                 </button>
               );
             })}
+            <button type="button" className={cn(bigButton, 'min-h-20')} onClick={() => setView('devices')} disabled={busy}>
+              <span className="text-xl">{t('used_device')}</span>
+            </button>
             <button type="button" className={cn(bigButton, 'min-h-20')} onClick={() => setView('home')} disabled={busy}>
+              <span className="text-xl">{t('back')}</span>
+            </button>
+          </div>
+        )}
+
+        {!loading && !consentRequired && view === 'devices' && (
+          <div className="flex flex-1 flex-col gap-3">
+            <h2 className="text-lg text-neutral-500">{t('device_title')}</h2>
+            {(Object.keys(DEVICE_BRANDS) as Array<keyof typeof DEVICE_BRANDS>).map(kind => (
+              <button key={kind} type="button" className={cn(bigButton, 'min-h-24 flex-1')} onClick={() => logDeviceUse(kind)} disabled={busy}>
+                <span className={bigLabel}>{DEVICE_BRANDS[kind]}</span>
+              </button>
+            ))}
+            <button type="button" className={cn(bigButton, 'min-h-20')} onClick={() => setView('meds')} disabled={busy}>
               <span className="text-xl">{t('back')}</span>
             </button>
           </div>

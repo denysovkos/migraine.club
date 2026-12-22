@@ -1,10 +1,11 @@
 'use client';
 
-import { Mic, Plus, Search } from 'lucide-react';
+import { Mic, Plus, Search, Zap } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { DeviceTreatmentSheet } from '@/features/deviceTreatments/DeviceTreatmentSheet';
 import { createAcuteDose, fetchMohStatus } from '@/features/quickAdd/acuteMedsApi';
 
 import { TakeMedicationSheet } from '@/features/quickAdd/TakeMedicationSheet';
@@ -42,11 +43,13 @@ function classLabel(medicationClass: string): string {
 export function QuickKitCard({ refreshToken, onDidLog }: { refreshToken?: number; onDidLog?: () => void }) {
   const t = useTranslations('DashboardHome');
   const tOffline = useTranslations('OfflineSync');
+  const tDevice = useTranslations('DeviceTreatments');
   const router = useRouter();
   const [pinned, setPinned] = useState<PinnedMed[]>([]);
   const [loading, setLoading] = useState(true);
   const [mohLine, setMohLine] = useState<string | null>(null);
   const [takeOpen, setTakeOpen] = useState(false);
+  const [deviceOpen, setDeviceOpen] = useState(false);
 
   // Fetched again when the service worker has a newer copy.
   const dataVersionUserMedications = useDataVersion('/api/user-medications');
@@ -188,16 +191,28 @@ export function QuickKitCard({ refreshToken, onDidLog }: { refreshToken?: number
           </div>
         )}
 
-        <Link
-          href="/dashboard/log-text"
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium"
-          style={{ color: 'var(--mc-fg-muted)' }}
-        >
-          <Mic className="size-3.5" />
-          {t('quickkit_text_log')}
-        </Link>
+        <div className="mt-3 flex flex-wrap gap-x-5">
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium"
+            style={{ color: 'var(--mc-fg-muted)' }}
+            onClick={() => setDeviceOpen(true)}
+          >
+            <Zap className="size-3.5" aria-hidden />
+            {tDevice('quick_link')}
+          </button>
+          <Link
+            href="/dashboard/log-text"
+            className="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium"
+            style={{ color: 'var(--mc-fg-muted)' }}
+          >
+            <Mic className="size-3.5" />
+            {t('quickkit_text_log')}
+          </Link>
+        </div>
       </section>
 
+      <DeviceTreatmentSheet open={deviceOpen} onOpenChange={setDeviceOpen} onDidLog={onDidLog} />
       <TakeMedicationSheet
         open={takeOpen}
         onOpenChange={setTakeOpen}

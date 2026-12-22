@@ -428,6 +428,13 @@
       "when": 1797885353025,
       "tag": "0060_prodrome_log",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1797937948077,
+      "tag": "0061_device_treatment",
+      "breakpoints": true
     }
   ]
 }

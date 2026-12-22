@@ -50,6 +50,8 @@ export type PreventivePlanListItem = {
   reminderTimes: string[];
   remindersEnabled: boolean;
   isDuplicateName: boolean;
+  /** When the next injection of a plan with 8 or more weeks between them is due (YYYY-MM-DD). */
+  nextDueDate?: string | null;
 };
 
 export type PreventivePlanSummary = {

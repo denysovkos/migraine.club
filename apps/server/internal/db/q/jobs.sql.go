@@ -771,7 +771,8 @@ func (q *Queries) PressureThresholdUsers(ctx context.Context) ([]PressureThresho
 }
 
 const reminderPlans = `-- name: ReminderPlans :many
-SELECT id, user_id, name, dose_text, schedule_type, schedule_payload, start_date, reminder_times
+SELECT id, user_id, name, kind, dose_text, schedule_type, schedule_payload, start_date, reminder_times,
+  COALESCE((SELECT to_char(max(i.local_date), 'YYYY-MM-DD') FROM preventive_intake_event i WHERE i.plan_id = p.id AND i.state = 'taken'), '')::text AS last_taken
 FROM preventive_plan p WHERE p.status = 'active' AND p.reminders_enabled = true
   AND (SELECT count(DISTINCT c.consent_type) FROM user_consent c WHERE c.user_id = p.user_id AND c.withdrawn_at IS NULL
     AND c.consent_type IN ('health_data', 'terms', 'privacy')) = 3
@@ -781,11 +782,13 @@ type ReminderPlansRow struct {
 	ID              string          `json:"id"`
 	UserID          string          `json:"userId"`
 	Name            string          `json:"name"`
+	Kind            string          `json:"kind"`
 	DoseText        *string         `json:"doseText"`
 	ScheduleType    string          `json:"scheduleType"`
 	SchedulePayload json.RawMessage `json:"schedulePayload"`
 	StartDate       jsontime.Date   `json:"startDate"`
 	ReminderTimes   json.RawMessage `json:"reminderTimes"`
+	LastTaken       string          `json:"lastTaken"`
 }
 
 func (q *Queries) ReminderPlans(ctx context.Context) ([]ReminderPlansRow, error) {
@@ -801,11 +804,13 @@ func (q *Queries) ReminderPlans(ctx context.Context) ([]ReminderPlansRow, error)
 			&i.ID,
 			&i.UserID,
 			&i.Name,
+			&i.Kind,
 			&i.DoseText,
 			&i.ScheduleType,
 			&i.SchedulePayload,
 			&i.StartDate,
 			&i.ReminderTimes,
+			&i.LastTaken,
 		); err != nil {
 			return nil, err
 		}

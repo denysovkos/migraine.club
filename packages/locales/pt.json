@@ -597,6 +597,15 @@
     "prodrome": {
       "title": "A crise veio?",
       "body": "Ontem você sentiu que vinha uma. Um toque mostra se seus sinais são confiáveis."
+    },
+    "deviceOutcome": {
+      "title": "Ajudou: {treatment}?",
+      "body": "Foi há cerca de 2 horas. Basta um toque.",
+      "nerveBlock": "bloqueio de nervo"
+    },
+    "appointmentAhead": {
+      "title": "{medication}: previsto em {days} dias",
+      "body": "Um bom momento para verificar se você tem consulta marcada."
     }
   },
   "ProtectFallback": {
@@ -2207,7 +2216,9 @@
     "open_app": "Abrir o app",
     "relax": "Relaxar",
     "relax_sub": "Respiração e relaxamento",
-    "my_plan": "O meu plano"
+    "my_plan": "O meu plano",
+    "used_device": "Usei um dispositivo",
+    "device_title": "Qual você usou?"
   },
   "ReliefTools": {
     "menu_title": "Algo para aliviar a dor",
@@ -2853,7 +2864,11 @@
     "switch_too_early": "Ainda é cedo para comparar. São necessários 28 dias com o novo tratamento após as 2 primeiras semanas.",
     "switch_short_before": "O tratamento anterior durou pouco tempo para comparar.",
     "switch_low_coverage": "Menos de 80% dos dias têm registro no diário, então a comparação ainda não é confiável.",
-    "switch_note": "A enxaqueca também varia sozinha, então uma diferença não prova que a causa seja o remédio. Não pare nem mude um tratamento sem o seu médico."
+    "switch_note": "A enxaqueca também varia sozinha, então uma diferença não prova que a causa seja o remédio. Não pare nem mude um tratamento sem o seu médico.",
+    "schedule_every_twelve_weeks": "A cada 12 semanas",
+    "long_interval_hint": "Informe o dia da última ou da primeira injeção. Com os lembretes ativados, também avisamos duas semanas antes da próxima, para você verificar a consulta. Registre cada injeção e a próxima data será calculada a partir dela.",
+    "next_due": "Próxima: {date}",
+    "next_overdue": "Estava prevista para {date}"
   },
   "Factors": {
     "trigger_title": "Gatilhos",
@@ -3011,7 +3026,8 @@
     "signin_needed": "Entre novamente para sincronizar as entradas salvas neste dispositivo.",
     "synced_toast": "{count, plural, one {# entrada offline sincronizada} other {# entradas offline sincronizadas}}",
     "failed_toast": "Algumas entradas offline não puderam ser sincronizadas. Toque no aviso no topo para revisá-las.",
-    "kind_prodrome": "Sinais de alerta"
+    "kind_prodrome": "Sinais de alerta",
+    "kind_device": "Dispositivo ou bloqueio"
   },
   "AppUpdate": {
     "ready": "Uma nova versão do app está pronta.",
@@ -3848,5 +3864,41 @@
     "previous_month": "Mês anterior",
     "next_month": "Mês seguinte",
     "partial_month": "Este mês ainda não terminou, por isso os números ainda vão mudar."
+  },
+  "DeviceTreatments": {
+    "title": "Dispositivos e bloqueios de nervo",
+    "intro": "Cefaly, Nerivio, um bloqueio de nervo e similares. Eles nunca contam como dias de medicação.",
+    "quick_link": "Dispositivo ou bloqueio",
+    "log": "Registrar um tratamento",
+    "kind_label": "O que você usou?",
+    "kind_nerve_block": "Bloqueio de nervo",
+    "kind_other": "Outro",
+    "custom_label": "Nome",
+    "purpose_label": "Para quê?",
+    "purpose_acute": "Contra a dor",
+    "purpose_preventive": "Para prevenir",
+    "when_label": "Quando",
+    "duration_label": "Minutos (opcional)",
+    "minutes": "{value} min",
+    "cancel": "Cancelar",
+    "save": "Salvar",
+    "saved": "Tratamento salvo",
+    "save_error": "Não foi possível salvar. Tente novamente.",
+    "load_error": "Não foi possível carregar. Tente mais tarde.",
+    "not_found": "Este tratamento não está mais no seu diário.",
+    "question": "Ajudou?",
+    "yes": "Ajudou",
+    "partly": "Em parte",
+    "no": "Não ajudou",
+    "answer_saved": "Salvo. Obrigado.",
+    "done": "Voltar para hoje",
+    "window": "Últimos {days} dias",
+    "sessions": "Vezes usado",
+    "days": "Dias",
+    "helped": "Ajudou",
+    "helped_partly": "Ajudou em parte",
+    "of": "{count} de {total}",
+    "recent": "Recentes",
+    "remove": "Remover {treatment}, {when}"
   }
 }

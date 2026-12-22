@@ -162,6 +162,21 @@ type DailyDiaryEntry struct {
 	WakeTimeLocal *jsontime.Clock `json:"wakeTimeLocal"`
 }
 
+type DeviceTreatment struct {
+	ID              string         `json:"id"`
+	UserID          string         `json:"userId"`
+	AttackID        *int32         `json:"attackId"`
+	Kind            string         `json:"kind"`
+	CustomName      *string        `json:"customName"`
+	Purpose         string         `json:"purpose"`
+	DurationMinutes *int32         `json:"durationMinutes"`
+	UsedAt          jsontime.Time  `json:"usedAt"`
+	Helped          *string        `json:"helped"`
+	ReminderSentAt  *jsontime.Time `json:"reminderSentAt"`
+	UpdatedAt       jsontime.Time  `json:"updatedAt"`
+	CreatedAt       jsontime.Time  `json:"createdAt"`
+}
+
 type DoctorShareLink struct {
 	ID                   string         `json:"id"`
 	UserID               string         `json:"userId"`

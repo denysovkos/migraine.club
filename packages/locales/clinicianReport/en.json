@@ -252,6 +252,10 @@
     "cal_remark_dizziness": "dizziness",
     "cal_remark_neck_pain": "neck pain",
     "cal_remark_other_symptom": "other symptom",
+    "cal_device_nerve_block": "nerve block",
+    "cal_device_yes": "helped",
+    "cal_device_partly": "partly helped",
+    "cal_device_no": "no effect",
     "cal_weekdays": "Su,Mo,Tu,We,Th,Fr,Sa"
   }
 }

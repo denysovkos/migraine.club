@@ -13,6 +13,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/cronjob"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
+	"github.com/denysovkos/migraine.club/internal/i18n"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/jsx"
 	"github.com/denysovkos/migraine.club/internal/luxon"
@@ -90,10 +91,69 @@ func (d Deps) timezones(ctx context.Context, users []string) (map[string]string,
 	return out, nil
 }
 
+func planOf(p q.ReminderPlansRow) preventives.Plan {
+	return preventives.Plan{ID: p.ID, Kind: p.Kind, ScheduleType: p.ScheduleType,
+		Payload: preventives.DecodePayload(p.SchedulePayload), StartDate: p.StartDate.YMD(), Status: "active"}
+}
+
 func stringList(raw json.RawMessage) []string {
 	var out []string
 	_ = json.Unmarshal(raw, &out)
 	return out
+}
+
+// The heads-up about an injection or infusion given in a practice goes out
+// once, AppointmentAheadDays before it is due, and until AppointmentMinDays
+// before when the plan was added or the job was down in between.
+const (
+	AppointmentAheadDays = 14
+	AppointmentMinDays   = 5
+	appointmentSlot      = "ahead"
+)
+
+// AppointmentPayload is the "time to book" push for a long-interval plan.
+func AppointmentPayload(t i18n.Translator, planID, name string, days int) push.Payload {
+	url := "/dashboard/settings/treatments/" + planID
+	return push.Payload{
+		Title: t("appointmentAhead.title", "medication", name, "days", days), Body: t("appointmentAhead.body"),
+		Icon: strp("/android-chrome-192x192.png"), Badge: strp("/android-icon-72x72.png"),
+		URL: strp(url), Tag: strp("preventive-" + planID + "-ahead"),
+		Renotify: boolp(false), RequireInter: boolp(false),
+		Data: link(url),
+	}
+}
+
+// remindAhead sends the heads-up for due, once per due date.
+func (d Deps) remindAhead(ctx context.Context, p q.ReminderPlansRow, nowLocal time.Time, due string, st *reminderStats) error {
+	days := preventives.DaysUntil(luxon.ISODate(nowLocal), due)
+	if days > AppointmentAheadDays || days < AppointmentMinDays || !IsDoseReturnTime(nowLocal) {
+		return nil
+	}
+	sent, err := d.Q.SentReminderSlots(ctx, p.ID, jsontime.YMD(due), []string{appointmentSlot})
+	if err != nil || len(sent) > 0 {
+		return err
+	}
+	langs, err := d.languages(ctx, []string{p.UserID})
+	if err != nil {
+		return err
+	}
+	t, err := i18n.New(langs[p.UserID], "Push")
+	if err != nil {
+		return err
+	}
+	res, err := d.Push.SendToUser(ctx, p.UserID, AppointmentPayload(t, p.ID, p.Name, days))
+	if err != nil {
+		return err
+	}
+	if res.Sent == 0 {
+		st.add(func() { st.noSubscription++ })
+		return nil
+	}
+	if err := d.Q.LogReminder(ctx, p.UserID, p.ID, jsontime.YMD(due), appointmentSlot); err != nil {
+		return err
+	}
+	st.add(func() { st.sent++ })
+	return nil
 }
 
 func (d Deps) remindPlan(ctx context.Context, p q.ReminderPlansRow, slots []string, zone string, st *reminderStats) error {
@@ -103,8 +163,16 @@ func (d Deps) remindPlan(ctx context.Context, p q.ReminderPlansRow, slots []stri
 	}
 	nowLocal := d.Now().In(loc)
 	localDate := luxon.ISODate(nowLocal)
-	due := preventives.IsDueOnDate(preventives.Plan{ID: p.ID, Kind: "oral", ScheduleType: p.ScheduleType,
-		Payload: preventives.DecodePayload(p.SchedulePayload), StartDate: p.StartDate.YMD(), Status: "active"}, localDate)
+	plan := planOf(p)
+	due := preventives.IsDueOnDate(plan, localDate)
+	if next, ok := preventives.NextDue(plan, p.LastTaken, localDate); ok {
+		// A late injection moves the next one, so the schedule's own dates no
+		// longer hold.
+		due = next == localDate
+		if err := d.remindAhead(ctx, p, nowLocal, next, st); err != nil {
+			return err
+		}
+	}
 	if !due {
 		st.add(func() { st.notDueToday++ })
 		return nil
@@ -176,7 +244,7 @@ func (d Deps) MedicationReminders(ctx context.Context, deadline *cronjob.Deadlin
 	var actionable []item
 	var users []string
 	for _, p := range plans {
-		if slots := stringList(p.ReminderTimes); len(slots) > 0 {
+		if slots := stringList(p.ReminderTimes); len(slots) > 0 || preventives.IsLongInterval(planOf(p)) {
 			actionable = append(actionable, item{p, slots})
 			users = append(users, p.UserID)
 		}

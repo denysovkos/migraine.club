@@ -597,6 +597,15 @@
     "prodrome": {
       "title": "Did the attack come?",
       "body": "Yesterday you felt one coming. One tap shows how reliable your signs are."
+    },
+    "deviceOutcome": {
+      "title": "Did {treatment} help?",
+      "body": "You used it about 2 hours ago. One tap is enough.",
+      "nerveBlock": "the nerve block"
+    },
+    "appointmentAhead": {
+      "title": "{medication}: due in {days} days",
+      "body": "A good time to check that you have an appointment."
     }
   },
   "ProtectFallback": {
@@ -2207,7 +2216,9 @@
     "open_app": "Open the app",
     "relax": "Relax",
     "relax_sub": "Breathing and relaxation",
-    "my_plan": "My plan"
+    "my_plan": "My plan",
+    "used_device": "Used a device",
+    "device_title": "Which one did you use?"
   },
   "ReliefTools": {
     "menu_title": "Something to ease the pain",
@@ -2853,7 +2864,11 @@
     "switch_too_early": "Too early to compare. It needs 28 days on the new treatment after the first 2 weeks.",
     "switch_short_before": "The earlier treatment ran for too short a time to compare.",
     "switch_low_coverage": "Fewer than 80% of the days have a diary entry, so the comparison is not reliable yet.",
-    "switch_note": "Migraine also varies on its own, so a difference does not prove the medicine caused it. Do not stop or change a treatment without your doctor."
+    "switch_note": "Migraine also varies on its own, so a difference does not prove the medicine caused it. Do not stop or change a treatment without your doctor.",
+    "schedule_every_twelve_weeks": "Every 12 weeks",
+    "long_interval_hint": "Enter the day of your last or first injection. With reminders on, we also tell you two weeks before the next one, so you can check your appointment. Log each injection and the next date follows it.",
+    "next_due": "Next: {date}",
+    "next_overdue": "Was due on {date}"
   },
   "Factors": {
     "trigger_title": "Triggers",
@@ -3011,7 +3026,8 @@
     "signin_needed": "Sign in again to sync the entries saved on this device.",
     "synced_toast": "{count, plural, one {# offline entry synced} other {# offline entries synced}}",
     "failed_toast": "Some offline entries couldn't sync. Tap the banner at the top to review them.",
-    "kind_prodrome": "Warning signs"
+    "kind_prodrome": "Warning signs",
+    "kind_device": "Device or nerve block"
   },
   "AppUpdate": {
     "ready": "A new version of the app is ready.",
@@ -3848,5 +3864,41 @@
     "previous_month": "Previous month",
     "next_month": "Next month",
     "partial_month": "This month isn't over yet, so the numbers will still change."
+  },
+  "DeviceTreatments": {
+    "title": "Devices and nerve blocks",
+    "intro": "Cefaly, Nerivio, a nerve block and similar. They never count as medication days.",
+    "quick_link": "Device or nerve block",
+    "log": "Log a treatment",
+    "kind_label": "What did you use?",
+    "kind_nerve_block": "Nerve block",
+    "kind_other": "Other",
+    "custom_label": "Name",
+    "purpose_label": "What for?",
+    "purpose_acute": "Against pain",
+    "purpose_preventive": "To prevent attacks",
+    "when_label": "When",
+    "duration_label": "Minutes (optional)",
+    "minutes": "{value} min",
+    "cancel": "Cancel",
+    "save": "Save",
+    "saved": "Treatment saved",
+    "save_error": "Couldn't save. Please try again.",
+    "load_error": "Couldn't load this. Please try again later.",
+    "not_found": "This treatment is no longer in your diary.",
+    "question": "Did it help?",
+    "yes": "Helped",
+    "partly": "Partly",
+    "no": "Didn't help",
+    "answer_saved": "Saved. Thank you.",
+    "done": "Back to today",
+    "window": "Last {days} days",
+    "sessions": "Times used",
+    "days": "Days",
+    "helped": "Helped",
+    "helped_partly": "Helped partly",
+    "of": "{count} of {total}",
+    "recent": "Latest",
+    "remove": "Remove {treatment}, {when}"
   }
 }

@@ -56,7 +56,11 @@ func Mount(r chi.Router, d *app.Deps) {
 			if err != nil {
 				return nil, err
 			}
-			return res.Set("return", ret).Set("prodrome", warn), nil
+			dev, err := base.DeviceOutcomeReminders(ctx, d.Clock(), dl)
+			if err != nil {
+				return nil, err
+			}
+			return res.Set("return", ret).Set("prodrome", warn).Set("device", dev), nil
 		}})
 	mount(r, d, Job{Name: "moh-alerts", Description: "Medication-overuse alert cron - runs hourly", RunOnGet: true,
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {

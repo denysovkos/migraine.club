@@ -1,6 +1,11 @@
 -- name: ListPreventivePlans :many
 SELECT * FROM preventive_plan WHERE user_id = $1 ORDER BY created_at DESC;
 
+-- name: LastTakenDates :many
+-- The last day each of the user's plans was logged as taken.
+SELECT plan_id, to_char(max(local_date), 'YYYY-MM-DD')::text AS local_date FROM preventive_intake_event
+WHERE user_id = @user_id AND state = 'taken' GROUP BY plan_id;
+
 -- name: CreatePreventivePlan :one
 INSERT INTO preventive_plan (user_id, catalog_medication_id, name, kind, dose_text, schedule_type, schedule_payload,
   start_date, reminder_times, reminders_enabled, status, paused_at, stopped_at, stop_reason, stop_reason_note)

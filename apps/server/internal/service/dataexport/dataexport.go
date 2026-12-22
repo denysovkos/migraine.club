@@ -54,6 +54,7 @@ var Tables = []Spec{
 	{"preventive_status_change", "user_id", nil},
 	{"preventive_reminder_log", "user_id", nil},
 	{"prior_preventive", "user_id", nil},
+	{"device_treatment", "user_id", nil},
 	{"prodrome_log", "user_id", nil},
 	{"questionnaire_responses", "user_id", nil},
 	{"user_outcome_settings", "user_id", nil},

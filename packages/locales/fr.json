@@ -597,6 +597,15 @@
     "prodrome": {
       "title": "La crise est-elle venue ?",
       "body": "Hier, vous avez senti une crise arriver. Un geste suffit pour savoir si vos signes sont fiables."
+    },
+    "deviceOutcome": {
+      "title": "Efficace : {treatment} ?",
+      "body": "C’était il y a environ 2 heures. Un seul appui suffit.",
+      "nerveBlock": "bloc nerveux"
+    },
+    "appointmentAhead": {
+      "title": "{medication} : prévu dans {days} jours",
+      "body": "C’est le bon moment pour vérifier que vous avez un rendez-vous."
     }
   },
   "ProtectFallback": {
@@ -2207,7 +2216,9 @@
     "open_app": "Ouvrir l’application",
     "relax": "Se détendre",
     "relax_sub": "Respiration et relaxation",
-    "my_plan": "Mon plan"
+    "my_plan": "Mon plan",
+    "used_device": "Appareil utilisé",
+    "device_title": "Lequel avez-vous utilisé ?"
   },
   "ReliefTools": {
     "menu_title": "De quoi apaiser la douleur",
@@ -2853,7 +2864,11 @@
     "switch_too_early": "Il est trop tôt pour comparer. Il faut 28 jours avec le nouveau traitement après les 2 premières semaines.",
     "switch_short_before": "Le traitement précédent a duré trop peu de temps pour comparer.",
     "switch_low_coverage": "Moins de 80 % des jours ont une entrée dans le journal, la comparaison n'est donc pas encore fiable.",
-    "switch_note": "La migraine varie aussi d'elle-même : une différence ne prouve pas que le médicament en est la cause. N'arrêtez et ne modifiez pas un traitement sans votre médecin."
+    "switch_note": "La migraine varie aussi d'elle-même : une différence ne prouve pas que le médicament en est la cause. N'arrêtez et ne modifiez pas un traitement sans votre médecin.",
+    "schedule_every_twelve_weeks": "Toutes les 12 semaines",
+    "long_interval_hint": "Indiquez le jour de votre dernière ou première injection. Avec les rappels, nous vous prévenons aussi deux semaines avant la suivante, pour vérifier votre rendez-vous. Notez chaque injection et la date suivante en découlera.",
+    "next_due": "Prochaine : {date}",
+    "next_overdue": "Était prévue le {date}"
   },
   "Factors": {
     "trigger_title": "Déclencheurs",
@@ -3011,7 +3026,8 @@
     "signin_needed": "Reconnectez-vous pour synchroniser les entrées enregistrées sur cet appareil.",
     "synced_toast": "{count, plural, one {# entrée hors ligne synchronisée} other {# entrées hors ligne synchronisées}}",
     "failed_toast": "Certaines entrées hors ligne n'ont pas pu être synchronisées. Touchez le bandeau en haut pour les voir.",
-    "kind_prodrome": "Signes avant-coureurs"
+    "kind_prodrome": "Signes avant-coureurs",
+    "kind_device": "Appareil ou bloc nerveux"
   },
   "AppUpdate": {
     "ready": "Une nouvelle version de l'application est prête.",
@@ -3848,5 +3864,41 @@
     "previous_month": "Mois précédent",
     "next_month": "Mois suivant",
     "partial_month": "Ce mois n'est pas encore terminé, les chiffres vont donc encore changer."
+  },
+  "DeviceTreatments": {
+    "title": "Appareils et blocs nerveux",
+    "intro": "Cefaly, Nerivio, un bloc nerveux et autres. Ils ne comptent jamais comme jours de médicament.",
+    "quick_link": "Appareil ou bloc nerveux",
+    "log": "Noter un traitement",
+    "kind_label": "Qu’avez-vous utilisé ?",
+    "kind_nerve_block": "Bloc nerveux",
+    "kind_other": "Autre",
+    "custom_label": "Nom",
+    "purpose_label": "Dans quel but ?",
+    "purpose_acute": "Contre la douleur",
+    "purpose_preventive": "En prévention",
+    "when_label": "Quand",
+    "duration_label": "Minutes (facultatif)",
+    "minutes": "{value} min",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "saved": "Traitement enregistré",
+    "save_error": "Échec de l’enregistrement. Veuillez réessayer.",
+    "load_error": "Échec du chargement. Veuillez réessayer plus tard.",
+    "not_found": "Ce traitement n’est plus dans votre journal.",
+    "question": "Est-ce que cela a aidé ?",
+    "yes": "A aidé",
+    "partly": "En partie",
+    "no": "N’a pas aidé",
+    "answer_saved": "Enregistré. Merci.",
+    "done": "Retour à aujourd’hui",
+    "window": "{days} derniers jours",
+    "sessions": "Nombre d’utilisations",
+    "days": "Jours",
+    "helped": "A aidé",
+    "helped_partly": "A aidé en partie",
+    "of": "{count} sur {total}",
+    "recent": "Récents",
+    "remove": "Supprimer {treatment}, {when}"
   }
 }

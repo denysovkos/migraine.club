@@ -4,7 +4,7 @@ import type { PreventivePlanListItem } from '@/features/preventives/preventivesA
 import type { PreventivePlanKindType, PreventiveSchedulePayload } from '@/types/Preventives';
 import { Bell, Check, ChevronRight, Plus, Search } from 'lucide-react';
 import { DateTime } from 'luxon';
-import { useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { useRouter } from 'next/navigation';
@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BottomSheet } from '@/components/ui/bottom-sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { isBotulinumToxin, isLongInterval, TOXIN_DEFAULTS } from '@/features/preventives/longInterval';
 import {
   createPreventivePlan,
   listPreventivePlans,
@@ -85,6 +86,7 @@ function schedulePayloadForPreset(scheduleType: string): PreventiveSchedulePaylo
 
 export function PreventiveTreatmentsPage() {
   const t = useTranslations('Preventives');
+  const format = useFormatter();
   const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [plans, setPlans] = useState<PreventivePlanListItem[]>([]);
@@ -182,6 +184,22 @@ export function PreventiveTreatmentsPage() {
     setReminderTimes([]);
   }
 
+  // Botulinum toxin is given every 12 weeks, so its answers are filled in.
+  function selectMedication(name: string, catalogId: string | null) {
+    setSelectedMedName(name);
+    setSelectedCatalogId(catalogId);
+    if (isBotulinumToxin(name)) {
+      setKind(PreventivePlanKind.INJECTION);
+      setScheduleType(PreventiveScheduleType.EVERY_N_WEEKS);
+      setEveryNWeeks(TOXIN_DEFAULTS.weeks);
+      setRemindersEnabled(true);
+      setReminderTimes(TOXIN_DEFAULTS.reminderTimes);
+    }
+  }
+
+  const longInterval = isLongInterval(kind, scheduleType, everyNWeeks);
+  const today = DateTime.now().toISODate()!;
+
   async function savePlan() {
     if (!selectedMedName.trim()) {
       showSnackbar({ message: t('missing_name') });
@@ -258,6 +276,13 @@ export function PreventiveTreatmentsPage() {
               )}
             </div>
             <div className="mt-1 text-xs text-muted-foreground">{p.scheduleLabel}</div>
+            {p.nextDueDate && (
+              <div className="mt-1 text-xs font-medium">
+                {t(p.nextDueDate < today ? 'next_overdue' : 'next_due', {
+                  date: format.dateTime(new Date(`${p.nextDueDate}T00:00:00Z`), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+                })}
+              </div>
+            )}
             {p.remindersEnabled && p.reminderTimes.length > 0 && (
               <div className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                 <Bell className="size-3" />
@@ -354,8 +379,7 @@ export function PreventiveTreatmentsPage() {
                       selectedMedName === r.label && 'border-primary',
                     )}
                     onClick={() => {
-                      setSelectedMedName(r.label);
-                      setSelectedCatalogId(r.kind === 'user' ? r.catalogMedicationId : r.catalogMedicationId);
+                      selectMedication(r.label, r.catalogMedicationId);
                     }}
                   >
                     <span className="min-w-0 truncate font-medium">{r.label}</span>
@@ -371,8 +395,7 @@ export function PreventiveTreatmentsPage() {
                       selectedMedName === search.trim() && 'border-primary',
                     )}
                     onClick={() => {
-                      setSelectedMedName(search.trim());
-                      setSelectedCatalogId(null);
+                      selectMedication(search.trim(), null);
                     }}
                   >
                     <span className="min-w-0 truncate font-medium">
@@ -440,7 +463,7 @@ export function PreventiveTreatmentsPage() {
                   type="button"
                   className={cn(
                     'min-h-11 rounded-xl border px-3 text-sm font-medium',
-                    scheduleType === PreventiveScheduleType.EVERY_N_WEEKS && 'border-primary bg-primary text-primary-foreground',
+                    scheduleType === PreventiveScheduleType.EVERY_N_WEEKS && everyNWeeks === 4 && 'border-primary bg-primary text-primary-foreground',
                   )}
                   onClick={() => {
                     setEveryNWeeks(4);
@@ -448,6 +471,19 @@ export function PreventiveTreatmentsPage() {
                   }}
                 >
                   {t('schedule_every_four_weeks')}
+                </button>
+                <button
+                  type="button"
+                  className={cn(
+                    'min-h-11 rounded-xl border px-3 text-sm font-medium',
+                    scheduleType === PreventiveScheduleType.EVERY_N_WEEKS && everyNWeeks === 12 && 'border-primary bg-primary text-primary-foreground',
+                  )}
+                  onClick={() => {
+                    setEveryNWeeks(12);
+                    presetSchedule(PreventiveScheduleType.EVERY_N_WEEKS);
+                  }}
+                >
+                  {t('schedule_every_twelve_weeks')}
                 </button>
                 <button
                   type="button"
@@ -575,7 +611,8 @@ export function PreventiveTreatmentsPage() {
             <div className="space-y-3">
               <div>
                 <div className="mb-1 text-sm font-medium">{t('start_date_label')}</div>
-                <Input type="date" className="h-11" value={startDate} onChange={e => setStartDate(e.target.value)} />
+                <Input type="date" className="h-11" aria-label={t('start_date_label')} value={startDate} onChange={e => setStartDate(e.target.value)} />
+                {longInterval && <p className="mt-1 text-xs text-muted-foreground">{t('long_interval_hint')}</p>}
               </div>
 
               <button
