@@ -3900,5 +3900,18 @@
     "of": "{count} de {total}",
     "recent": "Recentes",
     "remove": "Remover {treatment}, {when}"
+  },
+  "InjectionCycles": {
+    "title": "Antes da próxima injeção",
+    "per_week": "Dias de enxaqueca por semana, em {count, plural, one {# ciclo} other {# ciclos}}",
+    "earlier": "Resto do ciclo",
+    "last": "Últimos {days} dias antes da próxima",
+    "higher": "Em {count} de {total} ciclos, os dias de enxaqueca foram mais frequentes nos últimos dias antes da injeção.",
+    "show_cycles": "Ver cada ciclo",
+    "cycle": "Ciclo",
+    "of_days": "{count} de {days} dias",
+    "waiting": "Após {needed} ciclos completos, aqui você compara seus dias de enxaqueca nos últimos dias antes de uma injeção com o resto do ciclo. Registre cada injeção e preencha seu diário. Até agora: {count} de {needed}.",
+    "skipped": "{count, plural, one {# ciclo ficou de fora} other {# ciclos ficaram de fora}}: dias demais sem registro ou uma injeção muito antes ou depois do previsto.",
+    "note": "São seus próprios registros, contados. Isso não mostra por que os dias diferem, e os estudos divergem sobre se o efeito diminui antes da próxima injeção. Fale com seu médico antes de mudar algo."
   }
 }

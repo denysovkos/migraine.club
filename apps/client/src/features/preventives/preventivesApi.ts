@@ -268,3 +268,33 @@ export async function submitWeeklyCheckIn(id: string, payload: {
     throw new Error(data.error || 'Failed to save check-in');
   }
 }
+
+/** Counts are of recorded days in one complete injection cycle. */
+export type InjectionCycle = {
+  from: string;
+  to: string;
+  earlierDays: number;
+  earlierMigraineDays: number;
+  lastDays: number;
+  lastMigraineDays: number;
+};
+
+export type InjectionCycles = {
+  windowDays: number;
+  needed: number;
+  skipped: number;
+  cycles: InjectionCycle[];
+  /** Migraine days per week, null until there are enough cycles. */
+  earlierPerWeek: number | null;
+  lastPerWeek: number | null;
+  higherAtEnd: number;
+};
+
+/** The last days before the next injection next to the rest, or null when the plan is no such injection. */
+export async function fetchInjectionCycles(planId: string, signal?: AbortSignal): Promise<InjectionCycles | null> {
+  const res = await fetch(`/api/preventives/${planId}/cycles`, { cache: 'no-store', signal });
+  if (!res.ok) {
+    throw new Error('Failed to load injection cycles');
+  }
+  return (await res.json() as { cycles: InjectionCycles | null }).cycles;
+}

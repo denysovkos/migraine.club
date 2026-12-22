@@ -3900,5 +3900,18 @@
     "of": "{count} de {total}",
     "recent": "Recientes",
     "remove": "Eliminar {treatment}, {when}"
+  },
+  "InjectionCycles": {
+    "title": "Antes de la próxima inyección",
+    "per_week": "Días de migraña por semana, en {count, plural, one {# ciclo} other {# ciclos}}",
+    "earlier": "Resto del ciclo",
+    "last": "Últimos {days} días antes de la próxima",
+    "higher": "En {count} de {total} ciclos, los días de migraña fueron más frecuentes en los últimos días antes de la inyección.",
+    "show_cycles": "Ver cada ciclo",
+    "cycle": "Ciclo",
+    "of_days": "{count} de {days} días",
+    "waiting": "Después de {needed} ciclos completos, aquí se comparan tus días de migraña en los últimos días antes de una inyección con el resto del ciclo. Registra cada inyección y completa tu diario. Hasta ahora: {count} de {needed}.",
+    "skipped": "{count, plural, one {# ciclo no cuenta} other {# ciclos no cuentan}}: demasiados días sin registro o una inyección mucho antes o después de lo previsto.",
+    "note": "Son tus propios registros, contados. No muestra por qué los días son distintos, y los estudios no coinciden en si el efecto disminuye antes de la próxima inyección. Habla con tu médico antes de cambiar nada."
   }
 }

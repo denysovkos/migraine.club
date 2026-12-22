@@ -3900,5 +3900,18 @@
     "of": "{count} sur {total}",
     "recent": "Récents",
     "remove": "Supprimer {treatment}, {when}"
+  },
+  "InjectionCycles": {
+    "title": "Avant la prochaine injection",
+    "per_week": "Jours de migraine par semaine, sur {count, plural, one {# cycle} other {# cycles}}",
+    "earlier": "Reste du cycle",
+    "last": "{days} derniers jours avant la prochaine",
+    "higher": "Dans {count} cycles sur {total}, les jours de migraine étaient plus fréquents dans les derniers jours avant l’injection.",
+    "show_cycles": "Voir chaque cycle",
+    "cycle": "Cycle",
+    "of_days": "{count} sur {days} jours",
+    "waiting": "Après {needed} cycles complets, vos jours de migraine des derniers jours avant une injection seront comparés ici au reste du cycle. Notez chaque injection et remplissez votre journal. Pour l’instant : {count} sur {needed}.",
+    "skipped": "{count, plural, one {# cycle n’est pas compté} other {# cycles ne sont pas comptés}} : trop de jours sans saisie, ou une injection bien plus tôt ou plus tard que prévu.",
+    "note": "Ce sont vos propres saisies, comptées. Cela ne montre pas pourquoi les jours diffèrent, et les études divergent sur une baisse de l’effet avant la prochaine injection. Parlez-en à votre médecin avant de changer quoi que ce soit."
   }
 }
