@@ -90,9 +90,12 @@ func headerQuotedValue(v string) string {
 	return b.String()
 }
 
+// challenge answers 401. Its scope is what the resource metadata lists as
+// supported: clients prefer this hint over that list, so naming fewer scopes
+// here would leave new connections without them.
 func challenge(w http.ResponseWriter, description, metadataURL string) {
-	w.Header().Set("WWW-Authenticate", fmt.Sprintf(`Bearer error="invalid_token", error_description="%s", resource_metadata="%s"`,
-		headerQuotedValue(description), headerQuotedValue(metadataURL)))
+	w.Header().Set("WWW-Authenticate", fmt.Sprintf(`Bearer error="invalid_token", error_description="%s", scope="%s", resource_metadata="%s"`,
+		headerQuotedValue(description), ScopeRead+" "+ScopeWrite, headerQuotedValue(metadataURL)))
 	writeJSON(w, http.StatusUnauthorized, jsx.NewJSONObject().Set("error", "invalid_token").Set("error_description", description))
 }
 
