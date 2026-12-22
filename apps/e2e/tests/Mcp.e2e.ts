@@ -88,6 +88,7 @@ test.describe('MCP connector', () => {
 
     expect(anonymous.status()).toBe(401);
     expect(anonymous.headers()['www-authenticate']).toContain('error_description="No authorization provided"');
+    expect(anonymous.headers()['www-authenticate']).toContain('scope="migraine:read migraine:write"');
 
     const invalid = await tool(page.request, 'list_attacks', { limit: 0 });
 

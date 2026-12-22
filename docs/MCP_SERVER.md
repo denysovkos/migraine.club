@@ -21,7 +21,7 @@ them.
 Connect flow:
 
 1. The client calls `/api/mcp`, gets `401` with a `WWW-Authenticate` header
-   pointing at the resource metadata.
+   pointing at the resource metadata and naming both scopes (`scope`).
 2. It reads the resource metadata and discovers Clerk.
 3. It identifies itself (CIMD, or DCR for older clients), then runs
    authorization code + PKCE.
@@ -38,11 +38,18 @@ The endpoints are inert until this is done, in
   client ID.
 - **Publish DCR support**: only if a client you care about cannot do CIMD. DCR
   is deprecated in the MCP spec and adds a public registration endpoint.
-- **Default scopes for dynamic clients**: `openid profile migraine:read`.
-
-  Claude omits `scope` when it connects, so these defaults decide what a new
-  connection gets. `migraine:write` is deliberately **not** a default: a client
-  must ask for it explicitly, so a default connection cannot write.
+- **Default scopes for dynamic clients**: `openid profile migraine:read
+  migraine:write`. A client that sends no `scope` gets these, so it can log
+  attacks as well as read. The user sees both on the consent screen and
+  approves them there.
+- **Allowed scopes for dynamic clients**: the same four. Without
+  `migraine:write` Clerk answers `invalid_scope` to a client that asks for write
+  access, and that client cannot connect at all.
+- **Redirect URLs of the public client** (the client ID on the help page): for
+  assistants without CIMD, such as Meta's Muse
+  (`https://agent.meta.ai/api/hatch/oauth/callback`).
+- **Agents → MCP servers**: `https://www.migraine.club/api/mcp`, exactly the
+  `resource` in the metadata. Clerk's checks on that page should all be green.
 
 Enabling DCR makes the consent screen mandatory, which is the consent surface
 this feature relies on — there is no separate in-app connection UI in v1.

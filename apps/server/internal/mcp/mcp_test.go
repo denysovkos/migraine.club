@@ -227,7 +227,7 @@ func TestLegacyTransport(t *testing.T) {
 
 	res = post(t, ts, `{"jsonrpc":"2.0","id":1,"method":"ping"}`, map[string]string{"Authorization": "Bearer nope", "X-Forwarded-Host": "mcp.test"})
 	require.Equal(t, 401, res.StatusCode)
-	require.Equal(t, `Bearer error="invalid_token", error_description="No authorization provided", resource_metadata="https://mcp.test/.well-known/oauth-protected-resource/mcp"`, res.Header.Get("WWW-Authenticate"))
+	require.Equal(t, `Bearer error="invalid_token", error_description="No authorization provided", scope="migraine:read migraine:write", resource_metadata="https://mcp.test/.well-known/oauth-protected-resource/mcp"`, res.Header.Get("WWW-Authenticate"))
 
 	res = post(t, ts, `{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"log_attack","arguments":{"intensity":3}}}`, nil)
 	require.Contains(t, readAll(t, res), `This action requires the \"migraine:write\" scope`, "scopes are checked before the tool runs")
