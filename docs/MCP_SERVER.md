@@ -54,19 +54,12 @@ The endpoints are inert until this is done, in
 Enabling DCR makes the consent screen mandatory, which is the consent surface
 this feature relies on — there is no separate in-app connection UI in v1.
 
-### Required Cloudflare configuration
+### Clients need a descriptive user agent
 
 Cloudflare's Browser Integrity Check answers clients with a bare library user
 agent (`Python-urllib/3.x`) with `403` and `error code: 1010` before the request
-reaches us. A configuration rule (**Rules → Configuration Rules**) has to turn
-**Browser Integrity Check** off for the MCP endpoint and its discovery files:
-
-```
-starts_with(http.request.uri.path, "/api/mcp") or starts_with(http.request.uri.path, "/.well-known/oauth-")
-```
-
-Check it with `curl -i -A 'Python-urllib/3.12' https://www.migraine.club/api/mcp`:
-the answer must be `401` with `WWW-Authenticate`, not `403`.
+reaches us. The check stays on for the whole site on purpose. Such a client has
+to send a `User-Agent` that names it, for example `my-assistant/1.0`.
 
 ## Scopes
 
