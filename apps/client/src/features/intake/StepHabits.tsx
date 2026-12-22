@@ -47,7 +47,7 @@ export function StepHabits({ value, onChange }: Props) {
       </fieldset>
 
       <div className="flex gap-3">
-        <label className="flex flex-1 flex-col gap-1 text-sm">
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
           {t('bed_label')}
           <input
             type="time"
@@ -56,7 +56,7 @@ export function StepHabits({ value, onChange }: Props) {
             className="min-h-[44px] rounded-lg border border-border px-3"
           />
         </label>
-        <label className="flex flex-1 flex-col gap-1 text-sm">
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-sm">
           {t('wake_label')}
           <input
             type="time"

@@ -83,6 +83,15 @@
   body {
     @apply max-w-full overflow-x-hidden;
   }
+
+  /* iOS Safari sizes its native date and time fields itself: they ignore the
+     width they are given and stick out of their column by their padding. */
+  input:is([type='date'], [type='time'], [type='datetime-local'], [type='month'], [type='week']) {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 @layer utilities {

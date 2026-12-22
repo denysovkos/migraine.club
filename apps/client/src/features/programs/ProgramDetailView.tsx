@@ -135,7 +135,7 @@ export function ProgramDetailView({ programId }: { programId: string }) {
             : (
                 <>
                   <div className="mt-3 flex gap-3">
-                    <label className="flex-1 text-xs">
+                    <label className="min-w-0 flex-1 text-xs">
                       <div className="mb-1 text-muted-foreground">{t('bed_time')}</div>
                       <Input
                         type="time"
@@ -144,7 +144,7 @@ export function ProgramDetailView({ programId }: { programId: string }) {
                         className="min-h-11"
                       />
                     </label>
-                    <label className="flex-1 text-xs">
+                    <label className="min-w-0 flex-1 text-xs">
                       <div className="mb-1 text-muted-foreground">{t('wake_time')}</div>
                       <Input
                         type="time"
