@@ -31,7 +31,8 @@ test.describe('diary reminder offer', () => {
 
     await page.reload();
 
-    await expect(page.getByTestId('next-up').or(page.getByText('Tracking support only'))).toBeVisible();
+    // Either one means home has loaded. Both can be there at once.
+    await expect(page.getByTestId('next-up').or(page.getByText('Tracking support only')).first()).toBeVisible();
     await expect(offer).toBeHidden();
   });
 
