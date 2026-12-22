@@ -1,3 +1,9 @@
+# [1.38.0](https://github.com/denysovkos/migraine.club/compare/v1.37.0...v1.38.0) (2026-12-22)
+
+### Features
+
+* **preventives:** compare the days before the next injection with the rest of the cycle ([#123](https://github.com/denysovkos/migraine.club/issues/123)) ([de2f6fb](https://github.com/denysovkos/migraine.club/commit/de2f6fb25c5f90609b9f94d65352c5beacd493e0))
+
 # [1.37.0](https://github.com/denysovkos/migraine.club/compare/v1.36.0...v1.37.0) (2026-12-22)
 
 ### Features
