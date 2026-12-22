@@ -1,0 +1,26 @@
+name: IndexNow
+
+# Daily, after the deploy of the day's merges and any scheduled blog post.
+# Run it by hand with "all" once, to submit every page.
+on:
+  schedule:
+    - cron: '23 7 * * *'
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Submit every page, not only the recently changed ones
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+      - run: node apps/client/scripts/indexnow.mts ${{ inputs.all && '--all' || '' }}
