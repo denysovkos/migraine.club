@@ -9,8 +9,8 @@ useDefault = true
 [[allowlists]]
 description = "Placeholders CI starts the server with"
 regexTarget = "match"
-regexes = ['(sk|pk)_test_placeholder']
+regexes = [ '(sk|pk)_test_placeholder' ]
 
 [[allowlists]]
 description = "The IndexNow key is public by design: the site serves it as a file"
-paths = ['apps/client/src/utils/indexNow\.ts']
+paths = [ 'apps/client/src/utils/indexNow\.ts' ]
