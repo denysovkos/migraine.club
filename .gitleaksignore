@@ -1,0 +1,22 @@
+# Made-up values in tests and docs, checked by hand on 2026-12-23.
+291029305aae54d244ef0e24ec766d6ed8802047:src/app/api/_helpers/idempotency.test.ts:generic-api-key:104
+291029305aae54d244ef0e24ec766d6ed8802047:src/app/api/_helpers/idempotency.test.ts:generic-api-key:53
+291029305aae54d244ef0e24ec766d6ed8802047:src/app/api/_helpers/idempotency.test.ts:generic-api-key:68
+291029305aae54d244ef0e24ec766d6ed8802047:src/app/api/_helpers/idempotency.test.ts:generic-api-key:80
+291029305aae54d244ef0e24ec766d6ed8802047:src/app/api/_helpers/idempotency.test.ts:generic-api-key:91
+669724df8c467f80dad1f7a9ce037fc6ccaac107:docs/PUSH_NOTIFICATIONS.md:generic-api-key:38
+669724df8c467f80dad1f7a9ce037fc6ccaac107:src/app/api/push/validation.test.ts:generic-api-key:12
+669724df8c467f80dad1f7a9ce037fc6ccaac107:src/app/api/push/validation.test.ts:generic-api-key:27
+669724df8c467f80dad1f7a9ce037fc6ccaac107:src/app/api/push/validation.test.ts:generic-api-key:45
+669724df8c467f80dad1f7a9ce037fc6ccaac107:src/app/api/push/validation.test.ts:generic-api-key:83
+669724df8c467f80dad1f7a9ce037fc6ccaac107:src/app/api/push/validation.test.ts:generic-api-key:98
+876a61d0029121a0c19b2cd656817e91ff280f7a:apps/server/internal/api/emailapi/emailapi_test.go:generic-api-key:19
+876a61d0029121a0c19b2cd656817e91ff280f7a:apps/server/internal/service/email/email_test.go:generic-api-key:92
+91cd2a7eea3c9f0a88ebc29b4494e42983cdbc6c:README.md:generic-api-key:188
+e5942e5bf49d977ad81aa346f78618cb055cff14:internal/api/mcpapi/mcpapi_test.go:generic-api-key:21
+e5942e5bf49d977ad81aa346f78618cb055cff14:tests/e2e/PushSubscriptions.e2e.ts:generic-api-key:5
+e5942e5bf49d977ad81aa346f78618cb055cff14:tests/parity/scenarios/cron.mts:generic-api-key:53
+e5942e5bf49d977ad81aa346f78618cb055cff14:tests/parity/scenarios/cron.mts:generic-api-key:6
+e5942e5bf49d977ad81aa346f78618cb055cff14:tests/parity/scenarios/push.mts:generic-api-key:6
+ed13a32adda477da4697e176f44fa4e088a51371:apps/server/internal/api/emailapi/emailapi_test.go:generic-api-key:19
+ed13a32adda477da4697e176f44fa4e088a51371:apps/server/internal/service/email/email_test.go:generic-api-key:92

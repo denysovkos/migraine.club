@@ -1,0 +1,16 @@
+# Secret scan (the "Secret scan" job in CI). The default rules, minus values
+# that are public or made up. One-off false positives in old commits are
+# listed in .gitleaksignore.
+title = "migraine.club"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Placeholders CI starts the server with"
+regexTarget = "match"
+regexes = ['(sk|pk)_test_placeholder']
+
+[[allowlists]]
+description = "The IndexNow key is public by design: the site serves it as a file"
+paths = ['apps/client/src/utils/indexNow\.ts']
