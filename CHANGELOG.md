@@ -1,3 +1,10 @@
+# [1.41.0](https://github.com/denysovkos/migraine.club/compare/v1.40.1...v1.41.0) (2026-12-23)
+
+### Features
+
+* **auth:** record where a new account came from ([#132](https://github.com/denysovkos/migraine.club/issues/132)) ([507c980](https://github.com/denysovkos/migraine.club/commit/507c980c27681f956b470e268beb4254e549446f))
+* **onboarding:** log the first attack before sign-up ([#131](https://github.com/denysovkos/migraine.club/issues/131)) ([4ead3bf](https://github.com/denysovkos/migraine.club/commit/4ead3bf853c146a4c7ed1232040bb2798654afe4))
+
 ## [1.40.1](https://github.com/denysovkos/migraine.club/compare/v1.40.0...v1.40.1) (2026-12-22)
 
 ### Bug Fixes
