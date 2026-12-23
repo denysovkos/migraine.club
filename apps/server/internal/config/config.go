@@ -52,6 +52,10 @@ type Config struct {
 
 	FilesStoragePath string
 
+	// Backup is where /api/cron/backup stores encrypted copies of the
+	// database and the uploads (BACKUP_*, docs/BACKUPS.md). Unset: none.
+	Backup BackupTarget
+
 	E2EMockAuth   bool
 	E2EMockUserID string
 
@@ -72,6 +76,12 @@ type Config struct {
 	// Moderators and admins are always left out.
 	StatsExcludedUserIDs []string
 	NodeEnv              string
+}
+
+// BackupTarget is a bucket of S3-compatible storage and the age public key
+// backups are encrypted to.
+type BackupTarget struct {
+	Endpoint, Region, Bucket, AccessKeyID, SecretKey, Recipient string
 }
 
 // coerceBool mirrors zod's z.coerce.boolean(): Boolean(value), so any
@@ -133,6 +143,15 @@ func Load() (*Config, error) {
 		CSPEnforce:       os.Getenv("CSP_ENFORCE") != "false",
 		RateLimitFactor:  1,
 		NodeEnv:          os.Getenv("NODE_ENV"),
+
+		Backup: BackupTarget{
+			Endpoint:    os.Getenv("BACKUP_S3_ENDPOINT"),
+			Region:      envOr("BACKUP_S3_REGION", "auto"),
+			Bucket:      os.Getenv("BACKUP_S3_BUCKET"),
+			AccessKeyID: os.Getenv("BACKUP_S3_ACCESS_KEY_ID"),
+			SecretKey:   os.Getenv("BACKUP_S3_SECRET_ACCESS_KEY"),
+			Recipient:   os.Getenv("BACKUP_AGE_RECIPIENT"),
+		},
 
 		StatsExcludedUserIDs: list(os.Getenv("STATS_EXCLUDED_USER_IDS")),
 	}

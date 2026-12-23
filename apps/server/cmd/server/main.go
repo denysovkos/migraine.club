@@ -2,7 +2,8 @@
 // endpoints and the web app, in one process.
 //
 // `server migrate` only applies pending database migrations and exits; the
-// deploy runs it before the new version starts (render.yaml).
+// deploy runs it before the new version starts (render.yaml). `server restore
+// <file>` loads a backup into an empty database (docs/BACKUPS.md).
 package main
 
 import (
@@ -27,6 +28,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/logx"
 	"github.com/denysovkos/migraine.club/internal/server"
+	"github.com/denysovkos/migraine.club/internal/service/backup"
 	"github.com/denysovkos/migraine.club/internal/service/blog"
 	"github.com/denysovkos/migraine.club/internal/spa"
 	"github.com/denysovkos/migraine.club/migrations"
@@ -45,8 +47,10 @@ func main() {
 		if n, err = migrate(ctx, os.Getenv("DATABASE_URL")); err == nil {
 			slog.Info("Database migrations applied", "applied", n)
 		}
+	case os.Args[1] == "restore" && len(os.Args) == 3:
+		err = restore(os.Args[2])
 	default:
-		err = fmt.Errorf("unknown command %q (the only command is migrate)", os.Args[1])
+		err = fmt.Errorf("unknown command %q (the commands are migrate and restore <file>)", os.Args[1])
 	}
 	if err != nil {
 		slog.Error("server stopped", "error", err)
@@ -66,6 +70,34 @@ func migrate(ctx context.Context, url string) (int, error) {
 	}
 	defer pool.Close()
 	return db.Migrate(ctx, pool, migrations.FS)
+}
+
+// restore loads the backup in file into the empty database at DATABASE_URL and
+// its uploads into FILES_STORAGE_PATH, if that is set. BACKUP_AGE_IDENTITY is
+// the private key.
+func restore(file string) error {
+	url := os.Getenv("DATABASE_URL")
+	if url == "" {
+		return config.ErrNoDatabase
+	}
+	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	f, err := os.Open(file)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = f.Close() }()
+	pool, err := db.NewPool(ctx, db.Options{URL: url, MaxConn: 2})
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	sum, err := backup.Restore(ctx, pool, migrations.FS, os.Getenv("FILES_STORAGE_PATH"), os.Getenv("BACKUP_AGE_IDENTITY"), f)
+	if err != nil {
+		return err
+	}
+	slog.Info("Backup restored", "createdAt", sum.CreatedAt, "tables", sum.Tables, "rows", sum.Rows, "files", sum.Files)
+	return nil
 }
 
 func run() error {

@@ -205,6 +205,7 @@ FILES_STORAGE_PATH=             # doctor verification uploads
 LOGTAIL_SOURCE_TOKEN=
 SENTRY_DSN=                     # the server's Sentry project: errors and panics, scrubbed of user data
 CSP_ENFORCE=                    # "false" only reports Content-Security-Policy violations, otherwise they are blocked
+BACKUP_S3_ENDPOINT=             # encrypted off-site backups, with the other BACKUP_* variables (docs/BACKUPS.md)
 STATS_EXCLUDED_USER_IDS=        # user ids left out of the admin sign-up numbers, comma separated (staff always are)
 RATE_LIMIT_FACTOR=              # multiplies the API rate limits (default 1, the e2e run uses 20)
 ```
