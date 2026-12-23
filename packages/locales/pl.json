@@ -875,6 +875,10 @@
       "feature_requests": {
         "title": "Propozycje funkcji",
         "description": "Przeglądaj propozycje społeczności i aktualizuj ich status."
+      },
+      "activation": {
+        "title": "Nowe konta",
+        "description": "Ile osób dodaje pierwszy wpis i wraca, według źródła."
       }
     },
     "feature_requests": {
@@ -901,6 +905,27 @@
       "open_reports": "{count, plural, =0 {Brak otwartych zgłoszeń} one {# otwarte zgłoszenie} few {# otwarte zgłoszenia} many {# otwartych zgłoszeń} other {# otwartego zgłoszenia}}",
       "pending_verifications": "{count, plural, =0 {Nic do sprawdzenia} one {# czeka na sprawdzenie} few {# czekają na sprawdzenie} many {# czeka na sprawdzenie} other {# czeka na sprawdzenie}}",
       "new_requests": "{count, plural, =0 {Brak nowych propozycji} one {# nowa propozycja} few {# nowe propozycje} many {# nowych propozycji} other {# nowej propozycji}}"
+    },
+    "activation": {
+      "title": "Nowe konta",
+      "description": "Ile nowych kont dodaje pierwszy wpis i wraca. Tylko sumy.",
+      "period_label": "Okres rejestracji",
+      "period": "{days} dni",
+      "loading": "Ładowanie…",
+      "load_error": "Nie udało się wczytać danych.",
+      "retry": "Spróbuj ponownie",
+      "empty": "Brak nowych kont w tym okresie.",
+      "accounts": "Nowe konta",
+      "first_entry": "Pierwszy wpis",
+      "returned": "Powrót w 1. tygodniu",
+      "week4": "Aktywne w 4. tygodniu",
+      "of": "{part} z {whole}",
+      "too_early": "Za wcześnie",
+      "by_source": "Według źródła",
+      "untagged": "Źródło nieznane",
+      "small": "Źródła poniżej {min} kont",
+      "accounts_count": "{count, plural, one {# konto} few {# konta} many {# kont} other {# konta}}",
+      "note": "Pierwszy wpis: co najmniej jeden wpis do tej pory. Powrót w 1. tygodniu: kolejny wpis między 2. a 7. dniem od rejestracji, liczony dla kont mających co najmniej 7 dni. Aktywne w 4. tygodniu: wpis między 22. a 28. dniem, liczony dla kont mających co najmniej 28 dni. Bez zespołu, wykluczonych kont testowych i usuniętych kont. Źródła poniżej {min} kont są zsumowane."
     }
   },
   "Dashboard": {
@@ -1669,7 +1694,7 @@
     "privacy_use_li1": "Nie sprzedajemy ani nie wynajmujemy Twoich danych nikomu.",
     "privacy_use_li2": "Nie używamy Twoich danych o zdrowiu do reklamy ani marketingu i nie wyświetlamy reklam w aplikacji.",
     "privacy_use_li3": "Nie używamy Twoich danych do trenowania modeli AI i nie podejmujemy wobec Ciebie zautomatyzowanych decyzji wywołujących skutki prawne lub w podobny sposób istotnie na Ciebie wpływających.",
-    "privacy_use_li4": "Prowadzący zagląda do danych konkretnej osoby tylko wtedy, gdy jest to potrzebne do utrzymania usługi, rozwiązania zgłoszonego przez Ciebie problemu, moderowania społeczności lub wypełnienia obowiązku prawnego.",
+    "privacy_use_li4": "Prowadzący zagląda do danych konkretnej osoby tylko wtedy, gdy jest to potrzebne do utrzymania usługi, rozwiązania zgłoszonego przez Ciebie problemu, moderowania społeczności lub wypełnienia obowiązku prawnego. Poza tym widzi tylko sumy, na przykład ile nowych kont dodaje wpis i wraca, nigdy kto ani co zostało wpisane.",
     "privacy_processors_title": "Dostawcy usług",
     "privacy_processors_p1": "Aplikacja działa dzięki usługom poniższych dostawców. Przetwarzają oni dane w naszym imieniu na podstawie umów powierzenia przetwarzania (art. 28 RODO), chyba że zaznaczono inaczej:",
     "privacy_processors_li1": "<b>Render</b> (Render Services, Inc., USA): hostuje serwer aplikacji w regionie Frankfurt (UE), w tym dokumenty przesłane do weryfikacji lekarzy.",

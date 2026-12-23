@@ -48,7 +48,7 @@ export function AdminHub() {
           <ul className="divide-y overflow-hidden rounded-2xl border bg-card">
             {group.tools.map((tool) => {
               const Icon = tool.icon;
-              const count = counts?.[tool.count];
+              const count = tool.count && counts?.[tool.count];
               const waiting = typeof count === 'number' && count > 0;
 
               return (
@@ -63,7 +63,7 @@ export function AdminHub() {
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium">{t(`tools.${tool.key}.title`)}</span>
                       <span className="mt-0.5 block text-[13px] leading-snug text-muted-foreground">{t(`tools.${tool.key}.description`)}</span>
-                      {typeof count === 'number' && (
+                      {tool.count && typeof count === 'number' && (
                         <span
                           data-testid={`admin-count-${tool.count}`}
                           className={cn(

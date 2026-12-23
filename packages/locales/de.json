@@ -875,6 +875,10 @@
       "feature_requests": {
         "title": "Funktionswünsche",
         "description": "Wünsche aus der Community prüfen und ihren Status aktualisieren."
+      },
+      "activation": {
+        "title": "Neue Konten",
+        "description": "Wie viele einen ersten Eintrag machen und wiederkommen, nach Herkunft."
       }
     },
     "feature_requests": {
@@ -901,6 +905,27 @@
       "open_reports": "{count, plural, =0 {Keine offenen Meldungen} one {# offene Meldung} other {# offene Meldungen}}",
       "pending_verifications": "{count, plural, =0 {Nichts zu prüfen} one {# wartet auf Prüfung} other {# warten auf Prüfung}}",
       "new_requests": "{count, plural, =0 {Keine neuen Wünsche} one {# neuer Wunsch} other {# neue Wünsche}}"
+    },
+    "activation": {
+      "title": "Neue Konten",
+      "description": "Wie viele neue Konten einen ersten Eintrag machen und wiederkommen. Nur Summen.",
+      "period_label": "Zeitraum der Anmeldung",
+      "period": "{days} Tage",
+      "loading": "Wird geladen…",
+      "load_error": "Die Zahlen konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "empty": "Keine neuen Konten in diesem Zeitraum.",
+      "accounts": "Neue Konten",
+      "first_entry": "Erster Eintrag",
+      "returned": "Zurück in Woche 1",
+      "week4": "Aktiv in Woche 4",
+      "of": "{part} von {whole}",
+      "too_early": "Noch zu früh",
+      "by_source": "Nach Herkunft",
+      "untagged": "Herkunft unbekannt",
+      "small": "Quellen mit weniger als {min} Konten",
+      "accounts_count": "{count, plural, one {# Konto} other {# Konten}}",
+      "note": "Erster Eintrag: bisher mindestens ein Eintrag. Zurück in Woche 1: ein weiterer Eintrag an Tag 2 bis 7 nach der Anmeldung, gezählt für Konten, die mindestens 7 Tage alt sind. Aktiv in Woche 4: ein Eintrag an Tag 22 bis 28, gezählt für Konten, die mindestens 28 Tage alt sind. Team, ausgeschlossene Testkonten und gelöschte Konten sind nicht enthalten. Quellen mit weniger als {min} Konten sind zusammengefasst."
     }
   },
   "Dashboard": {
@@ -1669,7 +1694,7 @@
     "privacy_use_li1": "Wir verkaufen oder vermieten deine Daten an niemanden.",
     "privacy_use_li2": "Wir nutzen deine Gesundheitsdaten nicht für Werbung oder Marketing, und in der App wird keine Werbung angezeigt.",
     "privacy_use_li3": "Wir nutzen deine Daten nicht zum Training von KI-Modellen und treffen keine automatisierten Entscheidungen über dich, die rechtliche oder ähnlich erhebliche Wirkung haben.",
-    "privacy_use_li4": "Der Betreiber sieht sich einzelne Daten nur an, wenn das nötig ist, um den Dienst am Laufen zu halten, ein von dir gemeldetes Problem zu beheben, die Community zu moderieren oder eine gesetzliche Pflicht zu erfüllen.",
+    "privacy_use_li4": "Der Betreiber sieht sich einzelne Daten nur an, wenn das nötig ist, um den Dienst am Laufen zu halten, ein von dir gemeldetes Problem zu beheben, die Community zu moderieren oder eine gesetzliche Pflicht zu erfüllen. Darüber hinaus sieht er nur Summen, zum Beispiel wie viele neue Konten einen Eintrag machen und wiederkommen, nie wer oder was eingetragen wurde.",
     "privacy_processors_title": "Dienstleister",
     "privacy_processors_p1": "Die App läuft auf Diensten der folgenden Anbieter. Sie verarbeiten Daten in unserem Auftrag nach ihren Auftragsverarbeitungsbedingungen (Art. 28 DSGVO), sofern nicht anders angegeben:",
     "privacy_processors_li1": "<b>Render</b> (Render Services, Inc., USA): betreibt den App-Server in der Region Frankfurt (EU), einschließlich hochgeladener Dokumente zur Ärzteverifizierung.",
