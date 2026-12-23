@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 )
@@ -64,7 +65,7 @@ func (s Service) Record(ctx context.Context, a Access) error {
 		ActorID: optional(a.ActorID), ShareLinkID: optional(a.LinkID), Now: jsontime.New(now)}); err != nil {
 		return err
 	}
-	if err := s.Q.PruneHealthAccess(ctx, jsontime.New(now.AddDate(0, -keepAccessMonths, 0))); err != nil {
+	if err := s.Q.PruneHealthAccess(db.AsSystem(ctx), jsontime.New(now.AddDate(0, -keepAccessMonths, 0))); err != nil {
 		s.Log.Error("Could not remove old access log rows", "error", err)
 	}
 	limit, ok := alertAt[a.Event]
@@ -86,7 +87,8 @@ func (s Service) Record(ctx context.Context, a Access) error {
 
 // ForUser lists the accesses to a user's data, one line per kind and day.
 func (s Service) ForUser(ctx context.Context, userID string) ([]q.HealthAccessByDayRow, error) {
-	return s.Q.HealthAccessByDay(ctx, userID, jsontime.New(s.Now().AddDate(0, 0, -shownDays)))
+	// It names doctors, whose applications are not the user's own rows.
+	return s.Q.HealthAccessByDay(db.AsSystem(ctx), userID, jsontime.New(s.Now().AddDate(0, 0, -shownDays)))
 }
 
 // Action is something done in the staff tools.

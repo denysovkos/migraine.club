@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/zod"
@@ -48,7 +48,7 @@ var UpdateUserMedSchema = zod.Object(
 // Catalog reads and writes a user's medication list. It uses pgx directly:
 // the list shapes and the search's OR-list are built per request.
 type Catalog struct {
-	Pool *pgxpool.Pool
+	Pool db.DB
 	Now  func() time.Time
 }
 

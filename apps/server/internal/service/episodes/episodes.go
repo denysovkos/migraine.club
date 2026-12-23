@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
@@ -226,7 +226,7 @@ var UpdateSchema = endTimeRefinements(zod.Object(
 
 // Service is EpisodeService.
 type Service struct {
-	Pool *pgxpool.Pool
+	Pool db.DB
 	Q    *q.Queries
 	Log  *slog.Logger
 	WPI  *wpi.Service

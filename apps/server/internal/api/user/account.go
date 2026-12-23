@@ -5,6 +5,7 @@ import (
 
 	"github.com/denysovkos/migraine.club/internal/app"
 	"github.com/denysovkos/migraine.club/internal/auth"
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/service/accesslog"
@@ -34,7 +35,9 @@ func (h accountHandlers) export(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "Failed to export data")
 	}
 	now := h.d.Clock()
-	data, err := dataexport.Collect(r.Context(), h.d.Pool, uid, jsontime.New(now).Time)
+	// Also collects community posts and uploaded documents, which only the
+	// system role reads. Every query filters by owner (see dataexport.Specs).
+	data, err := dataexport.Collect(db.AsSystem(r.Context()), h.d.Pool, uid, jsontime.New(now).Time)
 	if err != nil {
 		fail(err)
 		return
@@ -84,7 +87,7 @@ func (h accountHandlers) deleteAccount(w http.ResponseWriter, r *http.Request) {
 	if h.d.Cfg != nil {
 		storage = h.d.Cfg.FilesStoragePath
 	}
-	res, err := accountdeletion.Delete(ctx, h.d.Pool, h.d.Log, uid, h.d.Clock(), storage)
+	res, err := accountdeletion.Delete(db.AsSystem(ctx), h.d.Pool, h.d.Log, uid, h.d.Clock(), storage)
 	if err != nil {
 		h.d.Log.Error("Error deleting user account", "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "Failed to delete account. Please try again or contact support.")

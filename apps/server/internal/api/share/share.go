@@ -16,6 +16,7 @@ import (
 
 	"github.com/denysovkos/migraine.club/internal/app"
 	"github.com/denysovkos/migraine.club/internal/auth"
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
@@ -161,7 +162,8 @@ func (h handlers) list(w http.ResponseWriter, r *http.Request) {
 		httpx.Unauthorized(w)
 		return
 	}
-	rows, err := h.d.Q.ListShareLinks(r.Context(), uid)
+	// The list names the doctor who added a link, which is the doctor's row.
+	rows, err := h.d.Q.ListShareLinks(db.AsSystem(r.Context()), uid)
 	if err != nil {
 		h.d.Log.Error("Error fetching share links", "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "Failed to fetch share links")

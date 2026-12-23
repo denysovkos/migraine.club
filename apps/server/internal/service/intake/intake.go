@@ -11,8 +11,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
@@ -136,7 +136,7 @@ func parseAnswers(version int32, raw json.RawMessage) answers {
 
 // Service is intakeService.
 type Service struct {
-	Pool *pgxpool.Pool
+	Pool db.DB
 	Q    *q.Queries
 	Now  func() time.Time
 }

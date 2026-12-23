@@ -210,7 +210,7 @@ STATS_EXCLUDED_USER_IDS=        # user ids left out of the admin sign-up numbers
 RATE_LIMIT_FACTOR=              # multiplies the API rate limits (default 1, the e2e run uses 20)
 ```
 
-`DATABASE_URL` is marked optional in the schema, but the app has no fallback database, so set it.
+`DATABASE_URL` is marked optional in the schema, but the app has no fallback database, so set it. `MIGRATION_DATABASE_URL` is only for running the app without owner rights, see [docs/DATABASE_ROLES.md](docs/DATABASE_ROLES.md).
 
 ### Run
 

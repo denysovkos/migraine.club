@@ -52,6 +52,9 @@ services:
       # Runtime only.
       - key: DATABASE_URL
         sync: false
+      # Only when DATABASE_URL is a role without owner rights (docs/DATABASE_ROLES.md).
+      - key: MIGRATION_DATABASE_URL
+        sync: false
       - key: CLERK_SECRET_KEY
         sync: false
       - key: STRIPE_SECRET_KEY

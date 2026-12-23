@@ -44,7 +44,7 @@ func main() {
 		ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 		defer stop()
 		var n int
-		if n, err = migrate(ctx, os.Getenv("DATABASE_URL")); err == nil {
+		if n, err = migrate(ctx, ownerURL()); err == nil {
 			slog.Info("Database migrations applied", "applied", n)
 		}
 	case os.Args[1] == "restore" && len(os.Args) == 3:
@@ -76,7 +76,7 @@ func migrate(ctx context.Context, url string) (int, error) {
 // its uploads into FILES_STORAGE_PATH, if that is set. BACKUP_AGE_IDENTITY is
 // the private key.
 func restore(file string) error {
-	url := os.Getenv("DATABASE_URL")
+	url := ownerURL()
 	if url == "" {
 		return config.ErrNoDatabase
 	}
@@ -128,7 +128,7 @@ func run() error {
 	defer pool.Close()
 
 	if cfg.RunMigrationsBoot {
-		n, err := db.Migrate(ctx, pool, migrations.FS)
+		n, err := migrate(ctx, ownerURL())
 		if err != nil {
 			return err
 		}
@@ -142,10 +142,11 @@ func run() error {
 	if cfg.E2EMockAuth {
 		users = auth.MockUsers{}
 	}
+	scoped := db.NewScoped(pool)
 	deps := &app.Deps{
 		Cfg:   cfg,
-		Pool:  pool,
-		Q:     q.New(pool),
+		Pool:  scoped,
+		Q:     q.New(scoped),
 		Users: users,
 		Clerk: clerk,
 		Log:   log,
@@ -193,4 +194,14 @@ func run() error {
 	shutdownCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 25*time.Second)
 	defer cancel()
 	return srv.Shutdown(shutdownCtx)
+}
+
+// ownerURL signs in as the owner of the tables, for migrations and restores.
+// It is only set when DATABASE_URL is a role that may read and write rows but
+// not change the schema (docs/DATABASE_ROLES.md).
+func ownerURL() string {
+	if url := os.Getenv("MIGRATION_DATABASE_URL"); url != "" {
+		return url
+	}
+	return os.Getenv("DATABASE_URL")
 }

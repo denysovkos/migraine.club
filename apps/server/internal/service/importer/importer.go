@@ -8,8 +8,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/service/diary"
@@ -34,7 +34,7 @@ type Summary struct {
 
 // Service writes imported attacks as episodes.
 type Service struct {
-	DB  *pgxpool.Pool
+	DB  db.DB
 	Q   *q.Queries
 	Log *slog.Logger
 	Now func() time.Time
