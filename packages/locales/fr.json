@@ -879,6 +879,10 @@
       "activation": {
         "title": "Nouveaux comptes",
         "description": "Combien font une première saisie et reviennent, selon leur provenance."
+      },
+      "staff_log": {
+        "title": "Activité de l’équipe",
+        "description": "Voyez ce que les administrateurs et modérateurs ont ouvert, approuvé ou modifié."
       }
     },
     "feature_requests": {
@@ -899,7 +903,8 @@
     "groups": {
       "community": "Communauté",
       "clinicians": "Soignants",
-      "product": "Produit"
+      "product": "Produit",
+      "security": "Sécurité"
     },
     "counts": {
       "open_reports": "{count, plural, =0 {Aucun signalement ouvert} one {# signalement ouvert} other {# signalements ouverts}}",
@@ -926,6 +931,27 @@
       "small": "Provenances de moins de {min} comptes",
       "accounts_count": "{count, plural, one {# compte} other {# comptes}}",
       "note": "Première saisie : au moins une saisie à ce jour. De retour en 1 semaine : une autre saisie entre le jour 2 et le jour 7 après l'inscription, pour les comptes d'au moins 7 jours. Actifs en semaine 4 : une saisie entre le jour 22 et le jour 28, pour les comptes d'au moins 28 jours. L'équipe, les comptes de test exclus et les comptes supprimés ne sont pas inclus. Les provenances de moins de {min} comptes sont additionnées."
+    },
+    "staff_log": {
+      "title": "Activité de l’équipe",
+      "description": "Ce que les administrateurs et modérateurs ont fait dans les outils internes.",
+      "loading": "Chargement…",
+      "load_error": "Impossible de charger la liste.",
+      "retry": "Réessayer",
+      "empty": "Rien d’enregistré pour l’instant.",
+      "unknown_actor": "Compte supprimé",
+      "note": "Les 200 dernières actions. Conservées 24 mois.",
+      "actions": {
+        "role_changed": "A modifié un rôle",
+        "users_viewed": "A ouvert la liste des utilisateurs",
+        "report_resolved": "A clos un signalement",
+        "visibility_changed": "A modifié la visibilité d’un contenu",
+        "verification_viewed": "A ouvert une demande de médecin",
+        "verification_file_viewed": "A ouvert un document envoyé",
+        "verification_approved": "A approuvé une demande de médecin",
+        "verification_rejected": "A refusé une demande de médecin",
+        "feature_request_resolved": "A mis à jour une suggestion"
+      }
     }
   },
   "Dashboard": {
@@ -1681,6 +1707,7 @@
     "privacy_data_li6": "<b>Notifications :</b> si vous activez les notifications push, l’abonnement push de votre navigateur (une adresse et des clés de chiffrement) et vos réglages de rappel.",
     "privacy_data_li7": "<b>Preuves de consentement :</b> quand vous avez donné ou retiré un consentement, quelle version, ainsi que l’adresse IP et les informations du navigateur à ce moment, comme preuve de votre consentement.",
     "privacy_data_li8": "<b>Données techniques :</b> adresse IP, informations sur le navigateur et l’appareil, pages et appels d’API demandés et leur heure, journaux du serveur et rapports d’erreur.",
+    "privacy_data_li9": "<b>Journal des accès :</b> quand un lien partagé a été ouvert, qu’un médecin vérifié a ouvert ou ajouté votre rapport, ou que vos données ont été exportées, afin que vous puissiez vérifier qui a vu vos données de santé (intérêt légitime, art. 6, par. 1, point f, RGPD). Conservé 12 mois. Les actions des administrateurs et modérateurs dans les outils internes sont enregistrées pendant 24 mois.",
     "privacy_data_p2": "Merci de ne pas saisir les informations de santé d’autres personnes, votre numéro d’assurance maladie ni aucun numéro d’identité officiel. L’application n’en a pas besoin.",
     "privacy_legal_title": "Pourquoi nous les traitons, et sur quelle base légale",
     "privacy_legal_li1": "<b>Faire fonctionner l’application et votre compte :</b> exécution de notre accord avec vous selon les <terms>conditions d’utilisation</terms> (art. 6(1)(b) RGPD).",
@@ -3996,5 +4023,22 @@
     "saved": "Crise enregistrée.",
     "save_failed": "L’enregistrement a échoué. Veuillez réessayer.",
     "already_ongoing": "Votre journal contient déjà une crise en cours. Terminez-la d’abord, ou supprimez cette entrée."
+  },
+  "AccessLog": {
+    "title": "Qui a accédé à vos données",
+    "description": "Quand un lien partagé a été ouvert, qu’un médecin a ouvert votre rapport, que vos données ont été exportées ou qu’un assistant IA connecté les a consultées. Conservé 12 mois.",
+    "loading": "Chargement…",
+    "load_error": "Impossible de charger la liste.",
+    "retry": "Réessayer",
+    "empty": "Personne n’a encore accédé à vos données.",
+    "events": {
+      "share_opened": "Lien partagé ouvert",
+      "clinician_opened": "Rapport ouvert par un médecin",
+      "clinician_added": "Ajouté à la liste de patients d’un médecin",
+      "exported": "Données exportées depuis votre compte",
+      "assistant": "Lu ou modifié par votre assistant IA"
+    },
+    "times": "{count, plural, one {# fois} other {# fois}}",
+    "hint": "Quelque chose vous semble inconnu ? Révoquez le lien dans Partager ou écrivez à support@migraine.club."
   }
 }

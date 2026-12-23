@@ -84,6 +84,7 @@ var Tables = []Spec{
 	{"feature_request", "user_id", nil},
 	{"doctor_verification_application", "user_id", []string{"reviewedByAdminId", "adminNotes"}},
 	{"mcp_tool_call_audit", "user_id", nil},
+	{"health_access_log", "user_id", []string{"actorId"}},
 }
 
 // fileTable holds uploaded verification documents, owned through their

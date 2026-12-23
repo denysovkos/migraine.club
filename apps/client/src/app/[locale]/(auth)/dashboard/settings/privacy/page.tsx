@@ -7,6 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { AccessLog } from '@/features/accessLog/AccessLog';
 import { DashboardSection } from '@/features/dashboard/DashboardSection';
 import { MigraineBuddyImport } from '@/features/dataImport/MigraineBuddyImport';
 
@@ -289,6 +290,8 @@ export default function PrivacySettingsPage() {
           </Link>
         </div>
       </DashboardSection>
+
+      <AccessLog />
 
       {/* Data Export */}
       <DashboardSection

@@ -334,6 +334,15 @@ CREATE TABLE "feature_request" (
   "updated_at" timestamp without time zone NOT NULL
 );
 
+CREATE TABLE "health_access_log" (
+  "id" uuid NOT NULL,
+  "user_id" text NOT NULL,
+  "event" text NOT NULL,
+  "actor_id" text,
+  "share_link_id" uuid,
+  "created_at" timestamp with time zone NOT NULL
+);
+
 CREATE TABLE "idempotent_request" (
   "id" uuid NOT NULL,
   "user_id" text NOT NULL,
@@ -624,6 +633,16 @@ CREATE TABLE "solar_activity_snapshot" (
   "source" text NOT NULL,
   "raw" jsonb,
   "created_at" timestamp without time zone NOT NULL
+);
+
+CREATE TABLE "staff_audit_log" (
+  "id" uuid NOT NULL,
+  "actor_id" text NOT NULL,
+  "action" text NOT NULL,
+  "target_type" text,
+  "target_id" text,
+  "detail" text,
+  "created_at" timestamp with time zone NOT NULL
 );
 
 CREATE TABLE "user" (

@@ -17,6 +17,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/jsx"
+	"github.com/denysovkos/migraine.club/internal/service/accesslog"
 	"github.com/denysovkos/migraine.club/internal/service/community"
 	"github.com/denysovkos/migraine.club/internal/service/doctorverify"
 	"github.com/denysovkos/migraine.club/internal/zod"
@@ -85,13 +86,15 @@ type handlers struct {
 	d     *app.Deps
 	svc   *doctorverify.Service
 	roles *community.Service
+	audit accesslog.Service
 }
 
 // Mount registers the routes.
 func Mount(r chi.Router, d *app.Deps) {
 	h := handlers{d: d,
 		svc:   &doctorverify.Service{Q: d.Q, Log: d.Log, Now: d.Clock, StoragePath: d.Cfg.FilesStoragePath},
-		roles: &community.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
+		roles: &community.Service{Q: d.Q, Log: d.Log, Now: d.Clock},
+		audit: accesslog.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
 	r.Get("/api/doctor-verification/application", h.user(h.getApplication))
 	r.Put("/api/doctor-verification/application", h.user(h.saveDraft))
 	r.Post("/api/doctor-verification/application", h.user(h.submit))
@@ -394,7 +397,22 @@ func (h handlers) file(w http.ResponseWriter, r *http.Request, uid string) {
 
 func (h handlers) ownFile(w http.ResponseWriter, r *http.Request, uid string) { h.file(w, r, uid) }
 
-func (h handlers) adminFile(w http.ResponseWriter, r *http.Request, _ string) { h.file(w, r, "") }
+func (h handlers) adminFile(w http.ResponseWriter, r *http.Request, uid string) {
+	if !h.recordView(w, r, uid, "verification_file_viewed", "verification_file", chi.URLParam(r, "fileId")) {
+		return
+	}
+	h.file(w, r, "")
+}
+
+// recordView stores that an admin looked at an applicant's data, and answers
+// the request itself when that fails.
+func (h handlers) recordView(w http.ResponseWriter, r *http.Request, uid, action, targetType, id string) bool {
+	err := h.audit.Staff(r.Context(), accesslog.Action{ActorID: uid, Name: action, TargetType: targetType, TargetID: id})
+	if err != nil {
+		h.unhandled(w, err)
+	}
+	return err == nil
+}
 
 func (h handlers) listApplications(w http.ResponseWriter, r *http.Request, _ string) {
 	status := "pending"
@@ -418,7 +436,7 @@ func (h handlers) listApplications(w http.ResponseWriter, r *http.Request, _ str
 	httpx.JSON(w, http.StatusOK, httpx.O("applications", out))
 }
 
-func (h handlers) applicationDetail(w http.ResponseWriter, r *http.Request, _ string) {
+func (h handlers) applicationDetail(w http.ResponseWriter, r *http.Request, uid string) {
 	a, err := h.svc.ForAdmin(r.Context(), chi.URLParam(r, "id"))
 	if err != nil {
 		h.unhandled(w, err)
@@ -431,6 +449,9 @@ func (h handlers) applicationDetail(w http.ResponseWriter, r *http.Request, _ st
 	dto, err := a.AdminDTO()
 	if err != nil {
 		h.unhandled(w, err)
+		return
+	}
+	if !h.recordView(w, r, uid, "verification_viewed", "verification", a.ID) {
 		return
 	}
 	httpx.JSON(w, http.StatusOK, httpx.O("application", dto))
@@ -457,6 +478,11 @@ func (h handlers) review(w http.ResponseWriter, r *http.Request, uid string, app
 		h.d.Log.Error(failMsg, "error", err)
 		httpx.Error(w, http.StatusInternalServerError, failMsg)
 	default:
+		action := "verification_rejected"
+		if approve {
+			action = "verification_approved"
+		}
+		h.audit.StaffDone(r.Context(), accesslog.Action{ActorID: uid, Name: action, TargetType: "verification", TargetID: chi.URLParam(r, "id")})
 		httpx.JSON(w, http.StatusOK, httpx.O("success", true))
 	}
 }
@@ -536,7 +562,7 @@ func (h handlers) allFeatureRequests(w http.ResponseWriter, r *http.Request, _ s
 	httpx.JSON(w, http.StatusOK, httpx.O("requests", rows))
 }
 
-func (h handlers) setResolution(w http.ResponseWriter, r *http.Request, _ string) {
+func (h handlers) setResolution(w http.ResponseWriter, r *http.Request, uid string) {
 	m, ok := h.parse(w, r, resolutionSchema, true)
 	if !ok {
 		return
@@ -550,5 +576,7 @@ func (h handlers) setResolution(w http.ResponseWriter, r *http.Request, _ string
 		httpx.Error(w, http.StatusNotFound, "Not found")
 		return
 	}
+	h.audit.StaffDone(r.Context(), accesslog.Action{ActorID: uid, Name: "feature_request_resolved", TargetType: "feature_request",
+		TargetID: m["requestId"].(string), Detail: m["resolution"].(string)})
 	httpx.JSON(w, http.StatusOK, httpx.O("request", rows[0]))
 }

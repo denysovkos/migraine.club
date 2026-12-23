@@ -344,6 +344,15 @@ type FeatureRequest struct {
 	UpdatedAt   jsontime.Time `json:"updatedAt"`
 }
 
+type HealthAccessLog struct {
+	ID          string        `json:"id"`
+	UserID      string        `json:"userId"`
+	Event       string        `json:"event"`
+	ActorID     *string       `json:"actorId"`
+	ShareLinkID *string       `json:"shareLinkId"`
+	CreatedAt   jsontime.Time `json:"createdAt"`
+}
+
 type IdempotentRequest struct {
 	ID             string          `json:"id"`
 	UserID         string          `json:"userId"`
@@ -634,6 +643,16 @@ type SolarActivitySnapshot struct {
 	Source       string          `json:"source"`
 	Raw          json.RawMessage `json:"raw"`
 	CreatedAt    jsontime.Time   `json:"createdAt"`
+}
+
+type StaffAuditLog struct {
+	ID         string        `json:"id"`
+	ActorID    string        `json:"actorId"`
+	Action     string        `json:"action"`
+	TargetType *string       `json:"targetType"`
+	TargetID   *string       `json:"targetId"`
+	Detail     *string       `json:"detail"`
+	CreatedAt  jsontime.Time `json:"createdAt"`
 }
 
 type User struct {

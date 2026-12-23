@@ -154,3 +154,29 @@ func TestClinicianPatients(t *testing.T) {
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM doctor_share_link
 		WHERE id = 'aaaaaaaa-0000-4000-8000-000000000001' AND claimed_by_clinician_id IS NULL AND claimed_at IS NULL AND NOT is_revoked`))
 }
+
+func TestEveryOpeningIsInThePatientsAccessLog(t *testing.T) {
+	e := clinicianEnv(t)
+	logged := func(user, event string, actor any) int {
+		return e.Count(`SELECT count(*) FROM health_access_log WHERE user_id = $1 AND event = $2 AND actor_id IS NOT DISTINCT FROM $3
+			AND share_link_id = 'aaaaaaaa-0000-4000-8000-000000000001'`, user, event, actor)
+	}
+	require.Equal(t, 200, e.Do(apitest.Request{Path: "/api/share/token-u1-active-00000000"}).Status)
+	require.Equal(t, 1, logged("u1", "share_opened", nil))
+	require.Equal(t, 200, claim(e, "doc", "token-u1-active-00000000").Status)
+	require.Equal(t, 200, claim(e, "doc", "token-u1-active-00000000").Status)
+	require.Equal(t, 1, logged("u1", "clinician_added", "doc"), "adding twice is one event")
+	require.Equal(t, 200, e.Do(apitest.Request{Path: "/api/clinician/patients/aaaaaaaa-0000-4000-8000-000000000001", User: "doc"}).Status)
+	require.Equal(t, 1, logged("u1", "clinician_opened", "doc"))
+
+	require.Equal(t, 403, e.Do(apitest.Request{Path: "/api/share/token-u1-expired-0000000"}).Status)
+	require.Equal(t, 3, e.Count(`SELECT count(*) FROM health_access_log`), "a refused opening showed nothing")
+}
+
+func TestNothingIsShownWhenTheAccessCannotBeRecorded(t *testing.T) {
+	e := clinicianEnv(t)
+	e.Exec(`ALTER TABLE health_access_log RENAME TO health_access_log_gone`)
+	res := e.Do(apitest.Request{Path: "/api/share/token-u1-active-00000000"})
+	require.Equal(t, 500, res.Status)
+	require.NotContains(t, string(res.Body), "Pat")
+}

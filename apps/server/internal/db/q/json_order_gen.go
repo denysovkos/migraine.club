@@ -127,6 +127,11 @@ func (m FeatureRequest) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "userId", "title", "description", "resolution", "createdAt", "updatedAt"})
 }
 
+// MarshalJSON writes health_access_log rows with Drizzle's key order.
+func (m HealthAccessLog) MarshalJSON() ([]byte, error) {
+	return marshalOrdered(m, []string{"id", "userId", "event", "actorId", "shareLinkId", "createdAt"})
+}
+
 // MarshalJSON writes idempotent_request rows with Drizzle's key order.
 func (m IdempotentRequest) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "userId", "idempotencyKey", "route", "responseStatus", "responseBody", "createdAt"})
@@ -252,6 +257,11 @@ func (m SolarActivitySnapshot) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "timestampUtc", "kpIndex", "source", "raw", "createdAt"})
 }
 
+// MarshalJSON writes staff_audit_log rows with Drizzle's key order.
+func (m StaffAuditLog) MarshalJSON() ([]byte, error) {
+	return marshalOrdered(m, []string{"id", "actorId", "action", "targetType", "targetId", "detail", "createdAt"})
+}
+
 // MarshalJSON writes user rows with Drizzle's key order.
 func (m User) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "stripeCustomerId", "stripeSubscriptionId", "stripeSubscriptionPriceId", "stripeSubscriptionStatus", "stripeSubscriptionCurrentPeriodEnd", "displayName", "preferredLanguage", "themePreference", "communityHandle", "isDoctor", "isDoctorVerified", "role", "signupSource", "signupMedium", "signupCampaign", "updatedAt", "createdAt"})
@@ -288,7 +298,7 @@ func (m WeatherPainIndexSnapshot) MarshalJSON() ([]byte, error) {
 }
 
 func allModels() []any {
-	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DeviceTreatment{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, EmailConsentEvent{}, EmailPreference{}, EmailSend{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, PriorPreventive{}, ProdromeLog{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
+	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DeviceTreatment{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, EmailConsentEvent{}, EmailPreference{}, EmailSend{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, HealthAccessLog{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, PriorPreventive{}, ProdromeLog{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, StaffAuditLog{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
 }
 
 // OnUpdateColumns lists, per table, the columns Drizzle refreshed on every
@@ -355,6 +365,7 @@ var Tables = map[string]Table{
 	"factor":                           {Keys: []string{"id", "userId", "key", "type", "displayName", "isActive", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "key", "type", "display_name", "is_active", "updated_at", "created_at"}, Scan: scanAll[Factor]},
 	"factor_event":                     {Keys: []string{"id", "userId", "factorId", "occurredAt", "intensity", "source", "createdAt"}, Columns: []string{"id", "user_id", "factor_id", "occurred_at", "intensity", "source", "created_at"}, Scan: scanAll[FactorEvent]},
 	"feature_request":                  {Keys: []string{"id", "userId", "title", "description", "resolution", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "title", "description", "resolution", "created_at", "updated_at"}, Scan: scanAll[FeatureRequest]},
+	"health_access_log":                {Keys: []string{"id", "userId", "event", "actorId", "shareLinkId", "createdAt"}, Columns: []string{"id", "user_id", "event", "actor_id", "share_link_id", "created_at"}, Scan: scanAll[HealthAccessLog]},
 	"idempotent_request":               {Keys: []string{"id", "userId", "idempotencyKey", "route", "responseStatus", "responseBody", "createdAt"}, Columns: []string{"id", "user_id", "idempotency_key", "route", "response_status", "response_body", "created_at"}, Scan: scanAll[IdempotentRequest]},
 	"insight_test_plan":                {Keys: []string{"id", "userId", "factorId", "direction", "startDate", "durationDays", "notes", "reminderEnabled", "status", "completedAt", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "factor_id", "direction", "start_date", "duration_days", "notes", "reminder_enabled", "status", "completed_at", "updated_at", "created_at"}, Scan: scanAll[InsightTestPlan]},
 	"insights_cache":                   {Keys: []string{"id", "userId", "windowDays", "methodVersion", "computedAt", "stale", "payloadJson", "inputStatsJson", "createdAt"}, Columns: []string{"id", "user_id", "window_days", "method_version", "computed_at", "stale", "payload_json", "input_stats_json", "created_at"}, Scan: scanAll[InsightsCache]},
@@ -380,6 +391,7 @@ var Tables = map[string]Table{
 	"relief_session":                   {Keys: []string{"id", "userId", "episodeId", "exercise", "startedAt", "durationSeconds", "completed", "helped", "createdAt"}, Columns: []string{"id", "user_id", "episode_id", "exercise", "started_at", "duration_seconds", "completed", "helped", "created_at"}, Scan: scanAll[ReliefSession]},
 	"risk_alert_run":                   {Keys: []string{"id", "userId", "localDate", "type", "status", "details", "createdAt"}, Columns: []string{"id", "user_id", "local_date", "type", "status", "details", "created_at"}, Scan: scanAll[RiskAlertRun]},
 	"solar_activity_snapshot":          {Keys: []string{"id", "timestampUtc", "kpIndex", "source", "raw", "createdAt"}, Columns: []string{"id", "timestamp_utc", "kp_index", "source", "raw", "created_at"}, Scan: scanAll[SolarActivitySnapshot]},
+	"staff_audit_log":                  {Keys: []string{"id", "actorId", "action", "targetType", "targetId", "detail", "createdAt"}, Columns: []string{"id", "actor_id", "action", "target_type", "target_id", "detail", "created_at"}, Scan: scanAll[StaffAuditLog]},
 	"user":                             {Keys: []string{"id", "stripeCustomerId", "stripeSubscriptionId", "stripeSubscriptionPriceId", "stripeSubscriptionStatus", "stripeSubscriptionCurrentPeriodEnd", "displayName", "preferredLanguage", "themePreference", "communityHandle", "isDoctor", "isDoctorVerified", "role", "signupSource", "signupMedium", "signupCampaign", "updatedAt", "createdAt"}, Columns: []string{"id", "stripe_customer_id", "stripe_subscription_id", "stripe_subscription_price_id", "stripe_subscription_status", "stripe_subscription_current_period_end", "display_name", "preferred_language", "theme_preference", "community_handle", "is_doctor", "is_doctor_verified", "role", "signup_source", "signup_medium", "signup_campaign", "updated_at", "created_at"}, Scan: scanAll[User]},
 	"user_consent":                     {Keys: []string{"id", "userId", "consentType", "version", "givenAt", "withdrawnAt", "ipAddress", "userAgent", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "consent_type", "version", "given_at", "withdrawn_at", "ip_address", "user_agent", "created_at", "updated_at"}, Scan: scanAll[UserConsent]},
 	"user_medications":                 {Keys: []string{"id", "userId", "catalogMedicationId", "customName", "defaultDose", "defaultUnit", "defaultUnitIsCustom", "lastUsedDose", "lastUsedUnit", "lastUsedUnitIsCustom", "lastUsedAt", "medicationClass", "isAcute", "isPinned", "stockCount", "stockCountedAt", "lowStockThreshold", "monthlyDoseLimit", "createdAt"}, Columns: []string{"id", "user_id", "catalog_medication_id", "custom_name", "default_dose", "default_unit", "default_unit_is_custom", "last_used_dose", "last_used_unit", "last_used_unit_is_custom", "last_used_at", "medication_class", "is_acute", "is_pinned", "stock_count", "stock_counted_at", "low_stock_threshold", "monthly_dose_limit", "created_at"}, Scan: scanAll[UserMedication]},

@@ -2036,3 +2036,46 @@ export const idempotentRequestSchema = pgTable(
     index('idempotent_request_created_idx').on(table.createdAt),
   ],
 );
+
+/**
+ * Who read or took a user's health data, and when: a share link opened, a
+ * doctor opening or adding a patient, a data export. Shown to the user under
+ * Settings → Privacy. AI assistant calls are in mcp_tool_call_audit. Rows are
+ * removed after 12 months (internal/service/accesslog).
+ */
+export const healthAccessLogSchema = pgTable(
+  'health_access_log',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    /** Whose data it was. */
+    userId: text('user_id').notNull(),
+    event: text('event').$type<'share_opened' | 'clinician_opened' | 'clinician_added' | 'exported'>().notNull(),
+    /** The signed-in account that acted, when there was one. */
+    actorId: text('actor_id'),
+    shareLinkId: uuid('share_link_id').references(() => doctorShareLinkSchema.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+  },
+  table => [
+    index('health_access_log_user_created_idx').on(table.userId, table.createdAt),
+    index('health_access_log_created_idx').on(table.createdAt),
+  ],
+);
+
+/**
+ * What admins and moderators did or looked at in the staff tools. Shown to
+ * admins only. Ids, never names or content. Rows are removed after 24 months.
+ */
+export const staffAuditLogSchema = pgTable(
+  'staff_audit_log',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    actorId: text('actor_id').notNull(),
+    action: text('action').notNull(),
+    targetType: text('target_type'),
+    targetId: text('target_id'),
+    /** The new value, for example a role or a status. */
+    detail: text('detail'),
+    createdAt: timestamp('created_at', { mode: 'date', withTimezone: true }).defaultNow().notNull(),
+  },
+  table => [index('staff_audit_log_created_idx').on(table.createdAt)],
+);

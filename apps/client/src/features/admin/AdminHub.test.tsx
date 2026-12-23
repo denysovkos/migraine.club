@@ -42,6 +42,7 @@ describe('AdminHub', () => {
     expect(screen.getByRole('link', { name: /Doctor verifications/ })).toHaveAttribute('href', '/dashboard/admin/doctor-verifications');
     expect(screen.getByRole('link', { name: /Feature requests/ })).toHaveAttribute('href', '/dashboard/admin/feature-requests');
     expect(screen.getByRole('link', { name: /New accounts/ })).toHaveAttribute('href', '/dashboard/admin/activation');
+    expect(screen.getByRole('link', { name: /Staff activity/ })).toHaveAttribute('href', '/dashboard/admin/staff-log');
     expect(screen.getByRole('heading', { name: 'Clinicians' })).toBeInTheDocument();
   });
 

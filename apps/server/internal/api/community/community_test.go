@@ -79,3 +79,26 @@ func TestPostLifecycle(t *testing.T) {
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/community/comments", User: "u1", Body: map[string]any{"postId": id, "body": "x"}})
 	require.Equal(t, `{"error":"Post not found"}`, string(res.Body))
 }
+
+func TestStaffActionsAreRecorded(t *testing.T) {
+	e := newEnv(t)
+	res := e.Do(apitest.Request{Method: "POST", Path: "/api/community/posts", User: "u1", Body: map[string]any{"title": "Hello", "body": "World"}})
+	require.Equal(t, 201, res.Status)
+	post := res.Map(t)["id"].(string)
+	recorded := func(actor, action string, target, detail any) int {
+		return e.Count(`SELECT count(*) FROM staff_audit_log WHERE actor_id = $1 AND action = $2
+			AND target_id IS NOT DISTINCT FROM $3 AND detail IS NOT DISTINCT FROM $4`, actor, action, target, detail)
+	}
+
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "POST", Path: "/api/moderation/visibility", User: "mod",
+		Body: map[string]any{"postId": post, "visibility": "HIDDEN"}}).Status)
+	require.Equal(t, 1, recorded("mod", "visibility_changed", post, "HIDDEN"))
+	require.Equal(t, 200, e.Do(apitest.Request{Path: "/api/moderation/users", User: "adm"}).Status)
+	require.Equal(t, 1, recorded("adm", "users_viewed", nil, nil))
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "POST", Path: "/api/moderation/users", User: "adm",
+		Body: map[string]any{"userId": "u1", "role": "moderator"}}).Status)
+	require.Equal(t, 1, recorded("adm", "role_changed", "u1", "moderator"))
+	require.Equal(t, 404, e.Do(apitest.Request{Method: "POST", Path: "/api/moderation/users", User: "adm",
+		Body: map[string]any{"userId": "ghost", "role": "user"}}).Status)
+	require.Equal(t, 3, e.Count(`SELECT count(*) FROM staff_audit_log`), "nothing happened, nothing recorded")
+}
