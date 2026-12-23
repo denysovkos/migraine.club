@@ -23,11 +23,11 @@ func clinicianEnv(t *testing.T) *apitest.Env {
 		e.Exec(`INSERT INTO user_consent (user_id, consent_type, version) VALUES
 			($1, 'health_data', '1'), ($1, 'terms', '1'), ($1, 'privacy', '1')`, u)
 	}
-	e.Exec(`INSERT INTO doctor_share_link (id, user_id, token, patient_display_name, label, expires_at, is_revoked) VALUES
-		('aaaaaaaa-0000-4000-8000-000000000001', 'u1', 'token-u1-active-00000000', 'Pat', 'Neuro visit', '2026-03-25', false),
-		('aaaaaaaa-0000-4000-8000-000000000002', 'u1', 'token-u1-expired-0000000', NULL, NULL, '2026-03-17', false),
-		('aaaaaaaa-0000-4000-8000-000000000003', 'u2', 'token-u2-active-00000000', 'Sam', NULL, '2026-03-25', false),
-		('aaaaaaaa-0000-4000-8000-000000000004', 'doc', 'token-doc-own-0000000000', 'Me', NULL, '2026-03-25', false)`)
+	e.Exec(`INSERT INTO doctor_share_link (id, user_id, token_hash, patient_display_name, label, expires_at, is_revoked) VALUES
+		('aaaaaaaa-0000-4000-8000-000000000001', 'u1', encode(sha256('token-u1-active-00000000'), 'hex'), 'Pat', 'Neuro visit', '2026-03-25', false),
+		('aaaaaaaa-0000-4000-8000-000000000002', 'u1', encode(sha256('token-u1-expired-0000000'), 'hex'), NULL, NULL, '2026-03-17', false),
+		('aaaaaaaa-0000-4000-8000-000000000003', 'u2', encode(sha256('token-u2-active-00000000'), 'hex'), 'Sam', NULL, '2026-03-25', false),
+		('aaaaaaaa-0000-4000-8000-000000000004', 'doc', encode(sha256('token-doc-own-0000000000'), 'hex'), 'Me', NULL, '2026-03-25', false)`)
 	e.Exec(`INSERT INTO episode (user_id, start_time, intensity, pain_location, pain_type, triggers) VALUES
 		('u1', '2026-03-17 08:00', 3, 'LEFT', 'PRESSURE', '["stress"]'),
 		('u2', '2026-03-16 08:00', 2, 'LEFT', 'PRESSURE', '[]'), ('u2', '2026-03-15 08:00', 2, 'LEFT', 'PRESSURE', '[]')`)
@@ -90,7 +90,7 @@ func TestClaim(t *testing.T) {
 	require.Nil(t, byID["aaaaaaaa-0000-4000-8000-000000000002"]["claimedAt"])
 
 	// A revoked link can no longer be claimed.
-	e.Exec(`UPDATE doctor_share_link SET is_revoked = true WHERE token = 'token-u2-active-00000000'`)
+	e.Exec(`UPDATE doctor_share_link SET is_revoked = true WHERE token_hash = encode(sha256('token-u2-active-00000000'), 'hex')`)
 	res = claim(e, "doc", "token-u2-active-00000000")
 	require.Equal(t, "REVOKED", res.Map(t)["code"])
 }

@@ -41,7 +41,7 @@ func (q *Queries) ClaimShareLink(ctx context.Context, clinicianID *string, now j
 }
 
 const clinicianPatientLink = `-- name: ClinicianPatientLink :one
-SELECT id, user_id, token, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id, claimed_by_clinician_id, claimed_at FROM doctor_share_link WHERE id = $1 AND claimed_by_clinician_id = $2 LIMIT 1
+SELECT id, user_id, token_hash, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id, claimed_by_clinician_id, claimed_at, pin_hash, pin_attempts FROM doctor_share_link WHERE id = $1 AND claimed_by_clinician_id = $2 LIMIT 1
 `
 
 func (q *Queries) ClinicianPatientLink(ctx context.Context, iD string, clinicianID *string) (DoctorShareLink, error) {
@@ -50,7 +50,7 @@ func (q *Queries) ClinicianPatientLink(ctx context.Context, iD string, clinician
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
-		&i.Token,
+		&i.TokenHash,
 		&i.Label,
 		&i.RecipientName,
 		&i.PatientDisplayName,
@@ -65,6 +65,8 @@ func (q *Queries) ClinicianPatientLink(ctx context.Context, iD string, clinician
 		&i.AppointmentPrepID,
 		&i.ClaimedByClinicianID,
 		&i.ClaimedAt,
+		&i.PinHash,
+		&i.PinAttempts,
 	)
 	return i, err
 }
@@ -122,16 +124,17 @@ func (q *Queries) ClinicianPatients(ctx context.Context, claimedByClinicianID *s
 }
 
 const insertShareLink = `-- name: InsertShareLink :one
-INSERT INTO doctor_share_link (user_id, token, label, recipient_name, patient_display_name, expires_at,
+INSERT INTO doctor_share_link (user_id, token_hash, pin_hash, label, recipient_name, patient_display_name, expires_at,
   date_range_start, date_range_end, appointment_prep_id)
-VALUES ($1, $2, $3, $4, $5, $6,
-  $7, $8, $9)
-RETURNING id, user_id, token, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id, claimed_by_clinician_id, claimed_at
+VALUES ($1, $2, $3, $4, $5, $6, $7,
+  $8, $9, $10)
+RETURNING id, user_id, token_hash, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id, claimed_by_clinician_id, claimed_at, pin_hash, pin_attempts
 `
 
 type InsertShareLinkParams struct {
 	UserID             string         `json:"userId"`
-	Token              string         `json:"token"`
+	TokenHash          string         `json:"tokenHash"`
+	PinHash            *string        `json:"pinHash"`
 	Label              *string        `json:"label"`
 	RecipientName      *string        `json:"recipientName"`
 	PatientDisplayName *string        `json:"patientDisplayName"`
@@ -144,7 +147,8 @@ type InsertShareLinkParams struct {
 func (q *Queries) InsertShareLink(ctx context.Context, arg InsertShareLinkParams) (DoctorShareLink, error) {
 	row := q.db.QueryRow(ctx, insertShareLink,
 		arg.UserID,
-		arg.Token,
+		arg.TokenHash,
+		arg.PinHash,
 		arg.Label,
 		arg.RecipientName,
 		arg.PatientDisplayName,
@@ -157,7 +161,7 @@ func (q *Queries) InsertShareLink(ctx context.Context, arg InsertShareLinkParams
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
-		&i.Token,
+		&i.TokenHash,
 		&i.Label,
 		&i.RecipientName,
 		&i.PatientDisplayName,
@@ -172,6 +176,8 @@ func (q *Queries) InsertShareLink(ctx context.Context, arg InsertShareLinkParams
 		&i.AppointmentPrepID,
 		&i.ClaimedByClinicianID,
 		&i.ClaimedAt,
+		&i.PinHash,
+		&i.PinAttempts,
 	)
 	return i, err
 }
@@ -188,8 +194,9 @@ func (q *Queries) IsVerifiedDoctor(ctx context.Context, id string) (bool, error)
 }
 
 const listShareLinks = `-- name: ListShareLinks :many
-SELECT l.id, l.token, l.label, l.recipient_name, l.expires_at, l.access_count, l.last_accessed_at, l.is_revoked,
-  l.created_at, l.claimed_at, COALESCE(c.full_name, '')::text AS clinician_name
+SELECT l.id, l.label, l.recipient_name, l.expires_at, l.access_count, l.last_accessed_at, l.is_revoked,
+  l.created_at, l.claimed_at, COALESCE(c.full_name, '')::text AS clinician_name,
+  (l.pin_hash IS NOT NULL)::boolean AS has_pin
 FROM doctor_share_link l
 LEFT JOIN LATERAL (
   SELECT a.full_name FROM doctor_verification_application a
@@ -201,7 +208,6 @@ WHERE l.user_id = $1 ORDER BY l.created_at DESC
 
 type ListShareLinksRow struct {
 	ID             string         `json:"id"`
-	Token          string         `json:"token"`
 	Label          *string        `json:"label"`
 	RecipientName  *string        `json:"recipientName"`
 	ExpiresAt      jsontime.Time  `json:"expiresAt"`
@@ -211,6 +217,7 @@ type ListShareLinksRow struct {
 	CreatedAt      jsontime.Time  `json:"createdAt"`
 	ClaimedAt      *jsontime.Time `json:"claimedAt"`
 	ClinicianName  string         `json:"clinicianName"`
+	HasPin         bool           `json:"hasPin"`
 }
 
 // clinician_name is the name the doctor was verified under, so the patient
@@ -226,7 +233,6 @@ func (q *Queries) ListShareLinks(ctx context.Context, userID string) ([]ListShar
 		var i ListShareLinksRow
 		if err := rows.Scan(
 			&i.ID,
-			&i.Token,
 			&i.Label,
 			&i.RecipientName,
 			&i.ExpiresAt,
@@ -236,6 +242,7 @@ func (q *Queries) ListShareLinks(ctx context.Context, userID string) ([]ListShar
 			&i.CreatedAt,
 			&i.ClaimedAt,
 			&i.ClinicianName,
+			&i.HasPin,
 		); err != nil {
 			return nil, err
 		}
@@ -245,6 +252,15 @@ func (q *Queries) ListShareLinks(ctx context.Context, userID string) ([]ListShar
 		return nil, err
 	}
 	return items, nil
+}
+
+const resetSharePinAttempts = `-- name: ResetSharePinAttempts :exec
+UPDATE doctor_share_link SET pin_attempts = 0, updated_at = $1 WHERE id = $2
+`
+
+func (q *Queries) ResetSharePinAttempts(ctx context.Context, now jsontime.Time, iD string) error {
+	_, err := q.db.Exec(ctx, resetSharePinAttempts, now, iD)
+	return err
 }
 
 const revokeShareLink = `-- name: RevokeShareLink :many
@@ -386,17 +402,17 @@ func (q *Queries) ShareIntakes(ctx context.Context, userID string, episodeIds []
 	return items, nil
 }
 
-const shareLinkByToken = `-- name: ShareLinkByToken :one
-SELECT id, user_id, token, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id, claimed_by_clinician_id, claimed_at FROM doctor_share_link WHERE token = $1 LIMIT 1
+const shareLinkByTokenHash = `-- name: ShareLinkByTokenHash :one
+SELECT id, user_id, token_hash, label, recipient_name, patient_display_name, expires_at, date_range_start, date_range_end, access_count, last_accessed_at, is_revoked, created_at, updated_at, appointment_prep_id, claimed_by_clinician_id, claimed_at, pin_hash, pin_attempts FROM doctor_share_link WHERE token_hash = $1 LIMIT 1
 `
 
-func (q *Queries) ShareLinkByToken(ctx context.Context, token string) (DoctorShareLink, error) {
-	row := q.db.QueryRow(ctx, shareLinkByToken, token)
+func (q *Queries) ShareLinkByTokenHash(ctx context.Context, tokenHash string) (DoctorShareLink, error) {
+	row := q.db.QueryRow(ctx, shareLinkByTokenHash, tokenHash)
 	var i DoctorShareLink
 	err := row.Scan(
 		&i.ID,
 		&i.UserID,
-		&i.Token,
+		&i.TokenHash,
 		&i.Label,
 		&i.RecipientName,
 		&i.PatientDisplayName,
@@ -411,6 +427,8 @@ func (q *Queries) ShareLinkByToken(ctx context.Context, token string) (DoctorSha
 		&i.AppointmentPrepID,
 		&i.ClaimedByClinicianID,
 		&i.ClaimedAt,
+		&i.PinHash,
+		&i.PinAttempts,
 	)
 	return i, err
 }
@@ -529,6 +547,32 @@ func (q *Queries) ShareQuestionnaires(ctx context.Context, userID string) ([]Sha
 			return nil, err
 		}
 		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const takeSharePinAttempt = `-- name: TakeSharePinAttempt :many
+UPDATE doctor_share_link SET pin_attempts = pin_attempts + 1, updated_at = $1
+WHERE id = $2 AND pin_attempts < $3::int RETURNING id
+`
+
+// Counted before the PIN is compared, so parallel guesses cannot pass the limit.
+func (q *Queries) TakeSharePinAttempt(ctx context.Context, now jsontime.Time, iD string, maxAttempts int32) ([]string, error) {
+	rows, err := q.db.Query(ctx, takeSharePinAttempt, now, iD, maxAttempts)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []string{}
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		items = append(items, id)
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err

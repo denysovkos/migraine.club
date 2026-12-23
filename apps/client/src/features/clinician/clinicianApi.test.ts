@@ -39,6 +39,10 @@ describe('clinicianApi', () => {
 
     await expect(claimSharedPatient('tok/en')).resolves.toBe('link-1');
     expect(fetchMock).toHaveBeenCalledWith('/api/share/tok%2Fen/claim', { method: 'POST' });
+
+    await claimSharedPatient('tok', '123456').catch(() => {});
+
+    expect(fetchMock).toHaveBeenLastCalledWith('/api/share/tok/claim', { method: 'POST', headers: { 'X-Share-Pin': '123456' } });
   });
 
   it.each(['ALREADY_CLAIMED', 'OWN_LINK', 'REVOKED', 'EXPIRED', 'CONSENT_WITHDRAWN', 'NOT_VERIFIED_CLINICIAN'])(

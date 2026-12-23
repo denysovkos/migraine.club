@@ -170,7 +170,7 @@ CREATE TABLE "device_treatment" (
 CREATE TABLE "doctor_share_link" (
   "id" uuid NOT NULL,
   "user_id" text NOT NULL,
-  "token" text NOT NULL,
+  "token_hash" text NOT NULL,
   "label" text,
   "recipient_name" text,
   "patient_display_name" text,
@@ -184,7 +184,9 @@ CREATE TABLE "doctor_share_link" (
   "updated_at" timestamp without time zone NOT NULL,
   "appointment_prep_id" uuid,
   "claimed_by_clinician_id" text,
-  "claimed_at" timestamp without time zone
+  "claimed_at" timestamp without time zone,
+  "pin_hash" text,
+  "pin_attempts" integer NOT NULL
 );
 
 CREATE TABLE "doctor_verification_application" (

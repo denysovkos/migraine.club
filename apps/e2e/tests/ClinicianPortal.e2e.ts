@@ -35,7 +35,7 @@ async function verifyAsDoctor() {
 
 const claimedBy = (token: string) =>
   query<{ claimed_by_clinician_id: string | null }>(
-    'select claimed_by_clinician_id from doctor_share_link where token = $1',
+    `select claimed_by_clinician_id from doctor_share_link where token_hash = encode(sha256($1::text::bytea), 'hex')`,
     [token],
   ).then(rows => rows[0]?.claimed_by_clinician_id ?? null);
 
@@ -72,7 +72,7 @@ test('a verified doctor adds a shared report to their patients and opens it from
 
   // Each opening counts as an access the patient can see.
   await expect.poll(async () => (await query<{ access_count: number }>(
-    'select access_count from doctor_share_link where token = $1',
+    `select access_count from doctor_share_link where token_hash = encode(sha256($1::text::bytea), 'hex')`,
     [PATIENT_TOKEN],
   ))[0]?.access_count).toBeGreaterThanOrEqual(2);
 });
@@ -109,7 +109,7 @@ test('never shows or hands over another doctor\'s patient', async ({ page }) => 
   expect(claim.status()).toBe(409);
   expect((await claim.json()).code).toBe('ALREADY_CLAIMED');
 
-  const [other] = await query<{ id: string }>('select id from doctor_share_link where token = $1', [OTHER_PATIENT_TOKEN]);
+  const [other] = await query<{ id: string }>(`select id from doctor_share_link where token_hash = encode(sha256($1::text::bytea), 'hex')`, [OTHER_PATIENT_TOKEN]);
 
   expect((await page.request.get(`/api/clinician/patients/${other!.id}`)).status()).toBe(404);
   expect((await page.request.delete(`/api/clinician/patients/${other!.id}`)).status()).toBe(404);
@@ -129,7 +129,7 @@ test('a revoked link stays listed but can no longer be opened, and can be remove
   expect(claim.status()).toBe(200);
 
   const { id } = await claim.json();
-  await query('UPDATE doctor_share_link SET is_revoked = true WHERE token = $1', [PATIENT_TOKEN]);
+  await query(`UPDATE doctor_share_link SET is_revoked = true WHERE token_hash = encode(sha256($1::text::bytea), 'hex')`, [PATIENT_TOKEN]);
 
   await page.goto('/dashboard/clinician');
   const row = page.getByTestId('clinician-patient');

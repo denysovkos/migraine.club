@@ -1674,7 +1674,18 @@
     "open": "Open",
     "revoke_confirm": "Are you sure you want to revoke this link? The doctor will no longer be able to access your data.",
     "claimed_by": "{name} added this link to their clinician portal",
-    "claimed_by_unnamed": "A verified doctor added this link to their clinician portal"
+    "claimed_by_unnamed": "A verified doctor added this link to their clinician portal",
+    "form_pin": "Protect with a PIN",
+    "form_pin_hint": "The doctor has to enter it to open the link.",
+    "ready_title": "Your link is ready",
+    "ready_once": "Copy it now. For your safety we don’t keep it, so it can’t be shown again.",
+    "link_field": "Link",
+    "pin_field": "PIN",
+    "pin_note": "Give the doctor the PIN separately, for example by phone or in person.",
+    "done": "Done",
+    "has_pin": "PIN",
+    "lost": "Lost a link? Revoke it here and create a new one.",
+    "create_error": "The link could not be created. Please try again."
   },
   "Legal": {
     "terms_meta_title": "Terms of Use – Migraine Club",
@@ -2526,7 +2537,14 @@
     "trigger_exercise": "Exercise",
     "trigger_other": "Other",
     "language_label": "Language",
-    "language_switch_hint": "Change report language"
+    "language_switch_hint": "Change report language",
+    "pin_title": "This report is protected",
+    "pin_message": "Enter the 6-digit PIN you got from the patient.",
+    "pin_input": "PIN",
+    "pin_submit": "Open report",
+    "pin_wrong": "That PIN is not right. Please try again.",
+    "error_locked_title": "Link locked",
+    "error_locked_message": "The PIN was wrong too many times. Please ask the patient for a new link."
   },
   "PressureOutlook": {
     "title": "Pressure outlook",

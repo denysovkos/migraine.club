@@ -119,11 +119,11 @@ func TestCreateListRevoke(t *testing.T) {
 	require.Equal(t, 200, res.Status, "the user's own prep")
 	e.Exec(`DELETE FROM doctor_share_link WHERE appointment_prep_id IS NOT NULL`)
 
-	e.Exec(`INSERT INTO doctor_share_link (user_id, token, label, expires_at) VALUES ('u2', 'other-users-token-0000000', 'theirs', now())`)
+	e.Exec(`INSERT INTO doctor_share_link (user_id, token_hash, label, expires_at) VALUES ('u2', encode(sha256('other-users-token-0000000'), 'hex'), 'theirs', now())`)
 	list := e.Do(apitest.Request{Path: "/api/share", User: "u1"}).JSON(t).([]any)
 	require.Len(t, list, 1)
-	require.Equal(t, []string{"id", "token", "label", "recipientName", "expiresAt", "accessCount", "lastAccessedAt", "isRevoked", "createdAt",
-		"claimedAt", "clinicianName"},
+	require.Equal(t, []string{"id", "label", "recipientName", "expiresAt", "accessCount", "lastAccessedAt", "isRevoked", "createdAt",
+		"claimedAt", "clinicianName", "hasPin"},
 		keys(e.Do(apitest.Request{Path: "/api/share", User: "u1"}).Body))
 
 	theirs := e.Do(apitest.Request{Path: "/api/share", User: "u2"}).JSON(t).([]any)[0].(map[string]any)["id"]
@@ -154,10 +154,10 @@ func keys(body []byte) []string {
 
 func TestView(t *testing.T) {
 	e := newEnv(t)
-	e.Exec(`INSERT INTO doctor_share_link (user_id, token, patient_display_name, expires_at, is_revoked) VALUES
-		('u1', 'token-active-0000000000', 'Pat', '2026-03-19', false),
-		('u1', 'token-revoked-000000000', NULL, '2026-03-19', true),
-		('u1', 'token-expired-000000000', NULL, '2026-03-18 09:59:59', false)`)
+	e.Exec(`INSERT INTO doctor_share_link (user_id, token_hash, patient_display_name, expires_at, is_revoked) VALUES
+		('u1', encode(sha256('token-active-0000000000'), 'hex'), 'Pat', '2026-03-19', false),
+		('u1', encode(sha256('token-revoked-000000000'), 'hex'), NULL, '2026-03-19', true),
+		('u1', encode(sha256('token-expired-000000000'), 'hex'), NULL, '2026-03-18 09:59:59', false)`)
 	e.Exec(`INSERT INTO user_consent (user_id, consent_type, version) VALUES ('u1', 'health_data', '1'), ('u1', 'terms', '1'), ('u1', 'privacy', '1')`)
 	e.Exec(`INSERT INTO episode (user_id, start_time, intensity, pain_location, pain_type, triggers,
 		prodrome_symptoms, prodrome_hours_before, postdrome_symptoms) VALUES
@@ -183,7 +183,7 @@ func TestView(t *testing.T) {
 	require.Equal(t, []any{"FATIGUE"}, shared["postdromeSymptoms"])
 	require.Nil(t, shared["postdromeHours"])
 	require.Equal(t, "stress", m["summary"].(map[string]any)["mostCommonTrigger"])
-	require.Equal(t, 1, e.Count(`SELECT count(*) FROM doctor_share_link WHERE token = 'token-active-0000000000' AND access_count = 1 AND last_accessed_at IS NOT NULL`))
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM doctor_share_link WHERE token_hash = encode(sha256('token-active-0000000000'), 'hex') AND access_count = 1 AND last_accessed_at IS NOT NULL`))
 
 	e.Exec(`UPDATE episode SET triggers = '{"a": 1}' WHERE user_id = 'u1'`)
 	res = e.Do(apitest.Request{Path: "/api/share/token-active-0000000000"})

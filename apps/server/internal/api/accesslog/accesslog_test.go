@@ -39,7 +39,7 @@ func TestOwnAccessLog(t *testing.T) {
 	require.Equal(t, 401, e.Do(apitest.Request{Path: "/api/user/access-log"}).Status)
 	require.Empty(t, entries(t, e, "u1"))
 
-	e.Exec(`INSERT INTO doctor_share_link (id, user_id, token, label, recipient_name, expires_at) VALUES
+	e.Exec(`INSERT INTO doctor_share_link (id, user_id, token_hash, label, recipient_name, expires_at) VALUES
 		('aaaaaaaa-0000-4000-8000-000000000001', 'u1', 'token-1', 'Neuro visit', 'Dr. X', '2027-04-01')`)
 	e.Exec(`INSERT INTO doctor_verification_application (user_id, status, full_name, country, specialty, verification_method, reviewed_at)
 		VALUES ('doc', 'approved', 'Dr. Ada Weiss', 'DE', 'neurologist', 'license_number', '2026-02-01')`)

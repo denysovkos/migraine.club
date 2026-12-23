@@ -32,7 +32,7 @@ describe('ClaimPatientButton', () => {
 
     await userEvent.click(screen.getByRole('button', { name: /claim_button/ }));
 
-    expect(mocks.claim).toHaveBeenCalledWith('tok');
+    expect(mocks.claim).toHaveBeenCalledWith('tok', null);
     expect(await screen.findByRole('status')).toHaveTextContent('claim_done');
     expect(screen.getByRole('link', { name: 'open_portal' })).toHaveAttribute('href', '/dashboard/clinician');
   });

@@ -1674,7 +1674,18 @@
     "open": "Öffnen",
     "revoke_confirm": "Möchtest du diesen Link wirklich widerrufen? Die Ärztin oder der Arzt kann dann nicht mehr auf deine Daten zugreifen.",
     "claimed_by": "{name} hat diesen Link in das Ärzteportal übernommen",
-    "claimed_by_unnamed": "Eine verifizierte Ärztin oder ein verifizierter Arzt hat diesen Link in das Ärzteportal übernommen"
+    "claimed_by_unnamed": "Eine verifizierte Ärztin oder ein verifizierter Arzt hat diesen Link in das Ärzteportal übernommen",
+    "form_pin": "Mit einer PIN schützen",
+    "form_pin_hint": "Die Praxis muss sie eingeben, um den Link zu öffnen.",
+    "ready_title": "Dein Link ist fertig",
+    "ready_once": "Kopiere ihn jetzt. Zu deiner Sicherheit speichern wir ihn nicht und können ihn nicht noch einmal anzeigen.",
+    "link_field": "Link",
+    "pin_field": "PIN",
+    "pin_note": "Gib die PIN getrennt weiter, zum Beispiel am Telefon oder persönlich.",
+    "done": "Fertig",
+    "has_pin": "PIN",
+    "lost": "Link verloren? Widerrufe ihn hier und erstelle einen neuen.",
+    "create_error": "Der Link konnte nicht erstellt werden. Bitte versuche es erneut."
   },
   "Legal": {
     "terms_meta_title": "Nutzungsbedingungen – Migraine Club",
@@ -2526,7 +2537,14 @@
     "trigger_exercise": "Sport",
     "trigger_other": "Sonstiges",
     "language_label": "Sprache",
-    "language_switch_hint": "Sprache des Berichts ändern"
+    "language_switch_hint": "Sprache des Berichts ändern",
+    "pin_title": "Dieser Bericht ist geschützt",
+    "pin_message": "Geben Sie die 6-stellige PIN ein, die Sie von der Patientin oder dem Patienten erhalten haben.",
+    "pin_input": "PIN",
+    "pin_submit": "Bericht öffnen",
+    "pin_wrong": "Diese PIN stimmt nicht. Bitte versuchen Sie es erneut.",
+    "error_locked_title": "Link gesperrt",
+    "error_locked_message": "Die PIN wurde zu oft falsch eingegeben. Bitte lassen Sie sich einen neuen Link geben."
   },
   "PressureOutlook": {
     "title": "Luftdruck-Ausblick",

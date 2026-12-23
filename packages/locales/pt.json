@@ -1674,7 +1674,18 @@
     "open": "Abrir",
     "revoke_confirm": "Tem certeza de que quer revogar este link? O médico não poderá mais acessar seus dados.",
     "claimed_by": "{name} adicionou este link ao seu portal clínico",
-    "claimed_by_unnamed": "Um médico verificado adicionou este link ao seu portal clínico"
+    "claimed_by_unnamed": "Um médico verificado adicionou este link ao seu portal clínico",
+    "form_pin": "Proteger com um PIN",
+    "form_pin_hint": "O médico precisa digitá-lo para abrir o link.",
+    "ready_title": "Seu link está pronto",
+    "ready_once": "Copie agora. Para sua segurança, não o guardamos e ele não pode ser mostrado novamente.",
+    "link_field": "Link",
+    "pin_field": "PIN",
+    "pin_note": "Passe o PIN ao médico separadamente, por exemplo por telefone ou pessoalmente.",
+    "done": "Concluir",
+    "has_pin": "PIN",
+    "lost": "Perdeu um link? Revogue-o aqui e crie outro.",
+    "create_error": "Não foi possível criar o link. Tente novamente."
   },
   "Legal": {
     "terms_meta_title": "Termos de uso – Migraine Club",
@@ -2526,7 +2537,14 @@
     "trigger_exercise": "Exercício",
     "trigger_other": "Outro",
     "language_label": "Idioma",
-    "language_switch_hint": "Mudar o idioma do relatório"
+    "language_switch_hint": "Mudar o idioma do relatório",
+    "pin_title": "Este relatório está protegido",
+    "pin_message": "Digite o PIN de 6 dígitos que o paciente lhe passou.",
+    "pin_input": "PIN",
+    "pin_submit": "Abrir relatório",
+    "pin_wrong": "O PIN não está correto. Tente novamente.",
+    "error_locked_title": "Link bloqueado",
+    "error_locked_message": "O PIN foi digitado errado muitas vezes. Peça um novo link ao paciente."
   },
   "PressureOutlook": {
     "title": "Previsão de pressão",

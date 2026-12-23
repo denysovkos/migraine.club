@@ -185,7 +185,7 @@ func (h handlers) view(w http.ResponseWriter, r *http.Request) {
 		codeError(w, http.StatusBadRequest, "Invalid token", "INVALID_TOKEN")
 		return
 	}
-	body, err := h.shared(r.Context(), token)
+	body, err := h.shared(r.Context(), token, r.Header.Get(pinHeader))
 	if err != nil {
 		var se statusError
 		if errors.As(err, &se) {
@@ -206,12 +206,18 @@ type statusError struct {
 
 func (e statusError) Error() string { return fmt.Sprintf("%d %s", e.status, e.code) }
 
-func (h handlers) shared(ctx context.Context, token string) (*httpx.Object, error) {
-	link, err := h.d.Q.ShareLinkByToken(ctx, token)
+func (h handlers) shared(ctx context.Context, token, pin string) (*httpx.Object, error) {
+	link, err := h.d.Q.ShareLinkByTokenHash(ctx, hashToken(token))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, statusError{http.StatusNotFound, "Link not found", "NOT_FOUND"}
 	}
 	if err != nil {
+		return nil, err
+	}
+	if err := h.checkActive(ctx, link, h.d.Clock().Truncate(time.Millisecond)); err != nil {
+		return nil, err
+	}
+	if err := h.checkPin(ctx, link, token, pin); err != nil {
 		return nil, err
 	}
 	return h.report(ctx, link, accesslog.Access{UserID: link.UserID, Event: accesslog.ShareOpened, LinkID: link.ID})

@@ -24,7 +24,7 @@ func TestOneAlertWhenALinkIsOpenedVeryOften(t *testing.T) {
 	ctx := context.Background()
 	links := []string{"aaaaaaaa-0000-4000-8000-000000000001", "aaaaaaaa-0000-4000-8000-000000000002"}
 	for _, l := range links {
-		_, err := pool.Exec(ctx, `INSERT INTO doctor_share_link (id, user_id, token, expires_at) VALUES ($1::uuid, 'u', $1::text, '2027-04-01')`, l)
+		_, err := pool.Exec(ctx, `INSERT INTO doctor_share_link (id, user_id, token_hash, expires_at) VALUES ($1::uuid, 'u', $1::text, '2027-04-01')`, l)
 		require.NoError(t, err)
 	}
 	open := func(link string) {

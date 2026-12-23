@@ -12,7 +12,7 @@ import { ClaimError, claimSharedPatient, useIsClinician } from './clinicianApi';
  * On a shared report: lets a verified doctor keep the link in their
  * clinician portal. Shows nothing to anyone else, signed out included.
  */
-export function ClaimPatientButton({ token }: { token: string }) {
+export function ClaimPatientButton({ token, pin = null }: { token: string; pin?: string | null }) {
   const t = useTranslations('ClinicianPortal');
   const isClinician = useIsClinician();
   const [state, setState] = useState<'idle' | 'busy' | 'done'>('idle');
@@ -26,7 +26,7 @@ export function ClaimPatientButton({ token }: { token: string }) {
     setState('busy');
     setError(null);
     try {
-      await claimSharedPatient(token);
+      await claimSharedPatient(token, pin);
       setState('done');
     } catch (e: unknown) {
       setError(e instanceof ClaimError ? e.code : 'FAILED');

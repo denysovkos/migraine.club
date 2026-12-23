@@ -15,11 +15,15 @@
  * Run: npm run e2e:seed:clinician (DATABASE_URL must be set)
  */
 
+import { createHash } from 'node:crypto';
 import * as schema from '@migraine/db/schema';
 import { eq, inArray } from 'drizzle-orm';
 import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
 
 import { Pool } from 'pg';
+
+/** What the server keeps of a share token. */
+const hashShareToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 const E2E_USER_ID = process.env.E2E_MOCK_USER_ID || 'e2e_user_test_001';
 const PATIENT = 'e2e_clinician_patient';
@@ -101,10 +105,10 @@ async function seed() {
 
   const expiresAt = new Date(Date.now() + 7 * DAY);
   await db.insert(schema.doctorShareLinkSchema).values([
-    { userId: PATIENT, token: PATIENT_TOKEN, patientDisplayName: 'Pat', label: 'Neuro visit', expiresAt },
+    { userId: PATIENT, tokenHash: hashShareToken(PATIENT_TOKEN), patientDisplayName: 'Pat', label: 'Neuro visit', expiresAt },
     {
       userId: OTHER_PATIENT,
-      token: OTHER_PATIENT_TOKEN,
+      tokenHash: hashShareToken(OTHER_PATIENT_TOKEN),
       patientDisplayName: 'OtherPatientOnly',
       expiresAt,
       claimedByClinicianId: OTHER_DOCTOR,
@@ -112,7 +116,7 @@ async function seed() {
     },
     {
       userId: E2E_USER_ID,
-      token: 'e2e-clinician-own-link-claimed-00000000',
+      tokenHash: hashShareToken('e2e-clinician-own-link-claimed-00000000'),
       label: 'For Dr. Weiss',
       expiresAt,
       claimedByClinicianId: OTHER_DOCTOR,
