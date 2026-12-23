@@ -68,6 +68,17 @@ export const useSession = () => ({
   session: { id: 'e2e_session_001' } as any,
 });
 
+/** The mock user always confirms: that clears what made the sign-in stale. */
+export const useReverification = <A extends unknown[], R>(fetcher: (...args: A) => Promise<R>) =>
+  async (...args: A): Promise<R> => {
+    const result = await fetcher(...args);
+    if (!(result as { clerk_error?: unknown } | null)?.clerk_error) {
+      return result;
+    }
+    document.cookie = 'e2e_factors=; path=/; max-age=0';
+    return fetcher(...args);
+  };
+
 export const ClerkProvider = ({ children }: { children: ReactNode }) => (
   <>{children}</>
 );

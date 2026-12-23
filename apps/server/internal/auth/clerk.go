@@ -405,35 +405,49 @@ func bearer(r *http.Request) string {
 
 // SessionUserID returns the signed-in user id for a request, or "".
 func (c *Clerk) SessionUserID(r *http.Request) string {
+	uid, _ := c.Session(r)
+	return uid
+}
+
+// Session is SessionUserID with how long ago the user proved who they are.
+func (c *Clerk) Session(r *http.Request) (string, Factors) {
+	claims := c.sessionClaims(r)
+	if claims == nil {
+		return "", Factors{}
+	}
+	return claims.Subject, factorsOf(claims.Raw, c.now())
+}
+
+func (c *Clerk) sessionClaims(r *http.Request) *Claims {
 	ctx := r.Context()
 	if token := bearer(r); token != "" {
 		if isMachineToken(token) {
-			return ""
+			return nil
 		}
 		claims, err := c.verifyJWT(ctx, token)
 		if err != nil {
-			return ""
+			return nil
 		}
-		return claims.Subject
+		return claims
 	}
 
 	session, clientUat := c.sessionCookies(r)
 	if session == "" || clientUat == 0 {
 		// Missing either one would need a handshake; API requests are
 		// signed out instead.
-		return ""
+		return nil
 	}
 	if isMachineToken(session) {
-		return ""
+		return nil
 	}
 	if int64(iatOf(session)) < clientUat {
-		return ""
+		return nil
 	}
 	claims, err := c.verifyJWT(ctx, session)
 	if err != nil {
-		return ""
+		return nil
 	}
-	return claims.Subject
+	return claims
 }
 
 func isMachineToken(token string) bool {

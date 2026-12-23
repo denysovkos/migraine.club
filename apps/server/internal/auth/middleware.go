@@ -3,6 +3,9 @@ package auth
 import (
 	"context"
 	"net/http"
+	"strconv"
+	"strings"
+	"time"
 )
 
 type ctxKey struct{}
@@ -28,6 +31,22 @@ type Mock struct{ UserID string }
 // SessionUserID implements Resolver.
 func (m Mock) SessionUserID(*http.Request) string { return m.UserID }
 
+// MockFactorsCookie holds the minutes since each factor was checked, like
+// Clerk's fva claim: "60.-1". Without it both were checked just now.
+const MockFactorsCookie = "e2e_factors"
+
+// Session implements SessionResolver.
+func (m Mock) Session(r *http.Request) (string, Factors) {
+	first, second := 0, 0
+	if c, err := r.Cookie(MockFactorsCookie); err == nil {
+		if a, b, ok := strings.Cut(c.Value, "."); ok {
+			first, _ = strconv.Atoi(a)
+			second, _ = strconv.Atoi(b)
+		}
+	}
+	return m.UserID, NewFactors(time.Duration(first)*time.Minute, time.Duration(second)*time.Minute)
+}
+
 // DocumentSignedOut implements DocumentResolver.
 func (m Mock) DocumentSignedOut(*http.Request) bool { return m.UserID == "" }
 
@@ -35,8 +54,16 @@ func (m Mock) DocumentSignedOut(*http.Request) bool { return m.UserID == "" }
 func Middleware(res Resolver) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			uid := res.SessionUserID(r)
-			ctx := context.WithValue(r.Context(), ctxKey{}, uid)
+			var uid string
+			ctx := r.Context()
+			if s, ok := res.(SessionResolver); ok {
+				var f Factors
+				uid, f = s.Session(r)
+				ctx = context.WithValue(ctx, factorsKey{}, f)
+			} else {
+				uid = res.SessionUserID(r)
+			}
+			ctx = context.WithValue(ctx, ctxKey{}, uid)
 			if d, ok := res.(DocumentResolver); ok && uid == "" && d.DocumentSignedOut(r) {
 				ctx = context.WithValue(ctx, signedOutKey{}, true)
 			}

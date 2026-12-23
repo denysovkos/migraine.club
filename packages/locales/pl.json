@@ -4058,5 +4058,13 @@
     },
     "times": "{count, plural, one {# raz} few {# razy} many {# razy} other {# razy}}",
     "hint": "Coś wygląda nieznajomo? Unieważnij link w sekcji Udostępnij lub napisz na support@migraine.club."
+  },
+  "TwoFactorGate": {
+    "title": "Włącz logowanie dwuskładnikowe",
+    "description": "Te strony pokazują dane zdrowotne innych osób lub narzędzia zespołu, więc samo hasło nie wystarczy.",
+    "step_open": "Otwórz ustawienia bezpieczeństwa.",
+    "step_add": "Dodaj aplikację uwierzytelniającą i zapisz kody zapasowe.",
+    "step_sign_in": "Wyloguj się i zaloguj ponownie, używając nowego kodu.",
+    "open_settings": "Otwórz ustawienia bezpieczeństwa"
   }
 }

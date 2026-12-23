@@ -207,6 +207,8 @@ SENTRY_DSN=                     # the server's Sentry project: errors and panics
 CSP_ENFORCE=                    # "false" only reports Content-Security-Policy violations, otherwise they are blocked
 BACKUP_S3_ENDPOINT=             # encrypted off-site backups, with the other BACKUP_* variables (docs/BACKUPS.md)
 STATS_EXCLUDED_USER_IDS=        # user ids left out of the admin sign-up numbers, comma separated (staff always are)
+FRESH_SIGN_IN=                  # "false" stops asking for a recent sign-in before exports, account deletion and new share links
+REQUIRE_STAFF_2FA=              # "true" closes doctor and staff tools without a second factor (turn on multi-factor in Clerk first)
 RATE_LIMIT_FACTOR=              # multiplies the API rate limits (default 1, the e2e run uses 20)
 ```
 

@@ -30,6 +30,9 @@ func (h accountHandlers) export(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusBadRequest, "Invalid format. Use json or csv.")
 		return
 	}
+	if h.d.Cfg.FreshSignIn && !auth.RequireFresh(w, r, auth.FreshStrict) {
+		return
+	}
 	fail := func(err error) {
 		h.d.Log.Error("Error generating user data export", "userId", uid, "error", err)
 		httpx.Error(w, http.StatusInternalServerError, "Failed to export data")
@@ -79,6 +82,9 @@ func (h accountHandlers) deleteAccount(w http.ResponseWriter, r *http.Request) {
 	uid := auth.UserID(r.Context())
 	if uid == "" {
 		httpx.Unauthorized(w)
+		return
+	}
+	if h.d.Cfg.FreshSignIn && !auth.RequireFresh(w, r, auth.FreshStrict) {
 		return
 	}
 	h.d.Log.Info("Starting account deletion", "userId", uid)

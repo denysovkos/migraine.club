@@ -19,6 +19,7 @@ import { Label } from '@/components/ui/label';
 import { DashboardSection } from '@/features/dashboard/DashboardSection';
 import { TitleBar } from '@/features/dashboard/TitleBar';
 import { CreatedShareLink } from '@/features/share/CreatedShareLink';
+import { NotConfirmedError, useFreshFetch } from '@/libs/useFreshFetch';
 
 type ShareLink = {
   id: string;
@@ -51,6 +52,8 @@ export default function ShareLinksPage() {
   const [expiresInDays, setExpiresInDays] = useState(7);
   const [withPin, setWithPin] = useState(false);
 
+  const freshFetch = useFreshFetch();
+
   const fetchLinks = async () => {
     try {
       const response = await fetch('/api/share');
@@ -75,7 +78,7 @@ export default function ShareLinksPage() {
     setCreateFailed(false);
 
     try {
-      const response = await fetch('/api/share', {
+      const response = await freshFetch('/api/share', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -100,6 +103,9 @@ export default function ShareLinksPage() {
         setCreateFailed(true);
       }
     } catch (error) {
+      if (error instanceof NotConfirmedError) {
+        return;
+      }
       console.error('Failed to create share link:', error);
       setCreateFailed(true);
     } finally {

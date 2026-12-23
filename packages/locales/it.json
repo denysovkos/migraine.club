@@ -4058,5 +4058,13 @@
     },
     "times": "{count, plural, one {# volta} other {# volte}}",
     "hint": "Non riconosci qualcosa? Revoca il link in Condividi o scrivi a support@migraine.club."
+  },
+  "TwoFactorGate": {
+    "title": "Attiva l'accesso a due fattori",
+    "description": "Queste pagine mostrano dati sanitari di altre persone o strumenti dello staff, quindi la sola password non basta.",
+    "step_open": "Apri le impostazioni di sicurezza.",
+    "step_add": "Aggiungi un'app di autenticazione e conserva i codici di backup.",
+    "step_sign_in": "Esci e accedi di nuovo con il nuovo codice.",
+    "open_settings": "Apri le impostazioni di sicurezza"
   }
 }

@@ -1,6 +1,7 @@
 import type { MenuItem } from '@/features/dashboard/DashboardHeader';
 import { RedirectToSignIn, Show } from '@clerk/nextjs';
 import { getTranslations } from 'next-intl/server';
+import { StaffTwoFactorGate } from '@/features/auth/StaffTwoFactorGate';
 import { DashboardChrome } from '@/features/dashboard/migrennity/DashboardChrome';
 import { IntakeGate } from '@/features/intake/IntakeGate';
 import { OfflineSyncProvider } from '@/features/offline/OfflineSyncProvider';
@@ -80,7 +81,7 @@ export default async function DashboardLayout(props: {
         <DashboardChrome menu={menu}>
           <IntakeGate>
             <div className="px-4 pt-4 md:px-8 md:pt-6 xl:px-10">
-              {props.children}
+              <StaffTwoFactorGate>{props.children}</StaffTwoFactorGate>
             </div>
           </IntakeGate>
         </DashboardChrome>
