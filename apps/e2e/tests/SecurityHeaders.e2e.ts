@@ -2,7 +2,7 @@ import { expect, test } from './_fixtures';
 
 /**
  * Browser protections on every response, and the endpoint that collects
- * reports for the report-only Content-Security-Policy.
+ * reports of what the Content-Security-Policy blocked.
  */
 test.describe('security headers', () => {
   test('pages, API responses and files carry them', async ({ page, request }) => {
@@ -60,6 +60,35 @@ test.describe('security headers', () => {
 
       expect(blocked, path).toEqual([]);
     }
+  });
+
+  // What a proxy in front of the server (or an attacker) adds to the HTML has
+  // no nonce. Tracking added that way would run before the cookie choice.
+  test('scripts injected into the HTML do not run', async ({ page }) => {
+    await page.route('/', async (route) => {
+      const res = await route.fetch();
+      const body = (await res.text()).replace('<head>', '<head><script>window.__injected = true</script><script src="/injected.js"></script>');
+      await route.fulfill({ response: res, body });
+    });
+    await page.route('**/injected.js', route => route.fulfill({ contentType: 'text/javascript', body: 'window.__injectedFile = true' }));
+    await page.goto('/');
+
+    await expect(page.locator('main').first()).not.toBeEmpty();
+
+    expect(await page.content()).toContain('window.__injected = true');
+    expect(await page.evaluate(() => [(window as any).__injected, (window as any).__injectedFile])).toEqual([undefined, undefined]);
+  });
+
+  test('security.txt says where to report a problem', async ({ request }) => {
+    const res = await request.get('/.well-known/security.txt');
+
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-type']).toContain('text/plain');
+
+    const text = await res.text();
+
+    expect(text).toContain('Contact: mailto:support@migraine.club');
+    expect(new Date(/^Expires: (.+)$/m.exec(text)![1]!).getTime()).toBeGreaterThan(Date.now());
   });
 
   test('CSP reports are accepted and validated', async ({ request }) => {

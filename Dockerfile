@@ -41,13 +41,13 @@ COPY apps/server/migrations ./migrations
 COPY apps/server/content ./content
 RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/server ./cmd/server
 
-# Runs as root, like the Node service did: Render's persistent disk
-# (FILES_STORAGE_PATH, doctor verification uploads) is owned by root, and so
-# are the files already on it.
+# Starts as root only to take over Render's persistent disk
+# (FILES_STORAGE_PATH, doctor verification uploads), which root owns. The
+# server then continues as RUN_AS_UID before it opens a port or a connection.
 FROM gcr.io/distroless/static-debian12
 WORKDIR /app
 COPY --from=server /out/server /app/server
 COPY --from=web /src/apps/client/dist /app/web
-ENV SPA_DIST=/app/web PORT=3000
+ENV SPA_DIST=/app/web PORT=3000 RUN_AS_UID=65532
 EXPOSE 3000
 ENTRYPOINT ["/app/server"]

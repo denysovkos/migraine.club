@@ -36,7 +36,7 @@ func TestSecurityHeaders(t *testing.T) {
 	require.Equal(t, "max-age=31536000", https.Get("Strict-Transport-Security"))
 
 	csp := https.Get("Content-Security-Policy-Report-Only")
-	require.Empty(t, https.Get("Content-Security-Policy"), "report-only unless CSP_ENFORCE")
+	require.Empty(t, https.Get("Content-Security-Policy"), "report-only with CSP_ENFORCE=false")
 	m := regexp.MustCompile(`script-src 'nonce-([A-Za-z0-9+/=]{24})' 'strict-dynamic' 'wasm-unsafe-eval' 'report-sample' https: 'unsafe-inline'`).FindStringSubmatch(csp)
 	require.NotNil(t, m, csp)
 	require.Equal(t, seen, m[1], "the handler gets the nonce the policy names")

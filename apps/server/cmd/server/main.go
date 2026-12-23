@@ -33,8 +33,9 @@ import (
 )
 
 func main() {
-	var err error
+	err := dropPrivileges(os.Getenv("RUN_AS_UID"), os.Getenv("FILES_STORAGE_PATH"))
 	switch {
+	case err != nil:
 	case len(os.Args) < 2:
 		err = run()
 	case os.Args[1] == "migrate":

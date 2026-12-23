@@ -182,10 +182,30 @@ jobs:
           --build-arg NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_placeholder
           -t migraine-club:ci .
 
-      # Render's persistent disk (FILES_STORAGE_PATH) is owned by root; a
-      # non-root user could not write uploads there.
-      - name: The image runs as root
-        run: test "$(docker inspect -f '{{.Config.User}}' migraine-club:ci)" = "0" || test -z "$(docker inspect -f '{{.Config.User}}' migraine-club:ci)"
+      # Render's persistent disk belongs to root. The server takes it over and
+      # then gives up root (cmd/server/privileges.go).
+      - name: The server gives up root and can use the disk
+        run: |
+          docker network create ci
+          docker run -d --name pg --network ci -e POSTGRES_PASSWORD=postgres postgres:16
+          docker volume create files
+          docker run --rm -v files:/data busybox sh -c 'mkdir -p /data/up && echo x > /data/up/old && chmod -R go-rwx /data'
+          timeout 60 sh -c 'until docker exec pg pg_isready -U postgres -h 127.0.0.1; do sleep 1; done'
+          docker run -d --name app --network ci -p 3000:3000 -v files:/var/data \
+            -e DATABASE_URL=postgresql://postgres:postgres@pg:5432/postgres \
+            -e FILES_STORAGE_PATH=/var/data \
+            -e CLERK_SECRET_KEY=sk_test_placeholder \
+            -e NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_placeholder \
+            -e NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in \
+            -e STRIPE_SECRET_KEY=sk_test_placeholder \
+            -e STRIPE_WEBHOOK_SECRET=whsec_placeholder \
+            -e NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_placeholder \
+            -e BILLING_PLAN_ENV=test \
+            migraine-club:ci
+          timeout 60 sh -c 'until curl -fsS http://localhost:3000/healthz; do sleep 1; done' || { docker logs app; exit 1; }
+          pid=$(docker inspect -f '{{.State.Pid}}' app)
+          grep -P '^Uid:\t65532\t65532\t65532\t65532$' /proc/$pid/status
+          test "$(docker run --rm -v files:/data busybox stat -c %u /data/up/old)" = 65532
 
   e2e:
     name: E2E (${{ matrix.browser }})

@@ -119,3 +119,13 @@ func TestMockAuthRefusesLiveKeys(t *testing.T) {
 	require.NoError(t, err, "mock auth with test keys is the e2e setup")
 	require.True(t, c.E2EMockAuth)
 }
+
+func TestCSPIsEnforcedUnlessTurnedOff(t *testing.T) {
+	setRequired(t)
+	for value, want := range map[string]bool{"": true, "true": true, "false": false} {
+		t.Setenv("CSP_ENFORCE", value)
+		c, err := Load()
+		require.NoError(t, err)
+		require.Equal(t, want, c.CSPEnforce, "CSP_ENFORCE=%q", value)
+	}
+}

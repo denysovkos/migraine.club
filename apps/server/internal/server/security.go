@@ -24,7 +24,7 @@ func contentSecurityPolicy(nonce string) string {
 // securityHeaders adds the browser protections to every response. Values a
 // handler sets itself are kept. With enforce false the policy is sent as
 // Content-Security-Policy-Report-Only: violations are reported, nothing is
-// blocked (CSP_ENFORCE switches it).
+// blocked (CSP_ENFORCE=false).
 func securityHeaders(enforce bool) func(http.Handler) http.Handler {
 	cspHeader := "Content-Security-Policy-Report-Only"
 	if enforce {
