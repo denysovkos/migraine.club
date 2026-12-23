@@ -12,7 +12,7 @@ import (
 )
 
 const getUser = `-- name: GetUser :one
-SELECT id, stripe_customer_id, stripe_subscription_id, stripe_subscription_price_id, stripe_subscription_status, stripe_subscription_current_period_end, updated_at, created_at, community_handle, is_doctor, is_doctor_verified, role, display_name, preferred_language, theme_preference FROM "user" WHERE id = $1 LIMIT 1
+SELECT id, stripe_customer_id, stripe_subscription_id, stripe_subscription_price_id, stripe_subscription_status, stripe_subscription_current_period_end, updated_at, created_at, community_handle, is_doctor, is_doctor_verified, role, display_name, preferred_language, theme_preference, signup_source, signup_medium, signup_campaign FROM "user" WHERE id = $1 LIMIT 1
 `
 
 func (q *Queries) GetUser(ctx context.Context, id string) (User, error) {
@@ -34,19 +34,38 @@ func (q *Queries) GetUser(ctx context.Context, id string) (User, error) {
 		&i.DisplayName,
 		&i.PreferredLanguage,
 		&i.ThemePreference,
+		&i.SignupSource,
+		&i.SignupMedium,
+		&i.SignupCampaign,
 	)
 	return i, err
 }
 
 const insertUserIfMissing = `-- name: InsertUserIfMissing :many
-INSERT INTO "user" (id, display_name, preferred_language)
-VALUES ($1, $2, $3)
+INSERT INTO "user" (id, display_name, preferred_language, signup_source, signup_medium, signup_campaign)
+VALUES ($1, $2, $3, $4, $5, $6)
 ON CONFLICT (id) DO NOTHING
-RETURNING id, stripe_customer_id, stripe_subscription_id, stripe_subscription_price_id, stripe_subscription_status, stripe_subscription_current_period_end, updated_at, created_at, community_handle, is_doctor, is_doctor_verified, role, display_name, preferred_language, theme_preference
+RETURNING id, stripe_customer_id, stripe_subscription_id, stripe_subscription_price_id, stripe_subscription_status, stripe_subscription_current_period_end, updated_at, created_at, community_handle, is_doctor, is_doctor_verified, role, display_name, preferred_language, theme_preference, signup_source, signup_medium, signup_campaign
 `
 
-func (q *Queries) InsertUserIfMissing(ctx context.Context, iD string, displayName string, preferredLanguage string) ([]User, error) {
-	rows, err := q.db.Query(ctx, insertUserIfMissing, iD, displayName, preferredLanguage)
+type InsertUserIfMissingParams struct {
+	ID                string  `json:"id"`
+	DisplayName       string  `json:"displayName"`
+	PreferredLanguage string  `json:"preferredLanguage"`
+	SignupSource      *string `json:"signupSource"`
+	SignupMedium      *string `json:"signupMedium"`
+	SignupCampaign    *string `json:"signupCampaign"`
+}
+
+func (q *Queries) InsertUserIfMissing(ctx context.Context, arg InsertUserIfMissingParams) ([]User, error) {
+	rows, err := q.db.Query(ctx, insertUserIfMissing,
+		arg.ID,
+		arg.DisplayName,
+		arg.PreferredLanguage,
+		arg.SignupSource,
+		arg.SignupMedium,
+		arg.SignupCampaign,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -70,6 +89,9 @@ func (q *Queries) InsertUserIfMissing(ctx context.Context, iD string, displayNam
 			&i.DisplayName,
 			&i.PreferredLanguage,
 			&i.ThemePreference,
+			&i.SignupSource,
+			&i.SignupMedium,
+			&i.SignupCampaign,
 		); err != nil {
 			return nil, err
 		}
@@ -84,7 +106,7 @@ func (q *Queries) InsertUserIfMissing(ctx context.Context, iD string, displayNam
 const setUserDisplayName = `-- name: SetUserDisplayName :one
 UPDATE "user" SET display_name = $1, updated_at = $2
 WHERE id = $3
-RETURNING id, stripe_customer_id, stripe_subscription_id, stripe_subscription_price_id, stripe_subscription_status, stripe_subscription_current_period_end, updated_at, created_at, community_handle, is_doctor, is_doctor_verified, role, display_name, preferred_language, theme_preference
+RETURNING id, stripe_customer_id, stripe_subscription_id, stripe_subscription_price_id, stripe_subscription_status, stripe_subscription_current_period_end, updated_at, created_at, community_handle, is_doctor, is_doctor_verified, role, display_name, preferred_language, theme_preference, signup_source, signup_medium, signup_campaign
 `
 
 func (q *Queries) SetUserDisplayName(ctx context.Context, displayName string, now jsontime.Time, iD string) (User, error) {
@@ -106,6 +128,9 @@ func (q *Queries) SetUserDisplayName(ctx context.Context, displayName string, no
 		&i.DisplayName,
 		&i.PreferredLanguage,
 		&i.ThemePreference,
+		&i.SignupSource,
+		&i.SignupMedium,
+		&i.SignupCampaign,
 	)
 	return i, err
 }
@@ -117,7 +142,7 @@ UPDATE "user" SET
   theme_preference = COALESCE($3, theme_preference),
   updated_at = $4
 WHERE id = $5
-RETURNING id, stripe_customer_id, stripe_subscription_id, stripe_subscription_price_id, stripe_subscription_status, stripe_subscription_current_period_end, updated_at, created_at, community_handle, is_doctor, is_doctor_verified, role, display_name, preferred_language, theme_preference
+RETURNING id, stripe_customer_id, stripe_subscription_id, stripe_subscription_price_id, stripe_subscription_status, stripe_subscription_current_period_end, updated_at, created_at, community_handle, is_doctor, is_doctor_verified, role, display_name, preferred_language, theme_preference, signup_source, signup_medium, signup_campaign
 `
 
 type UpdateUserProfileParams struct {
@@ -159,6 +184,9 @@ func (q *Queries) UpdateUserProfile(ctx context.Context, arg UpdateUserProfilePa
 			&i.DisplayName,
 			&i.PreferredLanguage,
 			&i.ThemePreference,
+			&i.SignupSource,
+			&i.SignupMedium,
+			&i.SignupCampaign,
 		); err != nil {
 			return nil, err
 		}

@@ -111,3 +111,42 @@ func TestProfileGetAsksClerkOnlyForWhatItCreates(t *testing.T) {
 	require.Equal(t, "E2E User", e.Do(apitest.Request{Path: "/api/user/profile", User: "user_c"}).Map(t)["displayName"])
 	require.Equal(t, 2, users.gets, "a record without a name asks Clerk for one")
 }
+
+// taggedUsers is a Clerk whose user came through a tagged link.
+type taggedUsers struct {
+	auth.MockUsers
+	source string
+}
+
+func (u *taggedUsers) Get(ctx context.Context, id string) (*auth.User, error) {
+	user, err := u.MockUsers.Get(ctx, id)
+	user.UnsafeMetadata = map[string]any{"signup": map[string]any{"source": u.source, "campaign": "launch"}}
+	return user, err
+}
+
+func TestProfileKeepsTheSignupSourceOfTheFirstVisit(t *testing.T) {
+	e := newEnv(t)
+	users := &taggedUsers{source: "reddit"}
+	e.Deps.Users = users
+	get := func(user string) {
+		t.Helper()
+		require.Equal(t, 200, e.Do(apitest.Request{Path: "/api/user/profile", User: user}).Status)
+	}
+	stored := func(user, where string) int {
+		return e.Count(`SELECT count(*) FROM "user" WHERE id = '` + user + `' AND ` + where)
+	}
+
+	get("user_tagged")
+	require.Equal(t, 1, stored("user_tagged", `signup_source = 'reddit' AND signup_medium IS NULL AND signup_campaign = 'launch'`))
+
+	// Metadata the user changes later does not rewrite it, not even when the
+	// record is touched again.
+	users.source = "forum"
+	e.Exec(`UPDATE "user" SET display_name = '' WHERE id = 'user_tagged'`)
+	get("user_tagged")
+	require.Equal(t, 1, stored("user_tagged", `signup_source = 'reddit'`))
+
+	users.source = "jane@example.com"
+	get("user_bad_tag")
+	require.Equal(t, 1, stored("user_bad_tag", `signup_source IS NULL AND signup_campaign IS NULL`))
+}

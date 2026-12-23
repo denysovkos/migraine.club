@@ -1,7 +1,7 @@
-import { SignUp } from '@clerk/nextjs';
 import { getTranslations } from 'next-intl/server';
 import Script from 'next/script';
 
+import { SignUpForm } from '@/features/auth/SignForms';
 import { getI18nPath } from '@/utils/Helpers';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -66,7 +66,7 @@ export default async function SignUpPage(props: Props) {
         }}
       />
 
-      <SignUp path={getI18nPath('/sign-up', locale)} />
+      <SignUpForm path={getI18nPath('/sign-up', locale)} />
     </>
   );
 }

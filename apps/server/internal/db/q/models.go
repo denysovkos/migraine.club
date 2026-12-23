@@ -652,6 +652,9 @@ type User struct {
 	DisplayName                        string        `json:"displayName"`
 	PreferredLanguage                  string        `json:"preferredLanguage"`
 	ThemePreference                    string        `json:"themePreference"`
+	SignupSource                       *string       `json:"signupSource"`
+	SignupMedium                       *string       `json:"signupMedium"`
+	SignupCampaign                     *string       `json:"signupCampaign"`
 }
 
 type UserConsent struct {
