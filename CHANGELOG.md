@@ -1,3 +1,9 @@
+# [1.46.0](https://github.com/denysovkos/migraine.club/compare/v1.45.0...v1.46.0) (2026-12-23)
+
+### Features
+
+* **security:** let the database itself keep users apart ([#139](https://github.com/denysovkos/migraine.club/issues/139)) ([54c12b7](https://github.com/denysovkos/migraine.club/commit/54c12b753dbc75a7cacc5d6881305506475eb93d))
+
 # [1.45.0](https://github.com/denysovkos/migraine.club/compare/v1.44.0...v1.45.0) (2026-12-23)
 
 ### Features
