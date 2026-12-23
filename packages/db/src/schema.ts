@@ -1,4 +1,5 @@
 import type { AppointmentPrepSnapshot } from './appointmentPrep';
+import { sql } from 'drizzle-orm';
 
 import {
   bigint,
@@ -1467,10 +1468,12 @@ export const userConsentSchema = pgTable(
   },
   (table) => {
     return {
+      // Only one active consent per type. Ended ones stay as proof, so a user
+      // can withdraw and agree again.
       userConsentTypeIdx: uniqueIndex('user_consent_user_type_idx').on(
         table.userId,
         table.consentType,
-      ),
+      ).where(sql`${table.withdrawnAt} IS NULL`),
       userIdIdx: index('user_consent_user_id_idx').on(table.userId),
     };
   },

@@ -78,3 +78,8 @@ SELECT id, user_id, title, description, resolution, created_at, updated_at FROM 
 -- name: SetFeatureRequestResolution :many
 UPDATE feature_request SET resolution = @resolution, updated_at = @now WHERE id = @id
 RETURNING id, resolution, updated_at;
+
+-- name: ReviewedFilesBefore :many
+SELECT f.* FROM doctor_verification_file f
+JOIN doctor_verification_application a ON a.id = f.application_id
+WHERE a.status <> 'pending' AND a.reviewed_at < @before::timestamp;

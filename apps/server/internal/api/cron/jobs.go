@@ -17,6 +17,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/service/jobs"
 	"github.com/denysovkos/migraine.club/internal/service/pressure"
 	"github.com/denysovkos/migraine.club/internal/service/programs"
+	"github.com/denysovkos/migraine.club/internal/service/retention"
 	"github.com/denysovkos/migraine.club/internal/service/spaceweather"
 )
 
@@ -31,6 +32,7 @@ func Mount(r chi.Router, d *app.Deps) {
 	w := weather.NewWPI(d)
 	risk := jobs.RiskDeps{Deps: base, WPI: w, KP: kp, Pressure: &pressure.Service{Q: d.Q, WPI: w, Now: d.Clock}}
 
+	expired := retention.Service{Q: d.Q, Log: d.Log, Now: d.Clock, StoragePath: d.Cfg.FilesStoragePath}
 	target := backup.Target{BackupTarget: d.Cfg.Backup}
 	mount(r, d, Job{Name: "backup", Description: "Encrypted off-site backup - runs daily", Disabled: !target.Configured(), Budget: 5 * time.Minute,
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
@@ -45,6 +47,8 @@ func Mount(r chi.Router, d *app.Deps) {
 		}})
 	mount(r, d, Job{Name: "daily-risk", Description: "Daily risk alert cron - runs every 4 hours",
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
+			// Runs here so that the scheduler needs no extra entry.
+			expired.Run(ctx)
 			res, err := risk.DailyRisk(ctx, d.Clock(), dl)
 			if err != nil {
 				return nil, err

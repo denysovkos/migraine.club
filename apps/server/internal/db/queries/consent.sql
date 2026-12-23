@@ -22,6 +22,12 @@ INSERT INTO user_consent (user_id, consent_type, version, given_at, ip_address, 
 VALUES (@user_id, @consent_type, @version, @given_at, @ip_address, @user_agent)
 RETURNING *;
 
+-- name: PruneConsents :exec
+-- Proof of consent is kept for three years from the end of the year in which
+-- the consent ended.
+DELETE FROM user_consent
+WHERE withdrawn_at < date_trunc('year', @now::timestamp) - interval '3 years';
+
 -- name: WithdrawConsent :many
 UPDATE user_consent
 SET withdrawn_at = @now, updated_at = @now

@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
-import Script from 'next/script';
 
 import { SignUpForm } from '@/features/auth/SignForms';
+import { ProjectNotice } from '@/features/legal/ProjectNotice';
 import { getI18nPath } from '@/utils/Helpers';
 
 type Props = { params: Promise<{ locale: string }> };
@@ -36,37 +36,9 @@ export default async function SignUpPage(props: Props) {
   } = params;
 
   return (
-    <>
-      { }
-      <Script
-        id="google-ads-conversion-signup"
-        strategy="afterInteractive"
-        dangerouslySetInnerHTML={{
-          __html: `
-            function gtag_report_conversion(url) {
-              var callback = function () {
-                if (typeof url !== 'undefined') {
-                  window.location = url;
-                }
-              };
-              if (typeof gtag === 'function') {
-                gtag('event', 'conversion', {
-                  'send_to': 'AW-990200645/gP4NCMTSqb4aEMWGldgD',
-                  'value': 1.0,
-                  'currency': 'UAH',
-                  'event_callback': callback
-                });
-              }
-              return false;
-            }
-
-            // If you want it as a page-view conversion, fire it immediately:
-            gtag_report_conversion();
-          `,
-        }}
-      />
-
+    <div className="flex w-full max-w-md flex-col items-center gap-6 px-4 py-8">
+      <ProjectNotice />
       <SignUpForm path={getI18nPath('/sign-up', locale)} />
-    </>
+    </div>
   );
 }

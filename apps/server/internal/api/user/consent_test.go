@@ -52,11 +52,17 @@ func TestConsentLifecycle(t *testing.T) {
 
 	// Giving the same consent again renews it in place (200, same id).
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/user/consent", User: "u1",
-		Body: map[string]any{"consentType": "health_data", "version": "2.0"}})
+		Body: map[string]any{"consentType": "health_data"}})
 	require.Equal(t, 200, res.Status)
 	require.Equal(t, created["id"], res.Map(t)["id"])
-	require.Equal(t, "2.0", res.Map(t)["version"])
 	require.Equal(t, "unknown", res.Map(t)["ipAddress"])
+
+	// A new wording is a new consent, and the old one stays on record.
+	res = e.Do(apitest.Request{Method: "POST", Path: "/api/user/consent", User: "u1",
+		Body: map[string]any{"consentType": "health_data", "version": "2.0"}})
+	require.Equal(t, 201, res.Status)
+	require.NotEqual(t, created["id"], res.Map(t)["id"])
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM user_consent WHERE user_id = 'u1' AND version = '1.0' AND withdrawn_at IS NOT NULL`))
 
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/user/consent", User: "u1", Body: map[string]any{"consentType": "terms"}})
 	require.Equal(t, 201, res.Status)
@@ -103,4 +109,19 @@ func TestConsentIsPerUser(t *testing.T) {
 	res = e.Do(apitest.Request{Method: "DELETE", Path: "/api/user/consent?type=privacy", User: "bob"})
 	require.Equal(t, 404, res.Status)
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM user_consent WHERE user_id = 'alice' AND withdrawn_at IS NULL`))
+}
+
+// The database once allowed a single row per user and type, so nobody could
+// agree again after a withdrawal.
+func TestConsentCanBeGivenAgainAfterWithdrawal(t *testing.T) {
+	e := newEnv(t)
+	give := apitest.Request{Method: "POST", Path: "/api/user/consent", User: "u1", Body: map[string]any{"consentType": "health_data", "version": "2.0"}}
+	withdraw := apitest.Request{Method: "DELETE", Path: "/api/user/consent?type=health_data", User: "u1"}
+	require.Equal(t, 201, e.Do(give).Status)
+	require.Equal(t, 200, e.Do(withdraw).Status)
+	require.Equal(t, 201, e.Do(give).Status)
+	require.Equal(t, 200, e.Do(withdraw).Status)
+	require.Equal(t, 201, e.Do(give).Status)
+	require.Equal(t, 3, e.Count(`SELECT count(*) FROM user_consent WHERE user_id = 'u1'`))
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM user_consent WHERE user_id = 'u1' AND withdrawn_at IS NULL`))
 }

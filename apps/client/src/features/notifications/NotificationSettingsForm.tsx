@@ -54,8 +54,9 @@ export function NotificationSettingsForm() {
       return null;
     }
 
-    const registration = await navigator.serviceWorker.ready;
-    return registration.pushManager.getSubscription();
+    // Not `ready`: it never settles when no service worker gets installed.
+    const registration = await navigator.serviceWorker.getRegistration();
+    return registration ? registration.pushManager.getSubscription() : null;
   }, []);
 
   // Check current notification status
@@ -611,11 +612,14 @@ export function NotificationSettingsForm() {
         </div>
       )}
 
-      {/* Email: works without push, so it is always shown */}
-      <div className="border-t pt-6">
-        <h3 className="mb-4 text-lg font-semibold">{tEmail('section_title')}</h3>
-        <EmailSettings />
-      </div>
+      {/* Email works without push, so it is shown for every status. It waits for
+          the status, so its buttons do not move while someone presses them. */}
+      {status !== 'loading' && (
+        <div className="border-t pt-6">
+          <h3 className="mb-4 text-lg font-semibold">{tEmail('section_title')}</h3>
+          <EmailSettings />
+        </div>
+      )}
 
       {error && (
         <div className="rounded-md bg-destructive/15 p-3 text-sm text-destructive">

@@ -56,7 +56,7 @@ async function seed() {
       .values({
         userId: E2E_USER_ID,
         consentType,
-        version: '1.0',
+        version: '2.0',
       })
       .onConflictDoNothing();
   }
