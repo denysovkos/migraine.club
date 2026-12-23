@@ -1,6 +1,6 @@
 import { expect, test } from './_fixtures';
 
-const JOBS = ['daily-risk', 'dose-outcome-reminders', 'insights', 'medication-reminders', 'moh-alerts', 'monthly-summary', 'programs-reminders', 'solar-activity', 'stale-episode-reminder', 'weekly-recap'];
+const JOBS = ['backup', 'daily-risk', 'dose-outcome-reminders', 'insights', 'medication-reminders', 'moh-alerts', 'monthly-summary', 'programs-reminders', 'solar-activity', 'stale-episode-reminder', 'weekly-recap'];
 
 // Cron routes are for the scheduler: a browser session never runs a job.
 test.describe('cron endpoints', () => {

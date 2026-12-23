@@ -12,6 +12,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/app"
 	"github.com/denysovkos/migraine.club/internal/cronjob"
 	"github.com/denysovkos/migraine.club/internal/httpx"
+	"github.com/denysovkos/migraine.club/internal/service/backup"
 	"github.com/denysovkos/migraine.club/internal/service/insights"
 	"github.com/denysovkos/migraine.club/internal/service/jobs"
 	"github.com/denysovkos/migraine.club/internal/service/pressure"
@@ -30,6 +31,18 @@ func Mount(r chi.Router, d *app.Deps) {
 	w := weather.NewWPI(d)
 	risk := jobs.RiskDeps{Deps: base, WPI: w, KP: kp, Pressure: &pressure.Service{Q: d.Q, WPI: w, Now: d.Clock}}
 
+	target := backup.Target{BackupTarget: d.Cfg.Backup}
+	mount(r, d, Job{Name: "backup", Description: "Encrypted off-site backup - runs daily", Disabled: !target.Configured(), Budget: 5 * time.Minute,
+		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
+			// The scheduler hangs up after 30 seconds; the backup goes on.
+			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Minute)
+			defer cancel()
+			sum, size, err := backup.Run(ctx, d.Pool, d.Cfg.FilesStoragePath, target, d.Clock())
+			if err != nil {
+				return nil, err
+			}
+			return httpx.O("tables", sum.Tables, "rows", sum.Rows, "files", sum.Files, "bytes", size), nil
+		}})
 	mount(r, d, Job{Name: "daily-risk", Description: "Daily risk alert cron - runs every 4 hours",
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
 			res, err := risk.DailyRisk(ctx, d.Clock(), dl)

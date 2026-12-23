@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io/fs"
+	"math"
 	"strings"
 
 	"github.com/jackc/pgx/v5"
@@ -71,6 +72,12 @@ func ReadMigrations(fsys fs.FS) ([]Migration, error) {
 // transaction. Production databases migrated by the Node server therefore need
 // no conversion step.
 func Migrate(ctx context.Context, pool *pgxpool.Pool, fsys fs.FS) (applied int, err error) {
+	return MigrateUntil(ctx, pool, fsys, math.MaxInt64)
+}
+
+// MigrateUntil is Migrate without the migrations written after until (a
+// journal timestamp): restoring a backup needs the schema of its time.
+func MigrateUntil(ctx context.Context, pool *pgxpool.Pool, fsys fs.FS, until int64) (applied int, err error) {
 	migrations, err := ReadMigrations(fsys)
 	if err != nil {
 		return 0, err
@@ -115,7 +122,7 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool, fsys fs.FS) (applied int, 
 
 	err = pgx.BeginFunc(ctx, conn, func(tx pgx.Tx) error {
 		for _, m := range migrations {
-			if last != nil && *last >= m.FolderMillis {
+			if m.FolderMillis > until || (last != nil && *last >= m.FolderMillis) {
 				continue
 			}
 			for _, stmt := range m.Statements {
