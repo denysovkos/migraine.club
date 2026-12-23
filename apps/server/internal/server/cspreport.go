@@ -11,13 +11,12 @@ import (
 	"time"
 )
 
-// cspReports receives the browser's reports for the report-only policy
+// cspReports receives the browser's reports for the policy
 // (securityHeaders) and logs each distinct violation once an hour: which
 // directive, and the origin (not the full URL) of what it blocked. A script
 // from the site itself is logged with its path, and an inline one with the
 // first 40 characters of its code, so a script something between the server
-// and the browser injects can be told apart. That is the list of sources to
-// allow before the policy is enforced.
+// and the browser injects can be told apart.
 type cspReports struct {
 	log  *slog.Logger
 	now  func() time.Time
@@ -69,7 +68,7 @@ func (c *cspReports) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		key += " " + sample
 	}
 	if c.first(key) {
-		c.log.Warn("CSP violation (report only)", attrs...)
+		c.log.Warn("CSP violation", attrs...)
 	}
 	w.WriteHeader(http.StatusNoContent)
 }

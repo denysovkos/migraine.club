@@ -52,6 +52,8 @@ func New(d *app.Deps, opts Options) http.Handler {
 	mountAPI(r, d)
 	r.Method(http.MethodPost, "/api/csp-report", newCSPReports(d.Log, d.Clock))
 
+	r.Get("/.well-known/security.txt", securityTxt(d.Cfg.AppURL, d.Clock))
+
 	fallback := opts.Fallback
 	if fallback == nil {
 		fallback = http.NotFoundHandler()
