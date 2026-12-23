@@ -875,6 +875,10 @@
       "feature_requests": {
         "title": "Demandes de fonctionnalités",
         "description": "Examiner les demandes de la communauté et mettre à jour leur résolution."
+      },
+      "activation": {
+        "title": "Nouveaux comptes",
+        "description": "Combien font une première saisie et reviennent, selon leur provenance."
       }
     },
     "feature_requests": {
@@ -901,6 +905,27 @@
       "open_reports": "{count, plural, =0 {Aucun signalement ouvert} one {# signalement ouvert} other {# signalements ouverts}}",
       "pending_verifications": "{count, plural, =0 {Rien à examiner} one {# en attente} other {# en attente}}",
       "new_requests": "{count, plural, =0 {Aucune nouvelle demande} one {# nouvelle demande} other {# nouvelles demandes}}"
+    },
+    "activation": {
+      "title": "Nouveaux comptes",
+      "description": "Combien de nouveaux comptes font une première saisie et reviennent. Totaux uniquement.",
+      "period_label": "Période d'inscription",
+      "period": "{days} jours",
+      "loading": "Chargement…",
+      "load_error": "Impossible de charger les chiffres.",
+      "retry": "Réessayer",
+      "empty": "Aucun nouveau compte sur cette période.",
+      "accounts": "Nouveaux comptes",
+      "first_entry": "Première saisie",
+      "returned": "De retour en 1 semaine",
+      "week4": "Actifs en semaine 4",
+      "of": "{part} sur {whole}",
+      "too_early": "Trop tôt pour le dire",
+      "by_source": "Par provenance",
+      "untagged": "Provenance inconnue",
+      "small": "Provenances de moins de {min} comptes",
+      "accounts_count": "{count, plural, one {# compte} other {# comptes}}",
+      "note": "Première saisie : au moins une saisie à ce jour. De retour en 1 semaine : une autre saisie entre le jour 2 et le jour 7 après l'inscription, pour les comptes d'au moins 7 jours. Actifs en semaine 4 : une saisie entre le jour 22 et le jour 28, pour les comptes d'au moins 28 jours. L'équipe, les comptes de test exclus et les comptes supprimés ne sont pas inclus. Les provenances de moins de {min} comptes sont additionnées."
     }
   },
   "Dashboard": {
@@ -1669,7 +1694,7 @@
     "privacy_use_li1": "Nous ne vendons ni ne louons vos données à qui que ce soit.",
     "privacy_use_li2": "Nous n’utilisons pas vos données de santé pour la publicité ou le marketing, et l’application n’affiche pas de publicité.",
     "privacy_use_li3": "Nous n’utilisons pas vos données pour entraîner des modèles d’IA, et ne prenons aucune décision automatisée produisant des effets juridiques ou similaires à votre égard.",
-    "privacy_use_li4": "L’opérateur ne consulte des données individuelles que si c’est nécessaire pour faire fonctionner le service, corriger un problème que vous signalez, modérer la communauté ou respecter une obligation légale.",
+    "privacy_use_li4": "L’opérateur ne consulte des données individuelles que si c’est nécessaire pour faire fonctionner le service, corriger un problème que vous signalez, modérer la communauté ou respecter une obligation légale. En dehors de cela, il ne voit que des totaux, par exemple combien de nouveaux comptes font une saisie et reviennent, jamais qui ni ce qui a été saisi.",
     "privacy_processors_title": "Prestataires",
     "privacy_processors_p1": "L’application fonctionne grâce aux prestataires ci-dessous. Ils traitent les données pour notre compte selon leurs conditions de traitement des données (art. 28 RGPD), sauf mention contraire :",
     "privacy_processors_li1": "<b>Render</b> (Render Services, Inc., États-Unis) : héberge le serveur de l’application dans sa région de Francfort (UE), y compris les documents de vérification des médecins.",

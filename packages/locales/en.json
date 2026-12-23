@@ -875,6 +875,10 @@
       "feature_requests": {
         "title": "Feature requests",
         "description": "Review requests from the community and update their resolution."
+      },
+      "activation": {
+        "title": "New accounts",
+        "description": "See who logs a first entry and comes back, by where they came from."
       }
     },
     "feature_requests": {
@@ -901,6 +905,27 @@
       "open_reports": "{count, plural, =0 {No open reports} one {# open report} other {# open reports}}",
       "pending_verifications": "{count, plural, =0 {Nothing to review} one {# waiting for review} other {# waiting for review}}",
       "new_requests": "{count, plural, =0 {No new requests} one {# new request} other {# new requests}}"
+    },
+    "activation": {
+      "title": "New accounts",
+      "description": "How many new accounts log a first entry and come back. Totals only.",
+      "period_label": "Sign-up period",
+      "period": "{days} days",
+      "loading": "Loading…",
+      "load_error": "Couldn't load the numbers.",
+      "retry": "Try again",
+      "empty": "No new accounts in this period.",
+      "accounts": "New accounts",
+      "first_entry": "First entry",
+      "returned": "Back within a week",
+      "week4": "Active in week 4",
+      "of": "{part} of {whole}",
+      "too_early": "Too early to say",
+      "by_source": "By source",
+      "untagged": "No source known",
+      "small": "Sources with fewer than {min} accounts",
+      "accounts_count": "{count, plural, one {# account} other {# accounts}}",
+      "note": "First entry: at least one entry so far. Back within a week: another entry on day 2 to 7 after sign-up, counted for accounts at least 7 days old. Active in week 4: an entry on day 22 to 28, counted for accounts at least 28 days old. Staff, excluded test accounts and deleted accounts are not included. Sources with fewer than {min} accounts are added up."
     }
   },
   "Dashboard": {
@@ -1669,7 +1694,7 @@
     "privacy_use_li1": "We do not sell or rent your data to anyone.",
     "privacy_use_li2": "We do not use your health data for advertising or marketing, and we do not show ads in the app.",
     "privacy_use_li3": "We do not use your data to train AI models, and we make no automated decisions about you that have legal or similarly significant effects.",
-    "privacy_use_li4": "The operator looks at individual data only when needed to keep the service running, fix a problem you report, moderate the community or meet a legal duty.",
+    "privacy_use_li4": "The operator looks at individual data only when needed to keep the service running, fix a problem you report, moderate the community or meet a legal duty. Beyond that, they see only totals, such as how many new accounts log an entry and come back, never who or what was entered.",
     "privacy_processors_title": "Service providers",
     "privacy_processors_p1": "The app runs on services from the providers below. They process data on our behalf under their data processing terms (Art. 28 GDPR), unless stated otherwise:",
     "privacy_processors_li1": "<b>Render</b> (Render Services, Inc., USA): hosts the app server in its Frankfurt (EU) region, including uploaded doctor-verification documents.",

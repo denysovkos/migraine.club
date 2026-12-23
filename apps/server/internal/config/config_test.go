@@ -82,6 +82,19 @@ func TestRateLimitFactor(t *testing.T) {
 	}
 }
 
+func TestStatsExcludedUserIDs(t *testing.T) {
+	setRequired(t)
+	t.Setenv("STATS_EXCLUDED_USER_IDS", "")
+	c, err := Load()
+	require.NoError(t, err)
+	require.Empty(t, c.StatsExcludedUserIDs)
+
+	t.Setenv("STATS_EXCLUDED_USER_IDS", " user_a, ,user_b,")
+	c, err = Load()
+	require.NoError(t, err)
+	require.Equal(t, []string{"user_a", "user_b"}, c.StatsExcludedUserIDs)
+}
+
 func TestMockAuthRefusesLiveKeys(t *testing.T) {
 	for name, env := range map[string][2]string{
 		"live secret key":      {"CLERK_SECRET_KEY", "sk_live_x"},

@@ -875,6 +875,10 @@
       "feature_requests": {
         "title": "Sugestões de recursos",
         "description": "Revise as sugestões da comunidade e atualize o status delas."
+      },
+      "activation": {
+        "title": "Novas contas",
+        "description": "Quantas fazem um primeiro registro e voltam, por origem."
       }
     },
     "feature_requests": {
@@ -901,6 +905,27 @@
       "open_reports": "{count, plural, =0 {Nenhuma denúncia aberta} one {# denúncia aberta} other {# denúncias abertas}}",
       "pending_verifications": "{count, plural, =0 {Nada para revisar} one {# aguardando revisão} other {# aguardando revisão}}",
       "new_requests": "{count, plural, =0 {Nenhuma sugestão nova} one {# sugestão nova} other {# sugestões novas}}"
+    },
+    "activation": {
+      "title": "Novas contas",
+      "description": "Quantas novas contas fazem um primeiro registro e voltam. Somente totais.",
+      "period_label": "Período de cadastro",
+      "period": "{days} dias",
+      "loading": "Carregando…",
+      "load_error": "Não foi possível carregar os números.",
+      "retry": "Tentar novamente",
+      "empty": "Nenhuma conta nova neste período.",
+      "accounts": "Novas contas",
+      "first_entry": "Primeiro registro",
+      "returned": "Voltaram em 1 semana",
+      "week4": "Ativas na semana 4",
+      "of": "{part} de {whole}",
+      "too_early": "Cedo demais para dizer",
+      "by_source": "Por origem",
+      "untagged": "Origem desconhecida",
+      "small": "Origens com menos de {min} contas",
+      "accounts_count": "{count, plural, one {# conta} other {# contas}}",
+      "note": "Primeiro registro: pelo menos um registro até agora. Voltaram em 1 semana: outro registro entre o dia 2 e o dia 7 após o cadastro, para contas com pelo menos 7 dias. Ativas na semana 4: um registro entre o dia 22 e o dia 28, para contas com pelo menos 28 dias. Equipe, contas de teste excluídas e contas apagadas não são incluídas. Origens com menos de {min} contas são somadas."
     }
   },
   "Dashboard": {
@@ -1669,7 +1694,7 @@
     "privacy_use_li1": "Não vendemos nem alugamos seus dados para ninguém.",
     "privacy_use_li2": "Não usamos seus dados de saúde para publicidade ou marketing, e não mostramos anúncios no app.",
     "privacy_use_li3": "Não usamos seus dados para treinar modelos de IA e não tomamos decisões automatizadas sobre você que tenham efeitos jurídicos ou igualmente significativos.",
-    "privacy_use_li4": "O responsável só olha dados individuais quando necessário para manter o serviço funcionando, corrigir um problema que você relatar, moderar a comunidade ou cumprir uma obrigação legal.",
+    "privacy_use_li4": "O responsável só olha dados individuais quando necessário para manter o serviço funcionando, corrigir um problema que você relatar, moderar a comunidade ou cumprir uma obrigação legal. Fora isso, vê apenas totais, por exemplo quantas contas novas fazem um registro e voltam, nunca quem nem o que foi registrado.",
     "privacy_processors_title": "Prestadores de serviço",
     "privacy_processors_p1": "O app funciona com serviços dos prestadores abaixo. Eles tratam dados em nosso nome de acordo com seus termos de tratamento de dados (art. 28 do RGPD), salvo indicação em contrário:",
     "privacy_processors_li1": "<b>Render</b> (Render Services, Inc., EUA): hospeda o servidor do app na região de Frankfurt (UE), incluindo os documentos enviados para verificação de médicos.",

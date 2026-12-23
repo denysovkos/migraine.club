@@ -67,12 +67,27 @@ type Config struct {
 	// default 1). The e2e run raises it: its one mock user makes a whole
 	// suite of requests in a few minutes.
 	RateLimitFactor int
-	NodeEnv         string
+	// StatsExcludedUserIDs are accounts the admin's sign-up numbers leave out,
+	// such as test accounts (STATS_EXCLUDED_USER_IDS, comma separated).
+	// Moderators and admins are always left out.
+	StatsExcludedUserIDs []string
+	NodeEnv              string
 }
 
 // coerceBool mirrors zod's z.coerce.boolean(): Boolean(value), so any
 // non-empty string (including "false") is true and unset is false.
 func coerceBool(v string) bool { return v != "" }
+
+// list splits a comma-separated value, dropping blanks.
+func list(v string) []string {
+	out := []string{}
+	for _, s := range strings.Split(v, ",") {
+		if s = strings.TrimSpace(s); s != "" {
+			out = append(out, s)
+		}
+	}
+	return out
+}
 
 func required(name string, errs *[]string) string {
 	v := os.Getenv(name)
@@ -118,6 +133,8 @@ func Load() (*Config, error) {
 		CSPEnforce:       os.Getenv("CSP_ENFORCE") == "true",
 		RateLimitFactor:  1,
 		NodeEnv:          os.Getenv("NODE_ENV"),
+
+		StatsExcludedUserIDs: list(os.Getenv("STATS_EXCLUDED_USER_IDS")),
 	}
 
 	switch c.BillingPlanEnv {

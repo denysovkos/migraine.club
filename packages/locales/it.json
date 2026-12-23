@@ -875,6 +875,10 @@
       "feature_requests": {
         "title": "Richieste di funzioni",
         "description": "Esamina le richieste della community e aggiornane lo stato."
+      },
+      "activation": {
+        "title": "Nuovi account",
+        "description": "Quanti registrano una prima voce e tornano, in base alla provenienza."
       }
     },
     "feature_requests": {
@@ -901,6 +905,27 @@
       "open_reports": "{count, plural, =0 {Nessuna segnalazione aperta} one {# segnalazione aperta} other {# segnalazioni aperte}}",
       "pending_verifications": "{count, plural, =0 {Niente da esaminare} one {# in attesa di revisione} other {# in attesa di revisione}}",
       "new_requests": "{count, plural, =0 {Nessuna nuova richiesta} one {# nuova richiesta} other {# nuove richieste}}"
+    },
+    "activation": {
+      "title": "Nuovi account",
+      "description": "Quanti nuovi account registrano una prima voce e tornano. Solo totali.",
+      "period_label": "Periodo di iscrizione",
+      "period": "{days} giorni",
+      "loading": "Caricamento…",
+      "load_error": "Impossibile caricare i dati.",
+      "retry": "Riprova",
+      "empty": "Nessun nuovo account in questo periodo.",
+      "accounts": "Nuovi account",
+      "first_entry": "Prima voce",
+      "returned": "Tornati in 1 settimana",
+      "week4": "Attivi in settimana 4",
+      "of": "{part} su {whole}",
+      "too_early": "Troppo presto per dirlo",
+      "by_source": "Per provenienza",
+      "untagged": "Provenienza sconosciuta",
+      "small": "Provenienze con meno di {min} account",
+      "accounts_count": "{count, plural, one {# account} other {# account}}",
+      "note": "Prima voce: almeno una voce finora. Tornati in 1 settimana: un'altra voce tra il giorno 2 e il giorno 7 dopo l'iscrizione, per gli account con almeno 7 giorni. Attivi in settimana 4: una voce tra il giorno 22 e il giorno 28, per gli account con almeno 28 giorni. Staff, account di prova esclusi e account eliminati non sono inclusi. Le provenienze con meno di {min} account sono sommate."
     }
   },
   "Dashboard": {
@@ -1669,7 +1694,7 @@
     "privacy_use_li1": "Non vendiamo né affittiamo i tuoi dati a nessuno.",
     "privacy_use_li2": "Non usiamo i tuoi dati sanitari per pubblicità o marketing, e non mostriamo annunci nell'app.",
     "privacy_use_li3": "Non usiamo i tuoi dati per addestrare modelli di IA e non prendiamo decisioni automatizzate su di te che producano effetti giuridici o effetti analoghi significativi.",
-    "privacy_use_li4": "Il gestore guarda i singoli dati solo quando serve per mantenere il servizio in funzione, risolvere un problema che segnali, moderare la community o adempiere a un obbligo di legge.",
+    "privacy_use_li4": "Il gestore guarda i singoli dati solo quando serve per mantenere il servizio in funzione, risolvere un problema che segnali, moderare la community o adempiere a un obbligo di legge. Oltre a questo vede solo totali, per esempio quanti nuovi account registrano una voce e tornano, mai chi o che cosa è stato inserito.",
     "privacy_processors_title": "Fornitori di servizi",
     "privacy_processors_p1": "L'app funziona con servizi dei fornitori qui sotto. Trattano i dati per nostro conto secondo i loro accordi sul trattamento dei dati (art. 28 GDPR), salvo diversa indicazione:",
     "privacy_processors_li1": "<b>Render</b> (Render Services, Inc., USA): ospita il server dell'app nella regione di Francoforte (UE), compresi i documenti caricati per la verifica dei medici.",

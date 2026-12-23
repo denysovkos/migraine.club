@@ -1,15 +1,18 @@
 import type { LucideIcon } from 'lucide-react';
-import { Lightbulb, Shield, Stethoscope } from 'lucide-react';
+import { ChartNoAxesColumn, Lightbulb, Shield, Stethoscope } from 'lucide-react';
 
-type ToolKey = 'moderation' | 'doctor_verifications' | 'feature_requests';
+type ToolKey = 'moderation' | 'doctor_verifications' | 'feature_requests' | 'activation';
 export type CountKey = 'open_reports' | 'pending_verifications' | 'new_requests';
 
-type Tool = { key: ToolKey; href: string; icon: LucideIcon; count: CountKey };
+type Tool = { key: ToolKey; href: string; icon: LucideIcon; count?: CountKey };
 
 export const ADMIN_GROUPS: { key: 'community' | 'clinicians' | 'product'; tools: Tool[] }[] = [
   { key: 'community', tools: [{ key: 'moderation', href: '/dashboard/moderation', icon: Shield, count: 'open_reports' }] },
   { key: 'clinicians', tools: [{ key: 'doctor_verifications', href: '/dashboard/admin/doctor-verifications', icon: Stethoscope, count: 'pending_verifications' }] },
-  { key: 'product', tools: [{ key: 'feature_requests', href: '/dashboard/admin/feature-requests', icon: Lightbulb, count: 'new_requests' }] },
+  { key: 'product', tools: [
+    { key: 'feature_requests', href: '/dashboard/admin/feature-requests', icon: Lightbulb, count: 'new_requests' },
+    { key: 'activation', href: '/dashboard/admin/activation', icon: ChartNoAxesColumn },
+  ] },
 ];
 
 async function countFrom<T>(url: string, pick: (data: T) => number): Promise<number | null> {
