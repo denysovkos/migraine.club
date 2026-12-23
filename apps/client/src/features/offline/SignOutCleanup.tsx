@@ -2,6 +2,7 @@
 
 import { useAuth } from '@clerk/nextjs';
 import { useEffect } from 'react';
+import { readFirstEntry } from '@/features/firstEntry/firstEntryDraft';
 import { syncConfirmedUser } from './userSwitch';
 
 /**
@@ -14,5 +15,9 @@ export function SignOutCleanup() {
   useEffect(() => {
     syncConfirmedUser(isLoaded, userId);
   }, [isLoaded, userId]);
+  useEffect(() => {
+    // Reading an expired pre-sign-up entry deletes it.
+    readFirstEntry();
+  }, []);
   return null;
 }

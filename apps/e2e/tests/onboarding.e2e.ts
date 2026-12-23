@@ -34,6 +34,9 @@ test.describe('baseline intake', () => {
     // The gate redirects a user who has never been through intake.
     await expect(page).toHaveURL(/\/onboarding/);
 
+    // The first attack comes before the questions; this user has none to log.
+    await page.getByRole('button', { name: 'I have nothing to log now' }).click();
+
     // Step 1 — frequency
     await page.getByText('4 to 7 a month').click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
@@ -75,6 +78,7 @@ test.describe('baseline intake', () => {
   // the factor insert's ON CONFLICT could not use the partial unique index.
   test('a custom trigger named during intake becomes a factor', async ({ page }) => {
     await page.goto('/en/onboarding');
+    await page.getByRole('button', { name: 'I have nothing to log now' }).click();
 
     await page.getByText('4 to 7 a month').click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();

@@ -1,13 +1,13 @@
 'use client';
 
 import { HealthDataConsentGuard } from '@/features/consent';
-import { IntakeWizard } from '@/features/intake/IntakeWizard';
+import { OnboardingFlow } from '@/features/firstEntry/OnboardingFlow';
 import { SnackbarViewport } from '@/features/snackbar';
 
 export default function OnboardingPage() {
   return (
     <HealthDataConsentGuard>
-      <IntakeWizard />
+      <OnboardingFlow />
       <SnackbarViewport />
     </HealthDataConsentGuard>
   );

@@ -1,8 +1,17 @@
 import type { IntakeBlockPatch } from '@/models/intake';
 import type { IntakeDTO } from '@/services/intake/IntakeService';
 
+/** The account has not consented to health-data processing yet. */
+export class IntakeConsentError extends Error {}
+
 export async function fetchIntake(): Promise<IntakeDTO> {
   const res = await fetch('/api/intake', { cache: 'no-store' });
+  if (res.status === 403) {
+    const data = await res.json().catch(() => null);
+    if (data?.code === 'CONSENT_REQUIRED') {
+      throw new IntakeConsentError('health data consent required');
+    }
+  }
   if (!res.ok) {
     throw new Error(`intake fetch failed: ${res.status}`);
   }

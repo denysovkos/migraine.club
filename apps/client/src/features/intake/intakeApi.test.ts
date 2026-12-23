@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { skipIntake } from './intakeApi';
+import { fetchIntake, IntakeConsentError, skipIntake } from './intakeApi';
 
 describe('skipIntake', () => {
   beforeEach(() => {
@@ -23,5 +23,19 @@ describe('skipIntake', () => {
     } as Response);
 
     await expect(skipIntake()).resolves.toBeUndefined();
+  });
+});
+
+describe('fetchIntake', () => {
+  it.each([
+    [403, { code: 'CONSENT_REQUIRED' }, true],
+    [403, { code: 'OTHER' }, false],
+    [500, {}, false],
+  ])('status %s with %j is a missing consent: %s', async (status, body, isConsent) => {
+    globalThis.fetch = vi.fn(async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
+    const error = await fetchIntake().catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(Error);
+    expect(error instanceof IntakeConsentError).toBe(isConsent);
   });
 });

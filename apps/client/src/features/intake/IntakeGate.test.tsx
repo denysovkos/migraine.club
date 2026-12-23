@@ -1,15 +1,19 @@
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { createFirstEntry, storeFirstEntry } from '@/features/firstEntry/firstEntryDraft';
+
 const replaceMock = vi.fn();
 // Real Next.js useRouter() returns a stable reference across renders. A
 // mock that returns a fresh object every call breaks that assumption and
 // causes IntakeGate's [router] effect dependency to fire on every re-render.
 const routerMock = { replace: replaceMock };
-vi.mock('next/navigation', () => ({ useRouter: () => routerMock }));
+let pathname = '/dashboard';
+vi.mock('next/navigation', () => ({ useRouter: () => routerMock, usePathname: () => pathname }));
 
 const fetchIntakeMock = vi.fn();
-vi.mock('./intakeApi', () => ({ fetchIntake: () => fetchIntakeMock() }));
+class IntakeConsentError extends Error {}
+vi.mock('./intakeApi', () => ({ fetchIntake: () => fetchIntakeMock(), IntakeConsentError }));
 
 async function renderGate() {
   const { IntakeGate } = await import('./IntakeGate');
@@ -23,9 +27,50 @@ afterEach(() => {
   // leave fake timers active for the next test (waitFor/findByText poll
   // internally and would hang forever against a frozen fake clock).
   vi.useRealTimers();
+  localStorage.clear();
+  pathname = '/dashboard';
 });
 
+function leaveEntryWaiting() {
+  storeFirstEntry(createFirstEntry({ intensity: 3, startedAt: new Date().toISOString(), endedAt: null }));
+}
+
 describe('IntakeGate', () => {
+  it.each(['/dashboard', '/uk/dashboard'])('sends an entry waiting from /start to onboarding (%s)', async (path) => {
+    replaceMock.mockClear();
+    pathname = path;
+    leaveEntryWaiting();
+    fetchIntakeMock.mockResolvedValue({ status: 'completed' });
+
+    await renderGate();
+
+    expect(replaceMock).toHaveBeenCalledWith('/onboarding');
+    expect(screen.queryByText('dashboard')).not.toBeInTheDocument();
+  });
+
+  it('sends a new account without consent to onboarding', async () => {
+    replaceMock.mockClear();
+    fetchIntakeMock.mockRejectedValue(new IntakeConsentError('consent'));
+
+    await renderGate();
+
+    await waitFor(() => {
+      expect(replaceMock).toHaveBeenCalledWith('/onboarding');
+    });
+  });
+
+  it('keeps settings reachable without consent and with an entry waiting', async () => {
+    replaceMock.mockClear();
+    pathname = '/dashboard/settings/privacy';
+    leaveEntryWaiting();
+    fetchIntakeMock.mockRejectedValue(new IntakeConsentError('consent'));
+
+    await renderGate();
+
+    expect(await screen.findByText('dashboard')).toBeInTheDocument();
+    expect(replaceMock).not.toHaveBeenCalled();
+  });
+
   it('redirects to onboarding when intake is in progress', async () => {
     replaceMock.mockClear();
     fetchIntakeMock.mockResolvedValue({ status: 'in_progress' });

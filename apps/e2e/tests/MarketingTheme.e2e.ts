@@ -5,7 +5,7 @@ import { expect, test } from './_fixtures';
  * marketing.css): scoped to the public pages by the `.mk` wrapper, with a soft
  * dark variant from the OS colour scheme. The app itself must not change.
  */
-const MARKETING_PAGES = ['/', '/product', '/community', '/install', '/mcp', '/blog', '/privacy', '/terms'];
+const MARKETING_PAGES = ['/', '/start', '/product', '/community', '/install', '/mcp', '/blog', '/privacy', '/terms'];
 
 const CANVAS_LIGHT = 'rgb(238, 237, 230)';
 const CANVAS_DARK = 'rgb(28, 32, 30)';
@@ -32,11 +32,12 @@ test.describe('marketing theme', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto('/');
 
-    const cta = page.getByRole('main').getByRole('link', { name: 'Start free' }).first();
+    const cta = page.getByRole('main').getByRole('link', { name: 'Log your first attack' });
 
     await expect(cta).toHaveCSS('background-color', ACTION_LIGHT);
     await expect(cta).toHaveCSS('border-radius', '9999px');
-    await expect(cta).toHaveAttribute('href', '/sign-up');
+    await expect(cta).toHaveAttribute('href', '/start');
+    await expect(page.getByRole('main').getByRole('link', { name: 'Start free' }).first()).toHaveAttribute('href', '/sign-up');
   });
 
   test('follows a dark OS colour scheme with a soft, not black, canvas', async ({ page }) => {
