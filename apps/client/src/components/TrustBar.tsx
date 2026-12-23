@@ -23,8 +23,8 @@ export const TrustBar = ({ className, compact }: TrustBarProps) => {
       href: 'https://clerk.com/user-authentication',
     },
     {
-      label: t('hipaa_ready_neon'),
-      href: 'https://neon.com/docs/security/hipaa',
+      label: t('stored_in_eu'),
+      href: 'https://neon.com/docs/security/security-overview',
     },
   ];
 

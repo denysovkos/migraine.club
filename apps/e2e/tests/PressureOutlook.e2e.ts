@@ -130,7 +130,7 @@ test.describe('pressure-change outlook and alerts', () => {
 
     await page.goto('/en/dashboard/weather');
 
-    await expect(page.getByText('Configure your location', { exact: false })).toBeVisible();
+    await expect(page.getByText('Set your location to see how the weather lines up with your pain.')).toBeVisible();
     await expect(page.getByTestId('pressure-outlook')).toHaveCount(0);
 
     await page.goto(SETTINGS_PATH);

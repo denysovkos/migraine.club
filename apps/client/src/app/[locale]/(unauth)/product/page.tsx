@@ -624,7 +624,7 @@ async function ProductContent() {
               {
                 n: '2',
                 text: t('privacy_item2'),
-                link: { label: t('privacy_item2_link'), href: 'https://neon.com/docs/security/hipaa' },
+                link: { label: t('privacy_item2_link'), href: 'https://neon.com/docs/security/security-overview' },
               },
               { n: '3', text: t('privacy_item3') },
               { n: '4', text: t('privacy_item4') },
