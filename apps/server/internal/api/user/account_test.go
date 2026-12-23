@@ -146,3 +146,11 @@ func TestDeleteAccountUnderMockAuthSkipsClerk(t *testing.T) {
 	require.False(t, called.Load(), "no Clerk call for a mock user")
 	require.Equal(t, 0, e.Count(`SELECT count(*) FROM "user" WHERE id = 'u1'`))
 }
+
+func TestExportIsInTheAccessLog(t *testing.T) {
+	e := newEnv(t)
+	require.Equal(t, 400, e.Do(apitest.Request{Path: "/api/user/export?format=xml", User: "u1"}).Status)
+	require.Equal(t, 0, e.Count(`SELECT count(*) FROM health_access_log`))
+	require.Equal(t, 200, e.Do(apitest.Request{Path: "/api/user/export?format=csv", User: "u1"}).Status)
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM health_access_log WHERE user_id = 'u1' AND event = 'exported' AND actor_id = 'u1'`))
+}

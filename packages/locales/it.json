@@ -879,6 +879,10 @@
       "activation": {
         "title": "Nuovi account",
         "description": "Quanti registrano una prima voce e tornano, in base alla provenienza."
+      },
+      "staff_log": {
+        "title": "Attività del team",
+        "description": "Vedi cosa hanno aperto, approvato o modificato amministratori e moderatori."
       }
     },
     "feature_requests": {
@@ -899,7 +903,8 @@
     "groups": {
       "community": "Community",
       "clinicians": "Medici",
-      "product": "Prodotto"
+      "product": "Prodotto",
+      "security": "Sicurezza"
     },
     "counts": {
       "open_reports": "{count, plural, =0 {Nessuna segnalazione aperta} one {# segnalazione aperta} other {# segnalazioni aperte}}",
@@ -926,6 +931,27 @@
       "small": "Provenienze con meno di {min} account",
       "accounts_count": "{count, plural, one {# account} other {# account}}",
       "note": "Prima voce: almeno una voce finora. Tornati in 1 settimana: un'altra voce tra il giorno 2 e il giorno 7 dopo l'iscrizione, per gli account con almeno 7 giorni. Attivi in settimana 4: una voce tra il giorno 22 e il giorno 28, per gli account con almeno 28 giorni. Staff, account di prova esclusi e account eliminati non sono inclusi. Le provenienze con meno di {min} account sono sommate."
+    },
+    "staff_log": {
+      "title": "Attività del team",
+      "description": "Cosa hanno fatto amministratori e moderatori negli strumenti interni.",
+      "loading": "Caricamento…",
+      "load_error": "Impossibile caricare l'elenco.",
+      "retry": "Riprova",
+      "empty": "Ancora nulla di registrato.",
+      "unknown_actor": "Account eliminato",
+      "note": "Le ultime 200 azioni. Conservate per 24 mesi.",
+      "actions": {
+        "role_changed": "Ha cambiato un ruolo",
+        "users_viewed": "Ha aperto l'elenco utenti",
+        "report_resolved": "Ha chiuso una segnalazione",
+        "visibility_changed": "Ha cambiato la visibilità di un contenuto",
+        "verification_viewed": "Ha aperto una richiesta di un medico",
+        "verification_file_viewed": "Ha aperto un documento caricato",
+        "verification_approved": "Ha approvato una richiesta di un medico",
+        "verification_rejected": "Ha rifiutato una richiesta di un medico",
+        "feature_request_resolved": "Ha aggiornato una proposta"
+      }
     }
   },
   "Dashboard": {
@@ -1681,6 +1707,7 @@
     "privacy_data_li6": "<b>Notifiche:</b> se attivi le notifiche push, l'iscrizione push del tuo browser (un indirizzo e chiavi di crittografia) e le impostazioni dei promemoria.",
     "privacy_data_li7": "<b>Registri del consenso:</b> quando hai dato o revocato un consenso, quale versione, e l'indirizzo IP e i dati del browser in quel momento, come prova del tuo consenso.",
     "privacy_data_li8": "<b>Dati tecnici:</b> indirizzo IP, dati del browser e del dispositivo, le pagine e le chiamate API richieste e quando, log del server e segnalazioni di errore.",
+    "privacy_data_li9": "<b>Registro degli accessi:</b> quando è stato aperto un link condiviso, un medico verificato ha aperto o aggiunto il tuo report o i tuoi dati sono stati esportati, così puoi controllare chi ha visto i tuoi dati sanitari (interesse legittimo, art. 6, par. 1, lett. f GDPR). Conservato per 12 mesi. Ciò che amministratori e moderatori fanno negli strumenti interni viene registrato per 24 mesi.",
     "privacy_data_p2": "Non inserire informazioni sanitarie di altre persone, il tuo numero di tessera sanitaria né numeri di documenti d'identità ufficiali. L'app non ne ha bisogno.",
     "privacy_legal_title": "Perché li trattiamo e su quale base giuridica",
     "privacy_legal_li1": "<b>Funzionamento dell'app e del tuo account:</b> per eseguire il nostro accordo con te secondo le <terms>Condizioni d'uso</terms> (art. 6, par. 1, lett. b GDPR).",
@@ -3996,5 +4023,22 @@
     "saved": "Attacco salvato.",
     "save_failed": "Non siamo riusciti a salvarlo. Riprova.",
     "already_ongoing": "Nel tuo diario c'è già un attacco in corso. Terminalo prima lì oppure elimina questa voce."
+  },
+  "AccessLog": {
+    "title": "Chi ha avuto accesso ai tuoi dati",
+    "description": "Quando è stato aperto un link condiviso, un medico ha aperto il tuo report, i tuoi dati sono stati esportati o un assistente IA collegato li ha consultati. Conservato per 12 mesi.",
+    "loading": "Caricamento…",
+    "load_error": "Impossibile caricare l'elenco.",
+    "retry": "Riprova",
+    "empty": "Nessuno ha ancora avuto accesso ai tuoi dati.",
+    "events": {
+      "share_opened": "Link condiviso aperto",
+      "clinician_opened": "Report aperto da un medico",
+      "clinician_added": "Aggiunto all'elenco pazienti di un medico",
+      "exported": "Dati esportati dal tuo account",
+      "assistant": "Letto o modificato dal tuo assistente IA"
+    },
+    "times": "{count, plural, one {# volta} other {# volte}}",
+    "hint": "Non riconosci qualcosa? Revoca il link in Condividi o scrivi a support@migraine.club."
   }
 }

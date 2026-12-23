@@ -3,6 +3,7 @@ package server
 import (
 	"github.com/go-chi/chi/v5"
 
+	"github.com/denysovkos/migraine.club/internal/api/accesslog"
 	"github.com/denysovkos/migraine.club/internal/api/actionplan"
 	"github.com/denysovkos/migraine.club/internal/api/adminstats"
 	"github.com/denysovkos/migraine.club/internal/api/alerts"
@@ -79,5 +80,6 @@ func mountAPI(r chi.Router, d *app.Deps) {
 	followup.Mount(r, d)
 	weathersensitivity.Mount(r, d)
 	emailapi.Mount(r, d)
+	accesslog.Mount(r, d)
 	adminstats.Mount(r, d)
 }

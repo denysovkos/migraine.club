@@ -13,6 +13,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/auth"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsx"
+	"github.com/denysovkos/migraine.club/internal/service/accesslog"
 	svc "github.com/denysovkos/migraine.club/internal/service/community"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
@@ -79,13 +80,15 @@ func str(m map[string]any, k string) *string {
 }
 
 type handlers struct {
-	d   *app.Deps
-	svc *svc.Service
+	d     *app.Deps
+	svc   *svc.Service
+	audit accesslog.Service
 }
 
 // Mount registers the routes.
 func Mount(r chi.Router, d *app.Deps) {
-	h := handlers{d: d, svc: &svc.Service{DB: d.Pool, Q: d.Q, Log: d.Log, Now: d.Clock}}
+	h := handlers{d: d, svc: &svc.Service{DB: d.Pool, Q: d.Q, Log: d.Log, Now: d.Clock},
+		audit: accesslog.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
 	r.Get("/api/community/posts", h.listPosts)
 	r.Post("/api/community/posts", h.createPost)
 	r.Get("/api/community/posts/{id}", h.getPost)
@@ -385,6 +388,8 @@ func (h handlers) resolveReport(w http.ResponseWriter, r *http.Request, uid stri
 		httpx.Error(w, http.StatusNotFound, "Report not found")
 		return
 	}
+	h.audit.StaffDone(r.Context(), accesslog.Action{ActorID: uid, Name: "report_resolved", TargetType: "report",
+		TargetID: m["reportId"].(string), Detail: m["status"].(string)})
 	httpx.JSON(w, http.StatusOK, httpx.O("success", true))
 }
 
@@ -411,10 +416,18 @@ func (h handlers) setVisibility(w http.ResponseWriter, r *http.Request, uid stri
 		httpx.Error(w, http.StatusNotFound, "Content not found")
 		return
 	}
+	target := accesslog.Action{ActorID: uid, Name: "visibility_changed", TargetType: "comment", Detail: m["visibility"].(string)}
+	if id := str(m, "commentId"); id != nil {
+		target.TargetID = *id
+	}
+	if id := str(m, "postId"); id != nil && *id != "" {
+		target.TargetType, target.TargetID = "post", *id
+	}
+	h.audit.StaffDone(r.Context(), target)
 	httpx.JSON(w, http.StatusOK, httpx.O("success", true))
 }
 
-func (h handlers) users(w http.ResponseWriter, r *http.Request, _ string) {
+func (h handlers) users(w http.ResponseWriter, r *http.Request, uid string) {
 	search := ""
 	if v, ok := r.URL.Query()["search"]; ok {
 		search = v[0]
@@ -422,6 +435,10 @@ func (h handlers) users(w http.ResponseWriter, r *http.Request, _ string) {
 	users, err := h.svc.Users(r.Context(), search, 50)
 	if err != nil {
 		h.internal(w, "Error fetching users for moderation", err)
+		return
+	}
+	if err := h.audit.Staff(r.Context(), accesslog.Action{ActorID: uid, Name: "users_viewed"}); err != nil {
+		h.internal(w, "Error recording the user list view", err)
 		return
 	}
 	httpx.JSON(w, http.StatusOK, httpx.O("users", users))
@@ -446,5 +463,6 @@ func (h handlers) setRole(w http.ResponseWriter, r *http.Request, uid string) {
 		httpx.Error(w, http.StatusNotFound, "User not found")
 		return
 	}
+	h.audit.StaffDone(r.Context(), accesslog.Action{ActorID: uid, Name: "role_changed", TargetType: "user", TargetID: target, Detail: role})
 	httpx.JSON(w, http.StatusOK, httpx.O("success", true))
 }

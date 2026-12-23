@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/denysovkos/migraine.club/internal/service/accesslog"
 	"github.com/denysovkos/migraine.club/internal/service/consent"
 	"github.com/denysovkos/migraine.club/internal/service/episodes"
 	"net/http"
@@ -213,7 +214,7 @@ func (h handlers) shared(ctx context.Context, token string) (*httpx.Object, erro
 	if err != nil {
 		return nil, err
 	}
-	return h.report(ctx, link)
+	return h.report(ctx, link, accesslog.Access{UserID: link.UserID, Event: accesslog.ShareOpened, LinkID: link.ID})
 }
 
 // checkActive refuses a link that no longer shares anything: revoked,
@@ -237,10 +238,13 @@ func (h handlers) checkActive(ctx context.Context, link q.DoctorShareLink, now t
 }
 
 // report builds the read-only data a share link shows, for the public link
-// and for the clinician portal alike, and counts the access.
-func (h handlers) report(ctx context.Context, link q.DoctorShareLink) (*httpx.Object, error) {
+// and for the clinician portal alike, and records the access.
+func (h handlers) report(ctx context.Context, link q.DoctorShareLink, access accesslog.Access) (*httpx.Object, error) {
 	now := h.d.Clock().Truncate(time.Millisecond)
 	if err := h.checkActive(ctx, link, now); err != nil {
+		return nil, err
+	}
+	if err := h.access.Record(ctx, access); err != nil {
 		return nil, err
 	}
 	if err := h.d.Q.TouchShareLink(ctx, jsontime.Ptr(now), link.ID); err != nil {

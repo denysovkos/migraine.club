@@ -879,6 +879,10 @@
       "activation": {
         "title": "New accounts",
         "description": "See who logs a first entry and comes back, by where they came from."
+      },
+      "staff_log": {
+        "title": "Staff activity",
+        "description": "See what admins and moderators opened, approved or changed."
       }
     },
     "feature_requests": {
@@ -899,7 +903,8 @@
     "groups": {
       "community": "Community",
       "clinicians": "Clinicians",
-      "product": "Product"
+      "product": "Product",
+      "security": "Security"
     },
     "counts": {
       "open_reports": "{count, plural, =0 {No open reports} one {# open report} other {# open reports}}",
@@ -926,6 +931,27 @@
       "small": "Sources with fewer than {min} accounts",
       "accounts_count": "{count, plural, one {# account} other {# accounts}}",
       "note": "First entry: at least one entry so far. Back within a week: another entry on day 2 to 7 after sign-up, counted for accounts at least 7 days old. Active in week 4: an entry on day 22 to 28, counted for accounts at least 28 days old. Staff, excluded test accounts and deleted accounts are not included. Sources with fewer than {min} accounts are added up."
+    },
+    "staff_log": {
+      "title": "Staff activity",
+      "description": "What admins and moderators did in the staff tools.",
+      "loading": "Loading…",
+      "load_error": "Couldn't load the list.",
+      "retry": "Try again",
+      "empty": "Nothing recorded yet.",
+      "unknown_actor": "Deleted account",
+      "note": "The last 200 actions. Kept for 24 months.",
+      "actions": {
+        "role_changed": "Changed a role",
+        "users_viewed": "Opened the user list",
+        "report_resolved": "Closed a report",
+        "visibility_changed": "Changed the visibility of content",
+        "verification_viewed": "Opened a doctor application",
+        "verification_file_viewed": "Opened an uploaded document",
+        "verification_approved": "Approved a doctor application",
+        "verification_rejected": "Rejected a doctor application",
+        "feature_request_resolved": "Updated a feature request"
+      }
     }
   },
   "Dashboard": {
@@ -1681,6 +1707,7 @@
     "privacy_data_li6": "<b>Notifications:</b> if you turn on push notifications, your browser's push subscription (an address and encryption keys) and your reminder settings.",
     "privacy_data_li7": "<b>Consent records:</b> when you gave or withdrew a consent, which version, and the IP address and browser details at that moment, as proof of your consent.",
     "privacy_data_li8": "<b>Technical data:</b> IP address, browser and device details, the pages and API calls requested and when, server logs and error reports.",
+    "privacy_data_li9": "<b>Access log:</b> when a shared link was opened, a verified doctor opened or added your report, or your data was exported, so you can check who saw your health data (legitimate interest, Art. 6(1)(f) GDPR). Kept for 12 months. What administrators and moderators do in the staff tools is recorded for 24 months.",
     "privacy_data_p2": "Please do not enter other people's health information, your health insurance number or any official identity numbers. The app does not need them.",
     "privacy_legal_title": "Why we process it, and on what legal basis",
     "privacy_legal_li1": "<b>Running the app and your account:</b> to perform our agreement with you under the <terms>Terms of Use</terms> (Art. 6(1)(b) GDPR).",
@@ -3996,5 +4023,22 @@
     "saved": "Attack saved.",
     "save_failed": "We couldn't save that. Please try again.",
     "already_ongoing": "Your diary already has an ongoing attack. End it there first, or discard this entry."
+  },
+  "AccessLog": {
+    "title": "Who accessed your data",
+    "description": "When a shared link was opened, a doctor opened your report, your data was exported, or a connected AI assistant asked for it. Kept for 12 months.",
+    "loading": "Loading…",
+    "load_error": "Couldn't load the list.",
+    "retry": "Try again",
+    "empty": "Nobody has accessed your data yet.",
+    "events": {
+      "share_opened": "Shared link opened",
+      "clinician_opened": "Report opened by a doctor",
+      "clinician_added": "Added to a doctor’s patient list",
+      "exported": "Data exported from your account",
+      "assistant": "Read or changed by your AI assistant"
+    },
+    "times": "{count, plural, one {# time} other {# times}}",
+    "hint": "Something you don’t recognize? Revoke the link under Share, or write to support@migraine.club."
   }
 }

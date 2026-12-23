@@ -190,3 +190,27 @@ func TestDoctorApplicationKeepsStaffRole(t *testing.T) {
 		Body: map[string]any{"reason": "Not verifiable"}}).Status)
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM "user" WHERE id = 'mod' AND role = 'moderator' AND NOT is_doctor_verified`))
 }
+
+func TestAdminActionsAreRecorded(t *testing.T) {
+	e := newEnv(t, t.TempDir())
+	const app, file, req = "aaaaaaaa-0000-4000-8000-000000000001", "aaaaaaaa-0000-4000-8000-000000000002", "aaaaaaaa-0000-4000-8000-000000000003"
+	e.Exec(`INSERT INTO doctor_verification_application (id, user_id, status, full_name, country, specialty, verification_method, submitted_at)
+		VALUES ($1, 'u1', 'pending', 'Dr. X', 'DE', 'neurologist', 'license_number', '2026-03-01')`, app)
+	e.Exec(`INSERT INTO feature_request (id, user_id, title, description) VALUES ($1, 'u1', 'Title', 'Description')`, req)
+	recorded := func(action, target string) int {
+		return e.Count(`SELECT count(*) FROM staff_audit_log WHERE actor_id = 'adm' AND action = $1 AND target_id = $2`, action, target)
+	}
+
+	base := "/api/admin/doctor-verification/"
+	require.Equal(t, 403, e.Do(apitest.Request{Path: base + "applications/" + app, User: "u2"}).Status)
+	require.Equal(t, 0, e.Count(`SELECT count(*) FROM staff_audit_log`))
+	require.Equal(t, 200, e.Do(apitest.Request{Path: base + "applications/" + app, User: "adm"}).Status)
+	require.Equal(t, 1, recorded("verification_viewed", app))
+	e.Do(apitest.Request{Path: base + "files/" + file, User: "adm"})
+	require.Equal(t, 1, recorded("verification_file_viewed", file))
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "POST", Path: base + "applications/" + app + "/approve", User: "adm", Body: map[string]any{}}).Status)
+	require.Equal(t, 1, recorded("verification_approved", app))
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "PATCH", Path: "/api/admin/feature-requests", User: "adm",
+		Body: map[string]any{"requestId": req, "resolution": "ACCEPTED"}}).Status)
+	require.Equal(t, 1, recorded("feature_request_resolved", req))
+}

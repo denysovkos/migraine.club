@@ -879,6 +879,10 @@
       "activation": {
         "title": "Nowe konta",
         "description": "Ile osób dodaje pierwszy wpis i wraca, według źródła."
+      },
+      "staff_log": {
+        "title": "Aktywność zespołu",
+        "description": "Zobacz, co administratorzy i moderatorzy otwierali, zatwierdzali lub zmieniali."
       }
     },
     "feature_requests": {
@@ -899,7 +903,8 @@
     "groups": {
       "community": "Społeczność",
       "clinicians": "Lekarze",
-      "product": "Produkt"
+      "product": "Produkt",
+      "security": "Bezpieczeństwo"
     },
     "counts": {
       "open_reports": "{count, plural, =0 {Brak otwartych zgłoszeń} one {# otwarte zgłoszenie} few {# otwarte zgłoszenia} many {# otwartych zgłoszeń} other {# otwartego zgłoszenia}}",
@@ -926,6 +931,27 @@
       "small": "Źródła poniżej {min} kont",
       "accounts_count": "{count, plural, one {# konto} few {# konta} many {# kont} other {# konta}}",
       "note": "Pierwszy wpis: co najmniej jeden wpis do tej pory. Powrót w 1. tygodniu: kolejny wpis między 2. a 7. dniem od rejestracji, liczony dla kont mających co najmniej 7 dni. Aktywne w 4. tygodniu: wpis między 22. a 28. dniem, liczony dla kont mających co najmniej 28 dni. Bez zespołu, wykluczonych kont testowych i usuniętych kont. Źródła poniżej {min} kont są zsumowane."
+    },
+    "staff_log": {
+      "title": "Aktywność zespołu",
+      "description": "Co administratorzy i moderatorzy robili w narzędziach wewnętrznych.",
+      "loading": "Ładowanie…",
+      "load_error": "Nie udało się wczytać listy.",
+      "retry": "Spróbuj ponownie",
+      "empty": "Nic jeszcze nie zapisano.",
+      "unknown_actor": "Usunięte konto",
+      "note": "Ostatnie 200 działań. Przechowywane przez 24 miesiące.",
+      "actions": {
+        "role_changed": "Zmiana roli",
+        "users_viewed": "Otwarcie listy użytkowników",
+        "report_resolved": "Zamknięcie zgłoszenia",
+        "visibility_changed": "Zmiana widoczności treści",
+        "verification_viewed": "Otwarcie wniosku lekarza",
+        "verification_file_viewed": "Otwarcie przesłanego dokumentu",
+        "verification_approved": "Zatwierdzenie wniosku lekarza",
+        "verification_rejected": "Odrzucenie wniosku lekarza",
+        "feature_request_resolved": "Aktualizacja propozycji funkcji"
+      }
     }
   },
   "Dashboard": {
@@ -1681,6 +1707,7 @@
     "privacy_data_li6": "<b>Powiadomienia:</b> jeśli włączysz powiadomienia push, subskrypcja push Twojej przeglądarki (adres i klucze szyfrowania) oraz ustawienia przypomnień.",
     "privacy_data_li7": "<b>Rejestr zgód:</b> kiedy udzieliłeś lub wycofałeś zgodę, której wersji dotyczyła, a także adres IP i dane przeglądarki w tym momencie, jako dowód Twojej zgody.",
     "privacy_data_li8": "<b>Dane techniczne:</b> adres IP, dane przeglądarki i urządzenia, żądane strony i wywołania API oraz ich czas, logi serwera i raporty błędów.",
+    "privacy_data_li9": "<b>Rejestr dostępu:</b> kiedy otwarto udostępniony link, zweryfikowany lekarz otworzył lub dodał Twój raport albo wyeksportowano Twoje dane, aby można było sprawdzić, kto widział Twoje dane zdrowotne (prawnie uzasadniony interes, art. 6 ust. 1 lit. f RODO). Przechowywany przez 12 miesięcy. Działania administratorów i moderatorów w narzędziach wewnętrznych są rejestrowane przez 24 miesiące.",
     "privacy_data_p2": "Nie wpisuj informacji o zdrowiu innych osób, numeru ubezpieczenia zdrowotnego ani numerów dokumentów tożsamości. Aplikacja ich nie potrzebuje.",
     "privacy_legal_title": "Dlaczego je przetwarzamy i na jakiej podstawie prawnej",
     "privacy_legal_li1": "<b>Działanie aplikacji i Twojego konta:</b> w celu wykonania naszej umowy z Tobą zgodnie z <terms>Regulaminem</terms> (art. 6 ust. 1 lit. b RODO).",
@@ -3996,5 +4023,22 @@
     "saved": "Atak zapisany.",
     "save_failed": "Nie udało się zapisać. Spróbuj ponownie.",
     "already_ongoing": "W Twoim dzienniku trwa już atak. Najpierw zakończ go tam albo odrzuć ten wpis."
+  },
+  "AccessLog": {
+    "title": "Kto miał dostęp do Twoich danych",
+    "description": "Kiedy otwarto udostępniony link, lekarz otworzył Twój raport, wyeksportowano Twoje dane lub odczytał je połączony asystent AI. Przechowywane przez 12 miesięcy.",
+    "loading": "Ładowanie…",
+    "load_error": "Nie udało się wczytać listy.",
+    "retry": "Spróbuj ponownie",
+    "empty": "Nikt jeszcze nie miał dostępu do Twoich danych.",
+    "events": {
+      "share_opened": "Otwarto udostępniony link",
+      "clinician_opened": "Raport otwarty przez lekarza",
+      "clinician_added": "Dodano do listy pacjentów lekarza",
+      "exported": "Wyeksportowano dane z Twojego konta",
+      "assistant": "Odczytane lub zmienione przez Twojego asystenta AI"
+    },
+    "times": "{count, plural, one {# raz} few {# razy} many {# razy} other {# razy}}",
+    "hint": "Coś wygląda nieznajomo? Unieważnij link w sekcji Udostępnij lub napisz na support@migraine.club."
   }
 }

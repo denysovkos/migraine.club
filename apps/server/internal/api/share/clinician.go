@@ -15,6 +15,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/jsx"
+	"github.com/denysovkos/migraine.club/internal/service/accesslog"
 	"github.com/denysovkos/migraine.club/internal/service/consent"
 )
 
@@ -118,6 +119,11 @@ func (h handlers) claim(w http.ResponseWriter, r *http.Request) {
 		fail(statusError{http.StatusConflict, "Another doctor already added this link", "ALREADY_CLAIMED"})
 		return
 	}
+	if link.ClaimedByClinicianID == nil {
+		if err := h.access.Record(r.Context(), accesslog.Access{UserID: link.UserID, Event: accesslog.ClinicianAdded, ActorID: uid, LinkID: link.ID}); err != nil {
+			h.d.Log.Error("Added patient not recorded in the access log", "shareLinkId", link.ID, "error", err)
+		}
+	}
 	httpx.JSON(w, http.StatusOK, httpx.O("id", link.ID))
 }
 
@@ -205,7 +211,7 @@ func (h handlers) patient(w http.ResponseWriter, r *http.Request) {
 	link, err := h.d.Q.ClinicianPatientLink(r.Context(), id, &uid)
 	var body *httpx.Object
 	if err == nil {
-		body, err = h.report(r.Context(), link)
+		body, err = h.report(r.Context(), link, accesslog.Access{UserID: link.UserID, Event: accesslog.ClinicianOpened, ActorID: uid, LinkID: link.ID})
 	}
 	if errors.Is(err, pgx.ErrNoRows) {
 		codeError(w, http.StatusNotFound, "Patient not found", "NOT_FOUND")

@@ -879,6 +879,10 @@
       "activation": {
         "title": "Neue Konten",
         "description": "Wie viele einen ersten Eintrag machen und wiederkommen, nach Herkunft."
+      },
+      "staff_log": {
+        "title": "Teamaktivität",
+        "description": "Sieh, was Admins und Moderatoren geöffnet, genehmigt oder geändert haben."
       }
     },
     "feature_requests": {
@@ -899,7 +903,8 @@
     "groups": {
       "community": "Community",
       "clinicians": "Ärztinnen und Ärzte",
-      "product": "Produkt"
+      "product": "Produkt",
+      "security": "Sicherheit"
     },
     "counts": {
       "open_reports": "{count, plural, =0 {Keine offenen Meldungen} one {# offene Meldung} other {# offene Meldungen}}",
@@ -926,6 +931,27 @@
       "small": "Quellen mit weniger als {min} Konten",
       "accounts_count": "{count, plural, one {# Konto} other {# Konten}}",
       "note": "Erster Eintrag: bisher mindestens ein Eintrag. Zurück in Woche 1: ein weiterer Eintrag an Tag 2 bis 7 nach der Anmeldung, gezählt für Konten, die mindestens 7 Tage alt sind. Aktiv in Woche 4: ein Eintrag an Tag 22 bis 28, gezählt für Konten, die mindestens 28 Tage alt sind. Team, ausgeschlossene Testkonten und gelöschte Konten sind nicht enthalten. Quellen mit weniger als {min} Konten sind zusammengefasst."
+    },
+    "staff_log": {
+      "title": "Teamaktivität",
+      "description": "Was Admins und Moderatoren in den Verwaltungswerkzeugen getan haben.",
+      "loading": "Wird geladen…",
+      "load_error": "Die Liste konnte nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "empty": "Noch nichts aufgezeichnet.",
+      "unknown_actor": "Gelöschtes Konto",
+      "note": "Die letzten 200 Aktionen. Werden 24 Monate gespeichert.",
+      "actions": {
+        "role_changed": "Rolle geändert",
+        "users_viewed": "Nutzerliste geöffnet",
+        "report_resolved": "Meldung abgeschlossen",
+        "visibility_changed": "Sichtbarkeit von Inhalten geändert",
+        "verification_viewed": "Ärzteantrag geöffnet",
+        "verification_file_viewed": "Hochgeladenes Dokument geöffnet",
+        "verification_approved": "Ärzteantrag genehmigt",
+        "verification_rejected": "Ärzteantrag abgelehnt",
+        "feature_request_resolved": "Funktionswunsch aktualisiert"
+      }
     }
   },
   "Dashboard": {
@@ -1681,6 +1707,7 @@
     "privacy_data_li6": "<b>Benachrichtigungen:</b> wenn du Push-Benachrichtigungen einschaltest, das Push-Abonnement deines Browsers (eine Adresse und Schlüssel zur Verschlüsselung) und deine Erinnerungseinstellungen.",
     "privacy_data_li7": "<b>Einwilligungsnachweise:</b> wann du eine Einwilligung erteilt oder widerrufen hast, in welcher Fassung, sowie IP-Adresse und Browserangaben zu diesem Zeitpunkt, als Nachweis deiner Einwilligung.",
     "privacy_data_li8": "<b>Technische Daten:</b> IP-Adresse, Browser- und Geräteangaben, aufgerufene Seiten und API-Anfragen mit Zeitpunkt, Serverprotokolle und Fehlerberichte.",
+    "privacy_data_li9": "<b>Zugriffsprotokoll:</b> wann ein geteilter Link geöffnet wurde, eine verifizierte Ärztin oder ein verifizierter Arzt deinen Bericht geöffnet oder hinzugefügt hat oder deine Daten exportiert wurden, damit du prüfen kannst, wer deine Gesundheitsdaten gesehen hat (berechtigtes Interesse, Art. 6 Abs. 1 lit. f DSGVO). Wird 12 Monate gespeichert. Was Administratoren und Moderatoren in den Verwaltungswerkzeugen tun, wird 24 Monate lang aufgezeichnet.",
     "privacy_data_p2": "Bitte gib keine Gesundheitsdaten anderer Personen, keine Krankenversicherungsnummer und keine amtlichen Ausweisnummern ein. Die App braucht sie nicht.",
     "privacy_legal_title": "Zwecke und Rechtsgrundlagen",
     "privacy_legal_li1": "<b>Betrieb der App und deines Kontos:</b> zur Erfüllung unseres Vertrags mit dir nach den <terms>Nutzungsbedingungen</terms> (Art. 6 Abs. 1 lit. b DSGVO).",
@@ -3996,5 +4023,22 @@
     "saved": "Attacke gespeichert.",
     "save_failed": "Das konnte nicht gespeichert werden. Bitte versuche es noch einmal.",
     "already_ongoing": "In deinem Tagebuch läuft bereits eine Attacke. Beende sie dort zuerst oder verwirf diesen Eintrag."
+  },
+  "AccessLog": {
+    "title": "Wer auf deine Daten zugegriffen hat",
+    "description": "Wann ein geteilter Link geöffnet wurde, eine Ärztin oder ein Arzt deinen Bericht geöffnet hat, deine Daten exportiert wurden oder ein verbundener KI-Assistent sie abgefragt hat. Wird 12 Monate gespeichert.",
+    "loading": "Wird geladen…",
+    "load_error": "Die Liste konnte nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "empty": "Bisher hat niemand auf deine Daten zugegriffen.",
+    "events": {
+      "share_opened": "Geteilter Link geöffnet",
+      "clinician_opened": "Bericht ärztlich geöffnet",
+      "clinician_added": "In eine ärztliche Patientenliste aufgenommen",
+      "exported": "Daten aus deinem Konto exportiert",
+      "assistant": "Von deinem KI-Assistenten gelesen oder geändert"
+    },
+    "times": "{count, plural, one {#-mal} other {#-mal}}",
+    "hint": "Kommt dir etwas unbekannt vor? Widerrufe den Link unter Teilen oder schreib an support@migraine.club."
   }
 }

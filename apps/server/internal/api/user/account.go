@@ -7,6 +7,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/auth"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
+	"github.com/denysovkos/migraine.club/internal/service/accesslog"
 	"github.com/denysovkos/migraine.club/internal/service/accountdeletion"
 	"github.com/denysovkos/migraine.club/internal/service/dataexport"
 )
@@ -35,6 +36,11 @@ func (h accountHandlers) export(w http.ResponseWriter, r *http.Request) {
 	now := h.d.Clock()
 	data, err := dataexport.Collect(r.Context(), h.d.Pool, uid, jsontime.New(now).Time)
 	if err != nil {
+		fail(err)
+		return
+	}
+	access := accesslog.Service{Q: h.d.Q, Log: h.d.Log, Now: h.d.Clock}
+	if err := access.Record(r.Context(), accesslog.Access{UserID: uid, Event: accesslog.Exported, ActorID: uid}); err != nil {
 		fail(err)
 		return
 	}

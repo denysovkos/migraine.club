@@ -19,6 +19,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
+	"github.com/denysovkos/migraine.club/internal/service/accesslog"
 	"github.com/denysovkos/migraine.club/internal/service/outcomes"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
@@ -36,11 +37,13 @@ var createSchema = zod.Object(
 type handlers struct {
 	d        *app.Deps
 	outcomes *outcomes.Service
+	access   accesslog.Service
 }
 
 // Mount registers the routes.
 func Mount(r chi.Router, d *app.Deps) {
-	h := handlers{d: d, outcomes: &outcomes.Service{Q: d.Q, Now: d.Clock}}
+	h := handlers{d: d, outcomes: &outcomes.Service{Q: d.Q, Now: d.Clock},
+		access: accesslog.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
 	r.Post("/api/share", h.create)
 	r.Get("/api/share", h.list)
 	r.Delete("/api/share", h.revoke)
