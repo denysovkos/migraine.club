@@ -3,12 +3,15 @@ import { startTransition, StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 
 import { createBrowserRouter, RouterProvider } from 'react-router';
+import { captureSignupSource } from '@/libs/signupSource';
 import { applyMetadata } from './metadata';
 import { routes } from './routes';
 import { installSessionRefresh } from './sessionRefresh';
 import '@/styles/global.css';
 
 installSessionRefresh();
+// Before the router: a redirect may drop the query.
+captureSignupSource(window.location.search);
 // Sentry (about half the size of the app's own bundle) loads in a chunk of
 // its own once the page has started, when a DSN is configured.
 if (import.meta.env.NEXT_PUBLIC_SENTRY_DSN) {

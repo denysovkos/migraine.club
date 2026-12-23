@@ -641,7 +641,10 @@ CREATE TABLE "user" (
   "role" text NOT NULL,
   "display_name" text NOT NULL,
   "preferred_language" text NOT NULL,
-  "theme_preference" text NOT NULL
+  "theme_preference" text NOT NULL,
+  "signup_source" text,
+  "signup_medium" text,
+  "signup_campaign" text
 );
 
 CREATE TABLE "user_consent" (

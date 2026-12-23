@@ -19,6 +19,8 @@ type User struct {
 	PrimaryEmailAddressID *string        `json:"primary_email_address_id"`
 	EmailAddresses        []EmailAddress `json:"email_addresses"`
 	PublicMetadata        map[string]any `json:"public_metadata"`
+	// UnsafeMetadata is set by the browser at sign-up: untrusted input.
+	UnsafeMetadata map[string]any `json:"unsafe_metadata"`
 }
 
 // EmailAddress is one of a user's email addresses.
@@ -116,6 +118,7 @@ func (MockUsers) Get(_ context.Context, id string) (*User, error) {
 		PrimaryEmailAddressID: strp("e2e_email_001"),
 		EmailAddresses:        []EmailAddress{{ID: "e2e_email_001", EmailAddress: "e2e@test.local"}},
 		PublicMetadata:        map[string]any{},
+		UnsafeMetadata:        map[string]any{"signup": map[string]any{"source": "e2e-newsletter", "medium": "email"}},
 	}, nil
 }
 

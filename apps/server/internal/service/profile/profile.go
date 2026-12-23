@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"slices"
 	"strings"
 	"time"
@@ -51,6 +52,33 @@ type Hints struct {
 	FirstName, LastName, Username *string
 	ClerkLocale                   *string
 	AcceptLanguage                *string
+	Signup                        SignupSource
+}
+
+// SignupSource is the UTM tags of the link an account was opened from.
+type SignupSource struct {
+	Source, Medium, Campaign *string
+}
+
+var signupLabel = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
+
+// ParseSignupSource reads the tags the sign-up form left in the user's Clerk
+// metadata (apps/client/src/libs/signupSource.ts). The browser wrote them, so
+// anything but a short label is dropped, and without a source there is none.
+func ParseSignupSource(metadata map[string]any) SignupSource {
+	signup, _ := metadata["signup"].(map[string]any)
+	label := func(key string) *string {
+		v, ok := signup[key].(string)
+		if !ok || !signupLabel.MatchString(v) {
+			return nil
+		}
+		return &v
+	}
+	source := label("source")
+	if source == nil {
+		return SignupSource{}
+	}
+	return SignupSource{Source: source, Medium: label("medium"), Campaign: label("campaign")}
 }
 
 // HintsFunc looks the hints up. GetOrCreate calls it only when it needs
@@ -148,7 +176,7 @@ func (s *Service) GetOrCreate(ctx context.Context, userID string, hints HintsFun
 	lang := DetectPreferredLanguage(deref(h.ClerkLocale), deref(h.AcceptLanguage))
 
 	for attempt := 0; attempt < maxRetries; attempt++ {
-		p, done, err := s.tryCreate(ctx, userID, name, lang)
+		p, done, err := s.tryCreate(ctx, userID, name, lang, h.Signup)
 		if err == nil && done {
 			return p, nil
 		}
@@ -176,8 +204,11 @@ func (s *Service) sleep(d time.Duration) {
 	time.Sleep(d)
 }
 
-func (s *Service) tryCreate(ctx context.Context, userID, name, lang string) (Profile, bool, error) {
-	created, err := s.Q.InsertUserIfMissing(ctx, userID, name, lang)
+func (s *Service) tryCreate(ctx context.Context, userID, name, lang string, signup SignupSource) (Profile, bool, error) {
+	created, err := s.Q.InsertUserIfMissing(ctx, q.InsertUserIfMissingParams{
+		ID: userID, DisplayName: name, PreferredLanguage: lang,
+		SignupSource: signup.Source, SignupMedium: signup.Medium, SignupCampaign: signup.Campaign,
+	})
 	if err != nil {
 		return Profile{}, false, err
 	}

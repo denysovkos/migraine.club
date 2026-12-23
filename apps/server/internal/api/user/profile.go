@@ -72,6 +72,7 @@ func (h profileHandlers) get(w http.ResponseWriter, r *http.Request) {
 			if loc, ok := u.PublicMetadata["locale"].(string); ok {
 				hints.ClerkLocale = &loc
 			}
+			hints.Signup = profile.ParseSignupSource(u.UnsafeMetadata)
 		}
 		return hints, nil
 	}

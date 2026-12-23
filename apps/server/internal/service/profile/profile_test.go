@@ -3,6 +3,7 @@ package profile
 import (
 	"encoding/json"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -47,4 +48,28 @@ func TestDisplayNameValidation(t *testing.T) {
 	require.False(t, IsValidDisplayName("  a  "))
 	require.True(t, IsValidDisplayName(" ab "))
 	require.Equal(t, "ab", SanitizeDisplayName("  ab  "))
+}
+
+func TestParseSignupSource(t *testing.T) {
+	str := func(s string) *string { return &s }
+	signup := func(m map[string]any) map[string]any { return map[string]any{"signup": m} }
+
+	require.Equal(t, SignupSource{Source: str("reddit"), Medium: str("post"), Campaign: str("launch-2027")},
+		ParseSignupSource(signup(map[string]any{"source": "reddit", "medium": "post", "campaign": "launch-2027"})))
+	require.Equal(t, SignupSource{Source: str("forum")},
+		ParseSignupSource(signup(map[string]any{"source": "forum", "medium": 7, "campaign": "jane@example.com"})))
+
+	// The browser sets this metadata, so it can hold anything.
+	for _, metadata := range []map[string]any{
+		nil,
+		{"signup": "reddit"},
+		signup(map[string]any{"medium": "post"}),
+		signup(map[string]any{"source": ""}),
+		signup(map[string]any{"source": "jane@example.com"}),
+		signup(map[string]any{"source": "Reddit"}),
+		signup(map[string]any{"source": "reddit\n"}),
+		signup(map[string]any{"source": strings.Repeat("a", 65)}),
+	} {
+		require.Equal(t, SignupSource{}, ParseSignupSource(metadata), "%v", metadata)
+	}
 }

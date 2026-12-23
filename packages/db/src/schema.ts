@@ -100,6 +100,11 @@ export const userSchema = pgTable(
     isDoctorVerified: boolean('is_doctor_verified').notNull().default(false),
     // User role for moderation (user | moderator | admin)
     role: text('role').$type<UserRoleType>().notNull().default('user'),
+    // UTM tags of the link the account was opened from, written once when the
+    // record is created. Null: no tags, or an account from before this column.
+    signupSource: text('signup_source'),
+    signupMedium: text('signup_medium'),
+    signupCampaign: text('signup_campaign'),
     updatedAt: timestamp('updated_at', { mode: 'date' })
       .defaultNow()
       .$onUpdate(() => new Date())

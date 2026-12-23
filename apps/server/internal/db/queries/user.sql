@@ -7,8 +7,8 @@ WHERE id = @id
 RETURNING *;
 
 -- name: InsertUserIfMissing :many
-INSERT INTO "user" (id, display_name, preferred_language)
-VALUES (@id, @display_name, @preferred_language)
+INSERT INTO "user" (id, display_name, preferred_language, signup_source, signup_medium, signup_campaign)
+VALUES (@id, @display_name, @preferred_language, sqlc.narg(signup_source), sqlc.narg(signup_medium), sqlc.narg(signup_campaign))
 ON CONFLICT (id) DO NOTHING
 RETURNING *;
 
