@@ -53,6 +53,8 @@ export default defineConfig({
       E2E_MOCK_AUTH: 'true',
       // Insights on, as in production, so their page can be tested.
       ENABLE_F39_INSIGHTS: 'true',
+      // Doctors and staff need a second factor; the mock session has one.
+      REQUIRE_STAFF_2FA: 'true',
       NEXT_PUBLIC_E2E_MOCK_AUTH: 'true',
       // Doctor verification uploads are stored on disk.
       FILES_STORAGE_PATH: E2E_FILES_STORAGE_PATH,

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { AccessLog } from '@/features/accessLog/AccessLog';
 import { DashboardSection } from '@/features/dashboard/DashboardSection';
 import { MigraineBuddyImport } from '@/features/dataImport/MigraineBuddyImport';
+import { NotConfirmedError, useFreshFetch } from '@/libs/useFreshFetch';
 
 type ConsentRecord = {
   version: string;
@@ -94,11 +95,13 @@ export default function PrivacySettingsPage() {
     }
   };
 
+  const freshFetch = useFreshFetch();
+
   const handleExport = async (format: ExportFormat) => {
     setExportingFormat(format);
     setExportError(null);
     try {
-      const response = await fetch(`/api/user/export?format=${format}`, { cache: 'no-store' });
+      const response = await freshFetch(`/api/user/export?format=${format}`, { cache: 'no-store' });
       if (!response.ok) {
         setExportError(t('export_error'));
         return;
@@ -117,6 +120,9 @@ export default function PrivacySettingsPage() {
       link.remove();
       URL.revokeObjectURL(url);
     } catch (error) {
+      if (error instanceof NotConfirmedError) {
+        return;
+      }
       console.error('Failed to export data:', error);
       setExportError(t('export_error'));
     } finally {
@@ -128,7 +134,7 @@ export default function PrivacySettingsPage() {
     setIsDeleting(true);
     setDeleteError(null);
     try {
-      const response = await fetch('/api/user/delete-account', {
+      const response = await freshFetch('/api/user/delete-account', {
         method: 'DELETE',
       });
 
@@ -140,6 +146,9 @@ export default function PrivacySettingsPage() {
         setDeleteError(data.error || t('delete_error'));
       }
     } catch (error) {
+      if (error instanceof NotConfirmedError) {
+        return;
+      }
       console.error('Failed to delete account:', error);
       setDeleteError(t('delete_error'));
     } finally {

@@ -42,6 +42,7 @@ func New(d *app.Deps, opts Options) http.Handler {
 	}
 	r.Use(auth.Middleware(resolver))
 	r.Use(app.ScopeToUser)
+	r.Use(staffTwoFactor(d.Cfg.StaffTwoFactor))
 	// After auth, so a signed-in user is limited as one client.
 	r.Use(rateLimits(d.Cfg.RateLimitFactor, d.Clock))
 
@@ -51,6 +52,7 @@ func New(d *app.Deps, opts Options) http.Handler {
 	})
 
 	mountAPI(r, d)
+	r.Get("/api/user/two-factor", twoFactorStatus(d.Cfg.StaffTwoFactor))
 	r.Method(http.MethodPost, "/api/csp-report", newCSPReports(d.Log, d.Clock))
 
 	r.Get("/.well-known/security.txt", securityTxt(d.Cfg.AppURL, d.Clock))

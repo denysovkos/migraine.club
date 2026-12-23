@@ -4058,5 +4058,13 @@
     },
     "times": "{count, plural, one {# time} other {# times}}",
     "hint": "Something you don’t recognize? Revoke the link under Share, or write to support@migraine.club."
+  },
+  "TwoFactorGate": {
+    "title": "Turn on two-factor sign-in",
+    "description": "These pages show other people's health data or staff tools, so your password alone is not enough.",
+    "step_open": "Open your security settings.",
+    "step_add": "Add an authenticator app and save the backup codes.",
+    "step_sign_in": "Sign out and sign in again with the new code.",
+    "open_settings": "Open security settings"
   }
 }

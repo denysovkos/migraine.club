@@ -66,6 +66,11 @@ vi.mock('next-intl', () => ({
   useTranslations: () => translateMock,
 }));
 
+vi.mock('@/libs/useFreshFetch', () => ({
+  NotConfirmedError: class extends Error {},
+  useFreshFetch: () => vi.fn(),
+}));
+
 vi.mock('@/features/snackbar', () => ({
   showSnackbar: showSnackbarMock,
 }));

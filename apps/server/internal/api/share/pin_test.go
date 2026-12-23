@@ -101,3 +101,13 @@ func TestLinksFromBeforeTheHashesKeepWorking(t *testing.T) {
 	require.NoError(t, pool.QueryRow(ctx, `SELECT token_hash FROM doctor_share_link`).Scan(&hash))
 	require.Equal(t, hashToken("an-old_token-0123456789"), hash)
 }
+
+func TestSharingNeedsAFreshSignIn(t *testing.T) {
+	e := clinicianEnv(t)
+	before := e.Count(`SELECT count(*) FROM doctor_share_link`)
+	e.Deps.Cfg.FreshSignIn = true
+	res := e.Do(apitest.Request{Method: "POST", Path: "/api/share", User: "u1", Body: map[string]any{}})
+	require.Equal(t, 403, res.Status)
+	require.Equal(t, "REVERIFICATION_REQUIRED", code(t, res))
+	require.Equal(t, before, e.Count(`SELECT count(*) FROM doctor_share_link`))
+}

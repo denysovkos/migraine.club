@@ -12,6 +12,7 @@ import { DashboardSection } from '@/features/dashboard/DashboardSection';
 import { ReportLanguageSelect } from '@/features/reports/clinician/ReportLanguageSelect';
 import { CreatedShareLink } from '@/features/share/CreatedShareLink';
 import { showSnackbar } from '@/features/snackbar';
+import { NotConfirmedError, useFreshFetch } from '@/libs/useFreshFetch';
 import { defaultReportLanguage } from '@/services/reports/clinician/config';
 import { downloadBlob } from '@/utils/downloadBlob';
 import {
@@ -133,6 +134,8 @@ export function AppointmentPrepEditor({ prepId }: { prepId: string }) {
     }
   }
 
+  const freshFetch = useFreshFetch();
+
   async function handleShare() {
     if (saving || runningAction) {
       return;
@@ -140,10 +143,12 @@ export function AppointmentPrepEditor({ prepId }: { prepId: string }) {
 
     setRunningAction('share');
     try {
-      setCreatedLink(await createAppointmentPrepShareLink(prepId));
+      setCreatedLink(await createAppointmentPrepShareLink(prepId, freshFetch));
       showSnackbar({ message: t('share_ready') });
-    } catch {
-      showSnackbar({ message: t('share_error') });
+    } catch (e) {
+      if (!(e instanceof NotConfirmedError)) {
+        showSnackbar({ message: t('share_error') });
+      }
     } finally {
       setRunningAction(null);
     }

@@ -110,6 +110,9 @@ func (h handlers) create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	in := parsed.(map[string]any)
+	if h.d.Cfg.FreshSignIn && !auth.RequireFresh(w, r, auth.FreshHour) {
+		return
+	}
 
 	// expiresAt.setDate(getDate() + days) on the server's local clock.
 	now := h.d.Clock().Truncate(time.Millisecond).In(time.Local)

@@ -67,6 +67,13 @@ type Config struct {
 	// CSPEnforce enforces the Content-Security-Policy. On unless
 	// CSP_ENFORCE=false, which only reports violations.
 	CSPEnforce bool
+	// FreshSignIn asks for the sign-in again before an export, an account
+	// deletion or a new share link. On unless FRESH_SIGN_IN=false.
+	FreshSignIn bool
+	// StaffTwoFactor keeps doctors and staff out of their tools until they
+	// signed in with a second factor (REQUIRE_STAFF_2FA=true). Off by default:
+	// it locks them out unless Clerk offers multi-factor sign-in.
+	StaffTwoFactor bool
 	// RateLimitFactor multiplies every rate limit (RATE_LIMIT_FACTOR,
 	// default 1). The e2e run raises it: its one mock user makes a whole
 	// suite of requests in a few minutes.
@@ -140,6 +147,8 @@ func Load() (*Config, error) {
 		AppURL:           os.Getenv("NEXT_PUBLIC_APP_URL"),
 		SentryDSN:        os.Getenv("NEXT_PUBLIC_SENTRY_DSN"),
 		ServerSentryDSN:  os.Getenv("SENTRY_DSN"),
+		FreshSignIn:      os.Getenv("FRESH_SIGN_IN") != "false",
+		StaffTwoFactor:   os.Getenv("REQUIRE_STAFF_2FA") == "true",
 		CSPEnforce:       os.Getenv("CSP_ENFORCE") != "false",
 		RateLimitFactor:  1,
 		NodeEnv:          os.Getenv("NODE_ENV"),

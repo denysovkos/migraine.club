@@ -31,8 +31,10 @@ export type AppointmentPrepDraftPatch = Partial<{
   personalNotes: string | null;
 }>;
 
-async function requestJson<T>(input: RequestInfo | URL, init?: RequestInit, errorMessage = 'Request failed'): Promise<T> {
-  const response = await fetch(input, init);
+type Send = (input: string, init?: RequestInit) => Promise<Response>;
+
+async function requestJson<T>(input: string, init?: RequestInit, errorMessage = 'Request failed', send: Send = fetch): Promise<T> {
+  const response = await send(input, init);
   if (!response.ok) {
     throw new Error(errorMessage);
   }
@@ -93,7 +95,7 @@ export function deleteAppointmentPrep(id: string): Promise<{ ok: true }> {
   );
 }
 
-export function createAppointmentPrepShareLink(prepId: string): Promise<CreatedLink> {
+export function createAppointmentPrepShareLink(prepId: string, send: Send): Promise<CreatedLink> {
   return requestJson('/api/share', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
@@ -102,7 +104,7 @@ export function createAppointmentPrepShareLink(prepId: string): Promise<CreatedL
       expiresInDays: 14,
       label: 'Appointment prep share',
     }),
-  }, 'Failed to create doctor share link');
+  }, 'Failed to create doctor share link', send);
 }
 
 export async function exportAppointmentPrepPdf(prepId: string, language: ClinicianReportLanguage): Promise<Blob> {
