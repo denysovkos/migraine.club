@@ -1,3 +1,10 @@
+# [1.44.0](https://github.com/denysovkos/migraine.club/compare/v1.43.0...v1.44.0) (2026-12-23)
+
+### Features
+
+* **backup:** encrypted off-site backups and a restore command ([#136](https://github.com/denysovkos/migraine.club/issues/136)) ([eea04c2](https://github.com/denysovkos/migraine.club/commit/eea04c2006e98a035f3c0c45aa3832e3cfde2aaf))
+* **security:** show who opened your data and record staff actions ([#137](https://github.com/denysovkos/migraine.club/issues/137)) ([2f70cf2](https://github.com/denysovkos/migraine.club/commit/2f70cf2e6402529d33fa9380e1926c8e945400df))
+
 # [1.43.0](https://github.com/denysovkos/migraine.club/compare/v1.42.0...v1.43.0) (2026-12-23)
 
 ### Features
