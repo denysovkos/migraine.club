@@ -1,3 +1,13 @@
+# [1.47.0](https://github.com/denysovkos/migraine.club/compare/v1.46.0...v1.47.0) (2026-12-23)
+
+### Bug Fixes
+
+* **copy:** claim only what holds and name every processor ([#141](https://github.com/denysovkos/migraine.club/issues/141)) ([0330a71](https://github.com/denysovkos/migraine.club/commit/0330a714666b8f58927f0bd18174dcf2c609a44d))
+
+### Features
+
+* **security:** ask for a recent sign-in and a second factor ([#140](https://github.com/denysovkos/migraine.club/issues/140)) ([ac92aed](https://github.com/denysovkos/migraine.club/commit/ac92aed18cb0da949bf0462b3be7767fe59048d6))
+
 # [1.46.0](https://github.com/denysovkos/migraine.club/compare/v1.45.0...v1.46.0) (2026-12-23)
 
 ### Features
