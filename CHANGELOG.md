@@ -1,3 +1,9 @@
+# [1.45.0](https://github.com/denysovkos/migraine.club/compare/v1.44.0...v1.45.0) (2026-12-23)
+
+### Features
+
+* **security:** store only hashes of share links and offer a PIN ([#138](https://github.com/denysovkos/migraine.club/issues/138)) ([a3cdaf6](https://github.com/denysovkos/migraine.club/commit/a3cdaf6957f33079d1e93d1506abbcd64f8814b2))
+
 # [1.44.0](https://github.com/denysovkos/migraine.club/compare/v1.43.0...v1.44.0) (2026-12-23)
 
 ### Features
