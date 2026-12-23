@@ -41,6 +41,7 @@ func New(d *app.Deps, opts Options) http.Handler {
 		resolver = auth.Mock{UserID: d.Cfg.MockUserID()}
 	}
 	r.Use(auth.Middleware(resolver))
+	r.Use(app.ScopeToUser)
 	// After auth, so a signed-in user is limited as one client.
 	r.Use(rateLimits(d.Cfg.RateLimitFactor, d.Clock))
 

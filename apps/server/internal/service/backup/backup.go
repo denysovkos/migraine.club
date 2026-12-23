@@ -75,7 +75,7 @@ func (m manifest) summary(at time.Time) Summary {
 
 // Write writes an encrypted backup of the database, and of the files in
 // filesDir unless it is empty, to w.
-func Write(ctx context.Context, pool *pgxpool.Pool, filesDir, recipient string, now time.Time, w io.Writer) (Summary, error) {
+func Write(ctx context.Context, pool db.DB, filesDir, recipient string, now time.Time, w io.Writer) (Summary, error) {
 	to, err := age.ParseHybridRecipient(recipient)
 	if err != nil {
 		return Summary{}, errors.New("the backup key is not a post-quantum age public key (age1pq1…)")

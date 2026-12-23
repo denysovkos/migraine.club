@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
 
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
@@ -62,7 +62,7 @@ var ErrConsent = errors.New("Health data consent required")
 
 // Service logs factors and lists options.
 type Service struct {
-	Pool *pgxpool.Pool
+	Pool db.DB
 	Q    *q.Queries
 	Now  func() time.Time
 }

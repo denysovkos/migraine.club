@@ -6,17 +6,16 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
 	"github.com/denysovkos/migraine.club/internal/auth"
 	"github.com/denysovkos/migraine.club/internal/config"
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 )
 
 // Deps are shared by the HTTP handlers, jobs and the MCP server.
 type Deps struct {
 	Cfg   *config.Config
-	Pool  *pgxpool.Pool
+	Pool  db.DB
 	Q     *q.Queries
 	Users auth.Users
 	Clerk *auth.Clerk

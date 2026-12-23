@@ -16,6 +16,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/app"
 	"github.com/denysovkos/migraine.club/internal/auth"
 	"github.com/denysovkos/migraine.club/internal/config"
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/testdb"
 )
@@ -30,17 +31,17 @@ type Env struct {
 // New builds deps on a fresh database. mount registers the routes under test.
 func New(t testing.TB, mount func(*app.Deps) http.Handler) *Env {
 	t.Helper()
-	pool := testdb.New(t)
+	scoped := db.NewScoped(testdb.New(t))
 	d := &app.Deps{
 		Cfg:   &config.Config{E2EMockAuth: true, BillingPlanEnv: "test"},
-		Pool:  pool,
-		Q:     q.New(pool),
+		Pool:  scoped,
+		Q:     q.New(scoped),
 		Users: auth.MockUsers{},
 		Log:   slog.New(slog.NewTextHandler(io.Discard, nil)),
 		HTTP:  &http.Client{Timeout: 5 * time.Second},
 		Now:   time.Now,
 	}
-	return &Env{T: t, Deps: d, Handler: auth.Middleware(headerResolver{})(mount(d))}
+	return &Env{T: t, Deps: d, Handler: auth.Middleware(headerResolver{})(app.ScopeToUser(mount(d)))}
 }
 
 // headerResolver signs requests in as the user in the test header, or not at all.

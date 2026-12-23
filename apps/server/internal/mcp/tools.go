@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/jsx"
@@ -222,6 +223,7 @@ func (s *Server) runTool(ctx context.Context, def toolDef, args map[string]any, 
 	if tc.UserID == "" {
 		return textBlock("Not authenticated.", httpx.O("code", "UNAUTHENTICATED")).Set("isError", true)
 	}
+	ctx = db.AsUser(ctx, tc.UserID)
 	started := s.now()
 	var res toolResult
 	var err error

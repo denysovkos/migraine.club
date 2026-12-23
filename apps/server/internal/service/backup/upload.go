@@ -10,7 +10,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/denysovkos/migraine.club/internal/db"
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 
@@ -53,7 +53,7 @@ func (t Target) client() (*minio.Client, error) {
 
 // Run writes a backup and uploads it. The object's name is the time, so a
 // backup never replaces another one.
-func Run(ctx context.Context, pool *pgxpool.Pool, filesDir string, t Target, now time.Time) (Summary, int64, error) {
+func Run(ctx context.Context, pool db.DB, filesDir string, t Target, now time.Time) (Summary, int64, error) {
 	client, err := t.client()
 	if err != nil {
 		return Summary{}, 0, err
