@@ -1,3 +1,9 @@
+# [1.43.0](https://github.com/denysovkos/migraine.club/compare/v1.42.0...v1.43.0) (2026-12-23)
+
+### Features
+
+* **security:** enforce the CSP by default and give up root in the container ([#134](https://github.com/denysovkos/migraine.club/issues/134)) ([061f549](https://github.com/denysovkos/migraine.club/commit/061f549c6eb4be7305939cbc3385289a292f078a))
+
 # [1.42.0](https://github.com/denysovkos/migraine.club/compare/v1.41.0...v1.42.0) (2026-12-23)
 
 ### Features
