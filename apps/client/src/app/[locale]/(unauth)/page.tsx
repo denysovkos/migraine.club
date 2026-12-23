@@ -113,8 +113,8 @@ async function HomeContent() {
             </p>
 
             <div className="flex flex-wrap gap-3">
-              <Link href="/sign-up" className="mk-pill mk-pill-primary">
-                {mk('start_free')}
+              <Link href="/start" className="mk-pill mk-pill-primary">
+                {t('hero_cta')}
                 <ArrowRightIcon className="size-4" />
               </Link>
               <Link href="/install" className="mk-pill mk-pill-outline">
