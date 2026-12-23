@@ -1,3 +1,9 @@
+# [1.42.0](https://github.com/denysovkos/migraine.club/compare/v1.41.0...v1.42.0) (2026-12-23)
+
+### Features
+
+* **admin:** show how many new accounts start logging and come back ([#133](https://github.com/denysovkos/migraine.club/issues/133)) ([6e927bf](https://github.com/denysovkos/migraine.club/commit/6e927bf4c5ab90b9a9c10ee3163563b992861b99))
+
 # [1.41.0](https://github.com/denysovkos/migraine.club/compare/v1.40.1...v1.41.0) (2026-12-23)
 
 ### Features
