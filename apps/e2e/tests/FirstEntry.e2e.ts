@@ -89,8 +89,13 @@ test.describe('first entry before sign-up', () => {
 
     await expect(page).toHaveURL(/\/onboarding$/);
 
-    await page.getByRole('checkbox').check();
-    await page.getByRole('dialog').getByRole('button').last().click();
+    const start = page.getByRole('button', { name: 'I consent, let me start tracking' });
+    await page.getByRole('checkbox', { name: /I am 18 or older/ }).check();
+
+    await expect(start).toBeDisabled();
+
+    await page.getByRole('checkbox', { name: /my health data/ }).check();
+    await start.click();
 
     await expect(page.getByRole('heading', { name: 'Log your first attack' })).toBeVisible();
   });

@@ -97,6 +97,14 @@ func (h consentHandlers) create(w http.ResponseWriter, r *http.Request) {
 
 	existing, err := h.d.Q.ActiveConsentByType(ctx, userID, in.ConsentType)
 	switch {
+	case err == nil && existing.Version != in.Version:
+		// Another wording: the old consent stays on record as proof of what was
+		// agreed until now (GDPR Art. 7(1)), and a new one starts below.
+		if _, err := h.d.Q.WithdrawConsent(ctx, jsontime.Ptr(h.d.Clock()), userID, in.ConsentType); err != nil {
+			h.d.Log.Error("Error replacing user consent", "error", err)
+			httpx.Internal(w)
+			return
+		}
 	case err == nil:
 		updated, err := h.d.Q.RenewConsent(ctx, q.RenewConsentParams{
 			Version: in.Version, Now: now, IpAddress: &ip, UserAgent: &ua, ID: existing.ID,

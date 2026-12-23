@@ -23,7 +23,13 @@ describe('claims about security', () => {
   it.each(files)('%s lists the network and email providers', (file) => {
     const { Legal } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
 
-    expect(Legal.privacy_processors_li10).toContain('Cloudflare');
-    expect(Legal.privacy_processors_li11).toContain('Resend');
+    expect(Legal.privacy_processors_li9).toContain('Cloudflare');
+    expect(Legal.privacy_processors_li10).toContain('Resend');
+  });
+
+  it.each(files)('%s names no Google analytics or ads', (file) => {
+    const text = readFileSync(path.join(dir, file), 'utf8');
+
+    expect(text.match(/Google Analytics|Google[ -]Ads/g) ?? []).toEqual([]);
   });
 });

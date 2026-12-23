@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { AccessLog } from '@/features/accessLog/AccessLog';
+import { WithdrawConsent } from '@/features/consent/WithdrawConsent';
 import { DashboardSection } from '@/features/dashboard/DashboardSection';
 import { MigraineBuddyImport } from '@/features/dataImport/MigraineBuddyImport';
 import { NotConfirmedError, useFreshFetch } from '@/libs/useFreshFetch';
@@ -210,6 +211,8 @@ export default function PrivacySettingsPage() {
                     {consents.health_data ? t('status_active') : t('status_pending')}
                   </span>
                 </div>
+
+                <WithdrawConsent active={Boolean(consents.health_data)} onWithdrawn={fetchConsents} />
 
                 {/* Terms Acceptance */}
                 <div className="flex items-start justify-between rounded-lg border p-4">

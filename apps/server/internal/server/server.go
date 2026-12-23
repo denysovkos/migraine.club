@@ -2,6 +2,7 @@
 package server
 
 import (
+	"context"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/denysovkos/migraine.club/internal/app"
 	"github.com/denysovkos/migraine.club/internal/auth"
+	"github.com/denysovkos/migraine.club/internal/service/consent"
 )
 
 // Options configure the handler.
@@ -45,6 +47,13 @@ func New(d *app.Deps, opts Options) http.Handler {
 	r.Use(staffTwoFactor(d.Cfg.StaffTwoFactor))
 	// After auth, so a signed-in user is limited as one client.
 	r.Use(rateLimits(d.Cfg.RateLimitFactor, d.Clock))
+	r.Use(consentGate(func(ctx context.Context, uid string) (bool, error) {
+		ok, err := consent.HasHealthDataConsent(ctx, d.Q, uid)
+		if err != nil {
+			d.Log.Error("Could not check health data consent", "error", err)
+		}
+		return ok, err
+	}))
 
 	r.Get("/healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)

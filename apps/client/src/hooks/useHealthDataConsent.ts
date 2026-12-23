@@ -4,6 +4,19 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useDataVersion } from './useDataVersion';
 
+/**
+ * The wording the user agrees to. 2.0 asks for the health data on its own and
+ * for the age. Earlier versions asked for everything with one tick, so people
+ * who gave those are asked once more.
+ */
+const CONSENT_VERSION = '2.0';
+
+type Consents = Partial<Record<string, { version: string }>>;
+
+function isCurrent(consents: Consents | undefined): boolean {
+  return ['health_data', 'terms', 'privacy'].every(type => Number.parseFloat(consents?.[type]?.version ?? '0') >= Number.parseFloat(CONSENT_VERSION));
+}
+
 type ConsentStatus = {
   hasConsent: boolean;
   isLoading: boolean;
@@ -22,11 +35,8 @@ export function useHealthDataConsent() {
       const response = await fetch('/api/user/consent');
       if (response.ok) {
         const data = await response.json();
-        const hasConsent = !!data.consents?.health_data
-          && !!data.consents?.terms
-          && !!data.consents?.privacy;
         setStatus({
-          hasConsent,
+          hasConsent: isCurrent(data.consents),
           isLoading: false,
           error: null,
         });
@@ -60,7 +70,7 @@ export function useHealthDataConsent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           consentType,
-          version: '1.0',
+          version: CONSENT_VERSION,
         }),
       })));
 

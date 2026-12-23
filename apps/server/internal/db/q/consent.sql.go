@@ -136,6 +136,18 @@ func (q *Queries) InsertConsent(ctx context.Context, arg InsertConsentParams) (U
 	return i, err
 }
 
+const pruneConsents = `-- name: PruneConsents :exec
+DELETE FROM user_consent
+WHERE withdrawn_at < date_trunc('year', $1::timestamp) - interval '3 years'
+`
+
+// Proof of consent is kept for three years from the end of the year in which
+// the consent ended.
+func (q *Queries) PruneConsents(ctx context.Context, now jsontime.Time) error {
+	_, err := q.db.Exec(ctx, pruneConsents, now)
+	return err
+}
+
 const renewConsent = `-- name: RenewConsent :one
 UPDATE user_consent
 SET version = $1, given_at = $2, ip_address = $3, user_agent = $4, updated_at = $2

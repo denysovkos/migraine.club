@@ -1,0 +1,2 @@
+DROP INDEX "user_consent_user_type_idx";--> statement-breakpoint
+CREATE UNIQUE INDEX "user_consent_user_type_idx" ON "user_consent" USING btree ("user_id","consent_type") WHERE "user_consent"."withdrawn_at" IS NULL;

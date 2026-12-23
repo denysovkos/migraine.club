@@ -47,7 +47,7 @@ const OTHERS = [PATIENT, OTHER_PATIENT, OTHER_DOCTOR];
 async function patient(id: string) {
   await db.insert(schema.userSchema).values({ id, displayName: id, preferredLanguage: 'en' });
   for (const consentType of ['health_data', 'terms', 'privacy'] as const) {
-    await db.insert(schema.userConsentSchema).values({ userId: id, consentType, version: '1.0' });
+    await db.insert(schema.userConsentSchema).values({ userId: id, consentType, version: '2.0' });
   }
 }
 

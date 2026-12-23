@@ -384,6 +384,41 @@ func (q *Queries) ReviewApplication(ctx context.Context, arg ReviewApplicationPa
 	return err
 }
 
+const reviewedFilesBefore = `-- name: ReviewedFilesBefore :many
+SELECT f.id, f.application_id, f.original_name, f.stored_name, f.relative_path, f.mime_type, f.size_bytes, f.created_at FROM doctor_verification_file f
+JOIN doctor_verification_application a ON a.id = f.application_id
+WHERE a.status <> 'pending' AND a.reviewed_at < $1::timestamp
+`
+
+func (q *Queries) ReviewedFilesBefore(ctx context.Context, before jsontime.Time) ([]DoctorVerificationFile, error) {
+	rows, err := q.db.Query(ctx, reviewedFilesBefore, before)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []DoctorVerificationFile{}
+	for rows.Next() {
+		var i DoctorVerificationFile
+		if err := rows.Scan(
+			&i.ID,
+			&i.ApplicationID,
+			&i.OriginalName,
+			&i.StoredName,
+			&i.RelativePath,
+			&i.MimeType,
+			&i.SizeBytes,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const setFeatureRequestResolution = `-- name: SetFeatureRequestResolution :many
 UPDATE feature_request SET resolution = $1, updated_at = $2 WHERE id = $3
 RETURNING id, resolution, updated_at
