@@ -53,8 +53,11 @@ export function useIsClinician(): boolean {
   return verified;
 }
 
-export async function claimSharedPatient(token: string): Promise<string> {
-  const res = await fetch(`/api/share/${encodeURIComponent(token)}/claim`, { method: 'POST' });
+export async function claimSharedPatient(token: string, pin: string | null = null): Promise<string> {
+  const res = await fetch(`/api/share/${encodeURIComponent(token)}/claim`, {
+    method: 'POST',
+    ...(pin && { headers: { 'X-Share-Pin': pin } }),
+  });
   const body = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new ClaimError(CLAIM_CODES.has(body?.code) ? body.code : 'FAILED');

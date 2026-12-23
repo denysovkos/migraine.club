@@ -18,7 +18,7 @@ export const metadata: Metadata = {
  *
  * Security features:
  * - No authentication required (token-based access)
- * - Token validation on server-side API
+ * - Token validation on server-side API, with a PIN if the patient set one
  * - Expiration checking
  * - Read-only view
  * - No tracking/analytics
@@ -31,5 +31,5 @@ export default async function ShareReportPage(
 ) {
   const params = await props.params;
   // A verified doctor who is signed in can keep the link in their clinician portal.
-  return <ShareReportView token={params.token} toolbar={<ClaimPatientButton token={params.token} />} />;
+  return <ShareReportView token={params.token} toolbar={pin => <ClaimPatientButton token={params.token} pin={pin} />} />;
 }

@@ -1,15 +1,16 @@
 -- name: InsertShareLink :one
-INSERT INTO doctor_share_link (user_id, token, label, recipient_name, patient_display_name, expires_at,
+INSERT INTO doctor_share_link (user_id, token_hash, pin_hash, label, recipient_name, patient_display_name, expires_at,
   date_range_start, date_range_end, appointment_prep_id)
-VALUES (@user_id, @token, sqlc.narg('label'), sqlc.narg('recipient_name'), sqlc.narg('patient_display_name'), @expires_at,
+VALUES (@user_id, @token_hash, sqlc.narg('pin_hash'), sqlc.narg('label'), sqlc.narg('recipient_name'), sqlc.narg('patient_display_name'), @expires_at,
   sqlc.narg('date_range_start'), sqlc.narg('date_range_end'), sqlc.narg('appointment_prep_id'))
 RETURNING *;
 
 -- name: ListShareLinks :many
 -- clinician_name is the name the doctor was verified under, so the patient
 -- sees exactly who added the link to their clinician portal.
-SELECT l.id, l.token, l.label, l.recipient_name, l.expires_at, l.access_count, l.last_accessed_at, l.is_revoked,
-  l.created_at, l.claimed_at, COALESCE(c.full_name, '')::text AS clinician_name
+SELECT l.id, l.label, l.recipient_name, l.expires_at, l.access_count, l.last_accessed_at, l.is_revoked,
+  l.created_at, l.claimed_at, COALESCE(c.full_name, '')::text AS clinician_name,
+  (l.pin_hash IS NOT NULL)::boolean AS has_pin
 FROM doctor_share_link l
 LEFT JOIN LATERAL (
   SELECT a.full_name FROM doctor_verification_application a
@@ -22,8 +23,16 @@ WHERE l.user_id = $1 ORDER BY l.created_at DESC;
 UPDATE doctor_share_link SET is_revoked = true, updated_at = @now
 WHERE id = @id AND user_id = @user_id RETURNING id;
 
--- name: ShareLinkByToken :one
-SELECT * FROM doctor_share_link WHERE token = $1 LIMIT 1;
+-- name: ShareLinkByTokenHash :one
+SELECT * FROM doctor_share_link WHERE token_hash = $1 LIMIT 1;
+
+-- name: TakeSharePinAttempt :many
+-- Counted before the PIN is compared, so parallel guesses cannot pass the limit.
+UPDATE doctor_share_link SET pin_attempts = pin_attempts + 1, updated_at = @now
+WHERE id = @id AND pin_attempts < @max_attempts::int RETURNING id;
+
+-- name: ResetSharePinAttempts :exec
+UPDATE doctor_share_link SET pin_attempts = 0, updated_at = @now WHERE id = @id;
 
 -- name: TouchShareLink :exec
 UPDATE doctor_share_link SET access_count = access_count + 1, last_accessed_at = @now, updated_at = @now

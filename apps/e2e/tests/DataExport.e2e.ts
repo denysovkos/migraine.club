@@ -110,8 +110,8 @@ test.describe('data export', () => {
 
   test('leaves out credentials and never includes another user\'s data', async ({ page }) => {
     await query(
-      `insert into doctor_share_link (user_id, token, label, expires_at)
-       values ($1, 'e2e-secret-share-token', 'For Dr. E2E', now() + interval '7 days')`,
+      `insert into doctor_share_link (user_id, token_hash, label, expires_at)
+       values ($1, encode(sha256('e2e-secret-share-token'::bytea), 'hex'), 'For Dr. E2E', now() + interval '7 days')`,
       [E2E_USER_ID],
     );
     await query(
@@ -140,7 +140,7 @@ test.describe('data export', () => {
       const data = JSON.parse(body) as ExportJson;
 
       expect(data.tables.doctor_share_link).toEqual([expect.objectContaining({ label: 'For Dr. E2E' })]);
-      expect(data.tables.doctor_share_link![0]).not.toHaveProperty('token');
+      expect(data.tables.doctor_share_link![0]).not.toHaveProperty('tokenHash');
       expect(data.tables.push_subscription).toEqual([expect.objectContaining({ userAgent: 'E2E Browser' })]);
     } finally {
       // e2e:reset only wipes the mock user's rows.

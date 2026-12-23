@@ -1,10 +1,8 @@
 'use client';
 
+import type { CreatedLink } from '@/features/share/CreatedShareLink';
 import { formatDistanceToNow } from 'date-fns';
 import {
-  Check,
-  Copy,
-  ExternalLink,
   Link2,
   Loader2,
   Plus,
@@ -20,11 +18,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { DashboardSection } from '@/features/dashboard/DashboardSection';
 import { TitleBar } from '@/features/dashboard/TitleBar';
-import { getBaseUrl } from '@/utils/Helpers';
+import { CreatedShareLink } from '@/features/share/CreatedShareLink';
 
 type ShareLink = {
   id: string;
-  token: string;
   label: string | null;
   recipientName: string | null;
   expiresAt: string;
@@ -35,6 +32,7 @@ type ShareLink = {
   /** Set once a verified doctor added the link to their clinician portal. */
   claimedAt: string | null;
   clinicianName: string;
+  hasPin: boolean;
 };
 
 export default function ShareLinksPage() {
@@ -43,13 +41,15 @@ export default function ShareLinksPage() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [created, setCreated] = useState<CreatedLink | null>(null);
+  const [createFailed, setCreateFailed] = useState(false);
 
   // Form state
   const [label, setLabel] = useState('');
   const [recipientName, setRecipientName] = useState('');
   const [patientDisplayName, setPatientDisplayName] = useState('');
   const [expiresInDays, setExpiresInDays] = useState(7);
+  const [withPin, setWithPin] = useState(false);
 
   const fetchLinks = async () => {
     try {
@@ -72,6 +72,7 @@ export default function ShareLinksPage() {
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     setCreating(true);
+    setCreateFailed(false);
 
     try {
       const response = await fetch('/api/share', {
@@ -82,19 +83,25 @@ export default function ShareLinksPage() {
           recipientName: recipientName || undefined,
           patientDisplayName: patientDisplayName || undefined,
           expiresInDays,
+          withPin,
         }),
       });
 
       if (response.ok) {
+        setCreated(await response.json());
         setShowForm(false);
         setLabel('');
         setRecipientName('');
         setPatientDisplayName('');
         setExpiresInDays(7);
+        setWithPin(false);
         fetchLinks();
+      } else {
+        setCreateFailed(true);
       }
     } catch (error) {
       console.error('Failed to create share link:', error);
+      setCreateFailed(true);
     } finally {
       setCreating(false);
     }
@@ -122,13 +129,6 @@ export default function ShareLinksPage() {
     }
   };
 
-  const copyToClipboard = async (token: string, id: string) => {
-    const url = `${getBaseUrl()}/share/${token}`;
-    await navigator.clipboard.writeText(url);
-    setCopiedId(id);
-    setTimeout(setCopiedId, 2000, null);
-  };
-
   const getStatus = (link: ShareLink) => {
     if (link.isRevoked) {
       return { label: t('status_revoked'), variant: 'destructive' as const };
@@ -152,7 +152,8 @@ export default function ShareLinksPage() {
           title={t('create_title')}
           description={t('create_description')}
         >
-          {!showForm
+          {created && <CreatedShareLink link={created} onDone={() => setCreated(null)} />}
+          {!created && (!showForm
             ? (
                 <Button onClick={() => setShowForm(true)}>
                   <Plus className="mr-2 size-4" />
@@ -225,6 +226,23 @@ export default function ShareLinksPage() {
                     </div>
                   </div>
 
+                  <div className="flex items-start gap-3 rounded-lg border p-4">
+                    <input
+                      id="withPin"
+                      type="checkbox"
+                      aria-describedby="withPinHint"
+                      className="mt-0.5 size-5 accent-primary"
+                      checked={withPin}
+                      onChange={e => setWithPin(e.target.checked)}
+                    />
+                    <div>
+                      <Label htmlFor="withPin">{t('form_pin')}</Label>
+                      <p id="withPinHint" className="mt-0.5 text-[13px] text-muted-foreground">{t('form_pin_hint')}</p>
+                    </div>
+                  </div>
+
+                  {createFailed && <p role="alert" className="text-sm text-destructive">{t('create_error')}</p>}
+
                   <div className="flex gap-2">
                     <Button type="submit" disabled={creating}>
                       {creating
@@ -250,7 +268,7 @@ export default function ShareLinksPage() {
                     </Button>
                   </div>
                 </form>
-              )}
+              ))}
         </DashboardSection>
 
         {/* Existing links */}
@@ -286,6 +304,7 @@ export default function ShareLinksPage() {
                             <Badge variant={getStatus(link).variant}>
                               {getStatus(link).label}
                             </Badge>
+                            {link.hasPin && <Badge variant="outline">{t('has_pin')}</Badge>}
                           </div>
                           <div className="mt-1 text-sm text-muted-foreground">
                             <span>
@@ -321,44 +340,6 @@ export default function ShareLinksPage() {
                         </div>
 
                         <div className="flex gap-2">
-                          {!link.isRevoked
-                            && new Date(link.expiresAt) >= new Date() && (
-                            <>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => copyToClipboard(link.token, link.id)}
-                              >
-                                {copiedId === link.id
-                                  ? (
-                                      <>
-                                        <Check className="mr-1 size-4" />
-                                        {t('copied')}
-                                      </>
-                                    )
-                                  : (
-                                      <>
-                                        <Copy className="mr-1 size-4" />
-                                        {t('copy')}
-                                      </>
-                                    )}
-                              </Button>
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                asChild
-                              >
-                                <a
-                                  href={`${getBaseUrl()}/share/${link.token}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                >
-                                  <ExternalLink className="mr-1 size-4" />
-                                  {t('open')}
-                                </a>
-                              </Button>
-                            </>
-                          )}
                           {!link.isRevoked && (
                             <Button
                               variant="ghost"
@@ -372,6 +353,7 @@ export default function ShareLinksPage() {
                         </div>
                       </div>
                     ))}
+                    <p className="text-[13px] text-muted-foreground">{t('lost')}</p>
                   </div>
                 )}
         </DashboardSection>

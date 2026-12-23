@@ -56,7 +56,7 @@ const {
   getAppointmentPrepMock: vi.fn(async () => baseDraft),
   localeMock: vi.fn(() => 'en'),
   showSnackbarMock: vi.fn(),
-  shareAppointmentPrepMock: vi.fn(async () => 'https://example.com/share/prep-1'),
+  shareAppointmentPrepMock: vi.fn(async (): Promise<{ id: string; token: string; pin: string | null }> => ({ id: 'link-1', token: 'prep-token', pin: null })),
   translateMock: vi.fn((key: string) => key),
   updateAppointmentPrepMock: vi.fn(async (_id: string, payload: AppointmentPrepDraftPatch): Promise<AppointmentPrepDraft> => applyPatch(payload)),
 }));
@@ -147,7 +147,7 @@ describe('AppointmentPrepEditor', () => {
   });
 
   it('disables share while the share link is being created and avoids duplicate triggers', async () => {
-    const shareRequest = createDeferred<string>();
+    const shareRequest = createDeferred<{ id: string; token: string; pin: string | null }>();
     shareAppointmentPrepMock.mockReturnValueOnce(shareRequest.promise);
 
     const { AppointmentPrepEditor } = await import('./AppointmentPrepEditor');
@@ -163,13 +163,20 @@ describe('AppointmentPrepEditor', () => {
     expect(screen.getByRole('button', { name: 'save' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'pdf_cta' })).toBeDisabled();
 
-    shareRequest.resolve('https://example.com/share/prep-1');
+    shareRequest.resolve({ id: 'link-1', token: 'prep-token', pin: null });
 
     await waitFor(() => {
       expect(showSnackbarMock).toHaveBeenCalledWith({ message: 'share_ready' });
     });
 
     expect(screen.getByRole('button', { name: 'share_cta' })).toBeEnabled();
+
+    // The link can never be shown again, so it stays until the user is done.
+    expect(screen.getByLabelText('link_field')).toHaveDisplayValue(/\/share\/prep-token$/);
+
+    fireEvent.click(screen.getByRole('button', { name: 'done' }));
+
+    expect(screen.queryByTestId('created-share-link')).not.toBeInTheDocument();
   });
 
   it('exports the PDF in the app language by default and in the chosen one after a change', async () => {

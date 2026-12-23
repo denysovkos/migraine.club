@@ -55,7 +55,7 @@ test.describe('security hardening', () => {
   test('a share link stops working once the patient withdraws health-data consent', async ({ page, context }) => {
     const token = 'e2e_consent_withdrawn_token_000000000';
     await query(
-      `INSERT INTO doctor_share_link (user_id, token, expires_at) VALUES ($1, $2, now() + interval '7 days')`,
+      `INSERT INTO doctor_share_link (user_id, token_hash, expires_at) VALUES ($1, encode(sha256($2::text::bytea), 'hex'), now() + interval '7 days')`,
       [E2E_USER_ID, token],
     );
 

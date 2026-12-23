@@ -6,22 +6,21 @@ import { nextApiJson } from './_net';
 const SHARE_PATH = '/en/dashboard/share';
 const OTHER_USER_ID = 'e2e_share_other_user';
 
-async function createViaUi(page: Page, label: string) {
+async function createViaUi(page: Page, label: string, withPin = false) {
   await page.goto(SHARE_PATH);
   await page.getByRole('button', { name: 'Create New Link' }).click();
   await page.getByLabel('Link Label').fill(label);
   await page.getByLabel('Doctor Name').fill('Dr. Smith');
   await page.getByLabel('Your Display Name').fill('Pat');
+  if (withPin) {
+    await page.getByRole('checkbox', { name: /Protect with a PIN/ }).check();
+  }
   const created = page.waitForResponse(r => r.url().endsWith('/api/share') && r.request().method() === 'POST');
   await page.getByRole('button', { name: 'Create Link' }).click();
 
   expect((await created).status()).toBe(200);
 
-  const [row] = await query<{ id: string; token: string }>(
-    'SELECT id, token FROM doctor_share_link WHERE user_id = $1 AND label = $2',
-    [E2E_USER_ID, label],
-  );
-  return row!;
+  return await (await created).json() as { id: string; token: string; pin: string | null };
 }
 
 function card(page: Page, label: string) {
@@ -55,6 +54,79 @@ test.describe('doctor share links', () => {
     expect(row!.last_accessed_at).not.toBeNull();
   });
 
+  test('the link is shown once and only its hash is stored', async ({ page }) => {
+    const link = await createViaUi(page, 'Shown once');
+
+    await expect(page.getByLabel('Link', { exact: true })).toHaveValue(new RegExp(`/share/${link.token}$`));
+
+    const [row] = await query<{ stored: string }>('SELECT l::text AS stored FROM doctor_share_link l WHERE id = $1', [link.id]);
+
+    expect(row!.stored).not.toContain(link.token);
+
+    await page.getByRole('button', { name: 'Done' }).click();
+
+    await expect(page.getByTestId('created-share-link')).toHaveCount(0);
+    expect(await (await page.request.get('/api/share')).text()).not.toContain(link.token);
+  });
+
+  test('a link with a PIN opens only with that PIN', async ({ page, context }) => {
+    const link = await createViaUi(page, 'With PIN', true);
+
+    await expect(page.getByTestId('created-pin')).toHaveText(link.pin!);
+
+    const doctor = await context.newPage();
+    await doctor.goto(`/share/${link.token}`);
+
+    await expect(doctor.getByText('This report is protected')).toBeVisible();
+    await expect(doctor.getByText('Patient: Pat')).toHaveCount(0);
+
+    await doctor.getByLabel('PIN').fill(link.pin === '000000' ? '000001' : '000000');
+    await doctor.getByRole('button', { name: 'Open report' }).click();
+
+    await expect(doctor.getByRole('alert')).toHaveText('That PIN is not right. Please try again.');
+
+    await doctor.getByLabel('PIN').fill(link.pin!);
+    await doctor.getByRole('button', { name: 'Open report' }).click();
+
+    await expect(doctor.getByText('Patient: Pat')).toBeVisible();
+  });
+
+  test('ten wrong PINs lock the link', async ({ page, context }) => {
+    const link = await createViaUi(page, 'Guessed', true);
+    const wrong = link.pin === '000000' ? '000001' : '000000';
+    for (let i = 0; i < 10; i++) {
+      const res = await page.request.get(`/api/share/${link.token}`, { headers: { 'X-Share-Pin': wrong } });
+
+      expect((await res.json()).code).toBe('PIN_WRONG');
+    }
+    const res = await page.request.get(`/api/share/${link.token}`, { headers: { 'X-Share-Pin': link.pin! } });
+
+    expect(res.status()).toBe(403);
+    expect((await res.json()).code).toBe('PIN_LOCKED');
+
+    const doctor = await context.newPage();
+    await doctor.goto(`/share/${link.token}`);
+
+    await expect(doctor.getByText('Link locked')).toBeVisible();
+  });
+
+  test('sharing an appointment prep shows its link', async ({ page, context }) => {
+    const prep = await page.request.post('/api/appointment-preps', { data: { appointmentDate: '2030-01-15' } });
+    const { id } = await prep.json();
+    await page.goto(`/dashboard/reports/appointment-prep/${id}`);
+    await page.getByRole('button', { name: 'Create doctor share link' }).click();
+
+    const link = page.getByLabel('Link', { exact: true });
+
+    await expect(link).toHaveValue(/\/share\/[\w-]{20,}$/);
+
+    const doctor = await context.newPage();
+    await doctor.goto(new URL(await link.inputValue()).pathname);
+
+    await expect(doctor.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(doctor.getByText('Link Not Found')).toHaveCount(0);
+  });
+
   test('a revoked link stops working', async ({ page, context }) => {
     const link = await createViaUi(page, 'Revoke me');
     page.once('dialog', dialog => dialog.accept());
@@ -86,7 +158,7 @@ test.describe('doctor share links', () => {
     expect(unknown.status()).toBe(404);
 
     await query(
-      `INSERT INTO doctor_share_link (user_id, token, expires_at) VALUES ($1, 'e2e_expired_token_000000000000', now() - interval '1 hour')`,
+      `INSERT INTO doctor_share_link (user_id, token_hash, expires_at) VALUES ($1, encode(sha256('e2e_expired_token_000000000000'::bytea), 'hex'), now() - interval '1 hour')`,
       [E2E_USER_ID],
     );
     const expired = await page.request.get('/api/share/e2e_expired_token_000000000000');
@@ -117,8 +189,8 @@ test.describe('doctor share links', () => {
   test('one user never sees or revokes another user\'s links', async ({ page }) => {
     await query('INSERT INTO "user" (id, display_name) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING', [OTHER_USER_ID, 'Other']);
     const [other] = await query<{ id: string }>(
-      `INSERT INTO doctor_share_link (user_id, token, label, expires_at)
-       VALUES ($1, 'e2e_other_user_token_0000000000', 'Other link', now() + interval '1 day') RETURNING id`,
+      `INSERT INTO doctor_share_link (user_id, token_hash, label, expires_at)
+       VALUES ($1, encode(sha256('e2e_other_user_token_0000000000'::bytea), 'hex'), 'Other link', now() + interval '1 day') RETURNING id`,
       [OTHER_USER_ID],
     );
 

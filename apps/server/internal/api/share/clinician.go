@@ -92,7 +92,7 @@ func (h handlers) claim(w http.ResponseWriter, r *http.Request) {
 		h.d.Log.Error("Error claiming share link", "error", err)
 		codeError(w, http.StatusInternalServerError, "Failed to add patient", "SERVER_ERROR")
 	}
-	link, err := h.d.Q.ShareLinkByToken(r.Context(), token)
+	link, err := h.d.Q.ShareLinkByTokenHash(r.Context(), hashToken(token))
 	if errors.Is(err, pgx.ErrNoRows) {
 		fail(statusError{http.StatusNotFound, "Link not found", "NOT_FOUND"})
 		return
@@ -107,6 +107,10 @@ func (h handlers) claim(w http.ResponseWriter, r *http.Request) {
 	}
 	now := h.d.Clock().Truncate(time.Millisecond)
 	if err := h.checkActive(r.Context(), link, now); err != nil {
+		fail(err)
+		return
+	}
+	if err := h.checkPin(r.Context(), link, token, r.Header.Get(pinHeader)); err != nil {
 		fail(err)
 		return
 	}

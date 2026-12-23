@@ -43,6 +43,7 @@ import { AppConfig } from '@/utils/AppConfig';
 import { normalizeToPainLevel, painLevelDisplay } from '@/utils/painLevel';
 
 import { useShareLocale } from './ShareIntlProvider';
+import { SharePinForm } from './SharePinForm';
 
 /**
  * Shared episode type - matches API response (excludes sensitive fields)
@@ -162,7 +163,7 @@ export function ShareReportView({ token, source, toolbar, followPatientLanguage 
   /** Where the report comes from; the public link by default. */
   source?: string;
   /** Shown above the report header, e.g. the clinician portal's actions. */
-  toolbar?: React.ReactNode;
+  toolbar?: React.ReactNode | ((pin: string | null) => React.ReactNode);
   /** The public link opens in the patient's language; the portal keeps the doctor's. */
   followPatientLanguage?: boolean;
 }) {
@@ -174,12 +175,22 @@ export function ShareReportView({ token, source, toolbar, followPatientLanguage 
   const [error, setError] = useState<ErrorInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [sessionEnded, setSessionEnded] = useState(false);
+  // A new object per try, so sending the same PIN again asks again.
+  const [entered, setEntered] = useState<{ pin: string } | null>(null);
+  const [pinPrompt, setPinPrompt] = useState<'required' | 'wrong' | null>(null);
+  const [checkingPin, setCheckingPin] = useState(false);
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await fetch(url);
+        const response = await fetch(url, entered ? { headers: { 'X-Share-Pin': entered.pin } } : undefined);
         const result = await response.json();
+
+        if (result.code === 'PIN_REQUIRED' || result.code === 'PIN_WRONG') {
+          setPinPrompt(result.code === 'PIN_WRONG' ? 'wrong' : 'required');
+          return;
+        }
+        setPinPrompt(null);
 
         if (!response.ok) {
           setError({ message: result.error, code: result.code });
@@ -196,11 +207,12 @@ export function ShareReportView({ token, source, toolbar, followPatientLanguage 
         setError({ message: 'Failed to load report', code: 'NETWORK_ERROR' });
       } finally {
         setLoading(false);
+        setCheckingPin(false);
       }
     }
 
     fetchData();
-  }, [url, setLocale, followPatientLanguage]);
+  }, [url, entered, setLocale, followPatientLanguage]);
 
   // End session handler
   const handleEndSession = () => {
@@ -216,6 +228,19 @@ export function ShareReportView({ token, source, toolbar, followPatientLanguage 
     return <SessionEndedState t={t} />;
   }
 
+  if (pinPrompt) {
+    return (
+      <SharePinForm
+        wrong={pinPrompt === 'wrong'}
+        busy={checkingPin}
+        onSubmit={(pin) => {
+          setCheckingPin(true);
+          setEntered({ pin });
+        }}
+      />
+    );
+  }
+
   if (error) {
     return <ErrorState error={error} t={t} />;
   }
@@ -226,7 +251,7 @@ export function ShareReportView({ token, source, toolbar, followPatientLanguage 
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-6">
-      {toolbar}
+      {typeof toolbar === 'function' ? toolbar(entered?.pin ?? null) : toolbar}
       {/* Header */}
       <ReportHeader
         patientName={data.patientDisplayName}
@@ -708,6 +733,13 @@ function ErrorState({ error, t }: { error: ErrorInfo; t: ReturnType<typeof useTr
           title: t('error_revoked_title'),
           message: t('error_revoked_message'),
           bgColor: 'bg-red-100',
+        };
+      case 'PIN_LOCKED':
+        return {
+          icon: <Lock className="size-8 text-amber-600" />,
+          title: t('error_locked_title'),
+          message: t('error_locked_message'),
+          bgColor: 'bg-amber-100',
         };
       case 'NOT_FOUND':
       case 'INVALID_TOKEN':

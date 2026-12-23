@@ -1510,8 +1510,13 @@ export const doctorShareLinkSchema = pgTable(
   {
     id: uuid('id').defaultRandom().primaryKey(),
     userId: text('user_id').notNull(),
-    // Unique token for the share link (URL-safe random string)
-    token: text('token').notNull().unique(),
+    // SHA-256 of the token in the link's address. The token itself is shown
+    // once, when the link is created, and never stored.
+    tokenHash: text('token_hash').notNull(),
+    // SHA-256 of the token and the PIN, when the patient asked for one.
+    pinHash: text('pin_hash'),
+    // Wrong PINs in a row; the link locks at 10.
+    pinAttempts: integer('pin_attempts').notNull().default(0),
     // Optional label for the patient to identify the link (e.g., "Dr. Smith appointment")
     label: text('label'),
     // Optional recipient info (doctor name, for display purposes only)
@@ -1544,7 +1549,7 @@ export const doctorShareLinkSchema = pgTable(
   },
   (table) => {
     return {
-      tokenIdx: uniqueIndex('doctor_share_link_token_idx').on(table.token),
+      tokenHashIdx: uniqueIndex('doctor_share_link_token_hash_idx').on(table.tokenHash),
       userIdIdx: index('doctor_share_link_user_id_idx').on(table.userId),
       claimedByIdx: index('doctor_share_link_claimed_by_idx').on(table.claimedByClinicianId),
     };

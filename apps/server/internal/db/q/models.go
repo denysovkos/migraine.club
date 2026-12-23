@@ -180,7 +180,7 @@ type DeviceTreatment struct {
 type DoctorShareLink struct {
 	ID                   string         `json:"id"`
 	UserID               string         `json:"userId"`
-	Token                string         `json:"token"`
+	TokenHash            string         `json:"tokenHash"`
 	Label                *string        `json:"label"`
 	RecipientName        *string        `json:"recipientName"`
 	PatientDisplayName   *string        `json:"patientDisplayName"`
@@ -195,6 +195,8 @@ type DoctorShareLink struct {
 	AppointmentPrepID    *string        `json:"appointmentPrepId"`
 	ClaimedByClinicianID *string        `json:"claimedByClinicianId"`
 	ClaimedAt            *jsontime.Time `json:"claimedAt"`
+	PinHash              *string        `json:"pinHash"`
+	PinAttempts          int32          `json:"pinAttempts"`
 }
 
 type DoctorVerificationApplication struct {

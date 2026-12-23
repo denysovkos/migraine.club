@@ -1,4 +1,5 @@
 import type { AppointmentPrepSnapshot } from '@migraine/db/appointmentPrep';
+import type { CreatedLink } from '@/features/share/CreatedShareLink';
 import type { ClinicianReportLanguage } from '@/services/reports/clinician/config';
 import { requestClinicianReportPdf } from '@/features/reports/clinician/clinicianPdf';
 
@@ -92,8 +93,8 @@ export function deleteAppointmentPrep(id: string): Promise<{ ok: true }> {
   );
 }
 
-export async function createAppointmentPrepShareLink(prepId: string): Promise<string> {
-  const payload = await requestJson<{ token: string }>('/api/share', {
+export function createAppointmentPrepShareLink(prepId: string): Promise<CreatedLink> {
+  return requestJson('/api/share', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({
@@ -102,12 +103,6 @@ export async function createAppointmentPrepShareLink(prepId: string): Promise<st
       label: 'Appointment prep share',
     }),
   }, 'Failed to create doctor share link');
-
-  if (typeof window === 'undefined') {
-    return `/share/${payload.token}`;
-  }
-
-  return `${window.location.origin}/share/${payload.token}`;
 }
 
 export async function exportAppointmentPrepPdf(prepId: string, language: ClinicianReportLanguage): Promise<Blob> {

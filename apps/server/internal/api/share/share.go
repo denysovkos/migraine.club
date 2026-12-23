@@ -32,6 +32,7 @@ var createSchema = zod.Object(
 	zod.F("dateRangeStart", zod.Optional(zod.String().Datetime())),
 	zod.F("dateRangeEnd", zod.Optional(zod.String().Datetime())),
 	zod.F("appointmentPrepId", zod.Optional(zod.String().GUID())),
+	zod.F("withPin", zod.Optional(zod.Boolean())),
 )
 
 type handlers struct {
@@ -130,8 +131,19 @@ func (h handlers) create(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	token := generateToken()
+	var pin, pinHash *string
+	if in["withPin"] == true {
+		p, err := generatePin()
+		if err != nil {
+			fail(err)
+			return
+		}
+		hash := hashPin(token, p)
+		pin, pinHash = &p, &hash
+	}
 	link, err := h.d.Q.InsertShareLink(r.Context(), q.InsertShareLinkParams{
-		UserID: uid, Token: generateToken(), Label: strPtr(in, "label"), RecipientName: strPtr(in, "recipientName"),
+		UserID: uid, TokenHash: hashToken(token), PinHash: pinHash, Label: strPtr(in, "label"), RecipientName: strPtr(in, "recipientName"),
 		PatientDisplayName: strPtr(in, "patientDisplayName"), ExpiresAt: jsontime.New(expires),
 		DateRangeStart: start, DateRangeEnd: end, AppointmentPrepID: strPtr(in, "appointmentPrepId"),
 	})
@@ -139,7 +151,7 @@ func (h handlers) create(w http.ResponseWriter, r *http.Request) {
 		fail(err)
 		return
 	}
-	httpx.JSON(w, http.StatusOK, httpx.O("id", link.ID, "token", link.Token, "expiresAt", jsontime.Format(link.ExpiresAt.Time),
+	httpx.JSON(w, http.StatusOK, httpx.O("id", link.ID, "token", token, "pin", pin, "expiresAt", jsontime.Format(link.ExpiresAt.Time),
 		"label", link.Label, "recipientName", link.RecipientName))
 }
 

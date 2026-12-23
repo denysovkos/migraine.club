@@ -18,7 +18,7 @@ test.afterEach(cleanup);
 test.describe('who accessed your data', () => {
   test('lists an opened link and an export, and nothing about other users', async ({ page }) => {
     await query(
-      `INSERT INTO doctor_share_link (user_id, token, label, expires_at) VALUES ($1, $2, 'Visit in May', now() + interval '7 days')`,
+      `INSERT INTO doctor_share_link (user_id, token_hash, label, expires_at) VALUES ($1, encode(sha256($2::text::bytea), 'hex'), 'Visit in May', now() + interval '7 days')`,
       [E2E_USER_ID, TOKEN],
     );
     await query('INSERT INTO health_access_log (user_id, event) VALUES ($1, \'clinician_opened\')', [OTHER_USER_ID]);

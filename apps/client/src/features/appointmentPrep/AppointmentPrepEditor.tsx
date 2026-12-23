@@ -1,6 +1,7 @@
 'use client';
 
 import type { AppointmentPrepDraft } from './appointmentPrepApi';
+import type { CreatedLink } from '@/features/share/CreatedShareLink';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { useEffect, useState } from 'react';
@@ -9,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { DashboardSection } from '@/features/dashboard/DashboardSection';
 
 import { ReportLanguageSelect } from '@/features/reports/clinician/ReportLanguageSelect';
+import { CreatedShareLink } from '@/features/share/CreatedShareLink';
 import { showSnackbar } from '@/features/snackbar';
 import { defaultReportLanguage } from '@/services/reports/clinician/config';
 import { downloadBlob } from '@/utils/downloadBlob';
@@ -76,6 +78,7 @@ export function AppointmentPrepEditor({ prepId }: { prepId: string }) {
   const [saving, setSaving] = useState(false);
   const [runningAction, setRunningAction] = useState<null | 'share' | 'pdf'>(null);
   const [error, setError] = useState<string | null>(null);
+  const [createdLink, setCreatedLink] = useState<CreatedLink | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -137,10 +140,7 @@ export function AppointmentPrepEditor({ prepId }: { prepId: string }) {
 
     setRunningAction('share');
     try {
-      const shareUrl = await createAppointmentPrepShareLink(prepId);
-      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl).catch(() => undefined);
-      }
+      setCreatedLink(await createAppointmentPrepShareLink(prepId));
       showSnackbar({ message: t('share_ready') });
     } catch {
       showSnackbar({ message: t('share_error') });
@@ -366,6 +366,8 @@ export function AppointmentPrepEditor({ prepId }: { prepId: string }) {
           {runningAction === 'pdf' ? t('pdf_running') : t('pdf_cta')}
         </Button>
       </div>
+
+      {createdLink && <CreatedShareLink link={createdLink} onDone={() => setCreatedLink(null)} />}
     </div>
   );
 }
