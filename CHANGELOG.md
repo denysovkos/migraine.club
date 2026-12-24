@@ -1,3 +1,9 @@
+# [1.52.0](https://github.com/denysovkos/migraine.club/compare/v1.51.1...v1.52.0) (2026-12-24)
+
+### Features
+
+* remove the community ([#150](https://github.com/denysovkos/migraine.club/issues/150)) ([9a04701](https://github.com/denysovkos/migraine.club/commit/9a0470135a511d14b5d9698008a2116f1cd1ba68))
+
 ## [1.51.1](https://github.com/denysovkos/migraine.club/compare/v1.51.0...v1.51.1) (2026-12-24)
 
 ### Bug Fixes
