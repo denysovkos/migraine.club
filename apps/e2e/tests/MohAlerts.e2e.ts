@@ -87,6 +87,8 @@ test.describe('days with acute medication on the home page', () => {
     await expect(banner).toContainText('ICHD-3 uses 10 days a month');
     await expect(banner).not.toContainText(/risk|exceeded/i);
 
+    // The app leads people to the language of their profile, not of the link.
+    await query('UPDATE "user" SET preferred_language = $2 WHERE id = $1', [E2E_USER_ID, 'de']);
     await page.goto('/de/dashboard');
 
     await expect(banner).toContainText('Akutmedikamente: 11 Tage in 30 Tagen');
