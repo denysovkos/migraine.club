@@ -18,8 +18,8 @@ import (
 	"github.com/denysovkos/migraine.club/internal/jsontime"
 	"github.com/denysovkos/migraine.club/internal/jsx"
 	"github.com/denysovkos/migraine.club/internal/service/accesslog"
-	"github.com/denysovkos/migraine.club/internal/service/community"
 	"github.com/denysovkos/migraine.club/internal/service/doctorverify"
+	"github.com/denysovkos/migraine.club/internal/service/roles"
 	"github.com/denysovkos/migraine.club/internal/zod"
 )
 
@@ -85,7 +85,7 @@ var (
 type handlers struct {
 	d     *app.Deps
 	svc   *doctorverify.Service
-	roles *community.Service
+	roles *roles.Service
 	audit accesslog.Service
 }
 
@@ -93,7 +93,7 @@ type handlers struct {
 func Mount(r chi.Router, d *app.Deps) {
 	h := handlers{d: d,
 		svc:   &doctorverify.Service{Q: d.Q, Log: d.Log, Now: d.Clock, StoragePath: d.Cfg.FilesStoragePath},
-		roles: &community.Service{Q: d.Q, Log: d.Log, Now: d.Clock},
+		roles: &roles.Service{Q: d.Q, Log: d.Log, Now: d.Clock},
 		audit: accesslog.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
 	r.Get("/api/doctor-verification/application", h.user(h.getApplication))
 	r.Put("/api/doctor-verification/application", h.user(h.saveDraft))

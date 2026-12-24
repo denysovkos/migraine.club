@@ -10,19 +10,19 @@ import (
 	"github.com/denysovkos/migraine.club/internal/auth"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/service/accesslog"
-	"github.com/denysovkos/migraine.club/internal/service/community"
+	"github.com/denysovkos/migraine.club/internal/service/roles"
 )
 
 type handlers struct {
 	d     *app.Deps
 	svc   accesslog.Service
-	roles *community.Service
+	roles *roles.Service
 }
 
 // Mount registers the routes.
 func Mount(r chi.Router, d *app.Deps) {
 	h := handlers{d: d, svc: accesslog.Service{Q: d.Q, Log: d.Log, Now: d.Clock},
-		roles: &community.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
+		roles: &roles.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
 	r.Get("/api/user/access-log", h.own)
 	r.Get("/api/admin/audit-log", h.staff)
 }

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 // The marketing pages whose <title> and meta description come from these
 // namespaces (Index is the home page, HelpAiConnector is /mcp).
-const NAMESPACES = ['Index', 'ProductPage', 'CommunityPage', 'HelpAiConnector', 'InstallPage', 'BlogPage'] as const;
+const NAMESPACES = ['Index', 'ProductPage', 'HelpAiConnector', 'InstallPage', 'BlogPage'] as const;
 const LOCALES = { en, fr, uk } as unknown as Record<string, Record<string, unknown>>;
 
 // Google truncates titles near 60 characters and descriptions near 155.

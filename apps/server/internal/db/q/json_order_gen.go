@@ -22,26 +22,6 @@ func (m AppointmentPrep) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"id", "userId", "appointmentDate", "visitLabel", "clinicianName", "visitReason", "topConcerns", "doctorQuestions", "personalNotes", "compareWindowDays", "generatedSnapshot", "createdAt", "updatedAt"})
 }
 
-// MarshalJSON writes community_comment rows with Drizzle's key order.
-func (m CommunityComment) MarshalJSON() ([]byte, error) {
-	return marshalOrdered(m, []string{"id", "postId", "authorId", "parentCommentId", "body", "isAnonymous", "visibility", "createdAt", "updatedAt"})
-}
-
-// MarshalJSON writes community_post rows with Drizzle's key order.
-func (m CommunityPost) MarshalJSON() ([]byte, error) {
-	return marshalOrdered(m, []string{"id", "authorId", "episodeId", "title", "body", "tags", "isAnonymous", "isFromEpisode", "visibility", "score", "createdAt", "updatedAt"})
-}
-
-// MarshalJSON writes community_report rows with Drizzle's key order.
-func (m CommunityReport) MarshalJSON() ([]byte, error) {
-	return marshalOrdered(m, []string{"id", "postId", "commentId", "reporterId", "reason", "details", "status", "resolvedBy", "resolvedAt", "createdAt"})
-}
-
-// MarshalJSON writes community_vote rows with Drizzle's key order.
-func (m CommunityVote) MarshalJSON() ([]byte, error) {
-	return marshalOrdered(m, []string{"id", "postId", "userId", "value", "createdAt", "updatedAt"})
-}
-
 // MarshalJSON writes cron_run_lock rows with Drizzle's key order.
 func (m CronRunLock) MarshalJSON() ([]byte, error) {
 	return marshalOrdered(m, []string{"jobName", "lockedAt", "expiresAt", "runId"})
@@ -298,7 +278,7 @@ func (m WeatherPainIndexSnapshot) MarshalJSON() ([]byte, error) {
 }
 
 func allModels() []any {
-	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CommunityComment{}, CommunityPost{}, CommunityReport{}, CommunityVote{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DeviceTreatment{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, EmailConsentEvent{}, EmailPreference{}, EmailSend{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, HealthAccessLog{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, PriorPreventive{}, ProdromeLog{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, StaffAuditLog{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
+	return []any{ActionPlan{}, AcuteDose{}, AppointmentFollowUp{}, AppointmentPrep{}, CronRunLock{}, CycleBleedingDay{}, CycleSetting{}, DailyDiaryEntry{}, DeviceTreatment{}, DoctorShareLink{}, DoctorVerificationApplication{}, DoctorVerificationFile{}, DoseOutcome{}, EmailConsentEvent{}, EmailPreference{}, EmailSend{}, Episode{}, EpisodePainReading{}, Factor{}, FactorEvent{}, FeatureRequest{}, HealthAccessLog{}, IdempotentRequest{}, InsightTestPlan{}, InsightsCache{}, IntakeResponse{}, McpToolCallAudit{}, MedicationIntake{}, MedicationsCatalog{}, PressureForecastCache{}, PreventiveIntakeEvent{}, PreventivePlan{}, PreventiveReminderLog{}, PreventiveStatusChange{}, PreventiveWeeklyCheckIn{}, PriorPreventive{}, ProdromeLog{}, ProgramAdherenceEvent{}, ProgramEnrollment{}, ProgramNotificationLog{}, ProgramRecommendationDismissal{}, ProgramSetting{}, PushSubscription{}, QuestionnaireResponse{}, ReliefSession{}, RiskAlertRun{}, SolarActivitySnapshot{}, StaffAuditLog{}, User{}, UserConsent{}, UserMedication{}, UserOutcomeSetting{}, UserWeatherSetting{}, WeatherDailySnapshot{}, WeatherPainIndexSnapshot{}}
 }
 
 // OnUpdateColumns lists, per table, the columns Drizzle refreshed on every
@@ -307,9 +287,6 @@ var OnUpdateColumns = map[string][]string{
 	"action_plan":                     {"updated_at"},
 	"appointment_follow_up":           {"updated_at"},
 	"appointment_prep":                {"updated_at"},
-	"community_comment":               {"updated_at"},
-	"community_post":                  {"updated_at"},
-	"community_vote":                  {"updated_at"},
 	"cycle_bleeding_day":              {"updated_at"},
 	"cycle_settings":                  {"updated_at"},
 	"daily_diary_entry":               {"updated_at"},
@@ -344,10 +321,6 @@ var Tables = map[string]Table{
 	"acute_doses":                      {Keys: []string{"id", "userId", "medicationId", "attackId", "takenAt", "dose", "unit", "unitIsCustom", "notes", "outcomeReminderSentAt", "returnReminderSentAt", "createdAt"}, Columns: []string{"id", "user_id", "medication_id", "attack_id", "taken_at", "dose", "unit", "unit_is_custom", "notes", "outcome_reminder_sent_at", "return_reminder_sent_at", "created_at"}, Scan: scanAll[AcuteDose]},
 	"appointment_follow_up":            {Keys: []string{"id", "userId", "appointmentPrepId", "changes", "recommendations", "monitor", "nextVisitDate", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "appointment_prep_id", "changes", "recommendations", "monitor", "next_visit_date", "created_at", "updated_at"}, Scan: scanAll[AppointmentFollowUp]},
 	"appointment_prep":                 {Keys: []string{"id", "userId", "appointmentDate", "visitLabel", "clinicianName", "visitReason", "topConcerns", "doctorQuestions", "personalNotes", "compareWindowDays", "generatedSnapshot", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "appointment_date", "visit_label", "clinician_name", "visit_reason", "top_concerns", "doctor_questions", "personal_notes", "compare_window_days", "generated_snapshot", "created_at", "updated_at"}, Scan: scanAll[AppointmentPrep]},
-	"community_comment":                {Keys: []string{"id", "postId", "authorId", "parentCommentId", "body", "isAnonymous", "visibility", "createdAt", "updatedAt"}, Columns: []string{"id", "post_id", "author_id", "parent_comment_id", "body", "is_anonymous", "visibility", "created_at", "updated_at"}, Scan: scanAll[CommunityComment]},
-	"community_post":                   {Keys: []string{"id", "authorId", "episodeId", "title", "body", "tags", "isAnonymous", "isFromEpisode", "visibility", "score", "createdAt", "updatedAt"}, Columns: []string{"id", "author_id", "episode_id", "title", "body", "tags", "is_anonymous", "is_from_episode", "visibility", "score", "created_at", "updated_at"}, Scan: scanAll[CommunityPost]},
-	"community_report":                 {Keys: []string{"id", "postId", "commentId", "reporterId", "reason", "details", "status", "resolvedBy", "resolvedAt", "createdAt"}, Columns: []string{"id", "post_id", "comment_id", "reporter_id", "reason", "details", "status", "resolved_by", "resolved_at", "created_at"}, Scan: scanAll[CommunityReport]},
-	"community_vote":                   {Keys: []string{"id", "postId", "userId", "value", "createdAt", "updatedAt"}, Columns: []string{"id", "post_id", "user_id", "value", "created_at", "updated_at"}, Scan: scanAll[CommunityVote]},
 	"cron_run_lock":                    {Keys: []string{"jobName", "lockedAt", "expiresAt", "runId"}, Columns: []string{"job_name", "locked_at", "expires_at", "run_id"}, Scan: scanAll[CronRunLock]},
 	"cycle_bleeding_day":               {Keys: []string{"id", "userId", "localDate", "bleeding", "flow", "source", "createdAt", "updatedAt"}, Columns: []string{"id", "user_id", "local_date", "bleeding", "flow", "source", "created_at", "updated_at"}, Scan: scanAll[CycleBleedingDay]},
 	"cycle_settings":                   {Keys: []string{"id", "userId", "enabled", "includeInExports", "privacyMode", "perimenstrualWindowStartDays", "perimenstrualWindowEndDays", "hormoneProfile", "updatedAt", "createdAt"}, Columns: []string{"id", "user_id", "enabled", "include_in_exports", "privacy_mode", "perimenstrual_window_start_days", "perimenstrual_window_end_days", "hormone_profile", "updated_at", "created_at"}, Scan: scanAll[CycleSetting]},

@@ -1,14 +1,13 @@
 'use client';
 
 import type { Episode } from '@/types/Episode';
-import { CloudSun, MessageCircle, Moon, Share2 } from 'lucide-react';
+import { CloudSun, Moon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useEffect, useState } from 'react';
 import { fetchCycleContext } from '@/features/cycle/cycleApi';
-import { useEpisodeSharedStatus } from '@/hooks/useCommunity';
 
 import { EpisodeForm } from './EpisodeForm';
 import { PainTimeline } from './PainTimeline';
@@ -31,8 +30,6 @@ export function EpisodeDetail({ episodeId }: EpisodeDetailProps) {
     cycleDay: number | null;
     withinPerimenstrualWindow: boolean;
   } | null>(null);
-
-  const { sharedPostId, isShared, loading: sharedLoading } = useEpisodeSharedStatus(episodeId);
 
   async function fetchEpisode() {
     try {
@@ -138,21 +135,6 @@ export function EpisodeDetail({ episodeId }: EpisodeDetailProps) {
             : t('cycle_context_unknown')}
           {cycleContext.withinPerimenstrualWindow ? `, ${tEd('cycle_window')}` : ''}
         </Link>
-      )}
-      {!sharedLoading && (
-        isShared
-          ? (
-              <Link href={`/dashboard/community/${sharedPostId}`} className={linkPill}>
-                <MessageCircle className="size-4" aria-hidden="true" />
-                {tEd('shared')}
-              </Link>
-            )
-          : (
-              <Link href={`/dashboard/community/new?episodeId=${episodeId}`} className={linkPill}>
-                <Share2 className="size-4" aria-hidden="true" />
-                {tEd('share')}
-              </Link>
-            )
       )}
     </section>
   );

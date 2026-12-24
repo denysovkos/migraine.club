@@ -37,7 +37,6 @@ export default async function DashboardLayout(props: {
   await requireUserOrRedirect(locale);
 
   const t = await getTranslations({ locale, namespace: 'DashboardLayout' });
-  const tMod = await getTranslations({ locale, namespace: 'Moderation' });
   const tAdmin = await getTranslations({ locale, namespace: 'Admin' });
 
   const insightsEnabled = !!Env.ENABLE_F39_INSIGHTS;
@@ -56,16 +55,8 @@ export default async function DashboardLayout(props: {
     { href: '/dashboard/programs', label: t('programs'), icon: 'programs' },
     { href: '/dashboard/questionnaires', label: t('questionnaires'), icon: 'questionnaires' },
     { href: '/dashboard/reports', label: t('reports'), icon: 'reports' },
-    { href: '/dashboard/community', label: t('community'), icon: 'community' },
     { href: '/dashboard/share', label: t('share'), icon: 'share' },
     { href: '/dashboard/clinician', label: t('clinician_portal'), clinicianOnly: true, icon: 'doctor_verifications' },
-    {
-      href: '/dashboard/moderation',
-      label: tMod('nav_title'),
-      moderatorOnly: true,
-      hideForAdmin: true,
-      icon: 'moderation',
-    },
     { href: '/dashboard/admin', label: tAdmin('nav_title'), adminOnly: true, icon: 'admin' },
     { href: '/dashboard/settings', label: t('settings'), icon: 'settings' },
   );

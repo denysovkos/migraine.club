@@ -49,7 +49,7 @@ for (const locale of NEW) {
 }
 
 for (const locale of ALL.filter(l => l !== 'en')) {
-  test(`the marketing home, community and install pages read in ${locale}, body and app previews included`, async ({ page }) => {
+  test(`the marketing home and install pages read in ${locale}, body and app previews included`, async ({ page }) => {
     const m = messages(locale);
     const en = messages('en');
 
@@ -64,11 +64,6 @@ for (const locale of ALL.filter(l => l !== 'en')) {
     await expect(main.getByText(m.Marketing!.insight_insufficient_desc!).first()).toBeVisible();
     await expect(main).not.toContainText(en.HomePage!.problem_title!);
     await expect(main).not.toContainText(en.Mockup!.today_question!);
-
-    await page.goto(`/${locale}/community`);
-
-    await expect(page.getByRole('main').getByText(m.CommunityPage!.pillar1_text!)).toBeVisible();
-    await expect(page.getByRole('main')).not.toContainText(en.CommunityPage!.pillar1_text!);
 
     await page.goto(`/${locale}/install`);
 

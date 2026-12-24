@@ -28,7 +28,7 @@ describe('StaffTwoFactorGate', () => {
     vi.unstubAllGlobals();
   });
 
-  it.each(['/dashboard/admin', '/de/dashboard/admin/staff-log', '/dashboard/clinician/1', '/dashboard/moderation'])('explains two-factor sign-in on %s', async (p) => {
+  it.each(['/dashboard/admin', '/de/dashboard/admin/staff-log', '/dashboard/clinician/1'])('explains two-factor sign-in on %s', async (p) => {
     renderAt(p, says(true));
 
     expect(await screen.findByRole('heading', { name: 'Turn on two-factor sign-in' })).toBeInTheDocument();

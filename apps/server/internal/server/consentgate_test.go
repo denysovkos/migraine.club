@@ -42,7 +42,6 @@ func TestConsentGate(t *testing.T) {
 		{"DELETE", "/api/episodes/1", false},
 		{"POST", "/api/user/consent", false},
 		{"GET", "/api/user/export", false},
-		{"GET", "/api/community/posts", false},
 		{"POST", "/api/feature-requests", false},
 		{"POST", "/api/mcp", false},
 		{"POST", "/api/csp-report", false},

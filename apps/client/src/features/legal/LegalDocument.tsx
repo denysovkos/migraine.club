@@ -48,7 +48,6 @@ const richValues: RichValues = {
   terms: link('/terms'),
   impressum: link('/impressum'),
   mcp: link('/mcp'),
-  community: link('/community'),
   authorities: link(LEGAL_LINKS.supervisoryAuthorities),
   reddit: link(LEGAL_LINKS.reddit),
   blog: link('/blog'),

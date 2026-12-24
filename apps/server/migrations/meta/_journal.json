@@ -470,6 +470,13 @@
       "when": 1798063623471,
       "tag": "0066_consent_history",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1798114828555,
+      "tag": "0067_remove_community",
+      "breakpoints": true
     }
   ]
 }

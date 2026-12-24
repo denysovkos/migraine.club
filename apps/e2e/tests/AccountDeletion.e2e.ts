@@ -19,7 +19,7 @@ test.describe('account deletion', () => {
          VALUES ($1, now() - interval '1 day', 3, 'left', 'throbbing')`,
         [userId],
       );
-      await query('INSERT INTO community_post (author_id, title, body) VALUES ($1, $2, $3)', [userId, 'Post', 'Body']);
+      await query('INSERT INTO feature_request (user_id, title, description) VALUES ($1, $2, $3)', [userId, 'Post', 'Body']);
       // Health records the endpoint used to leave behind.
       await query(
         `INSERT INTO daily_diary_entry (user_id, local_date, timezone, day_type)
@@ -32,7 +32,7 @@ test.describe('account deletion', () => {
 
   test.afterEach(async () => {
     await query('DELETE FROM episode WHERE user_id = $1', [OTHER_USER_ID]);
-    await query('DELETE FROM community_post WHERE author_id = $1', [OTHER_USER_ID]);
+    await query('DELETE FROM feature_request WHERE user_id = $1', [OTHER_USER_ID]);
     await query('DELETE FROM daily_diary_entry WHERE user_id = $1', [OTHER_USER_ID]);
     await query('DELETE FROM factor WHERE user_id = $1', [OTHER_USER_ID]);
     await query('DELETE FROM "user" WHERE id = $1', [OTHER_USER_ID]);
@@ -67,7 +67,7 @@ test.describe('account deletion', () => {
 
     expect(await count('SELECT count(*) AS n FROM "user" WHERE id = $1', E2E_USER_ID)).toBe(0);
     expect(await count('SELECT count(*) AS n FROM episode WHERE user_id = $1', E2E_USER_ID)).toBe(0);
-    expect(await count('SELECT count(*) AS n FROM community_post WHERE author_id = $1', E2E_USER_ID)).toBe(0);
+    expect(await count('SELECT count(*) AS n FROM feature_request WHERE user_id = $1', E2E_USER_ID)).toBe(0);
     expect(await count('SELECT count(*) AS n FROM daily_diary_entry WHERE user_id = $1', E2E_USER_ID)).toBe(0);
     expect(await count('SELECT count(*) AS n FROM factor WHERE user_id = $1', E2E_USER_ID)).toBe(0);
     expect(await count('SELECT count(*) AS n FROM user_consent WHERE user_id = $1 AND withdrawn_at IS NULL', E2E_USER_ID)).toBe(0);
@@ -79,7 +79,7 @@ test.describe('account deletion', () => {
 
     expect(await count('SELECT count(*) AS n FROM "user" WHERE id = $1', OTHER_USER_ID)).toBe(1);
     expect(await count('SELECT count(*) AS n FROM episode WHERE user_id = $1', OTHER_USER_ID)).toBe(1);
-    expect(await count('SELECT count(*) AS n FROM community_post WHERE author_id = $1', OTHER_USER_ID)).toBe(1);
+    expect(await count('SELECT count(*) AS n FROM feature_request WHERE user_id = $1', OTHER_USER_ID)).toBe(1);
     expect(await count('SELECT count(*) AS n FROM daily_diary_entry WHERE user_id = $1', OTHER_USER_ID)).toBe(1);
     expect(await count('SELECT count(*) AS n FROM factor WHERE user_id = $1', OTHER_USER_ID)).toBe(1);
   });

@@ -91,7 +91,7 @@ func TestCollectScopesToTheUserAndOmitsCredentials(t *testing.T) {
 		`INSERT INTO "user" (id, display_name, stripe_customer_id) VALUES ('u1', 'Me', 'cus_1'), ('u2', 'Other', 'cus_2')`,
 		`INSERT INTO doctor_share_link (user_id, token_hash, expires_at) VALUES ('u1', 'tok', now()), ('u2', 'tok2', now())`,
 		`INSERT INTO push_subscription (user_id, endpoint, p256dh, auth) VALUES ('u1', 'https://e', 'k', 'a')`,
-		`INSERT INTO community_post (author_id, title, body) VALUES ('u1', 't', 'b'), ('u2', 'x', 'y')`,
+		`INSERT INTO feature_request (user_id, title, description) VALUES ('u1', 't', 'b'), ('u2', 'x', 'y')`,
 		`INSERT INTO doctor_verification_application (user_id, full_name, country, license_number, specialty, verification_method, admin_notes)
 		 VALUES ('u1', 'Dr Me', 'DE', 'L1', 'neuro', 'license', 'staff only')`,
 		`INSERT INTO doctor_verification_file (application_id, original_name, stored_name, relative_path, mime_type, size_bytes)
@@ -118,7 +118,7 @@ func TestCollectScopesToTheUserAndOmitsCredentials(t *testing.T) {
 	require.NotContains(t, links[0], "tokenHash")
 	require.NotContains(t, links[0], "pinHash")
 	require.NotContains(t, tables["push_subscription"].([]any)[0], "endpoint")
-	require.Len(t, tables["community_post"].([]any), 1)
+	require.Len(t, tables["feature_request"].([]any), 1)
 	app := tables["doctor_verification_application"].([]any)[0].(map[string]any)
 	require.NotContains(t, app, "adminNotes")
 	files := tables["doctor_verification_file"].([]any)

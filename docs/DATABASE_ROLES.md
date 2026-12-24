@@ -5,7 +5,7 @@ Row-level security keeps one user's request away from every other user's rows, a
 | Role | Used for | Sees |
 | --- | --- | --- |
 | the owner | migrations, restores, and everything below until the steps at the end are done | everything |
-| `app_system` | background jobs, community, doctor and staff pages, public report links | all rows, no schema changes |
+| `app_system` | background jobs, doctor and staff pages, public report links | all rows, no schema changes |
 | `app_user` | every other request of a signed-in user, and AI assistant calls | only rows of the user in `app.user_id` |
 
 Migration `0065_row_level_security.sql` creates both roles and the policies. The server switches to `app_user` in the transaction of each query (`apps/server/internal/db/scope.go`), so it works through a transaction pooler. Which routes may cross users is a short list in `apps/server/internal/app/scope.go`. A route that is not listed is restricted.

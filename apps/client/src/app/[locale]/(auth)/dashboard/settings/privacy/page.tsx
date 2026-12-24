@@ -380,7 +380,6 @@ export default function PrivacySettingsPage() {
               </p>
               <ul className="list-inside list-disc space-y-1 text-sm text-muted-foreground">
                 <li>{t('delete_warning_item1')}</li>
-                <li>{t('delete_warning_item2')}</li>
                 <li>{t('delete_warning_item3')}</li>
                 <li>{t('delete_warning_item4')}</li>
               </ul>

@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
 import { ProtectFallback } from '@/features/auth/ProtectFallback';
-import { useUserRole } from '@/hooks/useModeration';
+import { useUserRole } from '@/hooks/useUserRole';
 import { cn } from '@/utils/Helpers';
 
 import { ADMIN_GROUPS, fetchAdminCounts } from './adminHubData';

@@ -54,7 +54,16 @@ test.describe('staff activity', () => {
     await query('UPDATE "user" SET role = \'admin\' WHERE id = $1', [E2E_USER_ID]);
     await query('INSERT INTO "user" (id, display_name, preferred_language) VALUES ($1, \'Other\', \'en\')', [OTHER_USER_ID]);
 
-    expect((await page.request.post('/api/moderation/users', { data: { userId: OTHER_USER_ID, role: 'moderator' } })).status()).toBe(200);
+    await page.goto('/en/dashboard/admin');
+    await page.getByRole('link', { name: /User Management/ }).click();
+
+    await expect(page).toHaveURL(/\/dashboard\/admin\/users$/);
+
+    const role = page.getByLabel(`Role of ${OTHER_USER_ID}`);
+    await role.selectOption('moderator');
+
+    await expect(role).toBeEnabled();
+    await expect.poll(async () => (await query<{ role: string }>('SELECT role FROM "user" WHERE id = $1', [OTHER_USER_ID]))[0]!.role).toBe('moderator');
 
     await page.goto('/en/dashboard/admin');
     await page.getByRole('link', { name: /Staff activity/ }).click();
@@ -68,9 +77,13 @@ test.describe('staff activity', () => {
 
   test('is closed to everyone else', async ({ page }) => {
     expect((await page.request.get('/api/admin/audit-log')).status()).toBe(403);
+    expect((await page.request.get('/api/moderation/users')).status()).toBe(403);
+    expect((await page.request.post('/api/moderation/users', { data: { userId: E2E_USER_ID, role: 'admin' } })).status()).toBe(403);
 
-    await page.goto('/en/dashboard/admin/staff-log');
+    for (const tool of ['staff-log', 'users']) {
+      await page.goto(`/en/dashboard/admin/${tool}`);
 
-    await expect(page.getByText('You do not have access to admin tools.')).toBeVisible();
+      await expect(page.getByText('You do not have access to admin tools.')).toBeVisible();
+    }
   });
 });

@@ -14,7 +14,7 @@ import (
 // doctors and staff, and calls that are not made by a signed-in user. Every
 // other /api path needs the consent, so a new route is closed by default.
 var withoutConsent = []string{
-	"/api/user/", "/api/email/", "/api/push/", "/api/community/", "/api/moderation/", "/api/admin/",
+	"/api/user/", "/api/email/", "/api/push/", "/api/moderation/", "/api/admin/",
 	"/api/clinician/", "/api/doctor-verification/", "/api/feature-requests/", "/api/blog/",
 	"/api/space-weather/", "/api/cron/", "/api/csp-report/",
 	// Answers each tool call on its own, in the protocol's error format.

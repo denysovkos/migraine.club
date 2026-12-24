@@ -16,7 +16,6 @@ export const Footer = () => {
     { href: '/mcp', label: t('ai_connector') },
   ];
   const clubLinks = [
-    { href: '/community', label: t('community') },
     { href: '/blog', label: t('blog') },
   ];
   const legalLinks = [

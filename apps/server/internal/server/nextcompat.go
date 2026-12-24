@@ -35,6 +35,9 @@ var repeatedSlashes = regexp.MustCompile(`//+`)
 // aiConnector is the redirects() of next.config.mjs: the MCP guide moved.
 var aiConnector = regexp.MustCompile(`^(/[^/]+)?/help/ai-connector$`)
 
+// community was removed from the site, but links to it are still around.
+var community = regexp.MustCompile(`^(/(?:de|en|es|fr|it|pl|pt|uk))?(/dashboard)?/community(?:/.*)?$`)
+
 // splitURI splits the raw request target into path and query (with "?").
 func splitURI(r *http.Request) (string, string) {
 	uri := r.RequestURI
@@ -63,6 +66,14 @@ func nextNormalize(next http.Handler) http.Handler {
 		}
 		if m := aiConnector.FindStringSubmatch(path); m != nil {
 			nextRedirect(w, r, m[1]+"/mcp"+query)
+			return
+		}
+		if m := community.FindStringSubmatch(path); m != nil {
+			home := m[1] + m[2]
+			if home == "" {
+				home = "/"
+			}
+			nextRedirect(w, r, home)
 			return
 		}
 		next.ServeHTTP(w, r)

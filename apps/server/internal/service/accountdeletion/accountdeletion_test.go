@@ -36,8 +36,6 @@ func TestSpecsCoverEveryTableOnce(t *testing.T) {
 	require.Equal(t, "user", specs[len(specs)-1].Table, `"user" is deleted last`)
 	require.Equal(t, `DELETE FROM "episode" WHERE "user_id" = $1`,
 		accountdeletion.Statement(dataexport.Spec{Table: "episode", Owner: "user_id"}))
-	require.Equal(t, `DELETE FROM "community_post" WHERE "author_id" = $1`,
-		accountdeletion.Statement(dataexport.Spec{Table: "community_post", Owner: "author_id"}))
 	require.True(t, strings.HasPrefix(accountdeletion.Statement(dataexport.Spec{Table: "user_consent", Owner: "user_id"}), "UPDATE"))
 }
 

@@ -28,9 +28,8 @@ vi.mock('@/components/ui/separator', () => ({
   Separator: () => <div>separator</div>,
 }));
 
-vi.mock('@/hooks/useModeration', () => ({
+vi.mock('@/hooks/useUserRole', () => ({
   useUserRole: () => ({
-    isModerator: false,
     isAdmin: false,
   }),
 }));

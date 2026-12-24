@@ -6,7 +6,6 @@
 export const OG_PAGES = {
   home: 'Index',
   product: 'ProductPage',
-  community: 'CommunityPage',
   mcp: 'HelpAiConnector',
   install: 'InstallPage',
   blog: 'BlogPage',

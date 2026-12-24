@@ -6,15 +6,8 @@ import { expect, test } from './_fixtures';
  * Behaviour added by the December 2026 security audit fixes: each test is a
  * path a user (or an attacker using their session) can reach.
  */
-const OTHER_USER_ID = 'e2e_hardening_other_user';
 
 test.describe('security hardening', () => {
-  test.afterEach(async () => {
-    await query('DELETE FROM community_comment WHERE author_id = $1 OR post_id IN (SELECT id FROM community_post WHERE author_id = $1)', [OTHER_USER_ID]);
-    await query('DELETE FROM community_post WHERE author_id = $1', [OTHER_USER_ID]);
-    await query('DELETE FROM "user" WHERE id = $1', [OTHER_USER_ID]);
-  });
-
   test('a sleep check-in link from a notification saves only after a tap', async ({ page }) => {
     const logged: string[] = [];
     page.on('request', (r) => {
@@ -116,19 +109,19 @@ test.describe('security hardening', () => {
   });
 
   test('a write from another site with the session cookie is refused', async ({ page }) => {
-    const before = await query('SELECT id FROM community_post WHERE author_id = $1', [E2E_USER_ID]);
-    const res = await page.request.post('/api/community/posts', {
+    const before = await query('SELECT id FROM feature_request WHERE user_id = $1', [E2E_USER_ID]);
+    const res = await page.request.post('/api/feature-requests', {
       headers: { 'Cookie': '__session=e2e', 'Origin': 'https://evil.example', 'Sec-Fetch-Site': 'cross-site' },
-      data: { title: 'Cross-site post', body: 'should not exist' },
+      data: { title: 'Cross-site post', description: 'should not exist' },
     });
 
     expect(res.status()).toBe(403);
     expect((await res.json()).code).toBe('CROSS_SITE_REQUEST');
-    expect(await query('SELECT id FROM community_post WHERE author_id = $1', [E2E_USER_ID])).toHaveLength(before.length);
+    expect(await query('SELECT id FROM feature_request WHERE user_id = $1', [E2E_USER_ID])).toHaveLength(before.length);
 
-    const same = await page.request.post('/api/community/posts', {
+    const same = await page.request.post('/api/feature-requests', {
       headers: { 'Cookie': '__session=e2e', 'Sec-Fetch-Site': 'same-origin' },
-      data: { title: 'Same-site post', body: 'fine' },
+      data: { title: 'Same-site post', description: 'A long enough description' },
     });
 
     expect(same.status()).toBe(201);
@@ -152,37 +145,9 @@ test.describe('security hardening', () => {
     expect(row!.timezone).toBe('Europe/Berlin');
   });
 
-  test('a reply must answer a visible comment on the same post', async ({ page }) => {
-    await query('INSERT INTO "user" (id, display_name) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING', [OTHER_USER_ID, 'Other']);
-    const [other] = await query<{ post: string; comment: string }>(
-      `WITH p AS (INSERT INTO community_post (author_id, title, body) VALUES ($1, 'Other post', 'body') RETURNING id),
-            c AS (INSERT INTO community_comment (post_id, author_id, body) SELECT id, $1, 'their comment' FROM p RETURNING id, post_id)
-       SELECT post_id AS post, id AS comment FROM c`,
-      [OTHER_USER_ID],
-    );
-    const own = await page.request.post('/api/community/posts', { data: { title: 'My post', body: 'mine' } });
-
-    expect(own.status()).toBe(201);
-
-    const ownId = (await own.json()).id as string;
-
-    const res = await page.request.post('/api/community/comments', {
-      data: { postId: ownId, parentCommentId: other!.comment, body: 'reply across posts' },
-    });
-
-    expect(res.status()).toBe(400);
-    expect((await res.json()).error).toBe('Parent comment not found');
-
-    const ok = await page.request.post('/api/community/comments', {
-      data: { postId: other!.post, parentCommentId: other!.comment, body: 'a real reply' },
-    });
-
-    expect(ok.status()).toBe(201);
-  });
-
   test('an oversized request body is refused before it is read', async ({ request }) => {
-    const res = await request.post('/api/community/posts', {
-      data: { title: 'Huge', body: 'x'.repeat(3 * 1024 * 1024) },
+    const res = await request.post('/api/feature-requests', {
+      data: { title: 'Huge', description: 'x'.repeat(3 * 1024 * 1024) },
     });
 
     expect(res.status()).toBe(413);

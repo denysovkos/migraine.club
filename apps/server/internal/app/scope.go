@@ -14,7 +14,6 @@ import (
 var crossUser = []string{
 	"/api/admin/",
 	"/api/clinician/",
-	"/api/community/",
 	"/api/cron/",
 	"/api/doctor-verification/",
 	"/api/email/",

@@ -7,7 +7,7 @@ import { AdminHub } from './AdminHub';
 
 const role = vi.hoisted(() => ({ isAdmin: true, loading: false }));
 
-vi.mock('@/hooks/useModeration', () => ({ useUserRole: () => role }));
+vi.mock('@/hooks/useUserRole', () => ({ useUserRole: () => role }));
 vi.mock('@/features/auth/ProtectFallback', () => ({ ProtectFallback: (p: { trigger: React.ReactNode }) => p.trigger }));
 
 function renderHub() {
@@ -26,18 +26,16 @@ describe('AdminHub', () => {
   it('shows each tool in its group with what is waiting', async () => {
     role.isAdmin = true;
     vi.stubGlobal('fetch', vi.fn(async (url: string) => {
-      const body = url.startsWith('/api/moderation')
-        ? { reports: [{}, {}, {}] }
-        : url.startsWith('/api/admin/doctor')
-          ? { applications: [] }
-          : { requests: [{ resolution: 'SENT' }] };
+      const body = url.startsWith('/api/admin/doctor')
+        ? { applications: [] }
+        : { requests: [{ resolution: 'SENT' }] };
       return new Response(JSON.stringify(body));
     }));
 
     renderHub();
 
-    expect(await screen.findByText('3 open reports')).toBeInTheDocument();
-    expect(screen.getByText('Nothing to review')).toBeInTheDocument();
+    expect(await screen.findByText('Nothing to review')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /User Management/ })).toHaveAttribute('href', '/dashboard/admin/users');
     expect(screen.getByText('1 new request')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Doctor verifications/ })).toHaveAttribute('href', '/dashboard/admin/doctor-verifications');
     expect(screen.getByRole('link', { name: /Feature requests/ })).toHaveAttribute('href', '/dashboard/admin/feature-requests');
