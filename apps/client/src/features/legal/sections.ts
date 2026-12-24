@@ -12,7 +12,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   { id: 'data', blocks: [{ p: 'p1' }, { ul: items('li', 9) }, { p: 'p2' }] },
   { id: 'legal', blocks: [{ ul: items('li', 6) }, { p: 'p1' }] },
   { id: 'use', blocks: [{ ul: items('li', 4) }] },
-  { id: 'processors', blocks: [{ p: 'p1' }, { ul: items('li', 12) }, { p: 'p2' }, { p: 'p3' }] },
+  { id: 'processors', blocks: [{ p: 'p1' }, { ul: items('li', 11) }, { p: 'p2' }, { p: 'p3' }] },
   { id: 'transfers', blocks: [{ p: 'p1' }] },
   { id: 'ai', blocks: [{ p: 'p1' }, { p: 'p2' }, { p: 'p3' }] },
   { id: 'sharing', blocks: [{ ul: items('li', 3) }] },

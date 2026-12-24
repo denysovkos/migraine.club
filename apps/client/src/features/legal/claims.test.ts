@@ -48,15 +48,24 @@ describe('claims about security', () => {
   it.each(files)('%s lists the network and email providers', (file) => {
     const { Legal } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
 
-    expect(Legal.privacy_processors_li9).toContain('Cloudflare');
-    expect(Legal.privacy_processors_li10).toContain('Resend');
+    expect(Legal.privacy_processors_li8).toContain('Cloudflare');
+    expect(Legal.privacy_processors_li9).toContain('Resend');
+  });
+
+  it.each(files)('%s says where server logs are kept and names no log service we do not use', (file) => {
+    const text = readFileSync(path.join(dir, file), 'utf8');
+    const { Legal } = JSON.parse(text);
+
+    expect(Legal.privacy_processors_li1).toMatch(/Render.+IP/);
+    expect(Legal.privacy_retention_li3).toContain('Render');
+    expect(text).not.toContain('Better Stack');
   });
 
   it.each(files)('%s names the services that look up a city from the browser', (file) => {
     const { Legal } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
 
-    expect(Legal.privacy_processors_li7).toContain('Open-Meteo');
-    expect(Legal.privacy_processors_li7).toContain('OpenStreetMap Foundation');
+    expect(Legal.privacy_processors_li6).toContain('Open-Meteo');
+    expect(Legal.privacy_processors_li6).toContain('OpenStreetMap Foundation');
   });
 
   it.each(files)('%s says that Google Analytics needs consent and sets cookies, and names no Google ads', (file) => {
@@ -65,7 +74,7 @@ describe('claims about security', () => {
 
     expect(CookieBanner.analytics_description).toContain('Google Analytics');
     expect(Legal.privacy_legal_li4).toContain('Google Analytics');
-    expect(Legal.privacy_processors_li12).toContain('Google Ireland Limited');
+    expect(Legal.privacy_processors_li11).toContain('Google Ireland Limited');
     expect(Legal.privacy_cookies_li2).toContain('_ga_*');
     expect(text.match(/Google[ -]Ads/g) ?? []).toEqual([]);
   });
@@ -76,6 +85,6 @@ describe('claims about security', () => {
     expect(ProjectNotice.text).toMatch(/<impressum>.+<\/impressum>/);
     expect(Footer.impressum).toBeTruthy();
     expect(Legal.impressum_title).toContain('Impressum');
-    expect(Legal.privacy_processors_li11).toContain('TC Medien GmbH');
+    expect(Legal.privacy_processors_li10).toContain('TC Medien GmbH');
   });
 });
