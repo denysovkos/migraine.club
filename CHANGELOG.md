@@ -1,3 +1,9 @@
+## [1.52.1](https://github.com/denysovkos/migraine.club/compare/v1.52.0...v1.52.1) (2026-12-24)
+
+### Bug Fixes
+
+* keep Google Analytics to our own stream ([#152](https://github.com/denysovkos/migraine.club/issues/152)) ([e4fb4c5](https://github.com/denysovkos/migraine.club/commit/e4fb4c56063910c42b7b48e739e7049d1f47b365))
+
 # [1.52.0](https://github.com/denysovkos/migraine.club/compare/v1.51.1...v1.52.0) (2026-12-24)
 
 ### Features
