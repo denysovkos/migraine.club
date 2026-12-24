@@ -57,10 +57,6 @@ export const Navbar = () => {
         </li>
 
         <li>
-          <Link href="/community">{t('community')}</Link>
-        </li>
-
-        <li>
           <Link href="/blog">{t('blog')}</Link>
         </li>
 

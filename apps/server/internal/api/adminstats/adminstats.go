@@ -12,7 +12,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/auth"
 	"github.com/denysovkos/migraine.club/internal/httpx"
 	"github.com/denysovkos/migraine.club/internal/service/activation"
-	"github.com/denysovkos/migraine.club/internal/service/community"
+	"github.com/denysovkos/migraine.club/internal/service/roles"
 )
 
 // periods are the sign-up periods the page offers, in days.
@@ -20,12 +20,12 @@ var periods = []int{30, 90, 180}
 
 type handlers struct {
 	d     *app.Deps
-	roles *community.Service
+	roles *roles.Service
 }
 
 // Mount registers the route.
 func Mount(r chi.Router, d *app.Deps) {
-	h := handlers{d: d, roles: &community.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
+	h := handlers{d: d, roles: &roles.Service{Q: d.Q, Log: d.Log, Now: d.Clock}}
 	r.Get("/api/admin/activation", h.activation)
 }
 

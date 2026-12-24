@@ -38,8 +38,7 @@ func (h accountHandlers) export(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, http.StatusInternalServerError, "Failed to export data")
 	}
 	now := h.d.Clock()
-	// Also collects community posts and uploaded documents, which only the
-	// system role reads. Every query filters by owner (see dataexport.Specs).
+	// Also collects uploaded documents, which only the system role reads. Every query filters by owner (see dataexport.Specs).
 	data, err := dataexport.Collect(db.AsSystem(r.Context()), h.d.Pool, uid, jsontime.New(now).Time)
 	if err != nil {
 		fail(err)

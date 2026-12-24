@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
-const STAFF_PAGES = /\/dashboard\/(?:admin|clinician|moderation)(?:\/|$)/;
+const STAFF_PAGES = /\/dashboard\/(?:admin|clinician)(?:\/|$)/;
 
 /**
  * On the pages of doctors and staff: says how to turn on two-factor sign-in

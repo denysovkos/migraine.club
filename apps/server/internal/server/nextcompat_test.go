@@ -36,6 +36,11 @@ func TestNextNormalize(t *testing.T) {
 		"/fr/help/ai-connector":       "/fr/mcp",
 		"/help/ai-connector/":         "/help/ai-connector",
 		"/anything/help/ai-connector": "/anything/mcp",
+		"/community?x=1":              "/",
+		"/de/community":               "/de",
+		"/en/community/guidelines":    "/en",
+		"/dashboard/community/new":    "/dashboard",
+		"/fr/dashboard/community":     "/fr/dashboard",
 	} {
 		w := serveRaw(h, http.MethodGet, target)
 		require.Equal(t, http.StatusPermanentRedirect, w.Code, target)
@@ -50,7 +55,7 @@ func TestNextNormalize(t *testing.T) {
 	require.Equal(t, http.StatusPermanentRedirect, head.Code)
 	require.Empty(t, head.Body.String())
 
-	for _, target := range []string{"/", "/dashboard", "/fr/mcp", "/help/ai-connector/more", "/a/b/help/ai-connector"} {
+	for _, target := range []string{"/", "/dashboard", "/fr/mcp", "/help/ai-connector/more", "/a/b/help/ai-connector", "/blog/community", "/communityx", "/api/community/posts"} {
 		require.Equal(t, http.StatusOK, serveRaw(h, http.MethodGet, target).Code, target)
 	}
 }

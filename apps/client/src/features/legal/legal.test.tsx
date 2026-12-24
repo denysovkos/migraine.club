@@ -15,7 +15,7 @@ const { LegalDocument } = await import('./LegalDocument');
 
 const locales = { en, fr, uk } as Record<string, { Legal: Record<string, string> }>;
 const used = [...legalKeys('privacy', PRIVACY_SECTIONS), ...legalKeys('terms', TERMS_SECTIONS), ...legalKeys('impressum', IMPRESSUM_SECTIONS)];
-const tags = ['b', 'repo', 'license', 'email', 'privacy', 'terms', 'impressum', 'mcp', 'community', 'authorities', 'reddit', 'blog'];
+const tags = ['b', 'repo', 'license', 'email', 'privacy', 'terms', 'impressum', 'mcp', 'authorities', 'reddit', 'blog'];
 
 function translator(locale: string) {
   return createTranslator({ locale, messages: locales[locale] as never, namespace: 'Legal' as never }) as never;

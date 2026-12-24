@@ -12,7 +12,6 @@ import {
   FileText,
   Home,
   LayoutDashboard,
-  MessageSquareText,
   Moon,
   MoreHorizontal,
   Plus,
@@ -32,7 +31,7 @@ import { useState } from 'react';
 import { LocaleSwitcher } from '@/components/LocaleSwitcher';
 import { useIsClinician } from '@/features/clinician/clinicianApi';
 import { useThemeMode } from '@/features/theme';
-import { useUserRole } from '@/hooks/useModeration';
+import { useUserRole } from '@/hooks/useUserRole';
 import { LogoMark } from '@/templates/LogoMark';
 import { AppConfig } from '@/utils/AppConfig';
 
@@ -46,9 +45,7 @@ const ICON_MAP: Record<MenuIconKey, typeof Home> = {
   outcomes: BarChart3,
   insights: Sparkles,
   questionnaires: ClipboardList,
-  community: MessageSquareText,
   share: Share2,
-  moderation: Shield,
   admin: Shield,
   doctor_verifications: Stethoscope,
   reports: FileText,
@@ -79,7 +76,7 @@ export function DashboardChrome({ menu, children }: { menu: MenuItem[]; children
   const t = useTranslations('DashboardNav');
   const pathname = usePathname();
   const router = useRouter();
-  const { isAdmin, isModerator } = useUserRole();
+  const { isAdmin } = useUserRole();
   const isClinician = useIsClinician();
   const { mounted, isDark, toggleTheme } = useThemeMode();
   const [expanded, setExpanded] = useState(true);
@@ -90,13 +87,7 @@ export function DashboardChrome({ menu, children }: { menu: MenuItem[]; children
     if (item.adminOnly && !isAdmin) {
       return false;
     }
-    if (item.moderatorOnly && !isModerator) {
-      return false;
-    }
     if (item.clinicianOnly && !isClinician) {
-      return false;
-    }
-    if (item.hideForAdmin && isAdmin) {
       return false;
     }
     return true;

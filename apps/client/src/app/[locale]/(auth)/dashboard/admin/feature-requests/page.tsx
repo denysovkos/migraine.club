@@ -33,7 +33,7 @@ export default async function AdminFeatureRequestsPage() {
         backHref="/dashboard/admin"
         backLabel="Admin"
         title="Feature requests"
-        description="Community-submitted ideas and product feedback."
+        description="Ideas and product feedback from users."
       />
 
       {requests.length === 0

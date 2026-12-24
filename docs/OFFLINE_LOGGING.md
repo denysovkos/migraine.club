@@ -15,7 +15,7 @@ Attacks, medication doses and diary entries can be logged without a connection. 
 | Diary day type, notes, sleep, pain-free | Check-in card, diary, notes | `PUT /api/diary/entry` |
 | Triggers and protectors | Attack form, factor logger | `POST /api/factors/log` |
 
-The whole app is cached when the service worker installs, so every page opens offline after a single visit. Data the device has fetched before is shown offline. A page that was never opened is served with the dashboard shell and renders from the cached code; its data appears once it has been fetched online. Reports, insights, exports, sharing and community stay online-only. Attack mode (`/quick/attack`, the dim three-button screen) is cached the same way as dashboard pages. It shows its own quiet "saved on this device" status instead of the sync pill.
+The whole app is cached when the service worker installs, so every page opens offline after a single visit. Data the device has fetched before is shown offline. A page that was never opened is served with the dashboard shell and renders from the cached code; its data appears once it has been fetched online. Reports, insights, exports and sharing stay online-only. Attack mode (`/quick/attack`, the dim three-button screen) is cached the same way as dashboard pages. It shows its own quiet "saved on this device" status instead of the sync pill.
 
 ## The installed app
 
@@ -82,7 +82,7 @@ The outbox and the SW caches (`migrennity-user-pages-<build>`, `migrennity-user-
 - On a confirmed sign-out or account switch, the app posts `CLEAR_USER_DATA` to the SW. That deletes the cached pages and API responses. Queued entries are kept, tagged with their owner, and only sent for that owner.
 - Opening sign-in or sign-up wipes them too, whatever the app saw of the sign-out, so the next person to sign in never sees the previous user's data. So does a background page refresh that the server sends to sign-in.
 - Pages and data the account hasn't confirmed online for 30 days are wiped instead of shown, for a lost or handed-on device. A 401 does not wipe them: Clerk's session token lives a minute, and a request can meet an expired one before it is refreshed.
-- Only the reads listed above are cached, never writes, auth, exports, sharing, community or reports. The server sends every API response as `Cache-Control: private, no-store`, so the browser's own HTTP cache and proxies keep none of it.
+- Only the reads listed above are cached, never writes, auth, exports, sharing or reports. The server sends every API response as `Cache-Control: private, no-store`, so the browser's own HTTP cache and proxies keep none of it.
 
 ## UI
 

@@ -51,7 +51,7 @@ func TestExportRequiresAuthAndAValidFormat(t *testing.T) {
 func TestExportJSONAndCSV(t *testing.T) {
 	e := newEnv(t)
 	e.Exec(`INSERT INTO "user" (id, display_name) VALUES ('u1', 'Me'), ('u2', 'Other')`)
-	e.Exec(`INSERT INTO community_post (author_id, title, body) VALUES ('u1', 'mine', 'b'), ('u2', 'theirs', 'b')`)
+	e.Exec(`INSERT INTO feature_request (user_id, title, description) VALUES ('u1', 'mine', 'b'), ('u2', 'theirs', 'b')`)
 
 	res := e.Do(apitest.Request{Path: "/api/user/export", User: "u1"})
 	require.Equal(t, 200, res.Status)
@@ -79,7 +79,7 @@ func TestDeleteAccount(t *testing.T) {
 	for _, u := range []string{"u1", "u2"} {
 		e.Exec(`INSERT INTO episode (user_id, start_time, intensity, pain_location, pain_type) VALUES ($1, now(), 3, 'left', 'throbbing')`, u)
 		e.Exec(`INSERT INTO user_consent (user_id, consent_type, version) VALUES ($1, 'terms', '1.0')`, u)
-		e.Exec(`INSERT INTO community_post (author_id, title, body) VALUES ($1, 't', 'b')`, u)
+		e.Exec(`INSERT INTO feature_request (user_id, title, description) VALUES ($1, 't', 'b')`, u)
 		e.Exec(`INSERT INTO user_weather_settings (user_id, lat, lon, timezone) VALUES ($1, 1, 2, 'UTC')`, u)
 		// Tables the old statement list left behind.
 		e.Exec(`INSERT INTO daily_diary_entry (user_id, local_date, timezone, day_type) VALUES ($1, current_date, 'UTC', 'headache')`, u)
@@ -96,7 +96,7 @@ func TestDeleteAccount(t *testing.T) {
 	for _, sql := range []string{
 		`SELECT count(*) FROM "user" WHERE id = $1`,
 		`SELECT count(*) FROM episode WHERE user_id = $1`,
-		`SELECT count(*) FROM community_post WHERE author_id = $1`,
+		`SELECT count(*) FROM feature_request WHERE user_id = $1`,
 		`SELECT count(*) FROM user_weather_settings WHERE user_id = $1`,
 		`SELECT count(*) FROM daily_diary_entry WHERE user_id = $1`,
 		`SELECT count(*) FROM factor WHERE user_id = $1`,

@@ -8,7 +8,6 @@ import {
   FileText,
   LayoutDashboard,
   ListChecks,
-  MessageSquareText,
   Settings,
   Share2,
   Shield,
@@ -30,7 +29,7 @@ import {
 import { Separator } from '@/components/ui/separator';
 import { useIsClinician } from '@/features/clinician/clinicianApi';
 import { ThemeToggleButton } from '@/features/theme/ThemeToggleButton';
-import { useUserRole } from '@/hooks/useModeration';
+import { useUserRole } from '@/hooks/useUserRole';
 import { Logo } from '@/templates/Logo';
 
 export type MenuIconKey
@@ -40,9 +39,7 @@ export type MenuIconKey
     | 'outcomes'
     | 'insights'
     | 'questionnaires'
-    | 'community'
     | 'share'
-    | 'moderation'
     | 'settings'
     | 'admin'
     | 'doctor_verifications'
@@ -53,11 +50,9 @@ export type MenuItem = {
   href: string;
   label: string;
   exact?: boolean;
-  moderatorOnly?: boolean;
   adminOnly?: boolean;
   /** Only for verified doctors (the clinician portal). */
   clinicianOnly?: boolean;
-  hideForAdmin?: boolean;
   icon?: MenuIconKey;
 };
 
@@ -65,7 +60,7 @@ export const DashboardHeader = (props: {
   menu: MenuItem[];
   variant?: 'top' | 'sidebar';
 }) => {
-  const { isModerator, isAdmin } = useUserRole();
+  const { isAdmin } = useUserRole();
   const isClinician = useIsClinician();
   const variant = props.variant ?? 'top';
 
@@ -74,13 +69,7 @@ export const DashboardHeader = (props: {
     if (item.adminOnly && !isAdmin) {
       return false;
     }
-    if (item.moderatorOnly && !isModerator) {
-      return false;
-    }
     if (item.clinicianOnly && !isClinician) {
-      return false;
-    }
-    if (item.hideForAdmin && isAdmin) {
       return false;
     }
     return true;
@@ -100,11 +89,8 @@ export const DashboardHeader = (props: {
         return Sparkles;
       case 'questionnaires':
         return ClipboardList;
-      case 'community':
-        return MessageSquareText;
       case 'share':
         return Share2;
-      case 'moderation':
       case 'admin':
         return Shield;
       case 'doctor_verifications':

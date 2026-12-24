@@ -578,27 +578,6 @@ async function ProductContent() {
         </div>
       </section>
 
-      {/* ── COMMUNITY ─────────────────────────────────────────── */}
-      <section id="community" className="scroll-mt-20 border-t border-border bg-background">
-        <div className="mx-auto max-w-5xl px-5 py-16 md:py-20">
-          <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-            <div className="space-y-3">
-              <div className="mk-eyebrow">{t('community_eyebrow')}</div>
-              <h2 className="font-display text-3xl leading-[1.1] text-foreground md:text-4xl">
-                {t('community_title')}
-              </h2>
-              <p className="max-w-xl text-muted-foreground">{t('community_text')}</p>
-            </div>
-            <Link
-              href="/community"
-              className="mk-pill mk-pill-outline"
-            >
-              {t('community_link')}
-            </Link>
-          </div>
-        </div>
-      </section>
-
       {/* ── PRIVACY ───────────────────────────────────────────── */}
       <section id="privacy-and-security" className="scroll-mt-20 border-t border-border bg-[var(--mk-surface)]">
         <div className="mx-auto max-w-5xl px-5 py-16 md:grid md:grid-cols-[1.1fr_1fr] md:items-start md:gap-16 md:py-24">

@@ -34,7 +34,7 @@ const LOCALES = AllLocales;
 const DEFAULT_LOCALE = 'en';
 
 /** The marketing pages rendered at build time (route patterns, routes.json). */
-export const PRERENDERED_PAGES = ['/', '/product', '/community', '/mcp', '/install', '/help/install-notifications', '/privacy', '/terms', '/impressum'];
+export const PRERENDERED_PAGES = ['/', '/product', '/mcp', '/install', '/help/install-notifications', '/privacy', '/terms', '/impressum'];
 
 function pathname(locale: string, route: string): string {
   if (locale === DEFAULT_LOCALE) {

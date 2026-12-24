@@ -8,7 +8,6 @@ import (
 	"github.com/denysovkos/migraine.club/internal/api/adminstats"
 	"github.com/denysovkos/migraine.club/internal/api/alerts"
 	"github.com/denysovkos/migraine.club/internal/api/blog"
-	"github.com/denysovkos/migraine.club/internal/api/community"
 	"github.com/denysovkos/migraine.club/internal/api/cron"
 	"github.com/denysovkos/migraine.club/internal/api/cycle"
 	"github.com/denysovkos/migraine.club/internal/api/devicetreatment"
@@ -33,6 +32,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/api/quests"
 	"github.com/denysovkos/migraine.club/internal/api/recap"
 	"github.com/denysovkos/migraine.club/internal/api/reports"
+	"github.com/denysovkos/migraine.club/internal/api/roles"
 	"github.com/denysovkos/migraine.club/internal/api/share"
 	"github.com/denysovkos/migraine.club/internal/api/streak"
 	"github.com/denysovkos/migraine.club/internal/api/supply"
@@ -68,7 +68,7 @@ func mountAPI(r chi.Router, d *app.Deps) {
 	reports.Mount(r, d)
 	alerts.Mount(r, d)
 	share.Mount(r, d)
-	community.Mount(r, d)
+	roles.Mount(r, d)
 	doctors.Mount(r, d)
 	pushapi.Mount(r, d)
 	cron.Mount(r, d)

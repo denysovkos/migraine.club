@@ -41,7 +41,7 @@ describe('BlogList', () => {
 });
 
 describe('BlogPostView', () => {
-  it('renders the body, the disclaimer and the community link', () => {
+  it('renders the body, the disclaimer and the discussion link', () => {
     withIntl(<BlogPostView post={{ ...post, body: '## Memory\n\nSee [our diary](/product).' }} locale="en" />);
 
     expect(screen.getByRole('heading', { level: 1, name: post.title })).toBeInTheDocument();

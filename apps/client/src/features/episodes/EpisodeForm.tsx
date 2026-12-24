@@ -76,7 +76,7 @@ type EpisodeFormProps = {
   isDeleting?: boolean;
   /** Rendered between the summary card and the detail rows (the pain timeline). */
   afterSummary?: React.ReactNode;
-  /** Rendered under the detail rows (weather, cycle, community). */
+  /** Rendered under the detail rows (weather, cycle). */
   context?: React.ReactNode;
 };
 

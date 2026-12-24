@@ -19,7 +19,6 @@ func TestScopeToUser(t *testing.T) {
 		"/api/clinician/patients":    "",
 		"/api/clinicianish":          "u1",
 		"/api/admin/audit-log":       "",
-		"/api/community/posts":       "",
 		"/api/moderation":            "",
 		"/api/something-new-one-day": "u1",
 	} {

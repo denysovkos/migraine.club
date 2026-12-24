@@ -4,12 +4,10 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  shared: { sharedPostId: null as string | null, isShared: false, loading: false },
   cycle: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), back: vi.fn() }) }));
-vi.mock('@/hooks/useCommunity', () => ({ useEpisodeSharedStatus: () => mocks.shared }));
 vi.mock('@/features/cycle/cycleApi', () => ({ fetchCycleContext: mocks.cycle }));
 vi.mock('@/features/intake/intakeApi', () => ({ fetchIntake: vi.fn(() => new Promise(() => {})) }));
 vi.mock('./PainTimeline', () => ({ PainTimeline: () => <div data-testid="pain-timeline" /> }));
@@ -42,7 +40,6 @@ function renderDetail() {
 }
 
 beforeEach(() => {
-  mocks.shared = { sharedPostId: null, isShared: false, loading: false };
   mocks.cycle.mockResolvedValue({ enabled: true, cycleDay: 2, withinPerimenstrualWindow: true });
   globalThis.fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => EPISODE })) as unknown as typeof fetch;
 });
@@ -56,21 +53,18 @@ describe('EpisodeDetail', () => {
     expect(screen.getByTestId('pain-timeline')).toBeInTheDocument();
     expect(within(context).getByText('High value')).toBeInTheDocument();
     expect(await within(context).findByRole('link', { name: 'Cycle day 2, perimenstrual' })).toHaveAttribute('href', '/dashboard/diary');
-    expect(within(context).getByRole('link', { name: 'Share with the community' })).toHaveAttribute('href', '/dashboard/community/new?episodeId=3');
     // The old stacked cards are gone.
     expect(screen.queryByText('Weather at attack start')).not.toBeInTheDocument();
     expect(screen.queryByText('Cycle context')).not.toBeInTheDocument();
   });
 
-  it('links to the discussion once the attack is shared, and says when weather is missing', async () => {
-    mocks.shared = { sharedPostId: 'p1', isShared: true, loading: false };
+  it('says when weather is missing', async () => {
     mocks.cycle.mockResolvedValue({ enabled: false, cycleDay: null, withinPerimenstrualWindow: false });
     globalThis.fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ...EPISODE, weatherContext: null }) })) as unknown as typeof fetch;
     renderDetail();
 
     const context = await screen.findByRole('region', { name: 'Around this attack' });
 
-    expect(within(context).getByRole('link', { name: 'Shared in the community' })).toHaveAttribute('href', '/dashboard/community/p1');
     expect(within(context).getByText('No weather data')).toBeInTheDocument();
     expect(within(context).queryByRole('link', { name: /Cycle day/ })).not.toBeInTheDocument();
   });

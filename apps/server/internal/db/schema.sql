@@ -57,55 +57,6 @@ CREATE TABLE "appointment_prep" (
   "updated_at" timestamp without time zone NOT NULL
 );
 
-CREATE TABLE "community_comment" (
-  "id" uuid NOT NULL,
-  "post_id" uuid NOT NULL,
-  "author_id" text NOT NULL,
-  "parent_comment_id" uuid,
-  "body" text NOT NULL,
-  "is_anonymous" boolean NOT NULL,
-  "visibility" text NOT NULL,
-  "created_at" timestamp without time zone NOT NULL,
-  "updated_at" timestamp without time zone NOT NULL
-);
-
-CREATE TABLE "community_post" (
-  "id" uuid NOT NULL,
-  "author_id" text NOT NULL,
-  "episode_id" integer,
-  "title" text NOT NULL,
-  "body" text NOT NULL,
-  "tags" text,
-  "is_anonymous" boolean NOT NULL,
-  "is_from_episode" boolean NOT NULL,
-  "visibility" text NOT NULL,
-  "score" integer NOT NULL,
-  "created_at" timestamp without time zone NOT NULL,
-  "updated_at" timestamp without time zone NOT NULL
-);
-
-CREATE TABLE "community_report" (
-  "id" uuid NOT NULL,
-  "post_id" uuid,
-  "comment_id" uuid,
-  "reporter_id" text NOT NULL,
-  "reason" text NOT NULL,
-  "details" text,
-  "status" text NOT NULL,
-  "created_at" timestamp without time zone NOT NULL,
-  "resolved_by" text,
-  "resolved_at" timestamp without time zone
-);
-
-CREATE TABLE "community_vote" (
-  "id" uuid NOT NULL,
-  "post_id" uuid NOT NULL,
-  "user_id" text NOT NULL,
-  "value" integer NOT NULL,
-  "created_at" timestamp without time zone NOT NULL,
-  "updated_at" timestamp without time zone NOT NULL
-);
-
 CREATE TABLE "cron_run_lock" (
   "job_name" text NOT NULL,
   "locked_at" timestamp without time zone NOT NULL,

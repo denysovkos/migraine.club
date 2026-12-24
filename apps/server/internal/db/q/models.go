@@ -67,55 +67,6 @@ type AppointmentPrep struct {
 	UpdatedAt         jsontime.Time   `json:"updatedAt"`
 }
 
-type CommunityComment struct {
-	ID              string        `json:"id"`
-	PostID          string        `json:"postId"`
-	AuthorID        string        `json:"authorId"`
-	ParentCommentID *string       `json:"parentCommentId"`
-	Body            string        `json:"body"`
-	IsAnonymous     bool          `json:"isAnonymous"`
-	Visibility      string        `json:"visibility"`
-	CreatedAt       jsontime.Time `json:"createdAt"`
-	UpdatedAt       jsontime.Time `json:"updatedAt"`
-}
-
-type CommunityPost struct {
-	ID            string        `json:"id"`
-	AuthorID      string        `json:"authorId"`
-	EpisodeID     *int32        `json:"episodeId"`
-	Title         string        `json:"title"`
-	Body          string        `json:"body"`
-	Tags          *string       `json:"tags"`
-	IsAnonymous   bool          `json:"isAnonymous"`
-	IsFromEpisode bool          `json:"isFromEpisode"`
-	Visibility    string        `json:"visibility"`
-	Score         int32         `json:"score"`
-	CreatedAt     jsontime.Time `json:"createdAt"`
-	UpdatedAt     jsontime.Time `json:"updatedAt"`
-}
-
-type CommunityReport struct {
-	ID         string         `json:"id"`
-	PostID     *string        `json:"postId"`
-	CommentID  *string        `json:"commentId"`
-	ReporterID string         `json:"reporterId"`
-	Reason     string         `json:"reason"`
-	Details    *string        `json:"details"`
-	Status     string         `json:"status"`
-	CreatedAt  jsontime.Time  `json:"createdAt"`
-	ResolvedBy *string        `json:"resolvedBy"`
-	ResolvedAt *jsontime.Time `json:"resolvedAt"`
-}
-
-type CommunityVote struct {
-	ID        string        `json:"id"`
-	PostID    string        `json:"postId"`
-	UserID    string        `json:"userId"`
-	Value     int32         `json:"value"`
-	CreatedAt jsontime.Time `json:"createdAt"`
-	UpdatedAt jsontime.Time `json:"updatedAt"`
-}
-
 type CronRunLock struct {
 	JobName   string        `json:"jobName"`
 	LockedAt  jsontime.Time `json:"lockedAt"`

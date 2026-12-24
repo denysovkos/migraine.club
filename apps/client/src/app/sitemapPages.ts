@@ -7,7 +7,6 @@
 export const SITEMAP_PAGES = [
   { pathname: '/', file: 'src/app/[locale]/(unauth)/page.tsx', priority: 1.0 },
   { pathname: '/product', file: 'src/app/[locale]/(unauth)/product/page.tsx', priority: 0.9 },
-  { pathname: '/community', file: 'src/app/[locale]/(unauth)/community/page.tsx', priority: 0.8 },
   { pathname: '/mcp', file: 'src/app/[locale]/(unauth)/mcp/page.tsx', priority: 0.8 },
   { pathname: '/install', file: 'src/app/[locale]/(unauth)/install/page.tsx', priority: 0.7 },
   { pathname: '/blog', file: 'src/app/[locale]/(unauth)/blog/page.tsx', priority: 0.6 },

@@ -24,7 +24,7 @@ const FormatVersion = "1"
 const Format = "migraine.club/user-data-export"
 
 // Spec is ExportTableSpec: the column scoping rows to the user, and keys left
-// out (credentials, payment-provider ids, staff-only moderation fields).
+// out (credentials, payment-provider ids, staff-only fields).
 type Spec struct {
 	Table, Owner string
 	Omit         []string
@@ -77,10 +77,6 @@ var Tables = []Spec{
 	{"email_preference", "user_id", nil},
 	{"email_consent_event", "user_id", nil},
 	{"email_send", "user_id", []string{"providerId"}},
-	{"community_post", "author_id", nil},
-	{"community_comment", "author_id", nil},
-	{"community_vote", "user_id", nil},
-	{"community_report", "reporter_id", []string{"resolvedBy"}},
 	{"feature_request", "user_id", nil},
 	{"doctor_verification_application", "user_id", []string{"reviewedByAdminId", "adminNotes"}},
 	{"mcp_tool_call_audit", "user_id", nil},

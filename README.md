@@ -53,7 +53,6 @@ It does not diagnose, recommend treatment or predict attacks. It summarises what
 | **Cycle tracking** | Optional menstrual cycle context for attacks. |
 | **Programs** | Guided self-management programs with daily prompts and progress. |
 | **Reports and sharing** | Clinician report (PDF), appointment prep, and tokenised share links with an expiry and a chosen date range. |
-| **Community** | Moderated posts with anonymous posting and verified-doctor replies. |
 | **Notifications** | Web Push for daily risk alerts, medication and program reminders, and stale ongoing attacks. See [docs/PUSH_NOTIFICATIONS.md](docs/PUSH_NOTIFICATIONS.md). |
 | **AI connector** | An MCP server that lets Claude, ChatGPT and other clients read your history and log entries for you. See [docs/MCP_SERVER.md](docs/MCP_SERVER.md). |
 | **PWA and offline logging** | Installable on iOS, Android and desktop. Attacks, doses and diary entries logged offline are kept on the device and synced in order when the connection returns, with their original times. See [docs/OFFLINE_LOGGING.md](docs/OFFLINE_LOGGING.md). |
@@ -140,7 +139,7 @@ docs/             Feature notes
 
 | Route | Purpose |
 | --- | --- |
-| `/` , `/product`, `/community`, `/mcp`, `/install` | Public pages |
+| `/` , `/product`, `/mcp`, `/install` | Public pages |
 | `/dashboard` | Today view with Weather Pain Index |
 | `/dashboard/episodes` | Attack list, new attack, attack detail |
 | `/dashboard/diary` | Daily diary |
@@ -149,7 +148,6 @@ docs/             Feature notes
 | `/dashboard/questionnaires` | HIT-6, MIDAS, MSQ |
 | `/dashboard/reports` | Clinician report and appointment prep |
 | `/dashboard/programs` | Programs library and progress |
-| `/dashboard/community` | Community feed |
 | `/dashboard/settings/*` | Account, profile, medications, treatments, cycle, location, notifications, privacy, modules |
 | `/share/[token]` | Read-only shared report |
 | `/api/mcp` | MCP server (streamable HTTP) |
@@ -267,7 +265,7 @@ There are no delete tools. Every call is audited without storing arguments or pa
 - Every personal-data endpoint requires authentication. Share links are tokenised, scoped to a date range and expire.
 - Health-data consent is recorded explicitly, and writes through the MCP server fail without it.
 - Weather context is optional and only computed once a location is set.
-- Account deletion and self-service data export are available from privacy settings. `GET /api/user/export?format=json` returns every user-owned record in one file; `format=csv` returns a ZIP with one CSV per table. Share-link tokens, push keys, payment-provider IDs and staff-only moderation fields are left out. When adding a user-scoped table, add it to `Tables` in `apps/server/internal/service/dataexport/dataexport.go`.
+- Account deletion and self-service data export are available from privacy settings. `GET /api/user/export?format=json` returns every user-owned record in one file; `format=csv` returns a ZIP with one CSV per table. Share-link tokens, push keys, payment-provider IDs and staff-only fields are left out. When adding a user-scoped table, add it to `Tables` in `apps/server/internal/service/dataexport/dataexport.go`.
 
 ## Internationalisation
 
