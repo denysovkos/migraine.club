@@ -32,4 +32,13 @@ describe('claims about security', () => {
 
     expect(text.match(/Google Analytics|Google[ -]Ads/g) ?? []).toEqual([]);
   });
+
+  it.each(files)('%s links the Impressum in the notice and labels it in the footer', (file) => {
+    const { Footer, Legal, ProjectNotice } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+
+    expect(ProjectNotice.text).toMatch(/<impressum>.+<\/impressum>/);
+    expect(Footer.impressum).toBeTruthy();
+    expect(Legal.impressum_title).toContain('Impressum');
+    expect(Legal.privacy_processors_li11).toContain('TC Medien GmbH');
+  });
 });

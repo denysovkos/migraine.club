@@ -13,4 +13,5 @@ export const SITEMAP_PAGES = [
   { pathname: '/help/install-notifications', file: 'src/app/[locale]/(unauth)/help/install-notifications/page.tsx', priority: 0.6 },
   { pathname: '/privacy', file: 'src/app/[locale]/(unauth)/privacy/page.tsx', priority: 0.6 },
   { pathname: '/terms', file: 'src/app/[locale]/(unauth)/terms/page.tsx', priority: 0.6 },
+  { pathname: '/impressum', file: 'src/app/[locale]/(unauth)/impressum/page.tsx', priority: 0.3 },
 ] as const;

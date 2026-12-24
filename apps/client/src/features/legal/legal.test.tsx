@@ -5,7 +5,8 @@ import { render, screen, within } from '@testing-library/react';
 import { createTranslator } from 'use-intl/core';
 import { describe, expect, it, vi } from 'vitest';
 
-import { legalKeys, PRIVACY_SECTIONS, TERMS_SECTIONS } from './sections';
+import { OPERATOR } from './operator';
+import { IMPRESSUM_SECTIONS, legalKeys, PRIVACY_SECTIONS, TERMS_SECTIONS } from './sections';
 
 vi.mock('@/templates/Navbar', () => ({ Navbar: () => null }));
 vi.mock('@/templates/Footer', () => ({ Footer: () => null }));
@@ -13,8 +14,8 @@ vi.mock('@/templates/Footer', () => ({ Footer: () => null }));
 const { LegalDocument } = await import('./LegalDocument');
 
 const locales = { en, fr, uk } as Record<string, { Legal: Record<string, string> }>;
-const used = [...legalKeys('privacy', PRIVACY_SECTIONS), ...legalKeys('terms', TERMS_SECTIONS)];
-const tags = ['b', 'repo', 'license', 'email', 'privacy', 'terms', 'mcp', 'community', 'authorities', 'reddit', 'blog'];
+const used = [...legalKeys('privacy', PRIVACY_SECTIONS), ...legalKeys('terms', TERMS_SECTIONS), ...legalKeys('impressum', IMPRESSUM_SECTIONS)];
+const tags = ['b', 'repo', 'license', 'email', 'privacy', 'terms', 'impressum', 'mcp', 'community', 'authorities', 'reddit', 'blog'];
 
 function translator(locale: string) {
   return createTranslator({ locale, messages: locales[locale] as never, namespace: 'Legal' as never }) as never;
@@ -49,6 +50,31 @@ describe('legal pages', () => {
 
     expect(screen.getByRole('link', { name: 'public repository' })).toHaveAttribute('href', 'https://github.com/denysovkos/migraine.club');
     expect(screen.getByRole('link', { name: 'MIT License' })).toHaveAttribute('href', expect.stringContaining('/LICENSE'));
+  });
+
+  it.each([['privacy', PRIVACY_SECTIONS, 'controller'], ['terms', TERMS_SECTIONS, 'about'], ['impressum', IMPRESSUM_SECTIONS, 'operator']] as const)('names the operator with a full postal address in the %s page', (doc, sections, id) => {
+    render(<LegalDocument t={translator('en')} doc={doc} sections={sections} />);
+    const address = document.getElementById(id)!.querySelector('address')!;
+
+    for (const line of ['Kostiantyn Denysov', 'c/o Adressgeber', 'An der Alten Ziegelei 38', '48157 Münster', 'Deutschland / Germany', 'support@migraine.club']) {
+      expect(within(address).getByText(line)).toBeInTheDocument();
+    }
+  });
+
+  it('says which language counts in the terms, but not in the Impressum', () => {
+    const notice = en.Legal.translation_notice;
+    const { unmount } = render(<LegalDocument t={translator('en')} doc="terms" sections={TERMS_SECTIONS} />);
+
+    expect(screen.getByText(notice)).toBeInTheDocument();
+
+    unmount();
+    render(<LegalDocument t={translator('en')} doc="impressum" sections={IMPRESSUM_SECTIONS} />);
+
+    expect(screen.queryByText(notice)).not.toBeInTheDocument();
+  });
+
+  it('only ever publishes a c/o address, never a home address', () => {
+    expect(OPERATOR.address[0]).toMatch(/^c\/o /);
   });
 
   it.each(Object.keys(locales))('renders the %s terms without a message error', (locale) => {

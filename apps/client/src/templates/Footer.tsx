@@ -22,6 +22,7 @@ export const Footer = () => {
   const legalLinks = [
     { href: '/privacy', label: t('privacy_policy') },
     { href: '/terms', label: t('terms_of_service') },
+    { href: '/impressum', label: t('impressum') },
   ];
 
   return (
@@ -33,7 +34,7 @@ export const Footer = () => {
             <p className="max-w-xs text-[15px] leading-relaxed text-[var(--mk-band-mute)]">{t('tagline')}</p>
           </div>
           {[productLinks, clubLinks, legalLinks].map((group, i) => (
-            <ul key={group[0]!.href} className="space-y-3 text-[15px]" aria-label={i === 2 ? 'Legal' : undefined}>
+            <ul key={group[0]!.href} className="min-w-0 space-y-3 hyphens-auto break-words text-[15px]" aria-label={i === 2 ? 'Legal' : undefined}>
               {group.map(link => (
                 <li key={link.href}>
                   <Link href={link.href} className="text-[var(--mk-band-ink)] opacity-85 transition-opacity hover:opacity-100">

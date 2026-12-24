@@ -16,6 +16,9 @@ describe('ProjectNotice', () => {
     );
 
     expect(screen.getByRole('complementary')).toHaveTextContent(leave);
-    expect(screen.getByRole('link')).toHaveAttribute('href', 'https://github.com/denysovkos/migraine.club');
+
+    const hrefs = screen.getAllByRole('link').map(a => a.getAttribute('href'));
+
+    expect(hrefs).toEqual(['/impressum', 'https://github.com/denysovkos/migraine.club']);
   });
 });

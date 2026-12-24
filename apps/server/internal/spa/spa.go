@@ -107,7 +107,7 @@ const nextVary = "rsc, next-router-state-tree, next-router-prefetch, next-router
 var publicPages = map[string]bool{
 	"/": true, "/product": true, "/community": true, "/mcp": true, "/install": true, "/start": true,
 	"/blog": true, "/blog/:slug": true, "/help/install-notifications": true,
-	"/privacy": true, "/terms": true,
+	"/privacy": true, "/terms": true, "/impressum": true,
 }
 
 // Cache-Control of the pages. Health data and anything behind sign-in stay

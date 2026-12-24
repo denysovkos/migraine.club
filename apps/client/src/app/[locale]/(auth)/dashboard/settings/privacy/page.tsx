@@ -300,6 +300,13 @@ export default function PrivacySettingsPage() {
             <FileText className="size-4" />
             {t('view_terms')}
           </Link>
+          <Link
+            href="/impressum"
+            className="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-colors hover:bg-muted"
+          >
+            <FileText className="size-4" />
+            {t('view_impressum')}
+          </Link>
         </div>
       </DashboardSection>
 

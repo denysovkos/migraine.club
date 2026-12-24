@@ -1,0 +1,57 @@
+import { E2E_USER_ID, query } from './_db';
+import { expect, test } from './_fixtures';
+
+const ADDRESS = ['Kostiantyn Denysov', 'c/o Adressgeber', 'An der Alten Ziegelei 38', '48157 Münster'];
+
+test.describe('Impressum', () => {
+  for (const [path, label, title] of [['/', 'Legal notice', 'Legal notice (Impressum)'], ['/de', 'Impressum', 'Impressum']] as const) {
+    test(`is one click from the footer of ${path} and names the operator`, async ({ page }) => {
+      await page.goto(path);
+      await page.getByRole('contentinfo').getByRole('link', { name: label, exact: true }).click();
+
+      await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+
+      for (const line of ADDRESS) {
+        await expect(page.locator('#operator address')).toContainText(line);
+      }
+
+      await expect(page.locator('#operator address').getByRole('link')).toHaveAttribute('href', 'mailto:support@migraine.club');
+    });
+  }
+
+  test('is in the HTML the server sends, without JavaScript', async ({ request }) => {
+    const response = await request.get('/impressum');
+    const html = await response.text();
+
+    expect(response.status()).toBe(200);
+
+    for (const line of ADDRESS) {
+      expect(html).toContain(line);
+    }
+  });
+
+  test('the privacy policy names the controller', async ({ page }) => {
+    await page.goto('/privacy');
+
+    for (const line of ADDRESS) {
+      await expect(page.locator('#controller address')).toContainText(line);
+    }
+  });
+
+  // Mock auth is always signed in, so /sign-up redirects; the consent dialog shows the same notice.
+  test('the notice before health data links to it, and opens it next to the dialog', async ({ page }) => {
+    await query('UPDATE user_consent SET version = \'1.0\' WHERE user_id = $1', [E2E_USER_ID]);
+    await page.goto('/en/dashboard/insights');
+
+    const link = page.getByRole('complementary', { name: 'Please read before you join' }).getByRole('link', { name: 'legal notice' });
+    const [opened] = await Promise.all([page.waitForEvent('popup'), link.click()]);
+
+    await expect(opened.locator('#operator address')).toContainText('48157 Münster');
+  });
+
+  test('the signed-in privacy settings link to it', async ({ page }) => {
+    await page.goto('/en/dashboard/settings/privacy');
+
+    await expect(page.getByRole('main').getByRole('link', { name: 'View legal notice' })).toHaveAttribute('href', /\/impressum$/);
+  });
+});
