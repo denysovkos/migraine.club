@@ -52,11 +52,11 @@ describe('legal pages', () => {
     expect(screen.getByRole('link', { name: 'MIT License' })).toHaveAttribute('href', expect.stringContaining('/LICENSE'));
   });
 
-  it.each([['privacy', PRIVACY_SECTIONS, 'controller'], ['terms', TERMS_SECTIONS, 'about'], ['impressum', IMPRESSUM_SECTIONS, 'operator']] as const)('names the operator with a full postal address in the %s page', (doc, sections, id) => {
+  it.each([['privacy', PRIVACY_SECTIONS, 'controller'], ['terms', TERMS_SECTIONS, 'about'], ['impressum', IMPRESSUM_SECTIONS, 'operator']] as const)('shows the project with a full postal address in the %s page', (doc, sections, id) => {
     render(<LegalDocument t={translator('en')} doc={doc} sections={sections} />);
     const address = document.getElementById(id)!.querySelector('address')!;
 
-    for (const line of ['Kostiantyn Denysov', 'c/o Adressgeber', 'An der Alten Ziegelei 38', '48157 Münster', 'Deutschland / Germany', 'support@migraine.club']) {
+    for (const line of ['Migraine Club', 'c/o Adressgeber #2514', 'An der Alten Ziegelei 38', '48157 Münster', 'Deutschland / Germany', 'support@migraine.club']) {
       expect(within(address).getByText(line)).toBeInTheDocument();
     }
   });
@@ -73,8 +73,10 @@ describe('legal pages', () => {
     expect(screen.queryByText(notice)).not.toBeInTheDocument();
   });
 
-  it('only ever publishes a c/o address, never a home address', () => {
-    expect(OPERATOR.address[0]).toMatch(/^c\/o /);
+  it('only ever publishes the project name and a c/o address, never a person or a home address', () => {
+    expect(OPERATOR.project).toBe('Migraine Club');
+    expect(OPERATOR.address[0]).toMatch(/^c\/o Adressgeber #\d+$/);
+    expect(Object.keys(OPERATOR)).toEqual(['project', 'address', 'country', 'email']);
   });
 
   it.each(Object.keys(locales))('renders the %s terms without a message error', (locale) => {

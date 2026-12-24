@@ -1,12 +1,13 @@
 /**
- * Who runs migraine.club, as shown in the Impressum, the Privacy Policy and
- * the Terms (DDG § 5, MStV § 18, GDPR Art. 13(1)(a)). The address is a rented
- * c/o address that accepts letters. This repository is public: never put the
- * operator's home address here.
+ * How to reach whoever runs migraine.club, as shown in the Impressum, the
+ * Privacy Policy and the Terms. The operator is a private person who does not
+ * publish their name. The address is a rented c/o address that accepts
+ * letters; the number in it is needed for them to arrive. This repository is
+ * public: never put the operator's name or home address here.
  */
 export const OPERATOR = {
-  name: 'Kostiantyn Denysov',
-  address: ['c/o Adressgeber', 'An der Alten Ziegelei 38', '48157 Münster'],
+  project: 'Migraine Club',
+  address: ['c/o Adressgeber #2514', 'An der Alten Ziegelei 38', '48157 Münster'],
   country: 'Deutschland / Germany',
   email: 'support@migraine.club',
 } as const;

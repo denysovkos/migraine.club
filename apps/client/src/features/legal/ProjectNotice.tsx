@@ -7,7 +7,7 @@ import { LEGAL_LINKS } from './operator';
 
 /**
  * Who runs this, said before anyone signs up or enters health data, so that
- * people who do not want that can leave. The name and address are in the
+ * people who do not want that can leave. The postal address is in the
  * Impressum it links to.
  */
 export function ProjectNotice() {

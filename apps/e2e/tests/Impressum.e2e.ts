@@ -1,11 +1,11 @@
 import { E2E_USER_ID, query } from './_db';
 import { expect, test } from './_fixtures';
 
-const ADDRESS = ['Kostiantyn Denysov', 'c/o Adressgeber', 'An der Alten Ziegelei 38', '48157 Münster'];
+const ADDRESS = ['Migraine Club', 'c/o Adressgeber #2514', 'An der Alten Ziegelei 38', '48157 Münster'];
 
 test.describe('Impressum', () => {
   for (const [path, label, title] of [['/', 'Legal notice', 'Legal notice (Impressum)'], ['/de', 'Impressum', 'Impressum']] as const) {
-    test(`is one click from the footer of ${path} and names the operator`, async ({ page }) => {
+    test(`is one click from the footer of ${path} and shows the postal address`, async ({ page }) => {
       await page.goto(path);
       await page.getByRole('contentinfo').getByRole('link', { name: label, exact: true }).click();
 
@@ -19,18 +19,20 @@ test.describe('Impressum', () => {
     });
   }
 
-  test('is in the HTML the server sends, without JavaScript', async ({ request }) => {
+  test('is in the HTML the server sends, and asks search engines not to index it', async ({ request }) => {
     const response = await request.get('/impressum');
     const html = await response.text();
 
     expect(response.status()).toBe(200);
+    expect(html).toMatch(/<meta name="robots" content="noindex/);
+    expect(await (await request.get('/sitemap.xml')).text()).not.toContain('/impressum');
 
     for (const line of ADDRESS) {
       expect(html).toContain(line);
     }
   });
 
-  test('the privacy policy names the controller', async ({ page }) => {
+  test('the privacy policy shows the same address', async ({ page }) => {
     await page.goto('/privacy');
 
     for (const line of ADDRESS) {

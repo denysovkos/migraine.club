@@ -15,6 +15,8 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
   return {
     title: t('impressum_meta_title'),
     description: t('impressum_meta_description'),
+    // Contact details for visitors of the site, not a page to find by searching.
+    robots: { index: false, follow: true },
     alternates: getPageAlternates((await props.params).locale, '/impressum'),
     openGraph: {
       title: t('impressum_meta_title'),

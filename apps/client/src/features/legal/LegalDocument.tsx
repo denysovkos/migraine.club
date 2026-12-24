@@ -7,7 +7,7 @@ import { Navbar } from '@/templates/Navbar';
 
 import { LEGAL_LINKS, OPERATOR } from './operator';
 
-/** One block of a section: a paragraph, a list, the operator's name and address, or the cookie button. */
+/** One block of a section: a paragraph, a list, the operator's address, or the cookie button. */
 export type LegalBlock
   = | { p: string }
     | { ul: string[] }
@@ -110,7 +110,7 @@ export function LegalDocument(props: {
                   if ('operator' in block) {
                     return (
                       <address key="operator" className="not-italic">
-                        <strong>{OPERATOR.name}</strong>
+                        <strong>{OPERATOR.project}</strong>
                         {[...OPERATOR.address, OPERATOR.country].map(line => (
                           <span key={line} className="block">{line}</span>
                         ))}
