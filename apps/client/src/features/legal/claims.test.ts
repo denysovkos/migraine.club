@@ -52,6 +52,13 @@ describe('claims about security', () => {
     expect(Legal.privacy_processors_li10).toContain('Resend');
   });
 
+  it.each(files)('%s names the services that look up a city from the browser', (file) => {
+    const { Legal } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+
+    expect(Legal.privacy_processors_li7).toContain('Open-Meteo');
+    expect(Legal.privacy_processors_li7).toContain('OpenStreetMap Foundation');
+  });
+
   it.each(files)('%s says that Google Analytics needs consent and sets cookies, and names no Google ads', (file) => {
     const text = readFileSync(path.join(dir, file), 'utf8');
     const { CookieBanner, Legal } = JSON.parse(text);

@@ -47,10 +47,14 @@ function round4(n: number): number {
   return Math.round(n * 10000) / 10000;
 }
 
-/** Best-effort "City, CC" for a coordinate. Failing quietly leaves the label empty. */
+/**
+ * Best-effort "City, CC" for a coordinate. Failing quietly leaves the label
+ * empty. A city name does not need the exact position, so the service only
+ * gets one rounded to about 1 km (the privacy policy says so).
+ */
 async function reverseGeocode(lat: number, lon: number): Promise<string> {
   try {
-    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat.toFixed(2)}&lon=${lon.toFixed(2)}&format=json`);
     if (!res.ok) {
       return '';
     }

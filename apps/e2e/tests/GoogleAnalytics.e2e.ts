@@ -96,6 +96,30 @@ test.describe('Google Analytics', () => {
     expect(urls).toHaveLength(1);
   });
 
+  test('reaches only our own Google Analytics stream, not the linked ads account', async ({ page }) => {
+    const sent: string[] = [];
+    await fakeGoogle(page);
+    // Stands in for the linked ads account: the tag reports to it by itself.
+    await page.route(/googletagmanager\.com/, route => route.fulfill({
+      contentType: 'text/javascript',
+      body: `
+        const ads = 'https://pagead2.googlesyndication.com/ccm/collect';
+        Promise.allSettled([fetch('https://region1.google-analytics.com/g/collect', { mode: 'no-cors' }), fetch(ads, { mode: 'no-cors' })])
+          .then((r) => { window.googleResults = r.map(x => x.status); });
+        new Image().src = ads;`,
+    }));
+    await page.route(/google-analytics\.com|googlesyndication\.com/, async (route) => {
+      sent.push(new URL(route.request().url()).host);
+      await route.fulfill({ status: 204 });
+    });
+    await choose(page, { essential: true, analytics: true, timestamp: 1, version: 2 });
+    await page.goto('/');
+
+    await expect.poll(() => page.evaluate(() => (window as { googleResults?: string[] }).googleResults)).toEqual(['fulfilled', 'rejected']);
+    expect(sent).toEqual(['region1.google-analytics.com']);
+    expect(await page.evaluate(() => (window as unknown as Record<string, unknown>)['ga-disable-G-4BYZ00ETRL'])).toBe(true);
+  });
+
   test('never loads in the app, even with consent', async ({ page }) => {
     const urls = await fakeGoogle(page);
     await choose(page, { essential: true, analytics: true, timestamp: 1, version: 2 });
