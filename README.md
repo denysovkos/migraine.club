@@ -72,7 +72,7 @@ It does not diagnose, recommend treatment or predict attacks. It summarises what
 | Charts and PDF | Recharts, `@react-pdf/renderer` |
 | Validation | Zod in the frontend; the server ports the same schemas (`internal/zod`), env validated in `internal/config` |
 | Notifications | Web Push with VAPID keys (`internal/service/push`), service worker in `apps/client/public/sw.js` |
-| Observability | Sentry in the browser (tunnelled through `/monitoring`), structured logs to Better Stack (Logtail) |
+| Observability | Sentry in the browser (tunnelled through `/monitoring`), structured logs on stdout (optionally also to Better Stack, not used on migraine.club) |
 | Testing | Go tests (with a throwaway Postgres), Vitest and React Testing Library, Playwright for end-to-end |
 
 ## Architecture
@@ -200,7 +200,7 @@ VAPID_SUBJECT=
 CRON_SECRET=                    # protects /api/cron/*
 RUN_MIGRATIONS_ON_BOOT=         # set to "false" to skip startup migrations
 FILES_STORAGE_PATH=             # doctor verification uploads
-LOGTAIL_SOURCE_TOKEN=
+LOGTAIL_SOURCE_TOKEN=           # also ships logs to Better Stack; name it in the privacy policy before setting this
 SENTRY_DSN=                     # the server's Sentry project: errors and panics, scrubbed of user data
 CSP_ENFORCE=                    # "false" only reports Content-Security-Policy violations, otherwise they are blocked
 BACKUP_S3_ENDPOINT=             # encrypted off-site backups, with the other BACKUP_* variables (docs/BACKUPS.md)
