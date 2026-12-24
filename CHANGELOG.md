@@ -1,3 +1,9 @@
+# [1.51.0](https://github.com/denysovkos/migraine.club/compare/v1.50.0...v1.51.0) (2026-12-24)
+
+### Features
+
+* **wording:** state health numbers as neutral facts ([#148](https://github.com/denysovkos/migraine.club/issues/148)) ([1bb5cd2](https://github.com/denysovkos/migraine.club/commit/1bb5cd24e5b7ed109c585a4e70b2fec25b0b10cb))
+
 # [1.50.0](https://github.com/denysovkos/migraine.club/compare/v1.49.1...v1.50.0) (2026-12-24)
 
 ### Features
