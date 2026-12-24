@@ -1,3 +1,9 @@
+# [1.49.0](https://github.com/denysovkos/migraine.club/compare/v1.48.0...v1.49.0) (2026-12-24)
+
+### Features
+
+* **legal:** publish an Impressum with the operator's name and address ([#145](https://github.com/denysovkos/migraine.club/issues/145)) ([09a032b](https://github.com/denysovkos/migraine.club/commit/09a032b8d7f566b9af6ba68c3a75c9c5084d25f8))
+
 # [1.48.0](https://github.com/denysovkos/migraine.club/compare/v1.47.0...v1.48.0) (2026-12-24)
 
 ### Features
