@@ -10,9 +10,6 @@ export const Env = createEnv({
     // Set to 'false' to skip the boot-time migration (run migrations in the deploy step instead)
     RUN_MIGRATIONS_ON_BOOT: z.string().optional(),
     LOGTAIL_SOURCE_TOKEN: z.string().optional(),
-    STRIPE_SECRET_KEY: z.string().min(1),
-    STRIPE_WEBHOOK_SECRET: z.string().min(1),
-    BILLING_PLAN_ENV: z.enum(['dev', 'test', 'prod']),
     // Weather & Solar APIs
     OPENWEATHERMAP_API_KEY: z.string().optional(),
     // Per-request timeout for OpenWeatherMap calls (axios defaults to no timeout,
@@ -39,7 +36,6 @@ export const Env = createEnv({
     NEXT_PUBLIC_APP_URL: z.string().optional(),
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1),
     NEXT_PUBLIC_CLERK_SIGN_IN_URL: z.string().min(1),
-    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().min(1),
     // VAPID public key for Web Push - must be available on client
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: z.string().optional(),
     // E2E mock-auth client-side flag (local dev only)
@@ -55,9 +51,6 @@ export const Env = createEnv({
     DATABASE_POOL_MAX: process.env.DATABASE_POOL_MAX,
     RUN_MIGRATIONS_ON_BOOT: process.env.RUN_MIGRATIONS_ON_BOOT,
     LOGTAIL_SOURCE_TOKEN: process.env.LOGTAIL_SOURCE_TOKEN,
-    STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
-    STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
-    BILLING_PLAN_ENV: process.env.BILLING_PLAN_ENV,
     OPENWEATHERMAP_API_KEY: process.env.OPENWEATHERMAP_API_KEY,
     OPENWEATHERMAP_TIMEOUT_MS: process.env.OPENWEATHERMAP_TIMEOUT_MS,
     VAPID_PRIVATE_KEY: process.env.VAPID_PRIVATE_KEY,
@@ -73,8 +66,6 @@ export const Env = createEnv({
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:
       process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
     NEXT_PUBLIC_CLERK_SIGN_IN_URL: process.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL,
-    NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
-      process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY,
     NODE_ENV: process.env.NODE_ENV,
   },

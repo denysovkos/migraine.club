@@ -19,7 +19,7 @@
 # The e2e job runs the Playwright suite against the production build (the Go
 # binary serving apps/client/dist) with Clerk swapped for the mock in
 # apps/client/src/libs/MockClerk.tsx (E2E_MOCK_AUTH, at build time and at runtime),
-# backed by a throwaway Postgres service. No real Clerk or Stripe calls are
+# backed by a throwaway Postgres service. No real Clerk calls are
 # made. A production build matters: the service worker (offline sync specs)
 # only registers outside dev mode.
 #
@@ -145,12 +145,8 @@ jobs:
     # Placeholders only — see the note at the top of this file.
     env:
       CLERK_SECRET_KEY: sk_test_placeholder
-      STRIPE_SECRET_KEY: sk_test_placeholder
-      STRIPE_WEBHOOK_SECRET: whsec_placeholder
-      BILLING_PLAN_ENV: test
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_placeholder
       NEXT_PUBLIC_CLERK_SIGN_IN_URL: /sign-in
-      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_placeholder
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -200,7 +196,6 @@ jobs:
         run: >-
           docker build
           --build-arg NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_placeholder
-          --build-arg NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_placeholder
           -t migraine-club:ci .
 
       # Render's persistent disk belongs to root. The server takes it over and
@@ -218,10 +213,6 @@ jobs:
             -e CLERK_SECRET_KEY=sk_test_placeholder \
             -e NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_placeholder \
             -e NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in \
-            -e STRIPE_SECRET_KEY=sk_test_placeholder \
-            -e STRIPE_WEBHOOK_SECRET=whsec_placeholder \
-            -e NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_test_placeholder \
-            -e BILLING_PLAN_ENV=test \
             migraine-club:ci
           timeout 60 sh -c 'until curl -fsS http://localhost:3000/healthz; do sleep 1; done' || { docker logs app; exit 1; }
           pid=$(docker inspect -f '{{.State.Pid}}' app)
@@ -273,12 +264,8 @@ jobs:
       E2E_MOCK_AUTH: 'true'
       NEXT_PUBLIC_E2E_MOCK_AUTH: 'true'
       CLERK_SECRET_KEY: sk_test_placeholder
-      STRIPE_SECRET_KEY: sk_test_placeholder
-      STRIPE_WEBHOOK_SECRET: whsec_placeholder
-      BILLING_PLAN_ENV: test
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: pk_test_placeholder
       NEXT_PUBLIC_CLERK_SIGN_IN_URL: /sign-in
-      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_placeholder
       # Makes the reminder offer render; without a private key nothing is sent.
       NEXT_PUBLIC_VAPID_PUBLIC_KEY: e2e_placeholder_public_key
 

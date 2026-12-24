@@ -26,11 +26,6 @@ type Config struct {
 
 	LogtailSourceToken string
 
-	StripeSecretKey      string
-	StripeWebhookSecret  string
-	StripePublishableKey string
-	BillingPlanEnv       string
-
 	OpenWeatherMapAPIKey    string
 	OpenWeatherMapTimeoutMs int
 
@@ -126,10 +121,6 @@ func Load() (*Config, error) {
 		DatabaseURL:          os.Getenv("DATABASE_URL"),
 		RunMigrationsBoot:    os.Getenv("RUN_MIGRATIONS_ON_BOOT") != "false",
 		LogtailSourceToken:   os.Getenv("LOGTAIL_SOURCE_TOKEN"),
-		StripeSecretKey:      required("STRIPE_SECRET_KEY", &errs),
-		StripeWebhookSecret:  required("STRIPE_WEBHOOK_SECRET", &errs),
-		StripePublishableKey: required("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", &errs),
-		BillingPlanEnv:       os.Getenv("BILLING_PLAN_ENV"),
 		OpenWeatherMapAPIKey: os.Getenv("OPENWEATHERMAP_API_KEY"),
 		VAPIDPrivateKey:      os.Getenv("VAPID_PRIVATE_KEY"),
 		VAPIDPublicKey:       os.Getenv("NEXT_PUBLIC_VAPID_PUBLIC_KEY"),
@@ -167,12 +158,6 @@ func Load() (*Config, error) {
 		StatsExcludedUserIDs: list(os.Getenv("STATS_EXCLUDED_USER_IDS")),
 	}
 
-	switch c.BillingPlanEnv {
-	case "dev", "test", "prod":
-	default:
-		errs = append(errs, "BILLING_PLAN_ENV: Invalid enum value. Expected 'dev' | 'test' | 'prod'")
-	}
-
 	if v := os.Getenv("DATABASE_POOL_MAX"); v != "" {
 		n, err := strconv.Atoi(v)
 		if err != nil {
@@ -201,10 +186,11 @@ func Load() (*Config, error) {
 	}
 
 	// Mock auth trusts a caller-chosen user id with no signature. It must
-	// never run against live keys or live billing, so refuse to boot.
+	// never run against live keys or on Render (which sets RENDER), so refuse
+	// to boot.
 	if c.E2EMockAuth && (strings.HasPrefix(c.ClerkSecretKey, "sk_live_") ||
-		strings.HasPrefix(c.ClerkPublishableKey, "pk_live_") || c.BillingPlanEnv == "prod") {
-		errs = append(errs, "E2E_MOCK_AUTH: must not be true with live Clerk keys or BILLING_PLAN_ENV=prod")
+		strings.HasPrefix(c.ClerkPublishableKey, "pk_live_") || os.Getenv("RENDER") != "") {
+		errs = append(errs, "E2E_MOCK_AUTH: must not be true with live Clerk keys or on Render")
 	}
 
 	if len(errs) > 0 {
