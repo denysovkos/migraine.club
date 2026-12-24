@@ -61,6 +61,16 @@ describe('claims about security', () => {
     expect(text).not.toContain('Better Stack');
   });
 
+  it.each(files)('%s gives the retention periods our providers are set to', (file) => {
+    const numbers = (text: string) => text.match(/\d+/g);
+    const { Legal } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+
+    expect(numbers(Legal.privacy_retention_li3)).toEqual(['7', '30']);
+    expect(Legal.privacy_retention_li3).toMatch(/Render.*Sentry/);
+    expect(numbers(Legal.privacy_retention_li7)).toEqual(['6', '30']);
+    expect(Legal.privacy_retention_li7).toMatch(/Umami.*Resend/);
+  });
+
   it.each(files)('%s names the services that look up a city from the browser', (file) => {
     const { Legal } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
 
