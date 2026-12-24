@@ -40,6 +40,12 @@ test.describe('Impressum', () => {
     }
   });
 
+  test('the privacy policy says where emails to us go', async ({ page }) => {
+    await page.goto('/privacy');
+
+    await expect(page.locator('#processors li').filter({ hasText: 'Gmail' })).toContainText('support@migraine.club');
+  });
+
   // Mock auth is always signed in, so /sign-up redirects; the consent dialog shows the same notice.
   test('the notice before health data links to it, and opens it next to the dialog', async ({ page }) => {
     await query('UPDATE user_consent SET version = \'1.0\' WHERE user_id = $1', [E2E_USER_ID]);

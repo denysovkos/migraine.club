@@ -52,6 +52,13 @@ describe('claims about security', () => {
     expect(Legal.privacy_processors_li9).toContain('Resend');
   });
 
+  it.each(files)('%s says that support emails go through Cloudflare to Gmail', (file) => {
+    const { Legal } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+
+    expect(Legal.privacy_processors_li8).toContain('support@migraine.club');
+    expect(Legal.privacy_processors_li12).toMatch(/Gmail.*Google Ireland Limited.*support@migraine\.club/);
+  });
+
   it.each(files)('%s says where server logs are kept and names no log service we do not use', (file) => {
     const text = readFileSync(path.join(dir, file), 'utf8');
     const { Legal } = JSON.parse(text);
