@@ -1870,14 +1870,14 @@
     "terms_contact_title": "Contact",
     "terms_contact_p1": "Questions about these Terms? Email <email>support@migraine.club</email>.",
     "impressum_meta_title": "Legal notice (Impressum) – Migraine Club",
-    "impressum_meta_description": "Who runs Migraine Club (migraine.club): name, postal address and email.",
+    "impressum_meta_description": "How to reach the person who runs Migraine Club (migraine.club): postal address and email.",
     "impressum_meta_og_alt": "Migraine Club legal notice",
     "impressum_title": "Legal notice (Impressum)",
     "impressum_last_updated": "24 December 2026",
     "impressum_operator_title": "Who runs this website",
-    "impressum_operator_p1": "Information under § 5 DDG and § 18(1) MStV (German law). migraine.club is run by:",
+    "impressum_operator_p1": "migraine.club is run by one private person in Germany, who does not publish their name. You can reach them at:",
     "impressum_content_title": "Responsible for the content",
-    "impressum_content_p1": "The person named above, at the same address, is responsible for the editorial content, such as the blog, under § 18(2) MStV.",
+    "impressum_content_p1": "The same person is responsible for the content of this website, including the blog.",
     "impressum_contact_title": "Contact",
     "impressum_contact_p1": "Email is the fastest way to reach us: <email>support@migraine.club</email>.",
     "impressum_contact_p2": "Letters to the address above are received and scanned by a mail service. Please do not send health data by letter."
@@ -4092,7 +4092,7 @@
   },
   "ProjectNotice": {
     "title": "Please read before you join",
-    "text": "Migraine Club is a free community project run by one private person. It is not a company or a medical service, and nobody guarantees that it works. The name and address of the person who runs it are in the <impressum>legal notice</impressum>. If you are not comfortable with this, please do not use it.",
+    "text": "Migraine Club is a free community project run by one private person, who does not publish their name. It is not a company or a medical service, and nobody guarantees that it works. A postal address and an email address are in the <impressum>legal notice</impressum>. If you are not comfortable with this, please do not use it.",
     "self_host": "The code is open source, so you can also <repo>run your own copy</repo>."
   }
 }

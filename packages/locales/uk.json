@@ -1870,14 +1870,14 @@
     "terms_contact_title": "Контакт",
     "terms_contact_p1": "Питання щодо цих Умов? Пишіть на <email>support@migraine.club</email>.",
     "impressum_meta_title": "Правова інформація (Impressum) – Migraine Club",
-    "impressum_meta_description": "Хто веде Migraine Club (migraine.club): ім'я, поштова адреса та email.",
+    "impressum_meta_description": "Як зв'язатися з особою, що веде Migraine Club (migraine.club): поштова адреса та email.",
     "impressum_meta_og_alt": "Правова інформація Migraine Club",
     "impressum_title": "Правова інформація (Impressum)",
     "impressum_last_updated": "24 грудня 2026",
     "impressum_operator_title": "Хто веде цей сайт",
-    "impressum_operator_p1": "Інформація згідно з § 5 DDG і § 18 абз. 1 MStV (законодавство Німеччини). migraine.club веде:",
+    "impressum_operator_p1": "migraine.club веде приватна особа в Німеччині, яка не публікує свого імені. З нею можна зв'язатися за адресою:",
     "impressum_content_title": "Відповідальність за зміст",
-    "impressum_content_p1": "За редакційний вміст, зокрема блог, згідно з § 18 абз. 2 MStV відповідає вказана вище особа за тією ж адресою.",
+    "impressum_content_p1": "Ця сама особа відповідає за вміст сайту, зокрема за блог.",
     "impressum_contact_title": "Контакт",
     "impressum_contact_p1": "Найшвидше зв'язатися з нами електронною поштою: <email>support@migraine.club</email>.",
     "impressum_contact_p2": "Листи на вказану вище адресу приймає та сканує поштовий сервіс. Будь ласка, не надсилайте листом дані про здоров'я."
@@ -4092,7 +4092,7 @@
   },
   "ProjectNotice": {
     "title": "Прочитайте, перш ніж приєднатися",
-    "text": "Migraine Club — безкоштовний проєкт спільноти, яким опікується одна приватна особа. Це не компанія і не медичний сервіс, і ніхто не гарантує його роботу. Ім'я та адреса цієї особи вказані в <impressum>правовій інформації</impressum>. Якщо вас це не влаштовує, будь ласка, не користуйтеся ним.",
+    "text": "Migraine Club — безкоштовний проєкт спільноти, яким опікується одна приватна особа, що не публікує свого імені. Це не компанія і не медичний сервіс, і ніхто не гарантує його роботу. Поштова адреса та email вказані в <impressum>правовій інформації</impressum>. Якщо вас це не влаштовує, будь ласка, не користуйтеся ним.",
     "self_host": "Код відкритий, тож ви також можете <repo>запустити власну копію</repo>."
   }
 }

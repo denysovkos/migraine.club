@@ -1870,14 +1870,14 @@
     "terms_contact_title": "Contatti",
     "terms_contact_p1": "Domande su queste condizioni? Scrivi a <email>support@migraine.club</email>.",
     "impressum_meta_title": "Note legali (Impressum) – Migraine Club",
-    "impressum_meta_description": "Chi gestisce Migraine Club (migraine.club): nome, indirizzo postale ed email.",
+    "impressum_meta_description": "Come contattare chi gestisce Migraine Club (migraine.club): indirizzo postale ed email.",
     "impressum_meta_og_alt": "Note legali di Migraine Club",
     "impressum_title": "Note legali (Impressum)",
     "impressum_last_updated": "24 dicembre 2026",
     "impressum_operator_title": "Chi gestisce questo sito",
-    "impressum_operator_p1": "Informazioni ai sensi del § 5 DDG e del § 18, comma 1, MStV (diritto tedesco). migraine.club è gestito da:",
+    "impressum_operator_p1": "migraine.club è gestito da una persona privata in Germania, che non pubblica il proprio nome. Puoi contattarla a:",
     "impressum_content_title": "Responsabile dei contenuti",
-    "impressum_content_p1": "La persona indicata sopra, allo stesso indirizzo, è responsabile dei contenuti editoriali, come il blog, ai sensi del § 18, comma 2, MStV.",
+    "impressum_content_p1": "La stessa persona è responsabile dei contenuti di questo sito, blog compreso.",
     "impressum_contact_title": "Contatti",
     "impressum_contact_p1": "Il modo più veloce per contattarci è l’email: <email>support@migraine.club</email>.",
     "impressum_contact_p2": "Le lettere inviate all’indirizzo sopra sono ricevute e scansionate da un servizio postale. Ti preghiamo di non inviare dati sanitari per lettera."
@@ -4092,7 +4092,7 @@
   },
   "ProjectNotice": {
     "title": "Leggi prima di iscriverti",
-    "text": "Migraine Club è un progetto comunitario gratuito gestito da un’unica persona privata. Non è un’azienda né un servizio medico, e nessuno garantisce che funzioni. Il nome e l’indirizzo di chi lo gestisce sono nelle <impressum>note legali</impressum>. Se questo non ti va bene, ti preghiamo di non usarlo.",
+    "text": "Migraine Club è un progetto comunitario gratuito gestito da un’unica persona privata, che non pubblica il proprio nome. Non è un’azienda né un servizio medico, e nessuno garantisce che funzioni. L’indirizzo postale e l’email sono nelle <impressum>note legali</impressum>. Se questo non ti va bene, ti preghiamo di non usarlo.",
     "self_host": "Il codice è open source, quindi puoi anche <repo>usare una tua copia</repo>."
   }
 }
