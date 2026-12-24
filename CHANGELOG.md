@@ -1,3 +1,9 @@
+# [1.50.0](https://github.com/denysovkos/migraine.club/compare/v1.49.1...v1.50.0) (2026-12-24)
+
+### Features
+
+* **analytics:** Google Analytics after consent, on public pages only ([#147](https://github.com/denysovkos/migraine.club/issues/147)) ([d1aeb82](https://github.com/denysovkos/migraine.club/commit/d1aeb826c36ac6d4c363a49086c1c419836d6f4f))
+
 ## [1.49.1](https://github.com/denysovkos/migraine.club/compare/v1.49.0...v1.49.1) (2026-12-24)
 
 ### Bug Fixes
