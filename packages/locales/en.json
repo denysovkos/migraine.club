@@ -1650,6 +1650,7 @@
     "privacy_retention_li5": "<b>If the service shuts down:</b> we will try to give at least 30 days' notice so you can export your data, and then delete all user data.",
     "privacy_retention_li6": "<b>Google Analytics:</b> data about single visits is deleted at Google after at most 14 months.",
     "privacy_retention_li7": "<b>Umami and emails:</b> visit statistics are kept at Umami for 6 months. Resend keeps the emails we send for 30 days.",
+    "privacy_retention_li8": "<b>Emails and letters you send us:</b> we delete them no later than 12 months after your request is settled.",
     "privacy_rights_title": "Your rights",
     "privacy_rights_p1": "Under the GDPR you have the right to:",
     "privacy_rights_li1": "<b>access</b> your data and get a copy of it (Art. 15);",

@@ -1650,6 +1650,7 @@
     "privacy_retention_li5": "<b>Jeśli usługa zostanie zamknięta:</b> postaramy się uprzedzić co najmniej 30 dni wcześniej, abyś mógł wyeksportować dane, a następnie usuniemy wszystkie dane użytkowników.",
     "privacy_retention_li6": "<b>Google Analytics:</b> dane o pojedynczych odwiedzinach są usuwane w Google najpóźniej po 14 miesiącach.",
     "privacy_retention_li7": "<b>Umami i e-maile:</b> statystyki odwiedzin są przechowywane 6 miesięcy w Umami. Resend przechowuje wysłane przez nas e-maile przez 30 dni.",
+    "privacy_retention_li8": "<b>E-maile i listy do nas:</b> usuwamy je najpóźniej 12 miesięcy po załatwieniu Twojej sprawy.",
     "privacy_rights_title": "Twoje prawa",
     "privacy_rights_p1": "Na podstawie RODO masz prawo do:",
     "privacy_rights_li1": "<b>dostępu</b> do swoich danych i otrzymania ich kopii (art. 15);",

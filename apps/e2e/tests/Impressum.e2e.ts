@@ -40,10 +40,11 @@ test.describe('Impressum', () => {
     }
   });
 
-  test('the privacy policy says where emails to us go', async ({ page }) => {
+  test('the privacy policy says where emails to us go and how long we keep them', async ({ page }) => {
     await page.goto('/privacy');
 
     await expect(page.locator('#processors li').filter({ hasText: 'Gmail' })).toContainText('support@migraine.club');
+    await expect(page.locator('#retention')).toContainText('Emails and letters you send us: we delete them no later than 12 months');
   });
 
   // Mock auth is always signed in, so /sign-up redirects; the consent dialog shows the same notice.

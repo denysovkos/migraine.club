@@ -76,6 +76,7 @@ describe('claims about security', () => {
     expect(Legal.privacy_retention_li3).toMatch(/Render.*Sentry/);
     expect(numbers(Legal.privacy_retention_li7)).toEqual(['6', '30']);
     expect(Legal.privacy_retention_li7).toMatch(/Umami.*Resend/);
+    expect(numbers(Legal.privacy_retention_li8)).toEqual(['12']);
   });
 
   it.each(files)('%s names the services that look up a city from the browser', (file) => {
