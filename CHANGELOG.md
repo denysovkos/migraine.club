@@ -1,3 +1,9 @@
+## [1.49.1](https://github.com/denysovkos/migraine.club/compare/v1.49.0...v1.49.1) (2026-12-24)
+
+### Bug Fixes
+
+* **legal:** show the project and the full c/o address in the Impressum ([#146](https://github.com/denysovkos/migraine.club/issues/146)) ([a62251f](https://github.com/denysovkos/migraine.club/commit/a62251f91a584dd622a6b2bb284d5f10765ffa8d))
+
 # [1.49.0](https://github.com/denysovkos/migraine.club/compare/v1.48.0...v1.49.0) (2026-12-24)
 
 ### Features
