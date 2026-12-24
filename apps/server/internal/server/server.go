@@ -71,7 +71,6 @@ func New(d *app.Deps, opts Options) http.Handler {
 		fallback = http.NotFoundHandler()
 	}
 	r.Handle("/monitoring", sentryTunnel(fallback))
-	r.Handle("/umami/script.js", umamiScript())
 
 	r.MethodNotAllowed(func(w http.ResponseWriter, req *http.Request) { routeMethods(r, w, req) })
 	if opts.Fallback != nil {

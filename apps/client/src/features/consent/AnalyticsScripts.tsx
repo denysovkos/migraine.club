@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 
 import { COOKIE_CONSENT_EVENT, hasAnalyticsConsent, hasGoogleConsent } from './CookieBanner';
 import { clearGoogleCookies, GOOGLE_ANALYTICS_SRC, mayStartGoogleAnalytics, noteVisit, startGoogleAnalytics } from './googleAnalytics';
+import { UMAMI_BEFORE_SEND, UMAMI_SRC } from './umami';
 
 /** Google Analytics' own script, with its settings in place before it runs. */
 function GoogleAnalytics() {
@@ -55,8 +56,9 @@ export function AnalyticsScripts() {
   return (
     <>
       <Script
-        src="https://migraine.club/umami/script.js"
+        src={UMAMI_SRC}
         data-website-id="99b0c556-8f7b-4cd7-956c-454ed4dfb871"
+        data-before-send={UMAMI_BEFORE_SEND}
         strategy="afterInteractive"
       />
       {google && mayStartGoogleAnalytics() && <GoogleAnalytics />}

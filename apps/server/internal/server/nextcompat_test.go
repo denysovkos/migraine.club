@@ -112,23 +112,6 @@ func TestSentryTunnel(t *testing.T) {
 	}
 }
 
-func TestUmamiScript(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/javascript")
-		_, _ = w.Write([]byte("umami:" + r.URL.Path))
-	}))
-	defer upstream.Close()
-	orig := umamiURL
-	defer func() { umamiURL = orig }()
-	umamiURL = func() *url.URL { u, _ := url.Parse(upstream.URL + "/script.js"); return u }
-
-	w := httptest.NewRecorder()
-	umamiScript().ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/umami/script.js", nil))
-	require.Equal(t, http.StatusOK, w.Code)
-	require.Equal(t, "umami:/script.js", w.Body.String())
-	require.Equal(t, "https://cloud.umami.is/script.js", orig().String())
-}
-
 func TestKnownMethods(t *testing.T) {
 	h := knownMethods(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(http.StatusOK) }))
 	for m, want := range map[string]int{"GET": 200, "PROPFIND": 200, "FOO": 400, "get": 400} {

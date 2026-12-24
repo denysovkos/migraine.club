@@ -145,14 +145,6 @@ var sentryIngest = func(org, region, project string) *url.URL {
 	return &url.URL{Scheme: "https", Host: host, Path: "/api/" + project + "/envelope/", RawQuery: "hsts=0"}
 }
 
-// umamiURL is where /umami/script.js comes from.
-var umamiURL = func() *url.URL { return &url.URL{Scheme: "https", Host: "cloud.umami.is", Path: "/script.js"} }
-
-// umamiScript is the /umami/script.js rewrite to Umami's hosted script.
-func umamiScript() http.Handler {
-	return externalRewrite(func(*http.Request) *url.URL { return umamiURL() })
-}
-
 // nodeMethods is Node's http.METHODS: its parser answered any other method
 // with a bare 400 before Next saw the request.
 var nodeMethods = map[string]bool{}
@@ -195,9 +187,9 @@ func routeVary(router chi.Routes) func(http.Handler) http.Handler {
 }
 
 // isRouteHandler reports whether a Next route handler owns the path: any
-// method matches it. The rewrites (tunnel, Umami) were not route handlers.
+// method matches it. The tunnel rewrite was not a route handler.
 func isRouteHandler(router chi.Routes, r *http.Request) bool {
-	if r.URL.Path == "/monitoring" || r.URL.Path == "/umami/script.js" || r.URL.Path == "/healthz" {
+	if r.URL.Path == "/monitoring" || r.URL.Path == "/healthz" {
 		return false
 	}
 	for _, m := range []string{http.MethodGet, http.MethodPost, http.MethodPut, http.MethodPatch, http.MethodDelete} {

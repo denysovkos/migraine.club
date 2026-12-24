@@ -131,3 +131,26 @@ test.describe('Google Analytics', () => {
     expect(urls).toEqual([]);
   });
 });
+
+test.describe('Umami', () => {
+  test.use({ dismissCookies: async ({}, provide) => provide() });
+
+  test('runs our own copy and is not told ids or tokens', async ({ page }) => {
+    const scripts: string[] = [];
+    page.on('request', r => r.resourceType() === 'script' && scripts.push(new URL(r.url()).host));
+    const urls: string[] = [];
+    await page.route('https://gateway.umami.is/**', async (route) => {
+      urls.push(route.request().postDataJSON().payload.url);
+      await route.fulfill({ json: {} });
+    });
+    await choose(page, { essential: true, analytics: true, timestamp: 1, version: 1 });
+    await page.goto('/unsubscribe?token=secret&utm_source=mail');
+
+    await expect.poll(() => urls).toEqual(['/unsubscribe?utm_source=mail']);
+
+    await page.goto('/dashboard/episodes/999999');
+
+    await expect.poll(() => urls).toContain('/dashboard/episodes/:id');
+    expect(scripts.filter(host => host.endsWith('umami.is'))).toEqual([]);
+  });
+});
