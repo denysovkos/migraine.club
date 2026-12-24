@@ -1,3 +1,9 @@
+# [1.48.0](https://github.com/denysovkos/migraine.club/compare/v1.47.0...v1.48.0) (2026-12-24)
+
+### Features
+
+* **privacy:** separate health consent, withdrawal, retention, no Google ([#142](https://github.com/denysovkos/migraine.club/issues/142)) ([f1b3da0](https://github.com/denysovkos/migraine.club/commit/f1b3da0c101123eccf7d8c5000d3fd6410a761cc))
+
 # [1.47.0](https://github.com/denysovkos/migraine.club/compare/v1.46.0...v1.47.0) (2026-12-23)
 
 ### Bug Fixes
