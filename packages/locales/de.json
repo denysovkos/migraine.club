@@ -1650,6 +1650,7 @@
     "privacy_retention_li5": "<b>Wenn der Dienst eingestellt wird:</b> Wir bemühen uns, mindestens 30 Tage vorher Bescheid zu geben, damit du deine Daten exportieren kannst, und löschen danach alle Nutzerdaten.",
     "privacy_retention_li6": "<b>Google Analytics:</b> Daten zu einzelnen Besuchen werden bei Google nach höchstens 14 Monaten gelöscht.",
     "privacy_retention_li7": "<b>Umami und E-Mails:</b> Besuchsstatistiken liegen 6 Monate bei Umami. Resend speichert die von uns versendeten E-Mails 30 Tage.",
+    "privacy_retention_li8": "<b>E-Mails und Briefe an uns:</b> wir löschen sie spätestens 12 Monate, nachdem dein Anliegen erledigt ist.",
     "privacy_rights_title": "Deine Rechte",
     "privacy_rights_p1": "Nach der DSGVO hast du das Recht auf:",
     "privacy_rights_li1": "<b>Auskunft</b> über deine Daten und eine Kopie davon (Art. 15);",

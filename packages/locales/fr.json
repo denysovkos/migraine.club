@@ -1650,6 +1650,7 @@
     "privacy_retention_li5": "<b>Si le service ferme :</b> nous essaierons de prévenir au moins 30 jours à l’avance pour que vous puissiez exporter vos données, puis nous supprimerons toutes les données des utilisateurs.",
     "privacy_retention_li6": "<b>Google Analytics :</b> les données de chaque visite sont supprimées chez Google après 14 mois au maximum.",
     "privacy_retention_li7": "<b>Umami et e-mails :</b> les statistiques de visite sont conservées 6 mois chez Umami. Resend conserve 30 jours les e-mails que nous envoyons.",
+    "privacy_retention_li8": "<b>E-mails et lettres que vous nous envoyez :</b> nous les supprimons au plus tard 12 mois après le traitement de votre demande.",
     "privacy_rights_title": "Vos droits",
     "privacy_rights_p1": "Selon le RGPD, vous avez le droit :",
     "privacy_rights_li1": "d’<b>accéder</b> à vos données et d’en obtenir une copie (art. 15) ;",
