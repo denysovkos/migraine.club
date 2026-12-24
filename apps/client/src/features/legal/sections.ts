@@ -18,7 +18,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   { id: 'sharing', blocks: [{ ul: items('li', 3) }] },
   { id: 'cookies', blocks: [{ ul: items('li', 2) }, { p: 'p1' }, { cookieSettings: 'button' }] },
   { id: 'security', blocks: [{ p: 'p1' }, { ul: items('li', 8) }, { p: 'p2' }] },
-  { id: 'retention', blocks: [{ ul: items('li', 6) }] },
+  { id: 'retention', blocks: [{ ul: items('li', 7) }] },
   { id: 'rights', blocks: [{ p: 'p1' }, { ul: items('li', 8) }, { p: 'p2' }] },
   { id: 'breach', blocks: [{ p: 'p1' }] },
   { id: 'children', blocks: [{ p: 'p1' }] },
