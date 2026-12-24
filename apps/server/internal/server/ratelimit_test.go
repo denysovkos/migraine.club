@@ -58,6 +58,7 @@ func TestRateKey(t *testing.T) {
 	require.Equal(t, "ip:192.0.2.1", rateKey(req("", "")))
 	require.Equal(t, "ip:192.0.2.1", rateKey(req("garbage", "")))
 	require.Equal(t, "ip:203.0.113.9", rateKey(req("garbage, 203.0.113.9", "")))
+	require.Equal(t, "ip:203.0.113.9", rateKey(req("198.51.100.1, 203.0.113.9, 10.0.0.1", "")), "a made-up address in front gives no new budget")
 	unknown := req("garbage", "")
 	unknown.RemoteAddr = "pipe"
 	require.Equal(t, "ip:unknown", rateKey(unknown))

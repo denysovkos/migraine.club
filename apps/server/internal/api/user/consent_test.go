@@ -38,12 +38,12 @@ func TestConsentLifecycle(t *testing.T) {
 
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/user/consent", User: "u1",
 		Body:    map[string]any{"consentType": "health_data"},
-		Headers: map[string]string{"X-Forwarded-For": "203.0.113.7, 10.0.0.1", "User-Agent": "UA/1"}})
+		Headers: map[string]string{"X-Forwarded-For": "198.51.100.1, 203.0.113.7, 10.0.0.1", "User-Agent": "UA/1"}})
 	require.Equal(t, 201, res.Status)
 	created := res.Map(t)
 	require.Equal(t, "health_data", created["consentType"])
 	require.Equal(t, "1.0", created["version"])
-	require.Equal(t, "203.0.113.7", created["ipAddress"])
+	require.Equal(t, "203.0.113.7", created["ipAddress"], "not the address the client made up")
 	require.Equal(t, "UA/1", created["userAgent"])
 	require.Nil(t, created["withdrawnAt"])
 	require.Regexp(t, `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$`, created["givenAt"])
@@ -55,7 +55,7 @@ func TestConsentLifecycle(t *testing.T) {
 		Body: map[string]any{"consentType": "health_data"}})
 	require.Equal(t, 200, res.Status)
 	require.Equal(t, created["id"], res.Map(t)["id"])
-	require.Equal(t, "unknown", res.Map(t)["ipAddress"])
+	require.Equal(t, "192.0.2.1", res.Map(t)["ipAddress"])
 
 	// A new wording is a new consent, and the old one stays on record.
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/user/consent", User: "u1",

@@ -4,7 +4,6 @@ package user
 import (
 	"errors"
 	"net/http"
-	"strings"
 
 	"github.com/jackc/pgx/v5"
 
@@ -45,13 +44,11 @@ func (h consentHandlers) list(w http.ResponseWriter, r *http.Request) {
 	httpx.JSON(w, http.StatusOK, httpx.O("consents", m))
 }
 
-// clientIP mirrors `forwardedFor?.split(',')[0] ?? x-real-ip ?? 'unknown'`.
+// clientIP is kept as proof of the consent, so it must not be an address the
+// client made up.
 func clientIP(r *http.Request) string {
-	if vals, ok := r.Header[http.CanonicalHeaderKey("x-forwarded-for")]; ok {
-		return strings.Split(strings.Join(vals, ", "), ",")[0]
-	}
-	if v := r.Header.Get("x-real-ip"); v != "" || r.Header[http.CanonicalHeaderKey("x-real-ip")] != nil {
-		return v
+	if ip := httpx.ClientIP(r); ip.IsValid() {
+		return ip.String()
 	}
 	return "unknown"
 }
