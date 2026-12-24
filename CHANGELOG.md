@@ -1,3 +1,10 @@
+## [1.52.3](https://github.com/denysovkos/migraine.club/compare/v1.52.2...v1.52.3) (2026-12-24)
+
+### Bug Fixes
+
+* **legal:** say how long we keep emails and letters ([#156](https://github.com/denysovkos/migraine.club/issues/156)) ([6c9429a](https://github.com/denysovkos/migraine.club/commit/6c9429a7237fd9af633ee65638ad036fe96b5eac))
+* **legal:** say that support emails go through Cloudflare to Gmail ([#155](https://github.com/denysovkos/migraine.club/issues/155)) ([d068eab](https://github.com/denysovkos/migraine.club/commit/d068eabbe2e724235a1eea3ce1c725711f44f8e0))
+
 ## [1.52.2](https://github.com/denysovkos/migraine.club/compare/v1.52.1...v1.52.2) (2026-12-24)
 
 ### Bug Fixes
