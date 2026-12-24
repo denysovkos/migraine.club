@@ -138,7 +138,7 @@ describe('OutcomesView headline', () => {
 
     expect(await screen.findByTestId('outcomes-change')).toHaveTextContent('57% fewer than baseline');
     expect(screen.getByText(/Your baseline was 9.3 a month/)).toBeInTheDocument();
-    expect(screen.getByText(/which doctors count as a treatment response/)).toBeInTheDocument();
+    expect(screen.getByText(/the mark that migraine studies commonly use/)).toBeInTheDocument();
     expect(screen.getByTestId('outcomes-headache')).toHaveTextContent('−6 a month');
     expect(screen.getByRole('heading', { name: 'Baseline from Jun 1, 2026' })).toBeInTheDocument();
     expect(screen.queryByText(/aren't logged/)).not.toBeInTheDocument();

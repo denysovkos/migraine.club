@@ -1,6 +1,6 @@
-## Por que experimentar
+## Para que serve
 
-Em dados observacionais, tomar o medicamento agudo cedo, em até 30 minutos após o início da crise, está associado a melhor resposta e crises mais curtas. Tomar tarde pode trazer alívio incompleto e a tentação de repetir a dose, o que aumenta o risco de cefaleia por uso excessivo de medicamentos (MOH).
+Este programa registra quanto tempo passa entre o início de uma crise e a primeira dose aguda que você anota. Há estudos sobre esse intervalo, com as fontes abaixo. Se e quando tomar um medicamento é uma decisão sua com seu médico. O programa não pede que você tome nada.
 
 ## O que vamos medir
 
@@ -15,9 +15,9 @@ Em dados observacionais, tomar o medicamento agudo cedo, em até 30 minutos apó
 3. Cada crise conta como acerto, erro ou "na" (nenhuma dose tomada).
 4. Depois de 6 semanas, mostramos sua adesão e uma comparação cautelosa dos resultados.
 
-## Uma observação sobre o risco de MOH
+## Uma observação sobre os dias com medicação
 
-Este programa **não** é sobre tomar mais medicamentos agudos. Tomar mais cedo dentro de uma crise muitas vezes significa que uma única dose basta: menos repetições e menor risco de MOH com o tempo. Se seus dias com medicamento agudo já estão perto do limite de MOH (cerca de 10 por mês para triptanos, cerca de 15 para analgésicos simples), converse com seu médico antes de começar.
+Este programa **não** é sobre tomar mais medicamentos agudos. Como referência, a classificação de cefaleias ICHD-3 usa 10 dias por mês para triptanos e 15 dias por mês para analgésicos simples ao definir a cefaleia por uso excessivo de medicamentos. Converse com seu médico sobre o que isso significa para você.
 
 ## Como parar
 

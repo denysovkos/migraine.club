@@ -1,6 +1,6 @@
-## Warum es ausprobieren
+## Wofür das gut ist
 
-Akutmedikamente früh zu nehmen, innerhalb von 30 Minuten nach Beginn der Attacke, geht in Beobachtungsdaten mit besserem Ansprechen und kürzeren Attacken einher. Eine späte Einnahme kann zu unvollständiger Linderung führen und zur Versuchung, nachzudosieren. Das erhöht das Risiko für Kopfschmerz durch Medikamentenübergebrauch (MOH).
+Dieses Programm hält fest, wie viel Zeit zwischen dem Beginn einer Attacke und der ersten eingetragenen Akutdosis vergeht. Studien haben diesen Abstand untersucht, die Quellen stehen unten. Ob und wann du ein Medikament nimmst, entscheidest du mit deiner Ärztin oder deinem Arzt. Das Programm fordert dich nicht zu einer Einnahme auf.
 
 ## Was wir messen
 
@@ -15,9 +15,9 @@ Akutmedikamente früh zu nehmen, innerhalb von 30 Minuten nach Beginn der Attack
 3. Jede Attacke zählt als Treffer, Verfehlung oder „na“ (keine Dosis genommen).
 4. Nach 6 Wochen zeigen wir deine Einhaltung und einen zurückhaltenden Vergleich der Ergebnisse.
 
-## Ein Hinweis zum MOH-Risiko
+## Ein Hinweis zu Medikamententagen
 
-In diesem Programm geht es **nicht** darum, mehr Akutmedikamente zu nehmen. Eine frühere Einnahme innerhalb einer Attacke bedeutet oft, dass eine einzige Dosis reicht: weniger Nachdosieren, auf Dauer ein geringeres MOH-Risiko. Wenn deine Tage mit Akutmedikation schon nahe an der MOH-Schwelle liegen (etwa 10 pro Monat bei Triptanen, etwa 15 bei einfachen Schmerzmitteln), sprich vor dem Start mit deiner Ärztin oder deinem Arzt.
+In diesem Programm geht es **nicht** darum, mehr Akutmedikamente zu nehmen. Zum Vergleich: Die Kopfschmerzklassifikation ICHD-3 nennt in ihrer Definition des Kopfschmerzes durch Medikamentenübergebrauch 10 Tage im Monat bei Triptanen und 15 Tage im Monat bei einfachen Schmerzmitteln. Was das für dich bedeutet, besprich mit deiner Ärztin oder deinem Arzt.
 
 ## So beendest du es
 

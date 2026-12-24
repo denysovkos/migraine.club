@@ -33,6 +33,13 @@ func TestReminderBody(t *testing.T) {
 	require.Equal(t, "Scheduled for 08:00", jobs.ReminderBody(nil, "08:00"))
 }
 
+func TestOnsetNudgeOffersToLogAndAdvisesNothing(t *testing.T) {
+	p := jobs.OnsetNudgePayload(7)
+	require.Equal(t, "onset-7", *p.Tag)
+	require.Contains(t, p.Body, "log it")
+	require.NotRegexp(t, "(?i)take your|helps|earlier", p.Title+" "+p.Body)
+}
+
 func TestFireWindowAndOnset(t *testing.T) {
 	now := at(22, 0)
 	require.True(t, jobs.IsWithinFireWindow(now, berlin, "22:30", -30))

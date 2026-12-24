@@ -1,6 +1,6 @@
-## Perché provarlo
+## A cosa serve
 
-Nei dati osservazionali, prendere presto il farmaco acuto, entro 30 minuti dall'inizio dell'attacco, è associato a una risposta migliore e ad attacchi più brevi. Prenderlo tardi può dare un sollievo incompleto e la tentazione di ripetere la dose, il che aumenta il rischio di cefalea da uso eccessivo di farmaci (MOH).
+Questo programma registra quanto tempo passa tra l'inizio di un attacco e la prima dose acuta che inserisci. Alcuni studi hanno esaminato questo intervallo, le fonti sono qui sotto. Se e quando prendere un farmaco lo decidi tu con il tuo medico. Il programma non ti chiede di prendere nulla.
 
 ## Cosa misureremo
 
@@ -15,9 +15,9 @@ Nei dati osservazionali, prendere presto il farmaco acuto, entro 30 minuti dall'
 3. Ogni attacco conta come centrato, mancato o «na» (nessuna dose presa).
 4. Dopo 6 settimane ti mostreremo la tua aderenza e un confronto prudente dei risultati.
 
-## Una nota sul rischio di MOH
+## Una nota sui giorni con farmaci
 
-Questo programma **non** serve a prendere più farmaci acuti. Prenderli prima durante un attacco spesso significa che basta una sola dose: meno ripetizioni e, nel tempo, meno rischio di MOH. Se i tuoi giorni con farmaci acuti sono già vicini alla soglia di MOH (circa 10 al mese con i triptani, circa 15 con gli analgesici semplici), parlane con il tuo medico prima di iniziare.
+Questo programma **non** serve a prendere più farmaci acuti. Come riferimento, la classificazione delle cefalee ICHD-3 usa 10 giorni al mese per i triptani e 15 giorni al mese per gli analgesici semplici nella definizione di cefalea da uso eccessivo di farmaci. Parla con il tuo medico di cosa significa per te.
 
 ## Come interromperlo
 

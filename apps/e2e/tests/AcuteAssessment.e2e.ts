@@ -26,7 +26,7 @@ async function dose(userId: string, med: string, hours: number, helped?: 'yes' |
 const returnedOf = async (doseId: string) =>
   (await query<{ returned: boolean | null }>('SELECT returned_within_24h AS returned FROM dose_outcomes WHERE dose_id = $1', [doseId]))[0]?.returned;
 
-/** "Is it working well enough?" on the acute medication report, and the 24-hour question behind it. */
+/** "How often it helped" on the acute medication report, and the 24-hour question behind it. */
 test.describe('acute treatment assessment', () => {
   test.beforeEach(async () => {
     await query('INSERT INTO "user" (id) VALUES ($1) ON CONFLICT DO NOTHING', [OTHER_USER_ID]);
@@ -47,9 +47,9 @@ test.describe('acute treatment assessment', () => {
     await dose(OTHER_USER_ID, other, 30, 'no');
 
     await page.goto('/en/dashboard/outcomes/acute-meds');
-    const card = page.getByRole('region', { name: 'Is it working well enough?' }).getByRole('article', { name: 'Rizatriptan' });
+    const card = page.getByRole('region', { name: 'How often it helped' }).getByRole('article', { name: 'Rizatriptan' });
 
-    await expect(card.getByText('3 of 4 answered treatments needed for an assessment.')).toBeVisible();
+    await expect(card.getByText('3 of 4 answered treatments needed for this comparison.')).toBeVisible();
     await expect(page.getByText('OtherUserOnlyMed')).toHaveCount(0);
 
     await page.getByRole('link', { name: /Rizatriptan.*Answer/ }).click();
@@ -64,7 +64,7 @@ test.describe('acute treatment assessment', () => {
     await page.goto('/en/dashboard/outcomes/acute-meds');
 
     await expect(card.getByText('3 of 4', { exact: true })).toBeVisible();
-    await expect(card.getByText(/^Works in at least 3 of 4 treatments/)).toBeVisible();
+    await expect(card.getByText(/^Helped in at least 3 of 4 treatments/)).toBeVisible();
     await expect(card.getByText('Helped, then the pain came back')).toBeVisible();
     await expect(page.getByRole('link', { name: /Rizatriptan.*Answer/ })).toHaveCount(0);
   });

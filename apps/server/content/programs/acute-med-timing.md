@@ -1,6 +1,6 @@
-## Why try this
+## What this is for
 
-Taking acute migraine medication early — within 30 minutes of attack onset — is associated with better response and shorter attacks in observational data. Late dosing can lead to incomplete relief and the temptation to redose, which raises the risk of medication-overuse headache (MOH).
+This program records how much time passes between the start of an attack and the first acute dose you log. Studies have looked at this timing, and the sources are listed below. If and when you take a medication is up to you and your doctor. The program does not tell you to take anything.
 
 ## What we'll measure
 
@@ -15,9 +15,9 @@ Taking acute migraine medication early — within 30 minutes of attack onset —
 3. Each attack becomes a hit, miss, or "na" (no dose taken).
 4. After 6 weeks we'll show your adherence and a conservative outcome comparison.
 
-## A note on MOH risk
+## A note on medication days
 
-This program is **not** about taking more acute meds. Earlier dosing within an attack often means a single dose is enough — fewer redoses, lower MOH risk over time. If your existing acute-med-days are already approaching the MOH threshold (~10 per month for triptans, ~15 for simple analgesics), discuss with your doctor before starting.
+This program is **not** about taking more acute medication. For comparison, the headache classification ICHD-3 uses 10 days a month for triptans and 15 days a month for simple painkillers when it defines medication-overuse headache. Talk to your doctor about what this means for you.
 
 ## How to stop
 

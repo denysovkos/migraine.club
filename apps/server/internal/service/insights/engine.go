@@ -580,8 +580,8 @@ func Compute(userID string, now time.Time, cfg Config, episodes []Episode, facto
 			AttackStarts: attackStarts, LastComputedAt: iso(nowMs), Missing: missing},
 		Highlights: []Card{},
 		Buckets: []Bucket{
-			{"likely_increases", "Likely increases risk", []Card{}},
-			{"likely_decreases", "Likely decreases risk", []Card{}},
+			{"likely_increases", "Seen together with more headaches", []Card{}},
+			{"likely_decreases", "Seen together with fewer headaches", []Card{}},
 			{"no_clear_association", "No clear association", []Card{}},
 		},
 		Trends: Trends{trend},
@@ -841,8 +841,8 @@ func Compute(userID string, now time.Time, cfg Config, episodes []Episode, facto
 	slices.SortStableFunc(hl, byConfidence)
 	p.Highlights = append([]Card{}, hl[:min(len(hl), cfg.MaxHighlights)]...)
 	p.Buckets = []Bucket{
-		{"likely_increases", "Likely increases risk", increases[:min(len(increases), cfg.MaxPerBucket)]},
-		{"likely_decreases", "Likely decreases risk", decreases[:min(len(decreases), cfg.MaxPerBucket)]},
+		{"likely_increases", "Seen together with more headaches", increases[:min(len(increases), cfg.MaxPerBucket)]},
+		{"likely_decreases", "Seen together with fewer headaches", decreases[:min(len(decreases), cfg.MaxPerBucket)]},
 		{"no_clear_association", "No clear association", noClear[:min(len(noClear), cfg.MaxPerBucket)]},
 	}
 	if len(increases)+len(decreases) == 0 {

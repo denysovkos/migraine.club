@@ -1,6 +1,6 @@
-## Por qué probarlo
+## Para qué sirve
 
-En datos observacionales, tomar la medicación aguda pronto, en los 30 minutos siguientes al inicio de la crisis, se asocia con mejor respuesta y crisis más cortas. Tomarla tarde puede dar un alivio incompleto y la tentación de repetir dosis, lo que aumenta el riesgo de cefalea por uso excesivo de medicación (MOH).
+Este programa registra cuánto tiempo pasa entre el inicio de una crisis y la primera dosis aguda que anotas. Hay estudios sobre este intervalo, con las fuentes más abajo. Si tomas una medicación y cuándo lo decides tú con tu médico. El programa no te pide que tomes nada.
 
 ## Qué mediremos
 
@@ -15,9 +15,9 @@ En datos observacionales, tomar la medicación aguda pronto, en los 30 minutos s
 3. Cada crisis cuenta como acierto, fallo o «na» (sin dosis).
 4. Tras 6 semanas te mostraremos tu adherencia y una comparación prudente de los resultados.
 
-## Una nota sobre el riesgo de MOH
+## Una nota sobre los días con medicación
 
-Este programa **no** consiste en tomar más medicación aguda. Tomarla antes dentro de una crisis a menudo significa que basta con una sola dosis: menos repeticiones y menos riesgo de MOH con el tiempo. Si tus días con medicación aguda ya se acercan al umbral de MOH (unos 10 al mes con triptanes, unos 15 con analgésicos simples), habla con tu médico antes de empezar.
+Este programa **no** consiste en tomar más medicación aguda. Como referencia, la clasificación de cefaleas ICHD-3 usa 10 días al mes para los triptanes y 15 días al mes para los analgésicos simples al definir la cefalea por uso excesivo de medicación. Habla con tu médico sobre lo que significa para ti.
 
 ## Cómo dejarlo
 

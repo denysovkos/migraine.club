@@ -125,7 +125,7 @@ describe('clinician PDF', () => {
     for (const expected of [
       'Zusammenfassung',
       'Migränetage im Zeitraum',
-      'BEOBACHTEN',
+      '10 BIS 14 TAGE',
       'Übelkeit, Lichtempfindlichkeit, Kribbeln',
       '10.03.2026',
       '1,3',

@@ -213,6 +213,14 @@ func (d Deps) digestAndReview(ctx context.Context, e q.ActiveEnrollmentsWithConf
 	}
 }
 
+// OnsetNudgePayload is the push half an hour into an attack. It offers to log
+// a dose and never says to take one: that would be treatment advice.
+func OnsetNudgePayload(attackID int32) push.Payload {
+	return push.Payload{
+		Title: "30 minutes since your attack started", Body: "If you took something, you can log it now.",
+		Tag: strp("onset-" + strconv.Itoa(int(attackID))), Data: link("/dashboard")}
+}
+
 func (d Deps) onsetNudges(ctx context.Context, e q.ActiveEnrollmentsWithConfigRow, now time.Time, st *programStats) {
 	if !truthy(jsonMap(e.NotificationsConfig)["onsetNudge"]) {
 		return
@@ -252,9 +260,7 @@ func (d Deps) onsetNudges(ctx context.Context, e q.ActiveEnrollmentsWithConfigRo
 		if !IsOnsetNudgeDue(now, onset, onsetNudgeDelayMinutes, fireWindowMinutes) {
 			continue
 		}
-		if err := d.notify(ctx, uid, "acute-med-timing", "onset_nudge", localdate.String(onset, zone), &id, push.Payload{
-			Title: "Take your acute med soon", Body: "30 min since attack started. Earlier dosing helps.",
-			Tag: strp("onset-" + strconv.Itoa(int(id))), Data: link("/dashboard")}); err != nil {
+		if err := d.notify(ctx, uid, "acute-med-timing", "onset_nudge", localdate.String(onset, zone), &id, OnsetNudgePayload(id)); err != nil {
 			d.Log.Warn("onset nudge failed", "err", err, "userId", uid, "attackId", id)
 			continue
 		}

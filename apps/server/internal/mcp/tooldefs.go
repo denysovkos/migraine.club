@@ -414,7 +414,7 @@ func buildTools(svc Services, now func() time.Time) map[string]toolDef {
 				return toolResult{}, err
 			}
 			status, _ := res.Get("status")
-			return toolResult{fmt.Sprintf("Medication-overuse status: %v.", status), res}, nil
+			return toolResult{fmt.Sprintf("Days with acute medication compared with the ICHD-3 day counts: %v. This is a count, not an assessment.", status), res}, nil
 		}},
 
 		{name: "get_clinician_report", scope: ScopeRead, input: z.Object(
