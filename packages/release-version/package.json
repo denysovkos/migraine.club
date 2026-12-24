@@ -1,0 +1,15 @@
+{
+  "name": "@migraine/release-version",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "semantic-release plugin that writes the new version to package.json and package-lock.json. Stands in for @semantic-release/npm (see overrides in the root package.json), whose bundled npm CLI has unpatched vulnerabilities and which this repo needed for nothing else.",
+  "exports": "./index.mjs",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.0"
+  }
+}

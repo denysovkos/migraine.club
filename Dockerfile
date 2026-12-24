@@ -17,6 +17,7 @@ COPY apps/server/package.json apps/server/
 COPY apps/e2e/package.json apps/e2e/
 COPY packages/db/package.json packages/db/
 COPY packages/locales/package.json packages/locales/
+COPY packages/release-version/package.json packages/release-version/
 RUN HUSKY=0 npm ci --ignore-scripts
 COPY . .
 ARG NEXT_PUBLIC_APP_URL
