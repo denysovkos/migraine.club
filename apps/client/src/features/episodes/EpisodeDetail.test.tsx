@@ -54,7 +54,7 @@ describe('EpisodeDetail', () => {
     const context = await screen.findByRole('region', { name: 'Around this attack' });
 
     expect(screen.getByTestId('pain-timeline')).toBeInTheDocument();
-    expect(within(context).getByText('High weather pain risk')).toBeInTheDocument();
+    expect(within(context).getByText('High value')).toBeInTheDocument();
     expect(await within(context).findByRole('link', { name: 'Cycle day 2, perimenstrual' })).toHaveAttribute('href', '/dashboard/diary');
     expect(within(context).getByRole('link', { name: 'Share with the community' })).toHaveAttribute('href', '/dashboard/community/new?episodeId=3');
     // The old stacked cards are gone.

@@ -5,6 +5,31 @@ import { describe, expect, it } from 'vitest';
 const dir = path.resolve(__dirname, '../../../../../packages/locales');
 const files = readdirSync(dir).filter(name => /^[a-z]{2}\.json$/.test(name));
 
+/** Texts that rate a health risk or advise on treatment would make the app a medical device. */
+describe('health wording', () => {
+  const strings = (node: unknown): string[] =>
+    typeof node === 'string' ? [node] : Object.values(node as Record<string, unknown>).flatMap(strings);
+
+  it.each(files)('%s states medication days as a count with its source', (file) => {
+    const { MedicationDays, Push } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+
+    for (const text of [Push.mohAlert.approachingBody, Push.mohAlert.exceededBody, MedicationDays.text]) {
+      expect(text).toContain('ICHD-3');
+      expect(text).toContain('{threshold}');
+    }
+
+    expect(MedicationDays.title).toContain('{days}');
+    expect(MedicationDays.text).not.toContain('{days}');
+  });
+
+  it.each(files)('%s rates no risk in the index, the insights or the outcomes', (file) => {
+    const { AcuteAssessment, Insights, Outcomes, WeatherPainIndex, WpiCard } = JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+
+    expect(strings([AcuteAssessment, Insights, Outcomes, WeatherPainIndex, WpiCard])
+      .filter(text => /\brisk|risiko|riesgo|risque|rischi|ryzyk|\brisco|ризик/i.test(text))).toEqual([]);
+  });
+});
+
 /**
  * The app holds no certificate, so its pages must not suggest one. A
  * provider's certificate says nothing about how this app is run.

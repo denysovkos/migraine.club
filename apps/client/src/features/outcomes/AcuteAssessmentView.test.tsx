@@ -44,7 +44,7 @@ describe('AcuteAssessmentView', () => {
     const card = await screen.findByRole('article', { name: 'Sumatriptan' });
 
     expect(within(card).getByText('3 of 4')).toBeInTheDocument();
-    expect(within(card).getByText(/^Works in at least 3 of 4/)).toBeInTheDocument();
+    expect(within(card).getByText(/^Helped in at least 3 of 4/)).toBeInTheDocument();
     expect(within(card).getByText('Helped, then the pain came back')).toBeInTheDocument();
     expect(within(card).queryByText('Didn\'t help')).not.toBeInTheDocument();
   });
@@ -55,11 +55,11 @@ describe('AcuteAssessmentView', () => {
       medication({ medicationId: 'm2', medicationLabel: 'Ibuprofen', judged: 0, worked: 0, woreOff: 0, verdict: 'TOO_FEW' }),
     ] });
 
-    expect(await screen.findByText(/Show this to your doctor/)).toBeInTheDocument();
+    expect(await screen.findByText(/You can show these numbers to your doctor/)).toBeInTheDocument();
 
     const ibuprofen = screen.getByRole('article', { name: 'Ibuprofen' });
 
-    expect(within(ibuprofen).getByText('0 of 4 answered treatments needed for an assessment.')).toBeInTheDocument();
+    expect(within(ibuprofen).getByText('0 of 4 answered treatments needed for this comparison.')).toBeInTheDocument();
     expect(within(ibuprofen).queryByText('0 of 0')).not.toBeInTheDocument();
   });
 

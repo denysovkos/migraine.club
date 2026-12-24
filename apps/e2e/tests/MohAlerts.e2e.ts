@@ -65,3 +65,47 @@ test.describe('medication-overuse alert setting', () => {
     expect(await enabledInDb(E2E_USER_ID)).toBe(true);
   });
 });
+
+test.describe('days with acute medication on the home page', () => {
+  async function doses(userId: string, days: number) {
+    const [med] = await query<{ id: string }>(
+      `INSERT INTO user_medications (id, user_id, custom_name, is_acute, medication_class) VALUES (gen_random_uuid(), $1, 'Rizatriptan', true, 'triptan') RETURNING id`,
+      [userId],
+    );
+    await query(
+      `INSERT INTO acute_doses (user_id, medication_id, taken_at) SELECT $1, $2, now() - n * interval '1 day' FROM generate_series(1, $3::int) n`,
+      [userId, med!.id, days],
+    );
+  }
+
+  test('states the count and its source, without a rating', async ({ page }) => {
+    await doses(E2E_USER_ID, 11);
+    await page.goto('/en/dashboard');
+    const banner = page.getByTestId('medication-days');
+
+    await expect(banner).toContainText('Acute medication: 11 days in 30');
+    await expect(banner).toContainText('ICHD-3 uses 10 days a month');
+    await expect(banner).not.toContainText(/risk|exceeded/i);
+
+    // The app leads people to the language of their profile, not of the link.
+    await query('UPDATE "user" SET preferred_language = $2 WHERE id = $1', [E2E_USER_ID, 'de']);
+    await page.goto('/de/dashboard');
+
+    await expect(banner).toContainText('Akutmedikamente: 11 Tage in 30 Tagen');
+  });
+
+  test('another user\'s days do not count', async ({ page }) => {
+    await query(`INSERT INTO "user" (id) VALUES ($1) ON CONFLICT DO NOTHING`, [OTHER_USER_ID]);
+    await doses(OTHER_USER_ID, 12);
+    try {
+      const status = page.waitForResponse(res => res.url().endsWith('/api/moh-status'));
+      await page.goto('/en/dashboard');
+
+      expect((await (await status).json()).status).toBe('ok');
+      await expect(page.getByTestId('medication-days')).toHaveCount(0);
+    } finally {
+      await query('DELETE FROM user_medications WHERE user_id = $1', [OTHER_USER_ID]);
+      await query('DELETE FROM "user" WHERE id = $1', [OTHER_USER_ID]);
+    }
+  });
+});

@@ -163,7 +163,7 @@ func ComputeMohStatus(events []DoseEvent, now time.Time, zone string, windowDays
 		"multiClass", httpx.O("rolling30DaysUsed", multi.Rolling, "calendarMonthDaysUsed", multi.Month,
 			"threshold", multi.Threshold, "status", multi.Status),
 		"status", highest(append(statuses, multi.Status)...),
-		"message", "Acute medication use may increase risk of medication-overuse headache; discuss with your clinician.")
+		"message", "A count of days with acute medication, next to the days a month ICHD-3 uses for each class. It is not an assessment.")
 }
 
 // Alert is the overall medication-overuse level with the count behind it:

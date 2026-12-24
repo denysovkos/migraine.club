@@ -68,7 +68,7 @@ test.describe('outcomes', () => {
     await page.getByRole('button', { name: 'Save baseline' }).click();
 
     await expect(page.getByTestId('outcomes-change')).toHaveText('50% fewer than baseline');
-    await expect(page.getByText(/which doctors count as a treatment response/)).toBeVisible();
+    await expect(page.getByText(/the mark that migraine studies commonly use/)).toBeVisible();
     await expect(page.getByRole('heading', { name: /^Baseline from Nov 1, 2023$/ })).toBeVisible();
 
     const [row] = await query<{ start: string; window: number }>(

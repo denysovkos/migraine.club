@@ -62,6 +62,11 @@ export async function fetchMohStatus() {
       threshold: number;
       status: 'ok' | 'approaching' | 'exceeded';
     }>;
+    multiClass: {
+      rolling30DaysUsed: number;
+      threshold: number;
+      status: 'ok' | 'approaching' | 'exceeded';
+    };
     message: string;
   }>;
 }

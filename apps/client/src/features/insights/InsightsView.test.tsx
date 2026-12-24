@@ -37,8 +37,8 @@ const basePayload = {
   },
   highlights: [],
   buckets: [
-    { id: 'likely_increases', title: 'Likely increases risk', items: [] },
-    { id: 'likely_decreases', title: 'Likely decreases risk', items: [] },
+    { id: 'likely_increases', title: 'Seen together with more headaches', items: [] },
+    { id: 'likely_decreases', title: 'Seen together with fewer headaches', items: [] },
     { id: 'no_clear_association', title: 'No clear association', items: [] },
   ],
   trends: { weeklyAttackStarts: [] },

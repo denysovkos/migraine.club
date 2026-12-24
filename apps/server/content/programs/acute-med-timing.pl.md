@@ -1,6 +1,6 @@
-## Dlaczego warto spróbować
+## Do czego to służy
 
-W danych obserwacyjnych wczesne przyjęcie leku doraźnego, w ciągu 30 minut od początku napadu, wiąże się z lepszą odpowiedzią i krótszymi napadami. Późne przyjęcie może dać niepełną ulgę i pokusę powtórzenia dawki, co zwiększa ryzyko bólu głowy z nadużywania leków (MOH).
+Ten program zapisuje, ile czasu mija od początku napadu do pierwszej wpisanej dawki leku doraźnego. Badania zajmowały się tym odstępem, a źródła podajemy niżej. O tym, czy i kiedy przyjąć lek, decydujesz Ty z lekarzem. Program nie zachęca do przyjmowania leków.
 
 ## Co będziemy mierzyć
 
@@ -15,9 +15,9 @@ W danych obserwacyjnych wczesne przyjęcie leku doraźnego, w ciągu 30 minut od
 3. Każdy napad liczy się jako trafiony, nietrafiony lub „na” (bez dawki).
 4. Po 6 tygodniach pokażemy, jak przestrzegałeś planu, i ostrożne porównanie wyników.
 
-## Uwaga o ryzyku MOH
+## Uwaga o dniach z lekami
 
-Ten program **nie** polega na przyjmowaniu większej ilości leków doraźnych. Wcześniejsze przyjęcie w trakcie napadu często oznacza, że wystarczy jedna dawka: mniej powtórek i z czasem mniejsze ryzyko MOH. Jeśli liczba Twoich dni z lekami doraźnymi już zbliża się do progu MOH (około 10 w miesiącu dla tryptanów, około 15 dla prostych leków przeciwbólowych), porozmawiaj z lekarzem przed rozpoczęciem.
+Ten program **nie** polega na przyjmowaniu większej ilości leków doraźnych. Dla porównania klasyfikacja bólów głowy ICHD-3 w definicji bólu głowy z nadużywania leków podaje 10 dni w miesiącu dla tryptanów i 15 dni w miesiącu dla prostych leków przeciwbólowych. O tym, co to oznacza dla Ciebie, porozmawiaj z lekarzem.
 
 ## Jak zakończyć
 

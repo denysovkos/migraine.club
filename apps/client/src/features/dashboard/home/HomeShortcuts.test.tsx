@@ -22,6 +22,6 @@ describe('HomeShortcuts', () => {
       '/dashboard/outcomes',
       '/dashboard/reports',
     ]);
-    expect(within(nav).getByRole('link', { name: /Outcomes/ })).toHaveTextContent('Is your treatment working?');
+    expect(within(nav).getByRole('link', { name: /Outcomes/ })).toHaveTextContent('Compare with your baseline');
   });
 });

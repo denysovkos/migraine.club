@@ -167,7 +167,7 @@ func TestPreviewInGerman(t *testing.T) {
 	html := string(res.Body)
 	for _, want := range []string{`<html lang="de">`, "Migraine Club Arztbericht", "01.03.2026 bis 31.03.2026", "<td>10.03.2026</td>", "<td>1,3</td>",
 		"<td>Übelkeit, Lichtempfindlichkeit, Kribbeln</td>", "<td>Migränetag</td>", "1 von 31 Tagen dokumentiert (3 %)",
-		"Kein Hinweis auf Medikamentenübergebrauch", "keine Diagnose"} {
+		"Unter 10 Tage mit Akutmedikation in den 30 Tagen mit den meisten Einnahmen", "keine Diagnose"} {
 		require.Contains(t, html, want)
 	}
 	for _, english := range []string{"Severity", "Migraine days", "not a diagnosis", "Summary", "None", "ClinicianReport.", "{{"} {

@@ -1,46 +1,48 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { fetchMohStatus } from '@/features/quickAdd/acuteMedsApi';
 
 import { useDataVersion } from '@/hooks/useDataVersion';
 
+type DayCount = { days: number; threshold: number };
+
+/**
+ * Days with acute medication next to the ICHD-3 day count. It states the two
+ * numbers only: rating them or advising on treatment would make the app a
+ * medical device.
+ */
 export function MohGuardrailBanner(props: { refreshToken?: number }) {
-  const [status, setStatus] = useState<'ok' | 'approaching' | 'exceeded'>('ok');
-  const [message, setMessage] = useState<string | null>(null);
+  const t = useTranslations('MedicationDays');
+  const [count, setCount] = useState<DayCount | null>(null);
 
   // Fetched again when the service worker has a newer copy.
   const dataVersion = useDataVersion('/api/moh-status');
   useEffect(() => {
     fetchMohStatus()
       .then((data) => {
-        setStatus(data.status);
-        setMessage(data.message);
+        const highest = data.status === 'ok'
+          ? undefined
+          : [...data.perClass, data.multiClass].find(c => c.status === data.status);
+        setCount(highest ? { days: highest.rolling30DaysUsed, threshold: highest.threshold } : null);
       })
       .catch(() => {
-        setStatus('ok');
-        setMessage(null);
+        setCount(null);
       });
   }, [props.refreshToken, dataVersion]);
 
-  if (status === 'ok' || !message) {
+  if (!count) {
     return null;
   }
 
   return (
-    <div className={status === 'exceeded'
-      ? 'rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm'
-      : 'rounded-xl border border-blue-200 bg-blue-50 p-3 text-sm'}
-    >
-      <div className="font-medium">
-        {status === 'exceeded' ? 'Medication use guardrail exceeded' : 'Medication use guardrail approaching'}
-      </div>
-      <div className="mt-1 text-muted-foreground">
-        {message}
-      </div>
+    <div data-testid="medication-days" className="rounded-xl border border-border bg-card p-3 text-sm">
+      <div className="font-medium">{t('title', { days: count.days })}</div>
+      <div className="mt-1 text-muted-foreground">{t('text', { threshold: count.threshold })}</div>
       <Link href="/dashboard/reports/clinician" className="mt-2 inline-block text-sm font-medium text-primary underline">
-        Open Clinician Report export
+        {t('report_link')}
       </Link>
     </div>
   );
