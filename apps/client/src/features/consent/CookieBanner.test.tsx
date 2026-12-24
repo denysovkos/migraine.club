@@ -6,7 +6,7 @@ const pathname = vi.hoisted(() => ({ value: '/dashboard' }));
 vi.mock('next/navigation', () => ({ usePathname: () => pathname.value }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 
-const { CookieBanner } = await import('./CookieBanner');
+const { CookieBanner, hasGoogleConsent } = await import('./CookieBanner');
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -44,6 +44,25 @@ describe('CookieBanner', () => {
     await renderAndWait();
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('asks again when analytics were allowed before Google Analytics was part of it', async () => {
+    localStorage.setItem('migrennity_cookie_prefs', JSON.stringify({ essential: true, analytics: true, timestamp: 1 }));
+    await renderAndWait();
+
+    expect(hasGoogleConsent()).toBe(false);
+
+    act(() => screen.getByRole('button', { name: 'accept_all' }).click());
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(hasGoogleConsent()).toBe(true);
+  });
+
+  it('gives Google nothing when the visitor chooses essential only', async () => {
+    await renderAndWait();
+    act(() => screen.getByRole('button', { name: 'essential_only' }).click());
+
+    expect(hasGoogleConsent()).toBe(false);
   });
 
   it.each(['/quick/attack', '/uk/quick/attack'])('waits until the user leaves attack mode (%s)', async (path) => {

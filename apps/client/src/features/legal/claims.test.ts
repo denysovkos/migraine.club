@@ -27,10 +27,15 @@ describe('claims about security', () => {
     expect(Legal.privacy_processors_li10).toContain('Resend');
   });
 
-  it.each(files)('%s names no Google analytics or ads', (file) => {
+  it.each(files)('%s says that Google Analytics needs consent and sets cookies, and names no Google ads', (file) => {
     const text = readFileSync(path.join(dir, file), 'utf8');
+    const { CookieBanner, Legal } = JSON.parse(text);
 
-    expect(text.match(/Google Analytics|Google[ -]Ads/g) ?? []).toEqual([]);
+    expect(CookieBanner.analytics_description).toContain('Google Analytics');
+    expect(Legal.privacy_legal_li4).toContain('Google Analytics');
+    expect(Legal.privacy_processors_li12).toContain('Google Ireland Limited');
+    expect(Legal.privacy_cookies_li2).toContain('_ga_*');
+    expect(text.match(/Google[ -]Ads/g) ?? []).toEqual([]);
   });
 
   it.each(files)('%s links the Impressum in the notice and labels it in the footer', (file) => {

@@ -9,7 +9,12 @@ import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { isAttackModePath } from '@/features/attackMode/attackModeLogic';
 
+import { clearGoogleCookies } from './googleAnalytics';
+
 const COOKIE_PREFS_KEY = 'migrennity_cookie_prefs';
+
+/** What the banner asks about. 2 added Google Analytics, so a "yes" to version 1 does not cover it. */
+const COOKIE_PREFS_VERSION = 2;
 
 /** The window event fired when the visitor makes or changes their choice. */
 
@@ -19,6 +24,8 @@ export type CookiePreferences = {
   essential: boolean; // Always true
   analytics: boolean;
   timestamp: number;
+  /** Missing on choices made before version 2. */
+  version?: number;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -55,6 +62,7 @@ export function resetCookiePreferences(): void {
   if (typeof window === 'undefined') {
     return;
   }
+  clearGoogleCookies();
   try {
     localStorage.removeItem(COOKIE_PREFS_KEY);
   } catch {
@@ -67,6 +75,12 @@ export function resetCookiePreferences(): void {
 export function hasAnalyticsConsent(): boolean {
   const prefs = getCookiePreferences();
   return prefs?.analytics ?? false;
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function hasGoogleConsent(): boolean {
+  const prefs = getCookiePreferences();
+  return Boolean(prefs?.analytics) && (prefs?.version ?? 1) >= COOKIE_PREFS_VERSION;
 }
 
 export function CookieBanner() {
@@ -82,7 +96,9 @@ export function CookieBanner() {
     }
     // Check if user has already made a choice
     const prefs = getCookiePreferences();
-    if (!prefs) {
+    // Someone who allowed analytics before Google Analytics was part of it is
+    // asked again. A "no" still stands.
+    if (!prefs || (prefs.analytics && !hasGoogleConsent())) {
       // Small delay to avoid flash on page load
       const timer = setTimeout(setIsVisible, 500, true);
       return () => clearTimeout(timer);
@@ -95,6 +111,7 @@ export function CookieBanner() {
       essential: true,
       analytics: true,
       timestamp: Date.now(),
+      version: COOKIE_PREFS_VERSION,
     });
     setIsVisible(false);
     // Dispatch event so analytics can initialize
@@ -106,6 +123,7 @@ export function CookieBanner() {
       essential: true,
       analytics: false,
       timestamp: Date.now(),
+      version: COOKIE_PREFS_VERSION,
     });
     setIsVisible(false);
     window.dispatchEvent(new CustomEvent(COOKIE_CONSENT_EVENT, { detail: { analytics: false } }));
