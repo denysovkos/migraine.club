@@ -1,3 +1,10 @@
+## [1.52.2](https://github.com/denysovkos/migraine.club/compare/v1.52.1...v1.52.2) (2026-12-24)
+
+### Bug Fixes
+
+* **legal:** name Render, not Better Stack, for server logs ([#153](https://github.com/denysovkos/migraine.club/issues/153)) ([b752327](https://github.com/denysovkos/migraine.club/commit/b75232762d7e135bd56a90e71362b3f28e0dc0c4))
+* **legal:** state the exact retention periods and name Switzerland ([#154](https://github.com/denysovkos/migraine.club/issues/154)) ([4a797a8](https://github.com/denysovkos/migraine.club/commit/4a797a8c47102e435c80bf63b5e2fec5115b5db3))
+
 ## [1.52.1](https://github.com/denysovkos/migraine.club/compare/v1.52.0...v1.52.1) (2026-12-24)
 
 ### Bug Fixes
