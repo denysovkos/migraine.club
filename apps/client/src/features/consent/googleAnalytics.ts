@@ -3,6 +3,23 @@ import { AllLocales } from '@/utils/AppConfig';
 export const GOOGLE_ANALYTICS_ID = 'G-0QRPP8GE79';
 export const GOOGLE_ANALYTICS_SRC = `https://www.googletagmanager.com/gtag/js?id=${GOOGLE_ANALYTICS_ID}`;
 
+/**
+ * A second stream linked to the same Google tag in Google's own settings. The
+ * script reports to every linked ID, so this one is switched off here.
+ */
+const UNWANTED_ID = 'G-4BYZ00ETRL';
+
+/**
+ * What the public pages may contact while Google's script is on them. The tag
+ * also has a Google Ads account linked, which `ga-disable-…` and denied ad
+ * consent do not silence, so its requests are blocked by the browser.
+ */
+const CONNECTIONS = [
+  'connect-src \'self\' https://migraine.club https://*.migraine.club https://*.clerk.accounts.dev https://gateway.umami.is https://*.google-analytics.com',
+  'img-src \'self\' data: blob: https://img.clerk.com https://*.google-analytics.com',
+  'frame-src \'self\'',
+].join('; ');
+
 /** The pages Google Analytics may count. Everything else (diary, sign-up, /start, share links) is private. */
 const PUBLIC_PAGES = new Set(['/', '/product', '/mcp', '/install', '/blog', '/help/install-notifications', '/privacy', '/terms', '/impressum']);
 
@@ -60,6 +77,14 @@ function leaveOnPrivatePages(): void {
   }
 }
 
+/** Adds a policy on top of the server's. It lasts until the next full page load, as Google's script does. */
+function limitConnections(): void {
+  const meta = document.createElement('meta');
+  meta.httpEquiv = 'Content-Security-Policy';
+  meta.content = CONNECTIONS;
+  document.head.append(meta);
+}
+
 /** Call it for every page shown, so Google never starts after a private one. */
 export function noteVisit(pathname: string): void {
   sawPrivatePage ||= !isPublicPage(pathname);
@@ -77,7 +102,9 @@ export function startGoogleAnalytics(): void {
   }
   started = true;
   leaveOnPrivatePages();
+  limitConnections();
   const w = window as AnalyticsWindow;
+  Object.assign(w, { [`ga-disable-${UNWANTED_ID}`]: true });
   const dataLayer = (w.dataLayer ??= []);
   // Google's script only accepts the `arguments` object, not an array.
   function gtag(..._args: unknown[]) {

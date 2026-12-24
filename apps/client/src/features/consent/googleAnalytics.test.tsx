@@ -46,6 +46,20 @@ describe('startGoogleAnalytics', () => {
     expect(settings()).toEqual({ allow_google_signals: false, allow_ad_personalization_signals: false, cookie_expires: 31536000 });
   });
 
+  it('keeps the linked second stream and Google Ads out', async () => {
+    document.head.replaceChildren();
+    (await load('/')).startGoogleAnalytics();
+
+    expect(w).toHaveProperty('ga-disable-G-4BYZ00ETRL', true);
+    expect(w).not.toHaveProperty('ga-disable-G-0QRPP8GE79');
+
+    const policy = document.head.querySelector<HTMLMetaElement>('meta[http-equiv="Content-Security-Policy"]')!.content;
+
+    expect(policy).toMatch(/connect-src [^;]*https:\/\/\*\.google-analytics\.com/);
+    expect(policy).toMatch(/connect-src [^;]*https:\/\/\*\.migraine\.club/);
+    expect(policy).not.toMatch(/googlesyndication|doubleclick|google\.com/);
+  });
+
   it('leaves the document when a private page opens, and only then', async () => {
     const { page, startGoogleAnalytics } = await load('/');
     const assign = vi.spyOn(page, 'assign').mockReturnValue();

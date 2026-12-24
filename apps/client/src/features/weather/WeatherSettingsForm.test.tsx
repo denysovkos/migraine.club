@@ -160,6 +160,8 @@ describe('WeatherSettingsForm', () => {
       timezone: new Intl.DateTimeFormat().resolvedOptions().timeZone,
       units: 'metric',
     }]);
+    // The lookup only learns the area, not the exact position.
+    expect(calls.find(c => c.url.includes('nominatim'))!.url).toMatch(/lat=-?\d+\.\d\d&lon=-?\d+\.\d\d&/);
   });
 
   it('explains a denied location permission', async () => {
