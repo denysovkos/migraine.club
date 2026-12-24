@@ -1,3 +1,9 @@
+## [1.51.1](https://github.com/denysovkos/migraine.club/compare/v1.51.0...v1.51.1) (2026-12-24)
+
+### Bug Fixes
+
+* **deps:** update every library with a known vulnerability ([#149](https://github.com/denysovkos/migraine.club/issues/149)) ([4d5a569](https://github.com/denysovkos/migraine.club/commit/4d5a569865994acec45a9198c7f0e14711ddb681))
+
 # [1.51.0](https://github.com/denysovkos/migraine.club/compare/v1.50.0...v1.51.0) (2026-12-24)
 
 ### Features
