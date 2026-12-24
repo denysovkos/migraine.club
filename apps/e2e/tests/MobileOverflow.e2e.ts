@@ -17,6 +17,9 @@ test.describe('Mobile-first layout', () => {
     '/product',
     '/privacy',
     '/terms',
+    '/impressum',
+    // German has the longest footer labels.
+    '/de/impressum',
     '/sign-in',
     // Auth-required routes should still not overflow (usually redirect to sign-in).
     '/dashboard',

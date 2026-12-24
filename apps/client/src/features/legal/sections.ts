@@ -1,4 +1,4 @@
-import type { LegalSection } from './LegalDocument';
+import type { LegalDoc, LegalSection } from './LegalDocument';
 
 /** Ordered list helper: `items('li', 3)` is ['li1', 'li2', 'li3']. */
 export function items(prefix: string, count: number): string[] {
@@ -12,7 +12,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   { id: 'data', blocks: [{ p: 'p1' }, { ul: items('li', 9) }, { p: 'p2' }] },
   { id: 'legal', blocks: [{ ul: items('li', 6) }, { p: 'p1' }] },
   { id: 'use', blocks: [{ ul: items('li', 4) }] },
-  { id: 'processors', blocks: [{ p: 'p1' }, { ul: items('li', 10) }, { p: 'p2' }, { p: 'p3' }] },
+  { id: 'processors', blocks: [{ p: 'p1' }, { ul: items('li', 11) }, { p: 'p2' }, { p: 'p3' }] },
   { id: 'transfers', blocks: [{ p: 'p1' }] },
   { id: 'ai', blocks: [{ p: 'p1' }, { p: 'p2' }, { p: 'p3' }] },
   { id: 'community', blocks: [{ ul: items('li', 5) }] },
@@ -46,8 +46,15 @@ export const TERMS_SECTIONS: LegalSection[] = [
   { id: 'contact', blocks: [{ p: 'p1' }] },
 ];
 
+/** The Impressum (legal notice). Strings: `impressum_${id}_${suffix}` in the Legal namespace. */
+export const IMPRESSUM_SECTIONS: LegalSection[] = [
+  { id: 'operator', blocks: [{ p: 'p1' }, { operator: true }] },
+  { id: 'content', blocks: [{ p: 'p1' }] },
+  { id: 'contact', blocks: [{ p: 'p1' }, { p: 'p2' }] },
+];
+
 /** Every Legal key a document reads, for checking the locale files. */
-export function legalKeys(doc: 'privacy' | 'terms', sections: LegalSection[]): string[] {
+export function legalKeys(doc: LegalDoc, sections: LegalSection[]): string[] {
   const keys = [`${doc}_title`, `${doc}_last_updated`, `${doc}_meta_title`, `${doc}_meta_description`, `${doc}_meta_og_alt`, 'last_updated', 'translation_notice', 'toc_title'];
   for (const s of sections) {
     const k = (suffix: string) => `${doc}_${s.id}_${suffix}`;

@@ -7,12 +7,15 @@ import { Navbar } from '@/templates/Navbar';
 
 import { LEGAL_LINKS, OPERATOR } from './operator';
 
-/** One block of a section: a paragraph, a list, the operator's address, or the cookie button. */
+/** One block of a section: a paragraph, a list, the operator's name and address, or the cookie button. */
 export type LegalBlock
   = | { p: string }
     | { ul: string[] }
     | { operator: true }
     | { cookieSettings: string };
+
+/** The legal pages; each name is the prefix of its strings. */
+export type LegalDoc = 'privacy' | 'terms' | 'impressum';
 
 export type LegalSection = {
   id: string;
@@ -43,6 +46,7 @@ const richValues: RichValues = {
   email: link(`mailto:${OPERATOR.email}`),
   privacy: link('/privacy'),
   terms: link('/terms'),
+  impressum: link('/impressum'),
   mcp: link('/mcp'),
   community: link('/community'),
   authorities: link(LEGAL_LINKS.supervisoryAuthorities),
@@ -51,13 +55,13 @@ const richValues: RichValues = {
 };
 
 /**
- * A legal page (Privacy Policy, Terms of Use): the sections in order with a
+ * A legal page (Privacy Policy, Terms of Use, Impressum): the sections in order with a
  * table of contents. Every string is `${doc}_${section.id}_${suffix}`; the
  * section title is `${doc}_${section.id}_title`.
  */
 export function LegalDocument(props: {
   t: Translate;
-  doc: 'privacy' | 'terms';
+  doc: LegalDoc;
   sections: LegalSection[];
 }) {
   const { t, doc, sections } = props;
@@ -76,7 +80,8 @@ export function LegalDocument(props: {
               {': '}
               {t(`${doc}_last_updated`)}
             </p>
-            <p className="text-sm text-muted-foreground">{t('translation_notice')}</p>
+            {/* The Impressum states facts required by German law, so no language takes precedence. */}
+            {doc !== 'impressum' && <p className="text-sm text-muted-foreground">{t('translation_notice')}</p>}
 
             {sections.map(section => (
               <section
@@ -105,6 +110,10 @@ export function LegalDocument(props: {
                   if ('operator' in block) {
                     return (
                       <address key="operator" className="not-italic">
+                        <strong>{OPERATOR.name}</strong>
+                        {[...OPERATOR.address, OPERATOR.country].map(line => (
+                          <span key={line} className="block">{line}</span>
+                        ))}
                         <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
                       </address>
                     );

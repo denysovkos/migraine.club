@@ -1,14 +1,13 @@
 /**
- * How to reach whoever runs migraine.club. The operator is a private person
- * and chose not to publish a name or postal address, so the legal pages give
- * only the support email.
- *
- * Known legal risk, accepted by the owner: GDPR Art. 13(1)(a) asks for the
- * controller's identity and contact details, and MStV § 18(1) for a name and
- * address on telemedia that are not purely personal or family. A lawyer
- * should confirm whether the email alone is enough.
+ * Who runs migraine.club, as shown in the Impressum, the Privacy Policy and
+ * the Terms (DDG § 5, MStV § 18, GDPR Art. 13(1)(a)). The address is a rented
+ * c/o address that accepts letters. This repository is public: never put the
+ * operator's home address here.
  */
 export const OPERATOR = {
+  name: 'Kostiantyn Denysov',
+  address: ['c/o Adressgeber', 'An der Alten Ziegelei 38', '48157 Münster'],
+  country: 'Deutschland / Germany',
   email: 'support@migraine.club',
 } as const;
 

@@ -248,6 +248,7 @@
     "install": "Instalar",
     "terms_of_service": "Termos",
     "privacy_policy": "Privacidade",
+    "impressum": "Aviso legal",
     "tagline": "Acompanhamento da enxaqueca baseado em evidências, para a vida real.",
     "privacy_note": "Privacidade em primeiro lugar. Nunca vendemos dados. Não é orientação médica.",
     "rights": "Todos os direitos reservados.",
@@ -1695,8 +1696,8 @@
     "privacy_meta_description": "Como o Migraine Club (migraine.club) trata seus dados pessoais e de saúde de acordo com o RGPD: o que coletamos, por quê, quem trata os dados, por quanto tempo os guardamos e quais são seus direitos.",
     "privacy_meta_og_alt": "Política de privacidade do Migraine Club",
     "last_updated": "Última atualização",
-    "terms_last_updated": "1º de dezembro de 2026",
-    "privacy_last_updated": "23 de dezembro de 2026",
+    "terms_last_updated": "24 de dezembro de 2026",
+    "privacy_last_updated": "24 de dezembro de 2026",
     "toc_title": "Nesta página",
     "translation_notice": "Esta página foi escrita em inglês. As versões em outros idiomas são traduções de cortesia. Se houver diferença, vale a versão em inglês.",
     "privacy_title": "Política de privacidade",
@@ -1745,6 +1746,7 @@
     "privacy_processors_li8": "<b>O serviço push do seu navegador</b> (por exemplo Google, Mozilla, Apple ou Microsoft, conforme o navegador): entrega as notificações que você ativou. O conteúdo é criptografado de ponta a ponta, então o serviço push não consegue lê-lo.",
     "privacy_processors_li9": "<b>Cloudflare</b> (Cloudflare, Inc., EUA): entrega o site e o protege contra ataques. Todas as requisições ao aplicativo passam pela rede dela, incluindo seu endereço IP.",
     "privacy_processors_li10": "<b>Resend</b> (EUA): envia os e-mails que o próprio aplicativo escreve para você, como o resumo mensal. Recebe seu endereço de e-mail e o conteúdo da mensagem.",
+    "privacy_processors_li11": "<b>TC Medien GmbH (adressgeber.de)</b>, Alemanha: recebe as cartas enviadas ao nosso endereço postal e as encaminha digitalizadas. Só afeta você se nos escrever uma carta.",
     "privacy_processors_p2": "Também baixamos dados públicos de clima espacial da NASA, da NOAA e do GFZ Potsdam. Nenhum dado pessoal é enviado a eles. As fontes são servidas pelo nosso próprio servidor. O app não recebe pagamentos.",
     "privacy_processors_p3": "Esta lista corresponde aos prestadores que o app usa na data indicada no topo desta página. Quando ela mudar, atualizaremos esta página.",
     "privacy_transfers_title": "Transferências para fora da UE",
@@ -1866,7 +1868,19 @@
     "terms_law_p2": "Se você for empresário ou não tiver foro geral na UE, são competentes os tribunais do local de residência do responsável na Alemanha. O responsável não está disposto nem obrigado a participar de procedimentos de resolução de disputas perante um órgão de arbitragem de consumo.",
     "terms_law_p3": "Se alguma parte destes termos for inválida, o restante continua em vigor.",
     "terms_contact_title": "Contato",
-    "terms_contact_p1": "Dúvidas sobre estes termos? Escreva para <email>support@migraine.club</email>."
+    "terms_contact_p1": "Dúvidas sobre estes termos? Escreva para <email>support@migraine.club</email>.",
+    "impressum_meta_title": "Aviso legal (Impressum) – Migraine Club",
+    "impressum_meta_description": "Quem mantém o Migraine Club (migraine.club): nome, endereço postal e e-mail.",
+    "impressum_meta_og_alt": "Aviso legal do Migraine Club",
+    "impressum_title": "Aviso legal (Impressum)",
+    "impressum_last_updated": "24 de dezembro de 2026",
+    "impressum_operator_title": "Quem mantém este site",
+    "impressum_operator_p1": "Informações conforme o § 5 DDG e o § 18, n.º 1, MStV (lei alemã). O migraine.club é mantido por:",
+    "impressum_content_title": "Responsável pelo conteúdo",
+    "impressum_content_p1": "A pessoa indicada acima, no mesmo endereço, é responsável pelo conteúdo editorial, como o blog, conforme o § 18, n.º 2, MStV.",
+    "impressum_contact_title": "Contato",
+    "impressum_contact_p1": "A forma mais rápida de falar conosco é por e-mail: <email>support@migraine.club</email>.",
+    "impressum_contact_p2": "As cartas enviadas ao endereço acima são recebidas e digitalizadas por um serviço de correspondência. Por favor, não envie dados de saúde por carta."
   },
   "CookieBanner": {
     "title": "Valorizamos a sua privacidade",
@@ -1925,6 +1939,7 @@
     "legal_documents_description": "Consulte nossas políticas e termos",
     "view_privacy_policy": "Política de Privacidade",
     "view_terms": "Termos de Uso",
+    "view_impressum": "Ver o aviso legal",
     "data_export_title": "Exportar seus dados",
     "data_export_description": "Baixe uma cópia de todos os seus dados do Migraine Club",
     "export_json_button": "Baixar JSON",
@@ -4077,7 +4092,7 @@
   },
   "ProjectNotice": {
     "title": "Leia antes de participar",
-    "text": "O Migraine Club é um projeto comunitário gratuito mantido por uma única pessoa. Não é uma empresa nem um serviço médico, ninguém garante que funcione, e o nome e o endereço de quem o mantém não são publicados. Se você não se sente confortável com isso, por favor, não use.",
+    "text": "O Migraine Club é um projeto comunitário gratuito mantido por uma única pessoa. Não é uma empresa nem um serviço médico, e ninguém garante que funcione. O nome e o endereço de quem o mantém estão no <impressum>aviso legal</impressum>. Se você não se sente confortável com isso, por favor, não use.",
     "self_host": "O código é aberto, então você também pode <repo>manter sua própria cópia</repo>."
   }
 }

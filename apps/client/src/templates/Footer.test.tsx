@@ -18,7 +18,7 @@ describe('Footer', () => {
     const footer = screen.getByRole('contentinfo');
     const hrefs = within(footer).getAllByRole('link').map(a => a.getAttribute('href'));
 
-    for (const href of ['/product', '/install', '/mcp', '/community', '/blog', '/privacy', '/terms']) {
+    for (const href of ['/product', '/install', '/mcp', '/community', '/blog', '/privacy', '/terms', '/impressum']) {
       expect(hrefs.filter(h => h === href)).toHaveLength(1);
     }
   });

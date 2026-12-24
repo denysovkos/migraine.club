@@ -5,7 +5,7 @@ import { expect, test } from './_fixtures';
  * marketing.css): scoped to the public pages by the `.mk` wrapper, with a soft
  * dark variant from the OS colour scheme. The app itself must not change.
  */
-const MARKETING_PAGES = ['/', '/start', '/product', '/community', '/install', '/mcp', '/blog', '/privacy', '/terms'];
+const MARKETING_PAGES = ['/', '/start', '/product', '/community', '/install', '/mcp', '/blog', '/privacy', '/terms', '/impressum'];
 
 const CANVAS_LIGHT = 'rgb(238, 237, 230)';
 const CANVAS_DARK = 'rgb(28, 32, 30)';
