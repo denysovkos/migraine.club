@@ -12,10 +12,10 @@ import (
 // dropPrivileges makes a process that started as root continue as the
 // unprivileged user in RUN_AS_UID (set in the Dockerfile). The container has
 // to start as root because Render's persistent disk belongs to root: the
-// upload folder in storage is handed to that user first. Without RUN_AS_UID,
+// folders the server writes to are handed to that user first. Without RUN_AS_UID,
 // or when not started as root (Render's Node runtime, local development),
 // nothing changes.
-func dropPrivileges(runAs, storage string) error {
+func dropPrivileges(runAs string, dirs ...string) error {
 	if runAs == "" || os.Geteuid() != 0 {
 		return nil
 	}
@@ -23,9 +23,12 @@ func dropPrivileges(runAs, storage string) error {
 	if err != nil || id <= 0 {
 		return fmt.Errorf("RUN_AS_UID: expected a user id above 0, got %q", runAs)
 	}
-	if storage != "" {
-		if err := handOver(storage, id); err != nil {
-			return fmt.Errorf("handing FILES_STORAGE_PATH to user %d: %w", id, err)
+	for _, dir := range dirs {
+		if dir == "" {
+			continue
+		}
+		if err := handOver(dir, id); err != nil {
+			return fmt.Errorf("handing %s to user %d: %w", dir, id, err)
 		}
 	}
 	// Groups first: once the user has changed, this is no longer allowed.

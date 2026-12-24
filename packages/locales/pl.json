@@ -1646,7 +1646,7 @@
     "privacy_retention_li1": "<b>Dane konta i dane o zdrowiu:</b> do czasu, aż je usuniesz lub usuniesz konto. Po usunięciu konta Twoje dane są kasowane z bieżącej bazy danych, a konto logowania jest usuwane w Clerk.",
     "privacy_retention_li2": "<b>Dowody zgody:</b> przechowywane przez 3 lata od końca roku, w którym zgoda wygasła, aby móc wykazać, że została udzielona.",
     "privacy_retention_li3": "<b>Logi serwera i raporty błędów:</b> logi są przechowywane 7 dni w Render, a raporty błędów 30 dni w Sentry, po czym są automatycznie usuwane.",
-    "privacy_retention_li4": "<b>Kopie zapasowe bazy danych:</b> usunięte dane znikają z kopii zapasowych dostawcy po najwyżej 30 dniach.",
+    "privacy_retention_li4": "<b>Kopie zapasowe bazy danych:</b> usunięte dane znikają z kopii zapasowych dostawcy i z naszych własnych zaszyfrowanych kopii w Render po najwyżej 30 dniach.",
     "privacy_retention_li5": "<b>Jeśli usługa zostanie zamknięta:</b> postaramy się uprzedzić co najmniej 30 dni wcześniej, abyś mógł wyeksportować dane, a następnie usuniemy wszystkie dane użytkowników.",
     "privacy_retention_li6": "<b>Google Analytics:</b> dane o pojedynczych odwiedzinach są usuwane w Google najpóźniej po 14 miesiącach.",
     "privacy_retention_li7": "<b>Umami i e-maile:</b> statystyki odwiedzin są przechowywane 6 miesięcy w Umami. Resend przechowuje wysłane przez nas e-maile przez 30 dni.",

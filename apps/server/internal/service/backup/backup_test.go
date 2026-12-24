@@ -75,7 +75,7 @@ func TestBackupRestoresEverything(t *testing.T) {
 	require.NoError(t, os.Symlink("/etc/passwd", filepath.Join(files, "link")))
 
 	var buf bytes.Buffer
-	sum, err := Write(t.Context(), src, files, k.Recipient().String(), at, &buf)
+	sum, err := Write(t.Context(), src, files, "", k.Recipient().String(), at, &buf)
 	require.NoError(t, err)
 	require.Equal(t, 1, sum.Files, "regular files only")
 	require.NotContains(t, buf.String(), "Zoë")
@@ -115,7 +115,7 @@ func TestRestoreOlderBackup(t *testing.T) {
 	_, err = old.Exec(t.Context(), `INSERT INTO "user" (id) VALUES ('u1')`)
 	require.NoError(t, err)
 	var buf bytes.Buffer
-	_, err = Write(t.Context(), old, "", k.Recipient().String(), at, &buf)
+	_, err = Write(t.Context(), old, "", "", k.Recipient().String(), at, &buf)
 	require.NoError(t, err)
 
 	dst := testdb.Empty(t)
@@ -132,7 +132,7 @@ func TestRestoreOlderBackup(t *testing.T) {
 func TestRestoreRefusesDamagedBackups(t *testing.T) {
 	src, k := source(t), key(t)
 	var buf bytes.Buffer
-	_, err := Write(t.Context(), src, "", k.Recipient().String(), at, &buf)
+	_, err := Write(t.Context(), src, "", "", k.Recipient().String(), at, &buf)
 	require.NoError(t, err)
 
 	users := func(p *pgxpool.Pool) (n int) {
@@ -173,7 +173,7 @@ func TestRestoreRefusesDamagedBackups(t *testing.T) {
 }
 
 func TestWriteNeedsAPublicKey(t *testing.T) {
-	_, err := Write(t.Context(), nil, "", key(t).String(), at, io.Discard)
+	_, err := Write(t.Context(), nil, "", "", key(t).String(), at, io.Discard)
 	require.ErrorContains(t, err, "not a post-quantum age public key", "the private key must never be on the server")
 }
 

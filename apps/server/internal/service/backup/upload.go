@@ -17,8 +17,13 @@ import (
 	"github.com/denysovkos/migraine.club/internal/config"
 )
 
-// Target is where backups go: a bucket of any S3-compatible storage, and the
-// age public key they are encrypted to.
+const (
+	nameLayout = "2006-01-02T15-04-05Z"
+	nameSuffix = ".tar.age"
+)
+
+// Target is where backups go: a folder, or a bucket of any S3-compatible
+// storage, and the age public key they are encrypted to.
 type Target struct {
 	config.BackupTarget
 	Transport http.RoundTripper // for tests
@@ -26,7 +31,11 @@ type Target struct {
 
 // Configured reports whether backups are set up at all.
 func (t Target) Configured() bool {
-	return t.Endpoint != "" || t.Bucket != "" || t.AccessKeyID != "" || t.SecretKey != "" || t.Recipient != ""
+	return t.Dir != "" || t.Recipient != "" || t.bucketSet()
+}
+
+func (t Target) bucketSet() bool {
+	return t.Endpoint != "" || t.Bucket != "" || t.AccessKeyID != "" || t.SecretKey != ""
 }
 
 func (t Target) client() (*minio.Client, error) {
@@ -51,9 +60,12 @@ func (t Target) client() (*minio.Client, error) {
 	})
 }
 
-// Run writes a backup and uploads it. The object's name is the time, so a
-// backup never replaces another one.
+// Run writes a backup and stores it. Its name is the time, so a backup never
+// replaces another one.
 func Run(ctx context.Context, pool db.DB, filesDir string, t Target, now time.Time) (Summary, int64, error) {
+	if t.Dir != "" {
+		return t.save(ctx, pool, filesDir, now)
+	}
 	client, err := t.client()
 	if err != nil {
 		return Summary{}, 0, err
@@ -67,7 +79,7 @@ func Run(ctx context.Context, pool db.DB, filesDir string, t Target, now time.Ti
 		_ = f.Close()
 		_ = os.Remove(f.Name())
 	}()
-	sum, err := Write(ctx, pool, filesDir, t.Recipient, now, f)
+	sum, err := Write(ctx, pool, filesDir, "", t.Recipient, now, f)
 	if err != nil {
 		return Summary{}, 0, err
 	}
@@ -78,11 +90,12 @@ func Run(ctx context.Context, pool db.DB, filesDir string, t Target, now time.Ti
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return Summary{}, 0, err
 	}
-	name := now.UTC().Format("2006-01-02T15-04-05Z") + ".tar.age"
-	if _, err := client.PutObject(ctx, t.Bucket, name, f, size, minio.PutObjectOptions{
+	if _, err := client.PutObject(ctx, t.Bucket, fileName(now), f, size, minio.PutObjectOptions{
 		ContentType: "application/octet-stream", DisableMultipart: true,
 	}); err != nil {
 		return Summary{}, 0, fmt.Errorf("upload: %w", err)
 	}
 	return sum, size, nil
 }
+
+func fileName(now time.Time) string { return now.UTC().Format(nameLayout) + nameSuffix }

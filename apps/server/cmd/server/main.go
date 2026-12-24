@@ -35,7 +35,7 @@ import (
 )
 
 func main() {
-	err := dropPrivileges(os.Getenv("RUN_AS_UID"), os.Getenv("FILES_STORAGE_PATH"))
+	err := dropPrivileges(os.Getenv("RUN_AS_UID"), os.Getenv("FILES_STORAGE_PATH"), os.Getenv("BACKUP_DIR"))
 	switch {
 	case err != nil:
 	case len(os.Args) < 2:

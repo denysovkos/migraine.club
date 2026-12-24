@@ -1646,7 +1646,7 @@
     "privacy_retention_li1": "<b>Account and health data:</b> until you delete it or your account. When you delete your account, your data is deleted from the live database and your sign-in account is deleted at Clerk.",
     "privacy_retention_li2": "<b>Consent records:</b> kept for 3 years from the end of the year in which the consent ended, to show that it was given.",
     "privacy_retention_li3": "<b>Server logs and error reports:</b> server logs are kept at Render for 7 days, error reports at Sentry for 30 days, then deleted automatically.",
-    "privacy_retention_li4": "<b>Database backups:</b> deleted data disappears from the database provider's backups after at most 30 days.",
+    "privacy_retention_li4": "<b>Database backups:</b> deleted data disappears from the database provider's backups and from our own encrypted copies at Render after at most 30 days.",
     "privacy_retention_li5": "<b>If the service shuts down:</b> we will try to give at least 30 days' notice so you can export your data, and then delete all user data.",
     "privacy_retention_li6": "<b>Google Analytics:</b> data about single visits is deleted at Google after at most 14 months.",
     "privacy_retention_li7": "<b>Umami and emails:</b> visit statistics are kept at Umami for 6 months. Resend keeps the emails we send for 30 days.",

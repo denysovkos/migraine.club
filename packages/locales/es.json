@@ -1646,7 +1646,7 @@
     "privacy_retention_li1": "<b>Datos de la cuenta y de salud:</b> hasta que los elimines a ellos o tu cuenta. Al eliminar tu cuenta, tus datos se borran de la base de datos activa y tu cuenta de acceso se elimina en Clerk.",
     "privacy_retention_li2": "<b>Registros de consentimiento:</b> se conservan 3 años desde el final del año en que terminó el consentimiento, para demostrar que se dio.",
     "privacy_retention_li3": "<b>Registros del servidor e informes de errores:</b> los registros se conservan 7 días en Render y los informes de errores 30 días en Sentry, y después se eliminan automáticamente.",
-    "privacy_retention_li4": "<b>Copias de seguridad de la base de datos:</b> los datos eliminados desaparecen de las copias del proveedor en un máximo de 30 días.",
+    "privacy_retention_li4": "<b>Copias de seguridad de la base de datos:</b> los datos eliminados desaparecen de las copias del proveedor y de nuestras propias copias cifradas en Render en un máximo de 30 días.",
     "privacy_retention_li5": "<b>Si el servicio cierra:</b> intentaremos avisar con al menos 30 días de antelación para que puedas exportar tus datos, y después eliminaremos todos los datos de usuarios.",
     "privacy_retention_li6": "<b>Google Analytics:</b> los datos de cada visita se eliminan en Google tras 14 meses como máximo.",
     "privacy_retention_li7": "<b>Umami y correos:</b> las estadísticas de visitas se conservan 6 meses en Umami. Resend guarda 30 días los correos que enviamos.",

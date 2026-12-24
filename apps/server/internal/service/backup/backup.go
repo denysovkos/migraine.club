@@ -74,8 +74,9 @@ func (m manifest) summary(at time.Time) Summary {
 }
 
 // Write writes an encrypted backup of the database, and of the files in
-// filesDir unless it is empty, to w.
-func Write(ctx context.Context, pool db.DB, filesDir, recipient string, now time.Time, w io.Writer) (Summary, error) {
+// filesDir unless it is empty, to w. The folder skipDir is left out: backups
+// may be kept below filesDir and must not contain each other.
+func Write(ctx context.Context, pool db.DB, filesDir, skipDir, recipient string, now time.Time, w io.Writer) (Summary, error) {
 	to, err := age.ParseHybridRecipient(recipient)
 	if err != nil {
 		return Summary{}, errors.New("the backup key is not a post-quantum age public key (age1pq1…)")
@@ -110,7 +111,7 @@ func Write(ctx context.Context, pool db.DB, filesDir, recipient string, now time
 		return Summary{}, err
 	}
 	if filesDir != "" {
-		if m.Files, err = addFiles(tw, filesDir); err != nil {
+		if m.Files, err = addFiles(tw, filesDir, skipDir); err != nil {
 			return Summary{}, fmt.Errorf("back up files: %w", err)
 		}
 	}
@@ -209,8 +210,9 @@ func addJSON(tw *tar.Writer, name string, v any) error {
 	return add(tw, name, int64(len(b)), bytes.NewReader(b))
 }
 
-// addFiles adds every regular file below dir; a missing dir has none.
-func addFiles(tw *tar.Writer, dir string) (int, error) {
+// addFiles adds every regular file below dir, except in skip; a missing dir
+// has none.
+func addFiles(tw *tar.Writer, dir, skip string) (int, error) {
 	root, err := os.OpenRoot(dir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return 0, nil
@@ -219,6 +221,12 @@ func addFiles(tw *tar.Writer, dir string) (int, error) {
 		return 0, err
 	}
 	defer func() { _ = root.Close() }()
+	var skipInfo fs.FileInfo
+	if skip != "" {
+		if skipInfo, err = os.Stat(skip); err != nil {
+			return 0, err
+		}
+	}
 	n := 0
 	err = fs.WalkDir(root.FS(), ".", func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
@@ -226,6 +234,15 @@ func addFiles(tw *tar.Writer, dir string) (int, error) {
 		}
 		if d.IsDir() && d.Name() == "lost+found" {
 			return fs.SkipDir
+		}
+		if d.IsDir() && skipInfo != nil {
+			info, err := d.Info()
+			if err != nil {
+				return err
+			}
+			if os.SameFile(info, skipInfo) {
+				return fs.SkipDir
+			}
 		}
 		if !d.Type().IsRegular() {
 			return nil

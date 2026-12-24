@@ -23,7 +23,7 @@ func TestRestoreCommand(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "b.tar.age")
 	f, err := os.Create(file)
 	require.NoError(t, err)
-	_, err = backup.Write(t.Context(), src, "", key.Recipient().String(), time.Now(), f)
+	_, err = backup.Write(t.Context(), src, "", "", key.Recipient().String(), time.Now(), f)
 	require.NoError(t, err)
 	require.NoError(t, f.Close())
 
