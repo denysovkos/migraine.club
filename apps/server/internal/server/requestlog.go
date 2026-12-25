@@ -4,14 +4,16 @@ import (
 	"context"
 	"errors"
 	"log/slog"
-	"net"
 	"net/http"
+	"net/netip"
 	"regexp"
 	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+
+	"github.com/denysovkos/migraine.club/internal/httpx"
 )
 
 // requestLog writes one line per request: method, route, status, size and
@@ -79,18 +81,21 @@ func logPath(r *http.Request) string {
 	return truncate(strings.Join(segs, "/"), 200)
 }
 
-// clientNetwork is the first X-Forwarded-For address with its host part
-// dropped (IPv4 /24, IPv6 /48): enough to see a scanner, not a person.
+// clientNetwork is the client's address with its host part dropped (IPv4 /24,
+// IPv6 /48): enough to see a scanner, not a person.
 func clientNetwork(r *http.Request) string {
-	raw, _, _ := strings.Cut(r.Header.Get("X-Forwarded-For"), ",")
-	ip := net.ParseIP(strings.TrimSpace(raw))
-	if ip == nil {
+	if r.Header.Get("X-Forwarded-For") == "" {
 		return ""
 	}
-	if v4 := ip.To4(); v4 != nil {
-		return v4.Mask(net.CIDRMask(24, 32)).String() + "/24"
+	ip := httpx.ClientIP(r)
+	if !ip.IsValid() {
+		return ""
 	}
-	return ip.Mask(net.CIDRMask(48, 128)).String() + "/48"
+	bits := 48
+	if ip.Is4() {
+		bits = 24
+	}
+	return netip.PrefixFrom(ip, bits).Masked().String()
 }
 
 func truncate(s string, n int) string {

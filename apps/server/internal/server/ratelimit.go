@@ -1,8 +1,8 @@
 package server
 
 import (
-	"net"
 	"net/http"
+	"net/netip"
 	"strconv"
 	"strings"
 	"time"
@@ -95,22 +95,12 @@ func rateKey(r *http.Request) string {
 	if uid := auth.UserID(r.Context()); uid != "" {
 		return "u:" + uid
 	}
-	// The first address that parses, so junk such as "x" in front cannot turn
-	// the limiter off; with none, the connection's own address.
-	var ip net.IP
-	for _, raw := range strings.Split(r.Header.Get("X-Forwarded-For"), ",") {
-		if ip = net.ParseIP(strings.TrimSpace(raw)); ip != nil {
-			break
-		}
+	ip := httpx.ClientIP(r)
+	switch {
+	case !ip.IsValid():
+		return "ip:unknown"
+	case ip.Is4():
+		return "ip:" + ip.String()
 	}
-	if ip == nil {
-		host, _, err := net.SplitHostPort(r.RemoteAddr)
-		if ip = net.ParseIP(host); err != nil || ip == nil {
-			return "ip:unknown"
-		}
-	}
-	if v4 := ip.To4(); v4 != nil {
-		return "ip:" + v4.String()
-	}
-	return "ip:" + ip.Mask(net.CIDRMask(64, 128)).String()
+	return "ip:" + netip.PrefixFrom(ip, 64).Masked().Addr().String()
 }

@@ -60,6 +60,8 @@ func TestRequestLog(t *testing.T) {
 	require.Equal(t, "/dashboard/episodes/:id", do("/dashboard/episodes/138", "")["path"])
 	require.Equal(t, "/wp-login.php", do("/wp-login.php", "")["path"])
 
+	require.Equal(t, "203.0.113.0/24", do("/dashboard", "198.51.100.1, 203.0.113.77, 10.0.0.1")["net"], "not the address the client made up")
+
 	m = do("/api/boom", "")
 	require.Equal(t, "ERROR", m["level"])
 	require.EqualValues(t, 500, m["status"])
