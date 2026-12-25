@@ -1,3 +1,10 @@
+## [1.53.2](https://github.com/denysovkos/migraine.club/compare/v1.53.1...v1.53.2) (2026-12-25)
+
+### Bug Fixes
+
+* **security:** fewer secrets on the server and no install scripts ([#160](https://github.com/denysovkos/migraine.club/issues/160)) ([011d28f](https://github.com/denysovkos/migraine.club/commit/011d28f0fa1e355eee6db2c75f961c99d40d4d8f))
+* **security:** serve a reviewed copy of the Umami script ([#159](https://github.com/denysovkos/migraine.club/issues/159)) ([33e89e1](https://github.com/denysovkos/migraine.club/commit/33e89e1e3dd6ab77da58f794f12a2d34e2b05491))
+
 ## [1.53.1](https://github.com/denysovkos/migraine.club/compare/v1.53.0...v1.53.1) (2026-12-25)
 
 ### Bug Fixes
