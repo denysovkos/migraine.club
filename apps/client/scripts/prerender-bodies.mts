@@ -49,6 +49,17 @@ async function main() {
 
   const bodies: Record<string, Record<string, string>> = {};
   const failures: string[] = [];
+  // next-intl logs a missing text and renders its key instead. That must not
+  // reach a page, so it fails the build like any other error.
+  const logError = console.error;
+  console.error = (...args: unknown[]) => {
+    const error = args[0] as { code?: string; message?: string } | undefined;
+    if (error?.code === 'MISSING_MESSAGE') {
+      failures.push(String(error.message));
+    } else {
+      logError(...args);
+    }
+  };
   for (const route of PRERENDERED_PAGES) {
     bodies[route] = {};
     for (const locale of LOCALES) {
@@ -65,6 +76,7 @@ async function main() {
       }
     }
   }
+  console.error = logError;
   await vite.close();
   if (failures.length > 0) {
     // A page that cannot render at build time would ship an empty body again.

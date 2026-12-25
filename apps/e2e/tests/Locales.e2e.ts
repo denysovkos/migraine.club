@@ -156,3 +156,12 @@ test('the new logo is the favicon and the installed app’s icon', async ({ page
     expect(res.status(), icon.src).toBe(200);
   }
 });
+
+test('the setup guide tells search engines its steps in words, never as message keys', async ({ page }) => {
+  for (const locale of ALL) {
+    const html = await (await page.request.get(`/${locale}/mcp`)).text();
+
+    expect(html).toContain('"HowTo"');
+    expect(html).not.toContain('HelpAiConnector.');
+  }
+});

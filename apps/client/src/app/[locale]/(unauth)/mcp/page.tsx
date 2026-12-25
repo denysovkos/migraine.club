@@ -36,11 +36,11 @@ export default async function McpPage(props: { params: Promise<{ locale: string 
     'name': t('meta_title'),
     'description': t('meta_description'),
     'url': getAbsoluteUrl('/mcp'),
-    'step': [1, 2, 3, 4, 5].map((n, index) => ({
+    'step': ([1, 2, 3, 4] as const).map((n, index) => ({
       '@type': 'HowToStep',
       'position': index + 1,
-      'name': t(`step${n}_title` as 'step1_title'),
-      'text': t(`step${n}_body` as 'step1_body'),
+      'name': t(`step${n}_title`),
+      'text': t(`step${n}_body`),
     })),
   };
 
