@@ -1,3 +1,9 @@
+## [1.54.1](https://github.com/denysovkos/migraine.club/compare/v1.54.0...v1.54.1) (2026-12-25)
+
+### Bug Fixes
+
+* **mcp:** describe the four setup steps the guide has, not five ([#172](https://github.com/denysovkos/migraine.club/issues/172)) ([f66cb65](https://github.com/denysovkos/migraine.club/commit/f66cb650f01b757c463e322b22c94149ef24ec8f)), references [#127](https://github.com/denysovkos/migraine.club/issues/127)
+
 # [1.54.0](https://github.com/denysovkos/migraine.club/compare/v1.53.2...v1.54.0) (2026-12-25)
 
 ### Features
