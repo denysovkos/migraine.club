@@ -1,3 +1,9 @@
+# [1.53.0](https://github.com/denysovkos/migraine.club/compare/v1.52.3...v1.53.0) (2026-12-25)
+
+### Features
+
+* **backup:** keep encrypted database copies on the server's disk ([#157](https://github.com/denysovkos/migraine.club/issues/157)) ([69f05b8](https://github.com/denysovkos/migraine.club/commit/69f05b89405b2ecbd574ecf1bff10795363b4278))
+
 ## [1.52.3](https://github.com/denysovkos/migraine.club/compare/v1.52.2...v1.52.3) (2026-12-24)
 
 ### Bug Fixes
