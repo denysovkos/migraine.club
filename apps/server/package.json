@@ -18,8 +18,8 @@
     "@migraine/locales": "*",
     "dotenv-cli": "^11.1.0",
     "drizzle-orm": "^0.45.4",
-    "rimraf": "^6.1.4",
-    "tsx": "^4.23.15",
+    "rimraf": "^6.1.6",
+    "tsx": "^4.23.16",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
 }
