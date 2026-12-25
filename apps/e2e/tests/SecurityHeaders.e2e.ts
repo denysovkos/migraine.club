@@ -22,6 +22,7 @@ test.describe('security headers', () => {
     // Reports of blocked inline code carry its first characters.
     expect(csp).toContain('\'report-sample\'');
     expect(csp).toContain('report-uri /api/csp-report');
+    expect(csp).toContain('form-action \'self\'');
 
     // The page's own scripts carry the nonce the policy names.
     const nonce = /'nonce-([\w+/=]+)'/.exec(csp!)![1];

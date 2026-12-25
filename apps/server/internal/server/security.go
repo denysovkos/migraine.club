@@ -13,12 +13,12 @@ import (
 // with. 'unsafe-inline' and https: are only read by browsers too old for
 // nonces. 'wasm-unsafe-eval' lets the PDF renderer compile its
 // WebAssembly layout engine; eval itself stays blocked. It stops injected
-// scripts, plugins and <base> hijacking; where
+// scripts, plugins, <base> hijacking and forms that post elsewhere; where
 // the page may connect or load images from stays open, since analytics
 // alone uses a dozen Google hosts.
 func contentSecurityPolicy(nonce string) string {
 	return "script-src 'nonce-" + nonce + "' 'strict-dynamic' 'wasm-unsafe-eval' 'report-sample' https: 'unsafe-inline'; " +
-		"object-src 'none'; base-uri 'self'; frame-ancestors 'none'; report-uri /api/csp-report"
+		"object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report"
 }
 
 // securityHeaders adds the browser protections to every response. Values a

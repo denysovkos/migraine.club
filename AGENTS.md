@@ -60,7 +60,7 @@ Root scripts run through Turborepo across all packages; add `-- --filter=@migrai
 ## Environment Notes
 - Node.js 26+ (see `.nvmrc`) and Go 1.27 (see `go.mod`) are required.
 - Runtime configuration is validated in `apps/server/internal/config`; `NEXT_PUBLIC_*` values are inlined into the frontend at build time.
-- Key integrations include Clerk, Stripe, OpenWeatherMap, and optional hosted Postgres.
+- Key integrations include Clerk, OpenWeatherMap, and optional hosted Postgres.
 
 ## Avoid
 - Do not commit build output, coverage artifacts, or dependency directories.

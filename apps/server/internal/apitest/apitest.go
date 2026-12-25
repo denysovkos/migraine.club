@@ -33,7 +33,7 @@ func New(t testing.TB, mount func(*app.Deps) http.Handler) *Env {
 	t.Helper()
 	scoped := db.NewScoped(testdb.New(t))
 	d := &app.Deps{
-		Cfg:   &config.Config{E2EMockAuth: true, BillingPlanEnv: "test"},
+		Cfg:   &config.Config{E2EMockAuth: true},
 		Pool:  scoped,
 		Q:     q.New(scoped),
 		Users: auth.MockUsers{},

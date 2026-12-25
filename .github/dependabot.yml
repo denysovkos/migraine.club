@@ -15,6 +15,18 @@ updates:
         update-types: [minor, patch]
     # Security updates are opened right away regardless of the schedule.
 
+  # The Devvit app has a lockfile of its own.
+  - package-ecosystem: npm
+    directory: /reddit-app
+    schedule:
+      interval: weekly
+      day: monday
+      time: '06:00'
+      timezone: Europe/Berlin
+    groups:
+      reddit-app:
+        update-types: [minor, patch]
+
   - package-ecosystem: gomod
     directories: [/apps/server, /packages/locales]
     schedule:

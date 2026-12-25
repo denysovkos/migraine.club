@@ -18,12 +18,11 @@ COPY apps/e2e/package.json apps/e2e/
 COPY packages/db/package.json packages/db/
 COPY packages/locales/package.json packages/locales/
 COPY packages/release-version/package.json packages/release-version/
-RUN HUSKY=0 npm ci --ignore-scripts
+RUN npm ci
 COPY . .
 ARG NEXT_PUBLIC_APP_URL
 ARG NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
 ARG NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-ARG NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
 ARG NEXT_PUBLIC_VAPID_PUBLIC_KEY
 ARG NEXT_PUBLIC_SENTRY_DSN
 ARG NEXT_PUBLIC_E2E_MOCK_AUTH

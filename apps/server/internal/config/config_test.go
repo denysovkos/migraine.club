@@ -10,14 +10,10 @@ func setRequired(t *testing.T) {
 	t.Setenv("CLERK_SECRET_KEY", "sk_test_x")
 	t.Setenv("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "pk_test_x")
 	t.Setenv("NEXT_PUBLIC_CLERK_SIGN_IN_URL", "/sign-in")
-	t.Setenv("STRIPE_SECRET_KEY", "sk")
-	t.Setenv("STRIPE_WEBHOOK_SECRET", "wh")
-	t.Setenv("NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY", "pk")
-	t.Setenv("BILLING_PLAN_ENV", "test")
 }
 
 func TestLoadRequiresTheSameVariablesAsEnvTs(t *testing.T) {
-	for _, k := range []string{"CLERK_SECRET_KEY", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CLERK_SIGN_IN_URL", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY"} {
+	for _, k := range []string{"CLERK_SECRET_KEY", "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "NEXT_PUBLIC_CLERK_SIGN_IN_URL"} {
 		t.Run(k, func(t *testing.T) {
 			setRequired(t)
 			t.Setenv(k, "")
@@ -25,13 +21,6 @@ func TestLoadRequiresTheSameVariablesAsEnvTs(t *testing.T) {
 			require.ErrorContains(t, err, k)
 		})
 	}
-}
-
-func TestLoadValidatesBillingPlanEnv(t *testing.T) {
-	setRequired(t)
-	t.Setenv("BILLING_PLAN_ENV", "staging")
-	_, err := Load()
-	require.ErrorContains(t, err, "BILLING_PLAN_ENV")
 }
 
 func TestCoercedBooleansFollowZod(t *testing.T) {
@@ -99,7 +88,7 @@ func TestMockAuthRefusesLiveKeys(t *testing.T) {
 	for name, env := range map[string][2]string{
 		"live secret key":      {"CLERK_SECRET_KEY", "sk_live_x"},
 		"live publishable key": {"NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "pk_live_x"},
-		"prod billing":         {"BILLING_PLAN_ENV", "prod"},
+		"on Render":            {"RENDER", "true"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			setRequired(t)

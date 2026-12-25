@@ -40,7 +40,7 @@ func TestSecurityHeaders(t *testing.T) {
 	m := regexp.MustCompile(`script-src 'nonce-([A-Za-z0-9+/=]{24})' 'strict-dynamic' 'wasm-unsafe-eval' 'report-sample' https: 'unsafe-inline'`).FindStringSubmatch(csp)
 	require.NotNil(t, m, csp)
 	require.Equal(t, seen, m[1], "the handler gets the nonce the policy names")
-	for _, d := range []string{"object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", "report-uri /api/csp-report"} {
+	for _, d := range []string{"object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'", "report-uri /api/csp-report"} {
 		require.Contains(t, csp, d)
 	}
 	require.NotContains(t, get("https").Get("Content-Security-Policy-Report-Only"), m[1], "a fresh nonce per request")

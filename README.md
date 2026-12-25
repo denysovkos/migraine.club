@@ -67,7 +67,6 @@ It does not diagnose, recommend treatment or predict attacks. It summarises what
 | Styling | Tailwind CSS 4, shadcn/ui components on Radix |
 | Auth | Clerk, which is also the OAuth 2.1 server for the MCP endpoint |
 | Database | Postgres, queries through sqlc ([`apps/server/internal/db/queries`](apps/server/internal/db/queries)), 40+ migrations in [`apps/server/migrations/`](apps/server/migrations), schema authored in `packages/db/src/schema.ts` with drizzle-kit |
-| Billing | Stripe |
 | i18n | next-intl in the browser, locale routing in the Go server (`apps/server/internal/spa`), routes under `apps/client/src/app/[locale]` |
 | Charts and PDF | Recharts, `@react-pdf/renderer` |
 | Validation | Zod in the frontend; the server ports the same schemas (`internal/zod`), env validated in `internal/config` |
@@ -159,7 +158,6 @@ docs/             Feature notes
 - Node.js 26 or newer (see `.nvmrc`; CI uses 26)
 - A Postgres database. Any Postgres works; production runs on Neon.
 - A [Clerk](https://clerk.com) application
-- [Stripe](https://stripe.com) test keys. They are required by env validation even if you do not touch billing.
 - Optional: an [OpenWeatherMap](https://openweathermap.org/api) API key for the Weather Pain Index
 
 ### Install
@@ -174,6 +172,7 @@ cd migraine.club
 
 ```bash
 npm install
+npx husky   # git hooks: installing runs no scripts (.npmrc)
 ```
 
 ### Environment
@@ -186,10 +185,6 @@ DATABASE_URL=postgresql://user:password@localhost:5432/migraine
 CLERK_SECRET_KEY=
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-STRIPE_SECRET_KEY=
-STRIPE_WEBHOOK_SECRET=
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=
-BILLING_PLAN_ENV=dev            # dev | test | prod
 
 # Optional
 NEXT_PUBLIC_APP_URL=http://localhost:3000

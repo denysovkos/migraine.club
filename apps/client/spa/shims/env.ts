@@ -10,7 +10,6 @@ export const Env = {
   NEXT_PUBLIC_APP_URL: import.meta.env.NEXT_PUBLIC_APP_URL as string | undefined,
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: import.meta.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY as string,
   NEXT_PUBLIC_CLERK_SIGN_IN_URL: import.meta.env.NEXT_PUBLIC_CLERK_SIGN_IN_URL as string,
-  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: import.meta.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY as string,
   NEXT_PUBLIC_VAPID_PUBLIC_KEY: import.meta.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY as string | undefined,
   NEXT_PUBLIC_E2E_MOCK_AUTH: import.meta.env.NEXT_PUBLIC_E2E_MOCK_AUTH as string | undefined,
   get ENABLE_F39_INSIGHTS() {

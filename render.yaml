@@ -21,7 +21,7 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /healthz
-    autoDeployTrigger: commit
+    autoDeployTrigger: checksPass
     # Changes that cannot affect the image do not trigger a deploy.
     buildFilter:
       ignoredPaths:
@@ -43,8 +43,6 @@ services:
         sync: false
       - key: NEXT_PUBLIC_CLERK_SIGN_IN_URL
         value: /sign-in
-      - key: NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY
-        sync: false
       - key: NEXT_PUBLIC_VAPID_PUBLIC_KEY
         sync: false
       - key: NEXT_PUBLIC_SENTRY_DSN
@@ -56,12 +54,6 @@ services:
       - key: MIGRATION_DATABASE_URL
         sync: false
       - key: CLERK_SECRET_KEY
-        sync: false
-      - key: STRIPE_SECRET_KEY
-        sync: false
-      - key: STRIPE_WEBHOOK_SECRET
-        sync: false
-      - key: BILLING_PLAN_ENV
         sync: false
       # "true" once multi-factor sign-in is on in Clerk and staff have set it up.
       - key: REQUIRE_STAFF_2FA
