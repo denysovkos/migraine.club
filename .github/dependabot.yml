@@ -26,6 +26,13 @@ updates:
     groups:
       reddit-app:
         update-types: [minor, patch]
+    ignore:
+      # Follows the Node version Devvit runs on.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      # typescript-eslint does not support the next major yet.
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
 
   - package-ecosystem: gomod
     directories: [/apps/server, /packages/locales]
