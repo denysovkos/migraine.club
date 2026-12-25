@@ -271,6 +271,12 @@ func TestSitemapHook(t *testing.T) {
 	require.Equal(t, "application/xml", w.Header().Get("Content-Type"))
 }
 
+func TestTestersPageIsPublic(t *testing.T) {
+	r := httptest.NewRequest(http.MethodGet, "/de/testers", nil)
+	value, _ := pageCacheControl(httptest.NewRecorder(), r, Route{Pattern: "/testers"}, http.StatusOK)
+	require.NotEqual(t, privatePage, value, "the invitation is the same for every signed-out visitor")
+}
+
 func TestMarketingPageCaching(t *testing.T) {
 	h := newHandler(t)
 	const private = "private, no-cache, no-store, max-age=0, must-revalidate"

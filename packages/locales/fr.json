@@ -3910,5 +3910,27 @@
     "title": "Traitement de crise : {days} jours sur 30",
     "text": "À titre de repère, la classification des céphalées ICHD-3 retient {threshold} jours par mois. C'est un décompte de votre journal, pas une évaluation.",
     "report_link": "Ouvrir le rapport pour votre médecin"
+  },
+  "Testers": {
+    "meta_title": "Testez le journal de migraine pendant quatre semaines | Migraine Club",
+    "meta_description": "Dix personnes migraineuses recherchées : utiliser un journal gratuit pendant quatre semaines et dire franchement ce qui gêne.",
+    "eyebrow": "Testeurs recherchés",
+    "title": "Quatre semaines, un journal, votre avis sincère.",
+    "text": "Je développe Migraine Club, un journal de migraine gratuit, et je cherche dix personnes migraineuses pour l’utiliser pendant quatre semaines. Aucune connaissance technique n’est nécessaire, seulement votre quotidien avec la migraine.",
+    "cta": "Créer un compte gratuit",
+    "cta_try": "Noter d’abord une crise",
+    "cta_note": "Gratuit, sans publicité. Aucun compte n’est nécessaire pour essayer.",
+    "steps_title": "Ce que vous feriez",
+    "step1_title": "Notez votre prochaine crise",
+    "step1_text": "L’intensité de la douleur et l’heure de début suffisent. Vous pouvez compléter le reste plus tard, ou jamais.",
+    "step2_title": "Continuez pendant quatre semaines",
+    "step2_text": "Notez chaque crise quand cela vous convient. Un rappel quotidien est possible si vous le souhaitez. Si vous arrêtez, cela m’apprend aussi quelque chose.",
+    "step3_title": "Dites-moi ce qui vous a gêné",
+    "step3_text": "Après quatre semaines, écrivez quelques lignes à <email>support@migraine.club</email> : ce qui manquait, ce qui vous a agacé, ce que vous n’avez jamais utilisé. Merci de ne pas envoyer de données de santé par e-mail.",
+    "know_title": "Bon à savoir",
+    "know_1": "La participation est volontaire. Vous pouvez arrêter à tout moment, sans vous justifier.",
+    "know_2": "Vos données de santé ne sont enregistrées qu’après votre accord. Dans Paramètres → Confidentialité, vous pouvez les exporter ou supprimer votre compte.",
+    "know_3": "Le journal ne remplace pas un avis médical et ne pose aucun diagnostic.",
+    "know_4": "Vous devez avoir au moins 18 ans."
   }
 }

@@ -3910,5 +3910,27 @@
     "title": "Leki doraźne: {days} dni z 30",
     "text": "Dla porównania klasyfikacja bólów głowy ICHD-3 podaje {threshold} dni w miesiącu. To liczba z Twojego dzienniczka, a nie ocena.",
     "report_link": "Otwórz raport dla lekarza"
+  },
+  "Testers": {
+    "meta_title": "Wypróbuj dzienniczek migreny przez cztery tygodnie | Migraine Club",
+    "meta_description": "Szukam dziesięciu osób z migreną: przez cztery tygodnie korzystać z bezpłatnego dzienniczka i szczerze powiedzieć, co przeszkadza.",
+    "eyebrow": "Szukam testerów",
+    "title": "Cztery tygodnie, jeden dzienniczek, Twoja szczera opinia.",
+    "text": "Tworzę Migraine Club, bezpłatny dzienniczek migreny, i szukam dziesięciu osób z migreną, które będą z niego korzystać przez cztery tygodnie. Wiedza techniczna nie jest potrzebna, wystarczy Twoja codzienność z migreną.",
+    "cta": "Załóż bezpłatne konto",
+    "cta_try": "Najpierw zapisz atak",
+    "cta_note": "Bezpłatnie i bez reklam. Do wypróbowania nie potrzebujesz konta.",
+    "steps_title": "Co trzeba zrobić",
+    "step1_title": "Zapisz następny atak",
+    "step1_text": "Wystarczy poziom bólu i godzina początku. Resztę możesz dodać później albo wcale.",
+    "step2_title": "Korzystaj przez cztery tygodnie",
+    "step2_text": "Zapisuj każdy atak, kiedy Ci wygodnie. Jeśli chcesz, aplikacja będzie codziennie przypominać. Jeśli przestaniesz, to też coś mi mówi.",
+    "step3_title": "Powiedz, co przeszkadzało",
+    "step3_text": "Po czterech tygodniach napisz kilka zdań na <email>support@migraine.club</email>: czego brakowało, co denerwowało, z czego nigdy nie udało się skorzystać. Proszę, nie wysyłaj danych o zdrowiu e-mailem.",
+    "know_title": "Warto wiedzieć",
+    "know_1": "Udział jest dobrowolny. Możesz zrezygnować w każdej chwili bez podania przyczyny.",
+    "know_2": "Dane o zdrowiu zapisujemy dopiero po Twojej zgodzie. W Ustawieniach → Prywatność możesz je wyeksportować lub usunąć konto.",
+    "know_3": "Dzienniczek nie zastępuje porady lekarskiej i nie stawia diagnoz.",
+    "know_4": "Musisz mieć co najmniej 18 lat."
   }
 }

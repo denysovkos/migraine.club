@@ -3910,5 +3910,27 @@
     "title": "Acute medication: {days} days in 30",
     "text": "For comparison, the headache classification ICHD-3 uses {threshold} days a month for this. This is a count from your diary, not an assessment.",
     "report_link": "Open the report for your doctor"
+  },
+  "Testers": {
+    "meta_title": "Try the migraine diary for four weeks | Migraine Club",
+    "meta_description": "Ten people with migraine wanted: use a free diary for four weeks and say honestly what gets in the way.",
+    "eyebrow": "Testers wanted",
+    "title": "Four weeks, one diary, your honest opinion.",
+    "text": "I'm building Migraine Club, a free migraine diary, and I'm looking for ten people with migraine to use it for four weeks. You need no technical knowledge, just your everyday life with migraine.",
+    "cta": "Create a free account",
+    "cta_try": "Log an attack first",
+    "cta_note": "Free, no ads. Trying it out needs no account.",
+    "steps_title": "What you would do",
+    "step1_title": "Log your next attack",
+    "step1_text": "A pain level and a start time are enough. You can add everything else later, or never.",
+    "step2_title": "Keep going for four weeks",
+    "step2_text": "Log each attack when it suits you. A daily reminder is there if you want one. If you stop, that tells me something too.",
+    "step3_title": "Tell me what got in the way",
+    "step3_text": "After four weeks, write a few lines to <email>support@migraine.club</email>: what was missing, what annoyed you, what you never used. Please leave health details out of the email.",
+    "know_title": "Good to know",
+    "know_1": "Taking part is voluntary. You can stop at any time without giving a reason.",
+    "know_2": "Your health data is stored only after you agree to it. You can export it or delete your account in Settings → Privacy.",
+    "know_3": "The diary does not replace medical advice and makes no diagnosis.",
+    "know_4": "You need to be at least 18."
   }
 }

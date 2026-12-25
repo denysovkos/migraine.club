@@ -3910,5 +3910,27 @@
     "title": "Farmaci acuti: {days} giorni su 30",
     "text": "Come riferimento, la classificazione delle cefalee ICHD-3 usa {threshold} giorni al mese. È un conteggio dal tuo diario, non una valutazione.",
     "report_link": "Apri il report per il medico"
+  },
+  "Testers": {
+    "meta_title": "Prova il diario dell'emicrania per quattro settimane | Migraine Club",
+    "meta_description": "Cerco dieci persone con emicrania: usare un diario gratuito per quattro settimane e dire sinceramente che cosa dà fastidio.",
+    "eyebrow": "Cerco tester",
+    "title": "Quattro settimane, un diario, la tua opinione sincera.",
+    "text": "Sto creando Migraine Club, un diario dell'emicrania gratuito, e cerco dieci persone con emicrania che lo usino per quattro settimane. Non servono conoscenze tecniche, solo la tua vita quotidiana con l'emicrania.",
+    "cta": "Crea un account gratuito",
+    "cta_try": "Registra prima un attacco",
+    "cta_note": "Gratis e senza pubblicità. Per provarlo non serve un account.",
+    "steps_title": "Che cosa faresti",
+    "step1_title": "Registra il tuo prossimo attacco",
+    "step1_text": "Bastano l'intensità del dolore e l'ora di inizio. Il resto puoi aggiungerlo dopo, oppure mai.",
+    "step2_title": "Continua per quattro settimane",
+    "step2_text": "Registra ogni attacco quando ti è comodo. Se vuoi, c'è un promemoria quotidiano. Anche se smetti, per me è un'informazione utile.",
+    "step3_title": "Dimmi che cosa ti ha dato fastidio",
+    "step3_text": "Dopo quattro settimane scrivi qualche riga a <email>support@migraine.club</email>: che cosa mancava, che cosa ti ha infastidito, che cosa non hai mai usato. Per favore, non inviare dati sulla salute via email.",
+    "know_title": "Buono a sapersi",
+    "know_1": "La partecipazione è volontaria. Puoi smettere in qualsiasi momento senza dare spiegazioni.",
+    "know_2": "I tuoi dati sulla salute vengono salvati solo dopo il tuo consenso. In Impostazioni → Privacy puoi esportarli o eliminare l'account.",
+    "know_3": "Il diario non sostituisce il parere medico e non fa diagnosi.",
+    "know_4": "Devi avere almeno 18 anni."
   }
 }
