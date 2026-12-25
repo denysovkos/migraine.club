@@ -3910,5 +3910,27 @@
     "title": "Akutmedikamente: {days} Tage in 30 Tagen",
     "text": "Zum Vergleich: Die Kopfschmerzklassifikation ICHD-3 nennt hierfür {threshold} Tage im Monat. Das ist eine Zählung aus deinem Tagebuch, keine Beurteilung.",
     "report_link": "Bericht für deine Arztpraxis öffnen"
+  },
+  "Testers": {
+    "meta_title": "Migräne-Tagebuch vier Wochen testen | Migraine Club",
+    "meta_description": "Zehn Menschen mit Migräne gesucht: vier Wochen lang ein kostenloses Tagebuch nutzen und ehrlich sagen, was stört.",
+    "eyebrow": "Tester gesucht",
+    "title": "Vier Wochen, ein Tagebuch, deine ehrliche Meinung.",
+    "text": "Ich entwickle Migraine Club, ein kostenloses Migräne-Tagebuch, und suche zehn Menschen mit Migräne, die es vier Wochen lang nutzen. Technisches Wissen brauchst du nicht, nur deinen Alltag mit Migräne.",
+    "cta": "Kostenloses Konto erstellen",
+    "cta_try": "Erst eine Attacke eintragen",
+    "cta_note": "Kostenlos, ohne Werbung. Zum Ausprobieren brauchst du kein Konto.",
+    "steps_title": "Was du tun würdest",
+    "step1_title": "Trag deine nächste Attacke ein",
+    "step1_text": "Schmerzstärke und Beginn genügen. Alles andere kannst du später ergänzen oder weglassen.",
+    "step2_title": "Bleib vier Wochen dabei",
+    "step2_text": "Trag jede Attacke ein, wann es dir passt. Wenn du möchtest, erinnert dich die App täglich. Auch wenn du aufhörst, hilft mir das weiter.",
+    "step3_title": "Sag mir, was gestört hat",
+    "step3_text": "Schreib nach vier Wochen ein paar Zeilen an <email>support@migraine.club</email>: was gefehlt hat, was genervt hat, was du nie benutzt hast. Bitte schick keine Gesundheitsdaten per E-Mail.",
+    "know_title": "Gut zu wissen",
+    "know_1": "Die Teilnahme ist freiwillig. Du kannst jederzeit ohne Angabe von Gründen aufhören.",
+    "know_2": "Deine Gesundheitsdaten werden erst gespeichert, wenn du zugestimmt hast. Unter Einstellungen → Datenschutz kannst du sie exportieren oder dein Konto löschen.",
+    "know_3": "Das Tagebuch ersetzt keine ärztliche Beratung und stellt keine Diagnose.",
+    "know_4": "Du musst mindestens 18 Jahre alt sein."
   }
 }

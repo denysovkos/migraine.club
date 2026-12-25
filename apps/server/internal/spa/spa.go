@@ -105,7 +105,7 @@ const nextVary = "rsc, next-router-state-tree, next-router-prefetch, next-router
 // publicPages are the marketing page patterns (routes.json) that are the
 // same for every signed-out visitor: no auth redirect, no user data.
 var publicPages = map[string]bool{
-	"/": true, "/product": true, "/mcp": true, "/install": true, "/start": true,
+	"/": true, "/product": true, "/mcp": true, "/install": true, "/start": true, "/testers": true,
 	"/blog": true, "/blog/:slug": true, "/help/install-notifications": true,
 	"/privacy": true, "/terms": true, "/impressum": true,
 }

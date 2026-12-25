@@ -3910,5 +3910,27 @@
     "title": "Medicación aguda: {days} días en 30",
     "text": "Como referencia, la clasificación de cefaleas ICHD-3 usa {threshold} días al mes. Es un recuento de tu diario, no una valoración.",
     "report_link": "Abrir el informe para tu médico"
+  },
+  "Testers": {
+    "meta_title": "Prueba el diario de migraña durante cuatro semanas | Migraine Club",
+    "meta_description": "Busco diez personas con migraña: usar un diario gratuito durante cuatro semanas y decir con sinceridad qué molesta.",
+    "eyebrow": "Se buscan probadores",
+    "title": "Cuatro semanas, un diario, tu opinión sincera.",
+    "text": "Estoy creando Migraine Club, un diario de migraña gratuito, y busco diez personas con migraña que lo usen durante cuatro semanas. No necesitas conocimientos técnicos, solo tu día a día con la migraña.",
+    "cta": "Crear una cuenta gratuita",
+    "cta_try": "Registrar antes una crisis",
+    "cta_note": "Gratis y sin publicidad. Para probarlo no necesitas cuenta.",
+    "steps_title": "Qué harías",
+    "step1_title": "Registra tu próxima crisis",
+    "step1_text": "Bastan el nivel de dolor y la hora de inicio. Lo demás puedes añadirlo más tarde, o nunca.",
+    "step2_title": "Sigue durante cuatro semanas",
+    "step2_text": "Registra cada crisis cuando te venga bien. Si quieres, hay un recordatorio diario. Si lo dejas, eso también me dice algo.",
+    "step3_title": "Cuéntame qué te molestó",
+    "step3_text": "Después de cuatro semanas, escribe unas líneas a <email>support@migraine.club</email>: qué faltaba, qué te molestó, qué no usaste nunca. Por favor, no envíes datos de salud por correo.",
+    "know_title": "Conviene saber",
+    "know_1": "La participación es voluntaria. Puedes dejarlo en cualquier momento sin dar motivos.",
+    "know_2": "Tus datos de salud solo se guardan si das tu consentimiento. En Ajustes → Privacidad puedes exportarlos o eliminar tu cuenta.",
+    "know_3": "El diario no sustituye el consejo médico ni hace diagnósticos.",
+    "know_4": "Debes tener al menos 18 años."
   }
 }

@@ -3910,5 +3910,27 @@
     "title": "Medicação aguda: {days} dias em 30",
     "text": "Como referência, a classificação de cefaleias ICHD-3 usa {threshold} dias por mês. É uma contagem do seu diário, não uma avaliação.",
     "report_link": "Abrir o relatório para seu médico"
+  },
+  "Testers": {
+    "meta_title": "Teste o diário de enxaqueca por quatro semanas | Migraine Club",
+    "meta_description": "Procuro dez pessoas com enxaqueca: usar um diário gratuito por quatro semanas e dizer com sinceridade o que atrapalha.",
+    "eyebrow": "Procuro testadores",
+    "title": "Quatro semanas, um diário, sua opinião sincera.",
+    "text": "Estou criando o Migraine Club, um diário de enxaqueca gratuito, e procuro dez pessoas com enxaqueca para usá-lo por quatro semanas. Não é preciso conhecimento técnico, só o seu dia a dia com enxaqueca.",
+    "cta": "Criar uma conta gratuita",
+    "cta_try": "Registrar primeiro uma crise",
+    "cta_note": "Gratuito e sem anúncios. Para experimentar, você não precisa de conta.",
+    "steps_title": "O que você faria",
+    "step1_title": "Registre sua próxima crise",
+    "step1_text": "O nível de dor e a hora de início bastam. O resto pode ser acrescentado depois, ou nunca.",
+    "step2_title": "Continue por quatro semanas",
+    "step2_text": "Registre cada crise quando for melhor para você. Se quiser, há um lembrete diário. Se você parar, isso também me diz algo.",
+    "step3_title": "Conte o que atrapalhou",
+    "step3_text": "Depois de quatro semanas, escreva algumas linhas para <email>support@migraine.club</email>: o que faltou, o que incomodou, o que você nunca usou. Por favor, não envie dados de saúde por e-mail.",
+    "know_title": "Bom saber",
+    "know_1": "A participação é voluntária. Você pode parar a qualquer momento, sem dar explicações.",
+    "know_2": "Seus dados de saúde só são salvos depois do seu consentimento. Em Configurações → Privacidade, você pode exportá-los ou excluir sua conta.",
+    "know_3": "O diário não substitui a orientação médica e não faz diagnósticos.",
+    "know_4": "Você precisa ter pelo menos 18 anos."
   }
 }
