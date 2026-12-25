@@ -59,7 +59,7 @@ var (
 		zod.F("kind", zod.Enum("oral", "injection", "infusion", "device", "supplement", "other")),
 		zod.F("doseText", zod.Nullish(zod.String().Trim().Max(120))),
 		zod.F("scheduleType", zod.Enum("daily", "weekdays", "every_n_days", "every_n_weeks", "custom_weekdays", "on_specific_dates")),
-		zod.F("schedulePayload", zod.Optional(zod.Unknown())),
+		zod.F("schedulePayload", zod.Optional(preventives.PayloadSchema)),
 		zod.F("startDate", zod.Nullish(zod.String().Regex(`^\d{4}-\d{2}-\d{2}$`))),
 	)
 	medicationsBlock = zod.Object(

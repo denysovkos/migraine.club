@@ -25,7 +25,7 @@ const maxAgeDays = 7
 
 var (
 	logSchema = zod.Object(
-		zod.F("symptoms", zod.Default(zod.Array(zod.Enum(episodes.ProdromeSymptoms...)), []any{})),
+		zod.F("symptoms", zod.Default(zod.Array(zod.Enum(episodes.ProdromeSymptoms...)).Max(len(episodes.ProdromeSymptoms)), []any{})),
 		zod.F("feltAt", zod.Optional(zod.String())),
 	)
 	answerSchema = zod.Object(zod.F("painCame", zod.Boolean()))

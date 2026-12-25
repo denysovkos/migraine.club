@@ -55,6 +55,9 @@ type Trigger struct {
 	WindowDays            int      `json:"windowDays"`
 }
 
+// ErrUnknownProgram is for a program id that is not in the catalogue.
+var ErrUnknownProgram = errors.New("Unknown program")
+
 var definitions = mustLoad()
 
 func mustLoad() []Definition {
@@ -296,6 +299,9 @@ func (s *Service) SetStatus(ctx context.Context, uid string, enrollmentID int64,
 
 // Dismiss is recommendationDismissalService.dismiss.
 func (s *Service) Dismiss(ctx context.Context, uid, programID string) error {
+	if Lookup(programID) == nil {
+		return ErrUnknownProgram
+	}
 	return s.Q.DismissRecommendation(ctx, uid, programID, jsontime.New(s.Now()))
 }
 

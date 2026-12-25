@@ -27,10 +27,15 @@ func JSONSyntaxMessage(text string) string {
 	return p.msg
 }
 
+// maxJSONDepth is how deep arrays and objects may nest in a request body. V8 has
+// no such limit, but the scan recurses: 2 MB of "[" took a gigabyte of memory.
+const maxJSONDepth = 512
+
 type jsonScan struct {
-	s   []uint16
-	i   int
-	msg string
+	s     []uint16
+	i     int
+	depth int
+	msg   string
 }
 
 func (p *jsonScan) peek() int {
@@ -113,9 +118,15 @@ func (p *jsonScan) value() bool {
 		return p.string()
 	case c == '-' || isDigit(c):
 		return p.number()
-	case c == '{':
-		return p.object()
-	case c == '[':
+	case c == '{', c == '[':
+		if p.depth == maxJSONDepth {
+			return p.fail("Too deeply nested value", p.i)
+		}
+		p.depth++
+		defer func() { p.depth-- }()
+		if c == '{' {
+			return p.object()
+		}
 		return p.array()
 	case c == 't':
 		return p.literal("true")

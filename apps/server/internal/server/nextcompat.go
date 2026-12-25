@@ -109,26 +109,23 @@ func externalRewrite(target func(r *http.Request) *url.URL) http.Handler {
 	}}
 }
 
-var (
-	digits = regexp.MustCompile(`^\d*$`)
-	region = regexp.MustCompile(`^[a-z]{2}$`)
-)
+// ownDSN reads the org, region and project of a Sentry SaaS DSN, as tunnelFor
+// in apps/client/spa/sentry.ts does.
+var ownDSN = regexp.MustCompile(`^https?://[^@]+@o(\d+)\.ingest(?:\.([a-z]{2}))?\.sentry\.io/(\d+)$`)
 
 // sentryTunnel is @sentry/nextjs's tunnelRoute: /monitoring?o=<org>&p=<project>[&r=<region>]
 // forwards the browser SDK's envelopes to Sentry's ingest. Without those
-// parameters the path has no handler.
-func sentryTunnel(notFound http.Handler) http.Handler {
+// parameters the path has no handler. Only the project of dsn, the app's own, is
+// served, so that nobody can use the site to send events to other projects.
+func sentryTunnel(dsn string, notFound http.Handler) http.Handler {
+	own := ownDSN.FindStringSubmatch(dsn)
 	proxy := externalRewrite(func(r *http.Request) *url.URL {
 		q := r.URL.Query()
-		rg := q.Get("r")
-		if !region.MatchString(rg) {
-			rg = ""
-		}
-		return sentryIngest(q.Get("o"), rg, q.Get("p"))
+		return sentryIngest(q.Get("o"), q.Get("r"), q.Get("p"))
 	})
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
-		if !q.Has("o") || !q.Has("p") || !digits.MatchString(q.Get("o")) || !digits.MatchString(q.Get("p")) {
+		if own == nil || q.Get("o") != own[1] || q.Get("r") != own[2] || q.Get("p") != own[3] {
 			notFound.ServeHTTP(w, r)
 			return
 		}

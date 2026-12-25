@@ -76,9 +76,15 @@ func Stringify(v any, indent string) []byte {
 	return b.Bytes()
 }
 
+// maxJSONDepth is how deep arrays and objects may nest. The parsers recurse, and
+// Go ends the whole process when a stack passes 1 GB, which a few MB of "["
+// reach. Nothing the app reads nests deeper than a handful of levels.
+const maxJSONDepth = 512
+
 type jsonParser struct {
-	s []byte
-	i int
+	s     []byte
+	i     int
+	depth int
 }
 
 func (p *jsonParser) ws() {
@@ -97,9 +103,15 @@ func (p *jsonParser) value() (any, error) {
 		return nil, errSyntax
 	}
 	switch p.s[p.i] {
-	case '{':
-		return p.object()
-	case '[':
+	case '{', '[':
+		if p.depth == maxJSONDepth {
+			return nil, errSyntax
+		}
+		p.depth++
+		defer func() { p.depth-- }()
+		if p.s[p.i] == '{' {
+			return p.object()
+		}
 		return p.array()
 	case '"':
 		return p.str()

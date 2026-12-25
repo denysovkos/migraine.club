@@ -19,6 +19,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/service/outcomes"
 	"github.com/denysovkos/migraine.club/internal/service/usertz"
 	"github.com/denysovkos/migraine.club/internal/tz"
+	"github.com/denysovkos/migraine.club/internal/zod"
 )
 
 // The errors PreventivePlansService threw by message.
@@ -132,6 +133,11 @@ func (s *Service) List(ctx context.Context, uid string) ([]*httpx.Object, error)
 	}
 	return out, nil
 }
+
+// PayloadSchema is what a schedule may carry: every n days or weeks, weekdays,
+// or dates. The plan forms and the intake both save it as it came.
+var PayloadSchema = zod.Union(zod.Null(), zod.Object(zod.F("n", zod.Number().Int().Positive())),
+	zod.Array(zod.Number().Int().Min(1).Max(7)).Max(7), zod.Array(zod.String().Regex(`^\d{4}-\d{2}-\d{2}$`)).Max(366))
 
 // CreateInput is CreatePreventivePlanInput after parsing; absent optional
 // keys are nil.

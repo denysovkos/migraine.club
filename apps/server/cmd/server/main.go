@@ -174,6 +174,8 @@ func run() error {
 		Handler:           server.New(deps, opts),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       120 * time.Second,
+		// The default is 1 MiB. Clerk's cookies and tokens take a few KiB.
+		MaxHeaderBytes: 64 << 10,
 		BaseContext:       func(net.Listener) context.Context { return ctx },
 	}
 

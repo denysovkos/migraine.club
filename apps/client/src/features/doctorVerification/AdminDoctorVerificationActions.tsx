@@ -5,7 +5,11 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
-export function AdminDoctorVerificationActions(props: { applicationId: string }) {
+export function AdminDoctorVerificationActions(props: {
+  applicationId: string;
+  /** The version shown on the page: the server refuses a decision on one that changed since. */
+  seen: { updatedAt: string; fileId: string | null };
+}) {
   const [reason, setReason] = useState('');
   const [adminNotes, setAdminNotes] = useState('');
   const [userFacingNote, setUserFacingNote] = useState('');
@@ -21,7 +25,7 @@ export function AdminDoctorVerificationActions(props: { applicationId: string })
       const res = await fetch(`/api/admin/doctor-verification/applications/${props.applicationId}/approve`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ adminNotes: adminNotes || null, userFacingNote: userFacingNote || null }),
+        body: JSON.stringify({ adminNotes: adminNotes || null, userFacingNote: userFacingNote || null, seen: props.seen }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -51,6 +55,7 @@ export function AdminDoctorVerificationActions(props: { applicationId: string })
           reason,
           adminNotes: adminNotes || null,
           userFacingNote: userFacingNote || null,
+          seen: props.seen,
         }),
       });
       const data = await res.json();

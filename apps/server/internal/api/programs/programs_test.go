@@ -128,6 +128,9 @@ func TestRecommendationsAndAttack(t *testing.T) {
 	e.Do(apitest.Request{Method: "POST", Path: "/api/programs/recommendations/sleep-regularity/dismiss", User: "u"})
 	require.Len(t, e.Do(apitest.Request{Path: "/api/programs/recommendations", User: "u"}).Map(t)["recommendations"], 1)
 
+	require.Equal(t, 404, e.Do(apitest.Request{Method: "POST", Path: "/api/programs/recommendations/made-up/dismiss", User: "u"}).Status)
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM program_recommendation_dismissal`), "only programs that exist are saved")
+
 	require.Equal(t, `{"error":"Not enrolled"}`, string(e.Do(apitest.Request{Path: "/api/programs/acute-med-timing/attack/1", User: "u"}).Body))
 	e.Do(apitest.Request{Method: "POST", Path: "/api/programs/acute-med-timing/enroll", User: "u", Body: map[string]any{"targetPayload": map[string]any{"acuteWindowMinutes": 30}}})
 	medID := fixture.Medication(t, e.Deps.Pool, "u", "Triptan")

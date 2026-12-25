@@ -152,4 +152,32 @@ test.describe('security hardening', () => {
 
     expect(res.status()).toBe(413);
   });
+
+  test('deeply nested JSON is a plain bad request and the server keeps running', async ({ request }) => {
+    const nested = '['.repeat(1024 * 1024);
+    const rest = await request.post('/api/feature-requests', { headers: { 'Content-Type': 'application/json' }, data: Buffer.from(nested) });
+
+    expect(rest.status()).toBe(400);
+
+    const mcp = await request.post('/api/mcp', {
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json, text/event-stream',
+        'Authorization': `Bearer e2e-mcp|${E2E_USER_ID}|migraine:read|e2e-client`,
+      },
+      data: Buffer.from(nested),
+    });
+
+    expect(mcp.status()).toBe(400);
+    expect((await request.get('/healthz')).status()).toBe(200);
+  });
+
+  test('the error report tunnel serves only this site\'s project', async ({ request }) => {
+    expect((await request.post('/monitoring?o=1&p=2', { data: 'x' })).status()).toBe(404);
+  });
+
+  test('a recommendation for a program that does not exist cannot be dismissed', async ({ request }) => {
+    expect((await request.post('/api/programs/recommendations/made-up/dismiss')).status()).toBe(404);
+    expect(await query('SELECT 1 FROM program_recommendation_dismissal WHERE program_id = $1', ['made-up'])).toHaveLength(0);
+  });
 });

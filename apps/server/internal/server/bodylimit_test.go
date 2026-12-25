@@ -3,10 +3,13 @@ package server
 import (
 	"bytes"
 	"io"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 )
@@ -48,4 +51,62 @@ func TestBodyLimit(t *testing.T) {
 	require.Equal(t, http.StatusNoContent, do("/api/mcp", bytes.NewReader(mcp), int64(len(mcp))).Code)
 	require.Equal(t, len(mcp), read)
 	require.Equal(t, http.StatusRequestEntityTooLarge, do("/api/x", bytes.NewReader(mcp), int64(len(mcp))).Code)
+}
+
+// A client that drips its body is cut off, but an answer may take longer than
+// the body was allowed to.
+func TestBodyDeadline(t *testing.T) {
+	readErr := make(chan error, 1)
+	h := bodyDeadline(100 * time.Millisecond)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, err := io.ReadAll(r.Body)
+		if err != nil {
+			readErr <- err
+			return
+		}
+		select {
+		case <-r.Context().Done():
+			w.WriteHeader(http.StatusInternalServerError)
+		case <-time.After(300 * time.Millisecond):
+			w.WriteHeader(http.StatusNoContent)
+		}
+	}))
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+
+	res, err := http.Post(srv.URL, "text/plain", strings.NewReader("quick")) //nolint:noctx // a test server
+	require.NoError(t, err)
+	_ = res.Body.Close()
+	require.Equal(t, http.StatusNoContent, res.StatusCode, "the deadline ended with the body")
+
+	pr, pw := io.Pipe()
+	defer pw.Close()
+	go func() {
+		_, _ = pw.Write([]byte("slow"))
+	}()
+	go func() {
+		res, err := http.Post(srv.URL, "text/plain", pr) //nolint:noctx // a test server
+		if err == nil {
+			_ = res.Body.Close()
+		}
+	}()
+	select {
+	case err := <-readErr:
+		require.ErrorIs(t, err, os.ErrDeadlineExceeded)
+	case <-time.After(5 * time.Second):
+		t.Fatal("the slow body was never cut off")
+	}
+}
+
+// The deadline must reach the connection through every wrapper before it.
+func TestBodyDeadlineBehindRequestLog(t *testing.T) {
+	var wrapped bool
+	h := requestLog(slog.New(slog.DiscardHandler))(bodyDeadline(time.Minute)(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		_, wrapped = r.Body.(*timedBody)
+	})))
+	srv := httptest.NewServer(h)
+	defer srv.Close()
+	res, err := http.Post(srv.URL+"/api/x", "text/plain", strings.NewReader("x")) //nolint:noctx // a test server
+	require.NoError(t, err)
+	_ = res.Body.Close()
+	require.True(t, wrapped)
 }

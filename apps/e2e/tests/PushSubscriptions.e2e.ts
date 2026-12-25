@@ -59,6 +59,26 @@ test.describe('push subscriptions', () => {
     expect(rows).toHaveLength(0);
   });
 
+  test('keeps the twenty newest devices of a user', async ({ page }) => {
+    await query(
+      `INSERT INTO push_subscription (user_id, endpoint, p256dh, auth, updated_at)
+       SELECT $1, 'https://push.example.test/old-' || n, 'k', 'a', timestamp '2020-01-01' + n * interval '1 day' FROM generate_series(1, 25) n`,
+      [E2E_USER_ID],
+    );
+    const added = await page.request.post('/api/push/subscribe', { data: { endpoint: 'https://push.example.test/new', keys } });
+
+    expect(added.status()).toBe(200);
+
+    const rows = await query<{ endpoint: string }>('SELECT endpoint FROM push_subscription WHERE user_id = $1', [E2E_USER_ID]);
+
+    expect(rows).toHaveLength(20);
+    expect(rows.map(r => r.endpoint)).toContain('https://push.example.test/new');
+
+    const huge = await page.request.post('/api/push/subscribe', { data: { endpoint: `https://push.example.test/${'x'.repeat(3000)}`, keys } });
+
+    expect(huge.status()).toBe(400);
+  });
+
   test('unsubscribing never removes another user\'s device', async ({ page }) => {
     await query('INSERT INTO "user" (id, display_name) VALUES ($1, $2) ON CONFLICT (id) DO NOTHING', [OTHER_USER_ID, 'Other']);
     await query(

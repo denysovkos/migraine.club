@@ -225,7 +225,12 @@ func (h handlers) dismiss(w http.ResponseWriter, r *http.Request) {
 	if uid == "" {
 		return
 	}
-	if err := h.svc.Dismiss(r.Context(), uid, chi.URLParam(r, "programId")); err != nil {
+	err := h.svc.Dismiss(r.Context(), uid, chi.URLParam(r, "programId"))
+	if errors.Is(err, programs.ErrUnknownProgram) {
+		httpx.Error(w, http.StatusNotFound, "Not found")
+		return
+	}
+	if err != nil {
 		httpx.Unhandled(w)
 		return
 	}

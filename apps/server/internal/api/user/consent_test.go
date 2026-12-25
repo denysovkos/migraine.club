@@ -2,6 +2,7 @@ package user_test
 
 import (
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/go-chi/chi/v5"
@@ -124,4 +125,16 @@ func TestConsentCanBeGivenAgainAfterWithdrawal(t *testing.T) {
 	require.Equal(t, 201, e.Do(give).Status)
 	require.Equal(t, 3, e.Count(`SELECT count(*) FROM user_consent WHERE user_id = 'u1'`))
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM user_consent WHERE user_id = 'u1' AND withdrawn_at IS NULL`))
+}
+
+// What is kept as proof has a bounded size.
+func TestConsentInputIsBounded(t *testing.T) {
+	e := newEnv(t)
+	long := strings.Repeat("x", 3000)
+	require.Equal(t, 400, e.Do(apitest.Request{Method: "POST", Path: "/api/user/consent", User: "u1",
+		Body: map[string]any{"consentType": "terms", "version": long}}).Status)
+	res := e.Do(apitest.Request{Method: "POST", Path: "/api/user/consent", User: "u1",
+		Body: map[string]any{"consentType": "terms"}, Headers: map[string]string{"User-Agent": long}})
+	require.Equal(t, 201, res.Status)
+	require.Len(t, res.Map(t)["userAgent"], 500)
 }

@@ -27,6 +27,7 @@ var (
 	ErrApprovedLocked  = errors.New("APPLICATION_APPROVED_LOCKED")
 	ErrRejectedLocked  = errors.New("APPLICATION_REJECTED_LOCKED")
 	ErrNotFound        = errors.New("NOT_FOUND")
+	ErrChanged         = errors.New("APPLICATION_CHANGED")
 	ErrFailedToSubmit  = errors.New("FAILED_TO_SUBMIT")
 	ErrStorageMissing  = errors.New("FILES_STORAGE_PATH_NOT_CONFIGURED")
 	ErrFileTooLarge    = errors.New("FILE_TOO_LARGE")
@@ -148,14 +149,37 @@ func (s *Service) Submit(ctx context.Context, uid, appID string) (*Application, 
 	return s.withFile(ctx, app)
 }
 
-// Review is approveAdmin / rejectAdmin. adminNotes is already resolved.
-func (s *Service) Review(ctx context.Context, id, admin string, approve bool, adminNotes, userNote *string) error {
+// Seen is the version of an application an admin decided on.
+type Seen struct {
+	UpdatedAt string
+	FileID    *string
+}
+
+func (a *Application) changedSince(seen Seen) bool {
+	var file string
+	if a.File != nil {
+		file = a.File.ID
+	}
+	var seenFile string
+	if seen.FileID != nil {
+		seenFile = *seen.FileID
+	}
+	return jsontime.Format(a.UpdatedAt.Time) != seen.UpdatedAt || file != seenFile
+}
+
+// Review is approveAdmin / rejectAdmin. adminNotes is already resolved. The
+// applicant can edit until the decision, so with seen given an application
+// that changed since the admin opened it is refused.
+func (s *Service) Review(ctx context.Context, id, admin string, approve bool, adminNotes, userNote *string, seen *Seen) error {
 	app, err := s.ForAdmin(ctx, id)
 	if err != nil {
 		return err
 	}
 	if app == nil {
 		return ErrNotFound
+	}
+	if seen != nil && app.changedSince(*seen) {
+		return ErrChanged
 	}
 	now := s.Now()
 	status, role, msg := "rejected", "doctor_rejected", "Doctor verification rejected"
@@ -189,13 +213,14 @@ func iso(t *jsontime.Time) any {
 	return jsontime.Format(t.Time)
 }
 
-// DTO is the applicant route's toDto.
+// DTO is what the applicant sees. The admin's notes and id stay out of it:
+// userFacingNote is the message meant for them.
 func (a *Application) DTO() *httpx.Object {
 	return httpx.O("id", a.ID, "userId", a.UserID, "status", a.Status, "fullName", a.FullName, "country", a.Country,
 		"specialty", a.Specialty, "verificationMethod", a.VerificationMethod, "licenseNumber", a.LicenseNumber,
 		"clinicEmail", a.ClinicEmail, "applicantStatementAccepted", a.ApplicantStatementAccepted,
-		"submittedAt", iso(a.SubmittedAt), "reviewedAt", iso(a.ReviewedAt), "reviewedByAdminId", a.ReviewedByAdminID,
-		"adminNotes", a.AdminNotes, "userFacingNote", a.UserFacingNote, "createdAt", jsontime.Format(a.CreatedAt.Time),
+		"submittedAt", iso(a.SubmittedAt), "reviewedAt", iso(a.ReviewedAt),
+		"userFacingNote", a.UserFacingNote, "createdAt", jsontime.Format(a.CreatedAt.Time),
 		"updatedAt", jsontime.Format(a.UpdatedAt.Time), "file", FileDTO(a.File))
 }
 

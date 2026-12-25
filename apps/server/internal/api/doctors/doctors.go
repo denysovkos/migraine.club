@@ -63,14 +63,21 @@ var (
 			ctx.Issue("code", "custom", "path", []any{"clinicEmail"}, "message", "Clinic email is required for this verification method.")
 		}
 	})
+	// What the admin was looking at when deciding.
+	seenSchema = zod.Optional(zod.Object(
+		zod.F("updatedAt", zod.String().Max(40)),
+		zod.F("fileId", zod.Optional(zod.Nullable(zod.String().Max(40)))),
+	))
 	approveSchema = zod.Object(
 		zod.F("adminNotes", zod.Optional(zod.Nullable(zod.String().Max(4000)))),
 		zod.F("userFacingNote", zod.Optional(zod.Nullable(zod.String().Max(4000)))),
+		zod.F("seen", seenSchema),
 	)
 	rejectSchema = zod.Object(
 		zod.F("reason", zod.String().Min(2).Max(1000)),
 		zod.F("adminNotes", zod.Optional(zod.Nullable(zod.String().Max(4000)))),
 		zod.F("userFacingNote", zod.Optional(zod.Nullable(zod.String().Max(4000)))),
+		zod.F("seen", seenSchema),
 	)
 	featureSchema = zod.Object(
 		zod.F("title", zod.String().Trim().Min(3).Max(140)),
@@ -470,8 +477,14 @@ func (h handlers) review(w http.ResponseWriter, r *http.Request, uid string, app
 	if !approve && notes == nil {
 		notes = strPtr(m["reason"])
 	}
-	err := h.svc.Review(r.Context(), chi.URLParam(r, "id"), uid, approve, notes, strPtr(m["userFacingNote"]))
+	var seen *doctorverify.Seen
+	if v, ok := m["seen"].(map[string]any); ok {
+		seen = &doctorverify.Seen{UpdatedAt: v["updatedAt"].(string), FileID: strPtr(v["fileId"])}
+	}
+	err := h.svc.Review(r.Context(), chi.URLParam(r, "id"), uid, approve, notes, strPtr(m["userFacingNote"]), seen)
 	switch {
+	case errors.Is(err, doctorverify.ErrChanged):
+		httpx.Error(w, http.StatusConflict, "The application changed after you opened it. Reload the page and check it again.")
 	case errors.Is(err, doctorverify.ErrNotFound):
 		httpx.Error(w, http.StatusNotFound, "Not found")
 	case err != nil:

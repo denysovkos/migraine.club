@@ -95,9 +95,29 @@ func TestApplicationFlowAndOwnership(t *testing.T) {
 	detail := res.Map(t)["application"].(map[string]any)
 	require.Contains(t, detail, "adminNotes")
 	require.NotNil(t, detail["file"])
+	// An application changed after the admin opened it is not decided on.
+	fileID := detail["file"].(map[string]any)["id"]
+	for _, seen := range []map[string]any{{"updatedAt": "2020-01-01T00:00:00.000Z", "fileId": fileID}, {"updatedAt": detail["updatedAt"], "fileId": first["id"]}, {"updatedAt": detail["updatedAt"]}} {
+		for _, action := range []string{"approve", "reject"} {
+			res = e.Do(apitest.Request{Method: "POST", Path: "/api/admin/doctor-verification/applications/" + id + "/" + action, User: "adm",
+				Body: map[string]any{"reason": "no", "seen": seen}})
+			require.Equal(t, 409, res.Status, string(res.Body))
+		}
+	}
+	require.Equal(t, 1, e.Count(`SELECT count(*) FROM doctor_verification_application WHERE id = $1 AND status = 'pending'`, id))
+	require.Equal(t, 200, e.Do(apitest.Request{Method: "POST", Path: "/api/admin/doctor-verification/applications/" + id + "/approve", User: "adm",
+		Body: map[string]any{"seen": map[string]any{"updatedAt": detail["updatedAt"], "fileId": fileID}}}).Status)
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/admin/doctor-verification/applications/" + id + "/approve", User: "adm", Raw: "x"})
 	require.Equal(t, `{"success":true}`, string(res.Body))
 	require.Equal(t, 1, e.Count(`SELECT count(*) FROM "user" WHERE id = 'u1' AND role = 'doctor_verified' AND is_doctor_verified`))
+
+	// The applicant never sees what the admins wrote for each other.
+	e.Exec(`UPDATE doctor_verification_application SET admin_notes = 'internal remark', user_facing_note = 'Welcome' WHERE id = $1`, id)
+	own := string(e.Do(apitest.Request{Path: "/api/doctor-verification/application", User: "u1"}).Body)
+	require.Contains(t, own, `"userFacingNote":"Welcome"`)
+	require.NotContains(t, own, "internal remark")
+	require.NotContains(t, own, "adminNotes")
+	require.NotContains(t, own, "adm\"")
 
 	res = e.Do(apitest.Request{Method: "PUT", Path: "/api/doctor-verification/application", User: "u1", Body: map[string]any{"fullName": "Changed"}})
 	require.Equal(t, 409, res.Status)

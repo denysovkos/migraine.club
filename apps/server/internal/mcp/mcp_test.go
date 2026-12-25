@@ -303,3 +303,30 @@ func TestChallengeUsesAppURL(t *testing.T) {
 	require.Equal(t, 401, w.Code)
 	require.Contains(t, w.Header().Get("WWW-Authenticate"), `resource_metadata="https://migraine.club/.well-known/oauth-protected-resource/mcp"`)
 }
+
+// One user cannot hold every subscription of the server.
+func TestSubscriptionsPerUser(t *testing.T) {
+	h := &Handler{}
+	for range maxSubscriptionsPerUser {
+		require.True(t, h.subscribe("u1"))
+	}
+	require.False(t, h.subscribe("u1"))
+	require.True(t, h.subscribe("u2"), "others are not affected")
+	h.unsubscribe("u1")
+	require.True(t, h.subscribe("u1"))
+
+	for range maxSubscriptionsPerUser {
+		h.unsubscribe("u1")
+	}
+	h.unsubscribe("u2")
+	require.Zero(t, h.listeners)
+	require.Empty(t, h.byUser)
+}
+
+// A deeply nested message is an ordinary parse error.
+func TestDeeplyNestedMessage(t *testing.T) {
+	ts := newTestHandler(t, 0)
+	res := post(t, ts, strings.Repeat("[", maxBodySize), nil)
+	require.Equal(t, 400, res.StatusCode)
+	require.Contains(t, readAll(t, res), "Parse error: Invalid JSON")
+}

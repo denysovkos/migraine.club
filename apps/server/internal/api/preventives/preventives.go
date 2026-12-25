@@ -23,8 +23,7 @@ var (
 	ymd       = `^\d{4}-\d{2}-\d{2}$`
 	kinds     = []string{"oral", "injection", "infusion", "device", "supplement", "other"}
 	schedules = []string{"daily", "weekdays", "every_n_days", "every_n_weeks", "custom_weekdays", "on_specific_dates"}
-	payload   = zod.Union(zod.Null(), zod.Object(zod.F("n", zod.Number().Int().Positive())),
-		zod.Array(zod.Number().Int().Min(1).Max(7)), zod.Array(zod.String().Regex(ymd)))
+	payload   = preventives.PayloadSchema
 	reminders = zod.Transform(zod.Array(zod.String().Regex(`^([01]\d|2[0-3]):(00|30)$`)).Max(8), normalizeReminderTimes)
 
 	createSchema = zod.Object(

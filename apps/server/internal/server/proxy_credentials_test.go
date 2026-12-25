@@ -32,7 +32,7 @@ func TestExternalRewritesDropCredentials(t *testing.T) {
 		h   http.Handler
 		req *http.Request
 	}{
-		"sentry": {sentryTunnel(http.NotFoundHandler()), httptest.NewRequest(http.MethodPost, "/monitoring?o=1&p=2", nil)},
+		"sentry": {sentryTunnel("https://k@o1.ingest.sentry.io/2", http.NotFoundHandler()), httptest.NewRequest(http.MethodPost, "/monitoring?o=1&p=2", nil)},
 	}
 	for name, c := range cases {
 		got = nil

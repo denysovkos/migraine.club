@@ -5,7 +5,7 @@ import { AdminPageHeader } from '@/features/admin/AdminPageHeader';
 import { formatAdminDate } from '@/features/admin/formatAdminDate';
 import { AdminDoctorVerificationActions } from '@/features/doctorVerification/AdminDoctorVerificationActions';
 
-type Application = { id: string; fullName: string; country: string; specialty: string; verificationMethod: string; status: string; submittedAt: string | null; licenseNumber: string | null; clinicEmail: string | null; applicantStatementAccepted: boolean; file: { id: string; originalName: string } | null };
+type Application = { id: string; fullName: string; country: string; specialty: string; verificationMethod: string; status: string; submittedAt: string | null; updatedAt: string; licenseNumber: string | null; clinicEmail: string | null; applicantStatementAccepted: boolean; file: { id: string; originalName: string } | null };
 
 const BACK = { backHref: '/dashboard/admin/doctor-verifications', backLabel: 'Doctor verifications' };
 
@@ -70,7 +70,10 @@ export default async function AdminDoctorVerificationDetailPage(props: {
         )}
       </dl>
 
-      <AdminDoctorVerificationActions applicationId={application.id} />
+      <AdminDoctorVerificationActions
+        applicationId={application.id}
+        seen={{ updatedAt: application.updatedAt, fileId: application.file?.id ?? null }}
+      />
     </div>
   );
 }

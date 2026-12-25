@@ -49,7 +49,9 @@ var (
 	intensity = z.Number().Int().Min(1).Max(5)
 )
 
-func enumArray(values []string) z.Schema { return z.Optional(z.Array(z.Enum(values...))) }
+func enumArray(values []string) z.Schema {
+	return z.Optional(z.Array(z.Enum(values...)).Max(len(values)))
+}
 
 func attackDetailFields() []z.Field {
 	return []z.Field{

@@ -157,7 +157,11 @@ type Subscription struct {
 	ExpirationTime         *float64
 }
 
-// Subscribe is subscribe: upsert by endpoint.
+// maxDevices is how many push subscriptions a user keeps. More would let one
+// account make the server send a flood of requests per notification.
+const maxDevices = 20
+
+// Subscribe is subscribe: upsert by endpoint. Beyond maxDevices the oldest go.
 func (s *Service) Subscribe(ctx context.Context, uid string, sub Subscription, userAgent *string) (string, error) {
 	s.Log.Info("Subscribing user to push notifications", "userId", uid, "endpoint", trunc50(sub.Endpoint))
 	// Drizzle sent the number as String(n); Postgres rejects fractions and
@@ -171,6 +175,9 @@ func (s *Service) Subscribe(ctx context.Context, uid string, sub Subscription, u
 		P256dh: sub.P256dh, Auth: sub.Auth, ExpirationTime: exp, UserAgent: userAgent,
 		Now: jsontime.New(s.Now())})
 	if err != nil {
+		return "", err
+	}
+	if err := s.Q.TrimPushSubscriptions(ctx, uid, id, maxDevices); err != nil {
 		return "", err
 	}
 	s.Log.Info("Push subscription created/updated", "userId", uid, "subscriptionId", id)

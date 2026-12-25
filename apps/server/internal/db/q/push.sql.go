@@ -32,6 +32,17 @@ func (q *Queries) DeletePushSubscriptionsAt(ctx context.Context, endpoint string
 	return err
 }
 
+const trimPushSubscriptions = `-- name: TrimPushSubscriptions :exec
+DELETE FROM push_subscription p WHERE p.user_id = $1 AND p.id NOT IN (
+  SELECT k.id FROM push_subscription k WHERE k.user_id = $1 ORDER BY k.updated_at DESC, k.id = $2::uuid DESC, k.id LIMIT $3::int)
+`
+
+// Keeps the user's @keep newest devices: every notification goes to each one.
+func (q *Queries) TrimPushSubscriptions(ctx context.Context, userID string, newestID string, keep int32) error {
+	_, err := q.db.Exec(ctx, trimPushSubscriptions, userID, newestID, keep)
+	return err
+}
+
 const upsertPushSubscription = `-- name: UpsertPushSubscription :one
 INSERT INTO push_subscription (user_id, endpoint, p256dh, auth, expiration_time, user_agent)
 VALUES ($1, $2, $3, $4, CAST($5::text AS bigint), $6)

@@ -25,6 +25,8 @@ const (
 	maxBatchParallel  = 4
 	keepAliveInterval = 15 * time.Second
 	maxSubscriptions  = 1024
+	// One user can never take all of them.
+	maxSubscriptionsPerUser = 16
 )
 
 // Verifier checks a bearer token. It returns nil, nil when the token grants
@@ -44,6 +46,7 @@ type Handler struct {
 
 	mu        sync.Mutex
 	listeners int
+	byUser    map[string]int
 }
 
 // ServeHTTP is withMcpAuth around the MCP handler.
@@ -435,7 +438,7 @@ func (h *Handler) modern(w http.ResponseWriter, r *http.Request, hdr stdHeaders,
 		return
 	}
 	if methodOf(rt.message) == "subscriptions/listen" {
-		h.listen(w, r, rt.message)
+		h.listen(w, r, rt.message, auth.UserID)
 		return
 	}
 	out := h.srv.handleModern(r.Context(), rt.message, auth)
@@ -488,18 +491,11 @@ func standardHeaderRejection(hdr stdHeaders, rt route) (route, bool) {
 
 // listen is the listen router's serve: an acknowledged subscription that
 // only ever carries keepalives (this server publishes no list changes).
-func (h *Handler) listen(w http.ResponseWriter, r *http.Request, msg *jsx.JSONObject) {
+func (h *Handler) listen(w http.ResponseWriter, r *http.Request, msg *jsx.JSONObject, userID string) {
 	id := mustGet(msg, "id")
 	plainErr := func(code int, message string) {
 		writeJSON(w, 200, jsx.NewJSONObject().Set("jsonrpc", "2.0").
 			Set("error", jsx.NewJSONObject().Set("code", float64(code)).Set("message", message)).Set("id", id))
-	}
-	h.mu.Lock()
-	full := h.listeners >= maxSubscriptions
-	h.mu.Unlock()
-	if full {
-		plainErr(codeInternalError, "Subscription limit reached")
-		return
 	}
 	parsed, err := z.Parse(listenRequest, plain(msg))
 	if err != nil {
@@ -511,6 +507,12 @@ func (h *Handler) listen(w http.ResponseWriter, r *http.Request, msg *jsx.JSONOb
 	if filter["toolsListChanged"] == true {
 		honored.Set("toolsListChanged", true)
 	}
+	// Taken before the stream starts, so parallel requests cannot pass the limit.
+	if !h.subscribe(userID) {
+		plainErr(codeInternalError, "Subscription limit reached")
+		return
+	}
+	defer h.unsubscribe(userID)
 	sse := newSSE(w)
 	sse.message(jsx.NewJSONObject().Set("jsonrpc", "2.0").Set("method", "notifications/subscriptions/acknowledged").
 		Set("params", jsx.NewJSONObject().Set("notifications", honored).
@@ -521,17 +523,34 @@ func (h *Handler) listen(w http.ResponseWriter, r *http.Request, msg *jsx.JSONOb
 				Set(subscriptionIDMetaKey, id).Set(serverInfoMetaKey, h.srv.serverInfo()))))
 		return
 	}
-	h.mu.Lock()
-	h.listeners++
-	h.mu.Unlock()
-	defer func() {
-		h.mu.Lock()
-		h.listeners--
-		h.mu.Unlock()
-	}()
 	stop := sse.keepAlive(h.keepAlive)
 	defer stop()
 	<-r.Context().Done()
+}
+
+// subscribe counts one more open subscription of userID, unless they or the
+// server have too many.
+func (h *Handler) subscribe(userID string) bool {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.listeners >= maxSubscriptions || h.byUser[userID] >= maxSubscriptionsPerUser {
+		return false
+	}
+	if h.byUser == nil {
+		h.byUser = map[string]int{}
+	}
+	h.listeners++
+	h.byUser[userID]++
+	return true
+}
+
+func (h *Handler) unsubscribe(userID string) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.listeners--
+	if h.byUser[userID]--; h.byUser[userID] <= 0 {
+		delete(h.byUser, userID)
+	}
 }
 
 var listenRequest = z.Object(

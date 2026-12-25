@@ -120,8 +120,6 @@ export type DoctorVerificationApplicationDto = {
   applicantStatementAccepted: boolean;
   submittedAt: string | null;
   reviewedAt: string | null;
-  reviewedByAdminId: string | null;
-  adminNotes: string | null;
   userFacingNote: string | null;
   createdAt: string;
   updatedAt: string;

@@ -28,6 +28,7 @@ func New(d *app.Deps, opts Options) http.Handler {
 	r.Use(middleware.Recoverer)
 	r.Use(reportPanics)
 	r.Use(knownMethods)
+	r.Use(bodyDeadline(bodyReadTime))
 	r.Use(nextNormalize)
 	r.Use(routeVary(r))
 	r.Use(compress)
@@ -70,7 +71,7 @@ func New(d *app.Deps, opts Options) http.Handler {
 	if fallback == nil {
 		fallback = http.NotFoundHandler()
 	}
-	r.Handle("/monitoring", sentryTunnel(fallback))
+	r.Handle("/monitoring", sentryTunnel(d.Cfg.SentryDSN, fallback))
 
 	r.MethodNotAllowed(func(w http.ResponseWriter, req *http.Request) { routeMethods(r, w, req) })
 	if opts.Fallback != nil {

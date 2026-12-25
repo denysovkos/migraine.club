@@ -80,7 +80,8 @@ func TestSentryTunnel(t *testing.T) {
 		return u
 	}
 	notFound := http.NotFoundHandler()
-	h := sentryTunnel(notFound)
+	h := sentryTunnel("https://key@o123.ingest.sentry.io/456", notFound)
+	eu := sentryTunnel("https://key@o1.ingest.de.sentry.io/2", notFound)
 
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/monitoring?o=123&p=456", strings.NewReader("envelope")))
@@ -90,26 +91,32 @@ func TestSentryTunnel(t *testing.T) {
 	require.Equal(t, "0", got.URL.Query().Get("hsts"))
 	require.Equal(t, "envelope", body)
 
-	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/monitoring?o=1&p=2&r=de", nil))
-	h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/monitoring?o=1&p=2&r=xyz", nil))
+	eu.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/monitoring?o=1&p=2&r=de", nil))
 	require.Equal(t, []string{
 		"https://o123.ingest.sentry.io/api/456/envelope/?hsts=0",
 		"https://o1.ingest.de.sentry.io/api/2/envelope/?hsts=0",
-		"https://o1.ingest.sentry.io/api/2/envelope/?hsts=0",
 	}, dest)
 
 	// An unreachable upstream: Next's plain 500.
 	sentryIngest = func(string, string, string) *url.URL { u, _ := url.Parse("http://127.0.0.1:1/x"); return u }
 	down := httptest.NewRecorder()
-	h.ServeHTTP(down, httptest.NewRequest(http.MethodPost, "/monitoring?o=1&p=2", nil))
+	h.ServeHTTP(down, httptest.NewRequest(http.MethodPost, "/monitoring?o=123&p=456", nil))
 	require.Equal(t, http.StatusInternalServerError, down.Code)
 	require.Equal(t, "Internal Server Error", down.Body.String())
 
-	for _, target := range []string{"/monitoring", "/monitoring?o=1", "/monitoring?o=x&p=2"} {
+	for _, target := range []string{"/monitoring", "/monitoring?o=1", "/monitoring?o=x&p=2",
+		// Other projects: the site must not relay events for anyone else.
+		"/monitoring?o=1&p=2", "/monitoring?o=123&p=457", "/monitoring?o=123&p=456&r=de"} {
 		w := httptest.NewRecorder()
 		h.ServeHTTP(w, httptest.NewRequest(http.MethodPost, target, nil))
 		require.Equal(t, http.StatusNotFound, w.Code, target)
 	}
+}
+
+func TestSentryTunnelNeedsADSN(t *testing.T) {
+	w := httptest.NewRecorder()
+	sentryTunnel("", http.NotFoundHandler()).ServeHTTP(w, httptest.NewRequest(http.MethodPost, "/monitoring?o=1&p=2", nil))
+	require.Equal(t, http.StatusNotFound, w.Code)
 }
 
 func TestKnownMethods(t *testing.T) {

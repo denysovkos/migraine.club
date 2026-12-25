@@ -134,6 +134,12 @@ func TestCompleteSeedsOnce(t *testing.T) {
 	})
 	patch(t, e, "u", "triggers", map[string]any{"keys": []any{"stress"}, "custom": []any{}})
 
+	// The schedule is saved as it came, so it must be one of the known shapes.
+	bad := patch(t, e, "u", "medications", map[string]any{"acute": []any{}, "preventive": []any{
+		map[string]any{"name": "Shot", "kind": "injection", "scheduleType": "daily", "schedulePayload": map[string]any{"junk": "x"}},
+	}})
+	require.Equal(t, 400, bad.Status, string(bad.Body))
+
 	res := e.Do(apitest.Request{Method: "POST", Path: "/api/intake/complete", User: "u"})
 	require.Equal(t, 200, res.Status, string(res.Body))
 	m := res.Map(t)

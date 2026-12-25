@@ -52,9 +52,34 @@ test.describe('doctor verification', () => {
 
     expect(list.applications.map((a: { id: string }) => a.id)).toContain(app!.id);
 
-    const approved = await page.request.post(`/api/admin/doctor-verification/applications/${app!.id}/approve`, { data: { userFacingNote: 'Welcome' } });
+    // The admin opens the application, and the applicant changes it before the decision.
+    await page.goto(`/en/dashboard/admin/doctor-verifications/${app!.id}`);
 
-    expect(await approved.json()).toEqual({ success: true });
+    await expect(page.getByText('Dr E2E').first()).toBeVisible();
+
+    await page.request.put('/api/doctor-verification/application', { data: { fullName: 'Someone Else' } });
+    await page.getByLabel('Admin notes (internal)').fill('checked by phone');
+    await page.getByLabel('User-facing note (optional)').fill('Welcome');
+    await page.getByRole('button', { name: 'Approve' }).click();
+
+    await expect(page.getByText('The application changed after you opened it.')).toBeVisible();
+
+    await page.reload();
+
+    await expect(page.getByText('Someone Else').first()).toBeVisible();
+
+    await page.getByLabel('Admin notes (internal)').fill('checked by phone');
+    await page.getByLabel('User-facing note (optional)').fill('Welcome');
+    await page.getByRole('button', { name: 'Approve' }).click();
+
+    await expect(page.getByText('Approved', { exact: true })).toBeVisible();
+
+    // The applicant reads the note meant for them, never the internal one.
+    const own = await (await page.request.get('/api/doctor-verification/application')).json();
+
+    expect(own.application.userFacingNote).toBe('Welcome');
+    expect(own.application).not.toHaveProperty('adminNotes');
+    expect(own.application).not.toHaveProperty('reviewedByAdminId');
 
     const [after] = await query<{ status: string; role: string; is_doctor_verified: boolean }>(
       `SELECT a.status, u.role, u.is_doctor_verified FROM doctor_verification_application a JOIN "user" u ON u.id = a.user_id WHERE a.id = $1`,

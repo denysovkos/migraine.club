@@ -4,6 +4,7 @@ package user
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/jackc/pgx/v5"
 
@@ -19,7 +20,7 @@ var consentTypes = []string{"health_data", "terms", "privacy", "analytics"}
 
 var createConsentSchema = zod.Object(
 	zod.F("consentType", zod.Enum(consentTypes...)),
-	zod.F("version", zod.Default(zod.String(), "1.0")),
+	zod.F("version", zod.Default(zod.String().Max(40), "1.0")),
 )
 
 type consentHandlers struct{ d *app.Deps }
@@ -55,7 +56,8 @@ func clientIP(r *http.Request) string {
 
 func userAgent(r *http.Request) string {
 	if _, ok := r.Header["User-Agent"]; ok {
-		return r.Header.Get("User-Agent")
+		ua := r.Header.Get("User-Agent")
+		return strings.ToValidUTF8(ua[:min(len(ua), 500)], "")
 	}
 	return "unknown"
 }

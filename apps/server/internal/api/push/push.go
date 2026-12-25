@@ -4,6 +4,7 @@ package push
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/go-chi/chi/v5"
 
@@ -20,14 +21,14 @@ var (
 	subscribeSchema = zod.Object(
 		// Browsers' push services are all https; anything else is not a
 		// browser subscription.
-		zod.F("endpoint", zod.String().URL("Invalid endpoint URL").StartsWith("https://", "Endpoint must be an https URL")),
+		zod.F("endpoint", zod.String().URL("Invalid endpoint URL").StartsWith("https://", "Endpoint must be an https URL").Max(2048)),
 		zod.F("keys", zod.Object(
-			zod.F("p256dh", zod.String().Min(1, "p256dh key is required")),
-			zod.F("auth", zod.String().Min(1, "auth key is required")),
+			zod.F("p256dh", zod.String().Min(1, "p256dh key is required").Max(200)),
+			zod.F("auth", zod.String().Min(1, "auth key is required").Max(100)),
 		)),
 		zod.F("expirationTime", zod.Optional(zod.Nullable(zod.Number()))),
 	)
-	unsubscribeSchema = zod.Object(zod.F("endpoint", zod.String().URL("Invalid endpoint URL")))
+	unsubscribeSchema = zod.Object(zod.F("endpoint", zod.String().URL("Invalid endpoint URL").Max(2048)))
 )
 
 type handlers struct {
@@ -94,7 +95,9 @@ func (h handlers) subscribe(w http.ResponseWriter, r *http.Request) {
 	}
 	var ua *string
 	if v, ok := r.Header["User-Agent"]; ok {
-		ua = &v[0]
+		short := v[0][:min(len(v[0]), 500)]
+		short = strings.ToValidUTF8(short, "")
+		ua = &short
 	}
 	id, err := h.svc.Subscribe(r.Context(), uid, sub, ua)
 	if err != nil {

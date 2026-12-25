@@ -8,6 +8,7 @@ import (
 
 	"github.com/denysovkos/migraine.club/internal/db/q"
 	"github.com/denysovkos/migraine.club/internal/jsontime"
+	"github.com/denysovkos/migraine.club/internal/zod"
 )
 
 func at(s string) time.Time { t, _ := time.Parse(time.RFC3339, s); return t }
@@ -67,4 +68,16 @@ func TestFilterAllowed(t *testing.T) {
 	require.Equal(t, "OTHER", AsPainLocation("NOSE"))
 	require.Equal(t, "LEFT", AsPainLocation("LEFT"))
 	require.Equal(t, "OTHER", AsPainType("x"))
+}
+
+// A list can name each option once, not a megabyte of repeats.
+func TestSymptomListsAreBounded(t *testing.T) {
+	repeated := make([]any, len(Symptoms)+1)
+	for i := range repeated {
+		repeated[i] = Symptoms[0]
+	}
+	_, err := zod.Parse(UpdateSchema, map[string]any{"symptoms": repeated})
+	require.Error(t, err)
+	_, err = zod.Parse(UpdateSchema, map[string]any{"symptoms": repeated[1:]})
+	require.NoError(t, err)
 }
