@@ -1,6 +1,6 @@
 {
   "name": "migraine-club",
-  "version": "1.53.2",
+  "version": "1.54.0",
   "private": true,
   "packageManager": "npm@11.20.0",
   "engines": {

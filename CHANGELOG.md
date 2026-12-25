@@ -1,3 +1,9 @@
+# [1.54.0](https://github.com/denysovkos/migraine.club/compare/v1.53.2...v1.54.0) (2026-12-25)
+
+### Features
+
+* a page that invites testers to a four-week trial ([#170](https://github.com/denysovkos/migraine.club/issues/170)) ([36d8c6c](https://github.com/denysovkos/migraine.club/commit/36d8c6c152cce4823572f64d9961da00027ca28e))
+
 ## [1.53.2](https://github.com/denysovkos/migraine.club/compare/v1.53.1...v1.53.2) (2026-12-25)
 
 ### Bug Fixes
