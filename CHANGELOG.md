@@ -1,3 +1,9 @@
+## [1.53.1](https://github.com/denysovkos/migraine.club/compare/v1.53.0...v1.53.1) (2026-12-25)
+
+### Bug Fixes
+
+* **security:** count anonymous requests by an address the client cannot choose ([#158](https://github.com/denysovkos/migraine.club/issues/158)) ([05001d9](https://github.com/denysovkos/migraine.club/commit/05001d9538342d18a8e3f7039681d0412ef2a6d4))
+
 # [1.53.0](https://github.com/denysovkos/migraine.club/compare/v1.52.3...v1.53.0) (2026-12-25)
 
 ### Features
