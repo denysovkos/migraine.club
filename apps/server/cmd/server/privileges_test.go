@@ -24,7 +24,7 @@ func TestDropPrivilegesLeavesTheUserAlone(t *testing.T) {
 // The change of user cannot be undone, so it runs in a child process.
 func TestDropPrivilegesAsRoot(t *testing.T) {
 	if dir := os.Getenv("DROP_PRIVILEGES_DIR"); dir != "" {
-		if err := dropPrivileges(os.Getenv("RUN_AS_UID"), dir); err != nil {
+		if err := dropPrivileges(os.Getenv("RUN_AS_UID"), "", dir); err != nil {
 			fmt.Println("refused:", err)
 			return
 		}

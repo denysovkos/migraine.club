@@ -93,6 +93,8 @@ services:
       - key: SENTRY_DSN
         sync: false
       # Encrypted off-site backups (docs/BACKUPS.md).
+      - key: BACKUP_DIR
+        sync: false
       - key: BACKUP_S3_ENDPOINT
         sync: false
       - key: BACKUP_S3_BUCKET

@@ -34,7 +34,7 @@ func Mount(r chi.Router, d *app.Deps) {
 
 	expired := retention.Service{Q: d.Q, Log: d.Log, Now: d.Clock, StoragePath: d.Cfg.FilesStoragePath}
 	target := backup.Target{BackupTarget: d.Cfg.Backup}
-	mount(r, d, Job{Name: "backup", Description: "Encrypted off-site backup - runs daily", Disabled: !target.Configured(), Budget: 5 * time.Minute,
+	mount(r, d, Job{Name: "backup", Description: "Encrypted backup - runs daily", Disabled: !target.Configured(), Budget: 5 * time.Minute,
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
 			// The scheduler hangs up after 30 seconds; the backup goes on.
 			ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Minute)
@@ -49,6 +49,9 @@ func Mount(r chi.Router, d *app.Deps) {
 		Run: func(ctx context.Context, dl *cronjob.Deadline, _ string) (*httpx.Object, error) {
 			// Runs here so that the scheduler needs no extra entry.
 			expired.Run(ctx)
+			copies, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+			backup.Daily(copies, d.Pool, d.Cfg.FilesStoragePath, target, d.Clock(), d.Log)
+			cancel()
 			res, err := risk.DailyRisk(ctx, d.Clock(), dl)
 			if err != nil {
 				return nil, err

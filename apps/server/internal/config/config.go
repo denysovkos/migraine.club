@@ -85,9 +85,10 @@ type Config struct {
 	NodeEnv              string
 }
 
-// BackupTarget is a bucket of S3-compatible storage and the age public key
-// backups are encrypted to.
+// BackupTarget is where backups go, a folder or a bucket of S3-compatible
+// storage, and the age public key they are encrypted to.
 type BackupTarget struct {
+	Dir                                                         string
 	Endpoint, Region, Bucket, AccessKeyID, SecretKey, Recipient string
 }
 
@@ -154,6 +155,7 @@ func Load() (*Config, error) {
 		NodeEnv:          os.Getenv("NODE_ENV"),
 
 		Backup: BackupTarget{
+			Dir:         os.Getenv("BACKUP_DIR"),
 			Endpoint:    os.Getenv("BACKUP_S3_ENDPOINT"),
 			Region:      envOr("BACKUP_S3_REGION", "auto"),
 			Bucket:      os.Getenv("BACKUP_S3_BUCKET"),
