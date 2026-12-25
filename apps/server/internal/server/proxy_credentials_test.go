@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-// The Umami and Sentry rewrites go to third parties. The user's session
-// cookie and credentials must never reach them, and they must not set
+// The Sentry rewrite goes to a third party. The user's session
+// cookie and credentials must never reach it, and it must not set
 // cookies on our origin.
 func TestExternalRewritesDropCredentials(t *testing.T) {
 	var got http.Header
@@ -21,9 +21,8 @@ func TestExternalRewritesDropCredentials(t *testing.T) {
 	}))
 	defer upstream.Close()
 
-	origUmami, origSentry := umamiURL, sentryIngest
-	defer func() { umamiURL, sentryIngest = origUmami, origSentry }()
-	umamiURL = func() *url.URL { u, _ := url.Parse(upstream.URL + "/script.js"); return u }
+	origSentry := sentryIngest
+	defer func() { sentryIngest = origSentry }()
 	sentryIngest = func(_, _, project string) *url.URL {
 		u, _ := url.Parse(upstream.URL + "/api/" + project + "/envelope/")
 		return u
@@ -33,7 +32,6 @@ func TestExternalRewritesDropCredentials(t *testing.T) {
 		h   http.Handler
 		req *http.Request
 	}{
-		"umami":  {umamiScript(), httptest.NewRequest(http.MethodGet, "/umami/script.js", nil)},
 		"sentry": {sentryTunnel(http.NotFoundHandler()), httptest.NewRequest(http.MethodPost, "/monitoring?o=1&p=2", nil)},
 	}
 	for name, c := range cases {

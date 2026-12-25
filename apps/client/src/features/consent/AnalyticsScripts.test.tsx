@@ -53,7 +53,7 @@ describe('AnalyticsScripts', () => {
     });
 
     expect(queryAllByTestId('script').map(s => s.textContent)).toEqual([
-      expect.stringContaining('/umami/script.js'),
+      '/umami/script.js',
       'https://www.googletagmanager.com/gtag/js?id=G-0QRPP8GE79',
     ]);
   });

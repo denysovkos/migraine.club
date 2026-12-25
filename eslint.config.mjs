@@ -24,6 +24,8 @@ export default antfu({
     // The Go server: only its scripts/ are JavaScript.
     'apps/server/!(scripts)/**',
     'apps/client/dist/**',
+    // Umami's own minified script, copied unchanged.
+    'apps/client/public/umami/**',
     'packages/db/seed/*.json',
     'packages/locales/**',
     '**/.turbo/**',
