@@ -51,7 +51,7 @@ export function FeatureHighlights({ id = 'new', showMoreLink = false }: { id?: s
           ))}
         </ul>
 
-        <div className="mt-12 flex flex-wrap items-center gap-3">
+        <div data-sticky-hide className="mt-12 flex flex-wrap items-center gap-3">
           <Link href="/sign-up" className="mk-pill mk-pill-primary">{t('cta')}</Link>
           {showMoreLink && (
             <Link href="/product" className="mk-pill mk-pill-outline">{t('more')}</Link>
@@ -64,7 +64,7 @@ export function FeatureHighlights({ id = 'new', showMoreLink = false }: { id?: s
 
 function Chip({ children, strong = false }: { children: React.ReactNode; strong?: boolean }) {
   return (
-    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[12px] font-medium ${strong ? 'bg-[var(--mk-action)] text-[var(--mk-action-ink)]' : 'bg-[var(--mk-surface)] text-foreground'}`}>
+    <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[13px] font-medium ${strong ? 'bg-[var(--mk-action)] text-[var(--mk-action-ink)]' : 'bg-[var(--mk-surface)] text-foreground'}`}>
       {children}
     </span>
   );
@@ -79,8 +79,8 @@ function Illustration({ feature, t }: { feature: FeatureHighlightId; t: T }) {
             <span className="flex-1">{t('say_it_example')}</span>
             <MicIcon className="size-4 shrink-0 text-[var(--mk-action)]" />
           </div>
-          <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
-            <span className="mr-1 opacity-80">{t('say_it_understood')}</span>
+          <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
+            <span className="mr-1">{t('say_it_understood')}</span>
             <Chip>{t('say_it_chip_type')}</Chip>
             <Chip>{t('say_it_chip_pain')}</Chip>
             <Chip>{t('say_it_chip_med')}</Chip>
@@ -96,7 +96,7 @@ function Illustration({ feature, t }: { feature: FeatureHighlightId; t: T }) {
               {step}
             </li>
           ))}
-          <li className="px-1 text-[12px] opacity-80">{t('action_plan_warning')}</li>
+          <li className="px-1 text-[13px]">{t('action_plan_warning')}</li>
         </ol>
       );
     case 'did_it_help':
@@ -133,7 +133,7 @@ function Illustration({ feature, t }: { feature: FeatureHighlightId; t: T }) {
             <div key={row.label}>
               <div className="flex justify-between gap-3">
                 <span>{row.label}</span>
-                <span className="tabular-nums opacity-80">{row.value}</span>
+                <span className="tabular-nums">{row.value}</span>
               </div>
               <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--mk-surface)]">
                 <div className={`h-full rounded-full bg-[var(--mk-mist-ink)] ${row.width}`} />
@@ -151,7 +151,7 @@ function Illustration({ feature, t }: { feature: FeatureHighlightId; t: T }) {
           </div>
           <div className="text-[13px]">
             <div className="font-medium">{t('calendar_event')}</div>
-            <div className="mt-0.5 opacity-80">{t('calendar_time')}</div>
+            <div className="mt-0.5">{t('calendar_time')}</div>
           </div>
         </div>
       );
@@ -160,7 +160,7 @@ function Illustration({ feature, t }: { feature: FeatureHighlightId; t: T }) {
 
 function MicIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="9" y="3" width="6" height="11" rx="3" />
       <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
     </svg>

@@ -16,20 +16,20 @@
   --mk-surface: #f6f5f0;
   --mk-ink: #2b302c;
   --mk-stone: #4b524d;
-  --mk-ash: #636a65;
+  --mk-ash: #565d58;
   --mk-hairline: #d9d9cf;
   --mk-hairline-strong: #c3c6bc;
   --mk-action: #3e6a57;
   --mk-action-hover: #335a49;
   --mk-action-ink: #f6f5f0;
-  --mk-highlight: #4f7a66;
+  --mk-highlight: #48705d;
   --mk-sage: #d9e0d3;
   --mk-sage-ink: #2d3f34;
   --mk-mist: #dde2e2;
   --mk-mist-ink: #2f3b3c;
   --mk-band: #2a2f2c;
   --mk-band-ink: #dcdfd8;
-  --mk-band-mute: #a3aba5;
+  --mk-band-mute: #b4bcb6;
   --mk-band-line: #3d433f;
   --mk-band-card: #343a36;
   --mk-deep: #33443b;
@@ -77,7 +77,7 @@
     --mk-surface: #232825;
     --mk-ink: #d6dad3;
     --mk-stone: #b2b9b3;
-    --mk-ash: #8c948e;
+    --mk-ash: #a0a8a2;
     --mk-hairline: #333a36;
     --mk-hairline-strong: #434b46;
     --mk-action: #7fa892;
@@ -90,7 +90,7 @@
     --mk-mist-ink: #c9d2d2;
     --mk-band: #161917;
     --mk-band-ink: #cfd3cc;
-    --mk-band-mute: #8a928c;
+    --mk-band-mute: #a3aba5;
     --mk-band-line: #2c312e;
     --mk-band-card: #212623;
     --mk-deep: #202b25;
@@ -142,12 +142,32 @@
     'WONK' 0;
 }
 
+/* A word longer than a narrow screen (German, Polish) breaks instead of
+   pushing the page sideways. Hyphens only there: they look odd elsewhere. */
+.mk :is(h1, h2, h3, .mk-long-words) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 340px) {
+  .mk :is(h1, h2, h3, .mk-long-words) {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+  }
+}
+@media (max-width: 480px) {
+  .mk .mk-pill {
+    padding-block: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
 /* Component classes sit in the components layer so Tailwind utilities
    (e.g. a text colour on one eyebrow) still override them. */
 @layer components {
   /* Overline: small, bold, tracked, ink (never the action blue). */
   .mk-eyebrow {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: 0.08em;
@@ -173,10 +193,6 @@
       color 150ms,
       border-color 150ms;
   }
-  .mk-pill:focus-visible {
-    outline: 2px solid var(--mk-action);
-    outline-offset: 3px;
-  }
   .mk-pill-primary {
     background: var(--mk-action);
     color: var(--mk-action-ink);
@@ -199,6 +215,17 @@
     background: var(--mk-stone);
     color: var(--mk-canvas);
   }
+  /* A quieter third action next to two pills, with the same touch height. */
+  .mk-link {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--mk-action);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
   /* The browser-drawn <install> button (Web Install API) as a pill: drop
      its default grey and system font. */
   .mk-pill:is(install) {
@@ -210,6 +237,31 @@
     min-height: 40px;
     padding: 0 1.25rem;
     font-size: 14px;
+  }
+}
+
+/* Keyboard focus: one clear ring on every control, never hidden under the
+   sticky bar or the top edge. currentColor keeps it visible on dark bands. */
+.mk :focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+  scroll-margin-block: 5rem;
+}
+.mk .mk-pill:focus-visible {
+  outline-color: var(--mk-action);
+}
+.mk [tabindex='-1']:focus-visible {
+  outline: none;
+}
+
+/* Motion is a migraine trigger: with reduced motion on, nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .mk *,
+  .mk *::before,
+  .mk *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
   }
 }
 

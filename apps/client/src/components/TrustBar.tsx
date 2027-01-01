@@ -31,7 +31,7 @@ export const TrustBar = ({ className, compact }: TrustBarProps) => {
   const visibleItems = compact ? items.slice(0, 2) : items;
 
   return (
-    <div className={cn('flex flex-wrap items-center gap-2 text-xs text-muted-foreground', className)}>
+    <div className={cn('flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground', className)}>
       {visibleItems.map(item => (
         item.href
           ? (

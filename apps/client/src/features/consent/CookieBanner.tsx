@@ -1,6 +1,6 @@
 'use client';
 
-import { Cookie, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -135,60 +135,59 @@ export function CookieBanner() {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-50 p-4 print:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 p-3 print:hidden"
       role="dialog"
       aria-labelledby="cookie-banner-title"
     >
-      <div className="mx-auto max-w-4xl rounded-xl border bg-card p-4 shadow-lg sm:p-6">
-        <div className="flex items-start gap-4">
-          <div className="hidden rounded-full bg-primary/10 p-2 sm:block">
-            <Cookie className="size-6 text-primary" />
-          </div>
-
-          <div className="min-w-0 flex-1">
-            <h2 id="cookie-banner-title" className="text-base font-semibold sm:text-lg">
-              {t('title')}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {t('description')}
-            </p>
-
-            <div className="mt-2 text-xs text-muted-foreground">
-              <span className="font-medium">{t('essential_label')}</span>
-              {': '}
-              {t('essential_description')}
-              <br />
-              <span className="font-medium">{t('analytics_label')}</span>
-              {': '}
-              {t('analytics_description')}
-            </div>
-
-            <p className="mt-2 text-xs text-muted-foreground">
-              {t('learn_more')}
-              {' '}
-              <Link href="/privacy" className="text-primary underline hover:no-underline">
-                {t('privacy_link')}
-              </Link>
-            </p>
-
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-              <Button onClick={handleAcceptAll} size="sm">
-                {t('accept_all')}
-              </Button>
-              <Button onClick={handleEssentialOnly} variant="outline" size="sm">
-                {t('essential_only')}
-              </Button>
-            </div>
-          </div>
-
+      <div className="mx-auto max-h-[70vh] max-w-3xl overflow-y-auto rounded-xl border bg-card p-3 shadow-lg sm:p-4">
+        <div className="flex items-start gap-3">
+          <h2 id="cookie-banner-title" className="min-w-0 flex-1 text-sm font-semibold">
+            {t('title')}
+          </h2>
           <button
             type="button"
             onClick={handleEssentialOnly}
-            className="text-muted-foreground transition-colors hover:text-foreground"
+            className="-m-1 rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
             aria-label={t('dismiss')}
           >
             <X className="size-5" />
           </button>
+        </div>
+
+        <div className="gap-6 sm:flex sm:items-end">
+          <div className="min-w-0 flex-1 text-[13px] leading-snug text-muted-foreground">
+            {/* What and who stays in view: a choice made without it is no consent. */}
+            <p className="mt-1">{t('description')}</p>
+            <details className="mt-1">
+              <summary className="w-fit cursor-pointer py-1 underline">{t('details')}</summary>
+              <p className="mt-1">
+                <span className="font-medium">{t('essential_label')}</span>
+                {': '}
+                {t('essential_description')}
+              </p>
+              <p className="mt-1">
+                <span className="font-medium">{t('analytics_label')}</span>
+                {': '}
+                {t('analytics_description')}
+              </p>
+              <p className="mt-1">
+                {t('learn_more')}
+                {' '}
+                <Link href="/privacy" className="text-primary underline hover:no-underline">
+                  {t('privacy_link')}
+                </Link>
+              </p>
+            </details>
+          </div>
+
+          <div className="mt-2 grid shrink-0 grid-cols-2 gap-2 sm:mt-0">
+            <Button onClick={handleAcceptAll} size="sm" className="h-auto min-h-9 whitespace-normal px-1.5 py-1.5">
+              {t('accept_all')}
+            </Button>
+            <Button onClick={handleEssentialOnly} variant="outline" size="sm" className="h-auto min-h-9 whitespace-normal px-1.5 py-1.5">
+              {t('essential_only')}
+            </Button>
+          </div>
         </div>
       </div>
     </div>

@@ -31,4 +31,15 @@ describe('HealthDataConsentModal', () => {
 
     expect(onConsent).toHaveBeenCalledTimes(1);
   });
+
+  it('says so when the consent could not be saved', async () => {
+    render(<HealthDataConsentModal onConsent={async () => false} />);
+    screen.getAllByRole('checkbox').forEach(box => fireEvent.click(box));
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'submit_button' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('submit_failed');
+  });
 });

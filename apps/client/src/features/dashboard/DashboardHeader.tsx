@@ -15,6 +15,7 @@ import {
   Stethoscope,
   Target,
 } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { ActiveLink } from '@/components/ActiveLink';
@@ -60,6 +61,7 @@ export const DashboardHeader = (props: {
   menu: MenuItem[];
   variant?: 'top' | 'sidebar';
 }) => {
+  const t = useTranslations('Navbar');
   const { isAdmin } = useUserRole();
   const isClinician = useIsClinician();
   const variant = props.variant ?? 'top';
@@ -187,7 +189,7 @@ export const DashboardHeader = (props: {
             <div className="lg:hidden">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <ToggleMenuButton />
+                  <ToggleMenuButton label={t('menu_open')} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent>
                   {visibleMenu.map(item => (

@@ -4,7 +4,7 @@ import { useAuth } from '@clerk/nextjs';
 import { useEffect } from 'react';
 import { flushOutbox, setOutboxUser } from '@/libs/offline/outbox';
 import { OfflineSyncIndicator } from './OfflineSyncIndicator';
-import { syncConfirmedUser } from './userSwitch';
+import { saveAppForOffline, syncConfirmedUser } from './userSwitch';
 
 /**
  * Wires the offline outbox to the signed-in user and replays queued entries
@@ -30,6 +30,9 @@ export function OfflineSyncProvider({
   useEffect(() => {
     setOutboxUser(syncConfirmedUser(isLoaded, userId));
     void flushOutbox();
+    if (isLoaded && userId) {
+      void saveAppForOffline();
+    }
   }, [isLoaded, userId]);
 
   useEffect(() => {
