@@ -251,11 +251,36 @@ test.describe('404 page', () => {
 
       const links = page.getByRole('main').getByRole('link');
 
+      await expect(links).toHaveCount(4);
       expect(await links.evaluateAll(els => els.map(el => el.getAttribute('href')))).toEqual([prefix || '/', `${prefix}/product`, `${prefix}/tour`, `${prefix}/blog`]);
 
       for (const href of sent.html.slice(sent.html.indexOf('<main')).matchAll(/href="(\/[^"#?]*)"/g)) {
         expect((await request.get(href[1]!)).status(), href[1]).toBe(200);
       }
+    }
+  });
+
+  test('the server’s page stays on screen while the client starts', async ({ page }) => {
+    // Notes every time the heading goes missing after it was first there.
+    await page.addInitScript(() => {
+      const seen = { shown: false, blanks: 0 };
+      Object.assign(window, { seenHeading: seen });
+      const look = () => {
+        const shown = document.querySelector('h1') !== null;
+        if (seen.shown && !shown) {
+          seen.blanks += 1;
+        }
+        seen.shown = shown;
+        requestAnimationFrame(look);
+      };
+      look();
+    });
+    for (const pathname of ['/no-such-page', '/blog/no-such-post']) {
+      await page.goto(pathname);
+
+      await expect(page.locator('body')).toHaveClass(/bg-background/);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(await page.evaluate(() => (window as unknown as { seenHeading: { blanks: number } }).seenHeading.blanks), pathname).toBe(0);
     }
   });
 
