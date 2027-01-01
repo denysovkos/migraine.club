@@ -20,6 +20,7 @@ function setup(ok: boolean) {
 
 describe('WithdrawConsent', () => {
   it('asks before it withdraws', async () => {
+    localStorage.setItem('mc-consent-version', '2.0');
     const { send, onWithdrawn } = setup(true);
 
     expect(send).not.toHaveBeenCalled();
@@ -27,6 +28,7 @@ describe('WithdrawConsent', () => {
     fireEvent.click(screen.getByRole('button', { name: 'withdraw_consent_confirm_button' }));
 
     expect(await screen.findByRole('status')).toHaveTextContent('withdraw_consent_done');
+    expect(localStorage.getItem('mc-consent-version')).toBeNull();
     expect(send).toHaveBeenCalledWith('/api/user/consent?type=health_data', { method: 'DELETE' });
     expect(onWithdrawn).toHaveBeenCalledTimes(1);
   });

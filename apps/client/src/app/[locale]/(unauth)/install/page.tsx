@@ -122,10 +122,10 @@ function Step({ number, icon, title, desc, highlight }: {
           <span className="text-[17px] font-semibold text-foreground">{title}</span>
         </div>
         {desc && (
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{desc}</p>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{desc}</p>
         )}
         {highlight && (
-          <div className="mt-2 inline-flex items-center rounded-xl border border-primary/20 bg-primary/5 px-3 py-1.5 text-xs font-medium leading-snug text-primary">
+          <div className="mt-2 inline-flex items-center rounded-xl border border-primary/20 bg-primary/5 px-3 py-1.5 text-[13px] font-medium leading-snug text-primary">
             {highlight}
           </div>
         )}
@@ -150,8 +150,8 @@ function PlatformSection({ icon, platform, browser, color, steps }: {
           {icon}
         </div>
         <div>
-          <div className="text-lg font-semibold text-foreground">{platform}</div>
-          <div className="text-xs text-muted-foreground">{browser}</div>
+          <h3 className="text-lg font-semibold text-foreground">{platform}</h3>
+          <div className="text-[13px] text-muted-foreground">{browser}</div>
         </div>
       </div>
 
@@ -169,15 +169,16 @@ function PlatformSection({ icon, platform, browser, color, steps }: {
 
 async function InstallContent() {
   const t = await getTranslations('InstallPage');
+  const mk = await getTranslations('Marketing');
 
   return (
-    <main className={`pb-24 md:pb-0 ${fraunces.variable}`}>
+    <main className={fraunces.variable}>
 
       {/* ── HERO ──────────────────────────────────────────────── */}
       <section className="relative overflow-hidden">
 
         <div className="relative mx-auto max-w-3xl px-5 pb-12 pt-14 text-center md:pb-16 md:pt-20">
-          <div className="shadow-soft inline-flex items-center gap-2 rounded-full border border-border bg-[var(--mk-surface)] px-3 py-1.5 text-xs font-medium text-muted-foreground">
+          <div className="shadow-soft inline-flex items-center gap-2 rounded-full border border-border bg-[var(--mk-surface)] px-3 py-1.5 text-[13px] font-medium text-muted-foreground">
             <span className="size-1.5 rounded-full bg-[var(--mk-action)]" />
             {t('eyebrow')}
           </div>
@@ -203,11 +204,14 @@ async function InstallContent() {
             </InstallAppButton>
           </div>
 
+          <Link href="/tour" className="mk-link mt-3">{mk('see_app')}</Link>
+
           {/* "What is a PWA?" mini-explainer */}
           <div className="shadow-soft mx-auto mt-10 max-w-md rounded-2xl border border-border bg-[var(--mk-surface)] p-5 text-left">
-            <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60">
+            <h2 className="mb-3 text-lg font-semibold text-foreground">
               {t('pwa_title')}
-            </div>
+            </h2>
+            <p className="mb-4 text-base leading-relaxed text-[var(--mk-stone)]">{mk('pwa_note')}</p>
             <div className="space-y-2">
               {[
                 { icon: '📱', text: t('pwa_1') },
@@ -216,8 +220,8 @@ async function InstallContent() {
                 { icon: '⚡', text: t('pwa_4') },
               ].map(item => (
                 <div key={item.text} className="flex items-start gap-3">
-                  <span className="text-base leading-snug">{item.icon}</span>
-                  <span className="text-sm leading-snug text-muted-foreground">{item.text}</span>
+                  <span aria-hidden="true" className="text-base leading-snug">{item.icon}</span>
+                  <span className="text-[15px] leading-snug text-muted-foreground">{item.text}</span>
                 </div>
               ))}
             </div>
@@ -248,7 +252,7 @@ async function InstallContent() {
                   key="ios-1"
                   number={1}
                   icon={(
-                    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
                       <circle cx="8" cy="8" r="6" />
                       <path d="M8 5v3l2 1.5" />
                     </svg>
@@ -266,7 +270,7 @@ async function InstallContent() {
                 <Step
                   key="ios-3"
                   number={3}
-                  icon={<svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="3 8 6.5 11.5 13 4.5" /></svg>}
+                  icon={<svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="3 8 6.5 11.5 13 4.5" /></svg>}
                   title={t('ios_step3')}
                   desc={t('ios_step3_desc')}
                 />,
@@ -284,7 +288,7 @@ async function InstallContent() {
                   key="android-1"
                   number={1}
                   icon={(
-                    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
                       <circle cx="8" cy="8" r="6" />
                       <path d="M8 5v3l2 1.5" />
                     </svg>
@@ -302,7 +306,7 @@ async function InstallContent() {
                 <Step
                   key="android-3"
                   number={3}
-                  icon={<svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="3 8 6.5 11.5 13 4.5" /></svg>}
+                  icon={<svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="3 8 6.5 11.5 13 4.5" /></svg>}
                   title={t('android_step3')}
                 />,
               ]}
@@ -319,7 +323,7 @@ async function InstallContent() {
                   key="desktop-1"
                   number={1}
                   icon={(
-                    <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
+                    <svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5">
                       <circle cx="8" cy="8" r="6" />
                       <path d="M8 5v3l2 1.5" />
                     </svg>
@@ -336,7 +340,7 @@ async function InstallContent() {
                 <Step
                   key="desktop-3"
                   number={3}
-                  icon={<svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="3 8 6.5 11.5 13 4.5" /></svg>}
+                  icon={<svg viewBox="0 0 16 16" aria-hidden="true" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.5"><polyline points="3 8 6.5 11.5 13 4.5" /></svg>}
                   title={t('desktop_step3')}
                 />,
               ]}
@@ -352,7 +356,7 @@ async function InstallContent() {
           <details className="group">
             <summary className="flex cursor-pointer list-none items-center justify-between text-lg font-semibold text-foreground">
               {t('troubleshooting_title')}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5 text-muted-foreground transition-transform group-open:rotate-180">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="size-5 text-muted-foreground transition-transform group-open:rotate-180">
                 <polyline points="6 9 12 15 18 9" />
               </svg>
             </summary>
@@ -365,8 +369,8 @@ async function InstallContent() {
                 { q: t('troubleshooting_item2'), a: t('trouble_4_a') },
               ].map(item => (
                 <div key={item.q} className="rounded-xl border border-border bg-background px-5 py-4">
-                  <div className="text-sm font-semibold text-foreground">{item.q}</div>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+                  <div className="text-[15px] font-semibold text-foreground">{item.q}</div>
+                  <p className="mt-1.5 text-[15px] leading-relaxed text-muted-foreground">{item.a}</p>
                 </div>
               ))}
             </div>
@@ -376,7 +380,7 @@ async function InstallContent() {
 
       {/* ── FINAL CTA ─────────────────────────────────────────── */}
       <section className="border-t border-border">
-        <div className="mx-auto max-w-3xl px-5 py-20 text-center md:py-28">
+        <div className="mx-auto max-w-3xl px-5 pb-14 pt-16 text-center md:pb-20 md:pt-20">
           <h2 className="font-display text-3xl font-semibold text-foreground md:text-5xl">
             {t('cta_title')}
           </h2>
@@ -388,7 +392,7 @@ async function InstallContent() {
               {t('hero_cta')}
             </Link>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground/60">
+          <p className="mt-4 text-[15px] text-muted-foreground">
             {t('cta_note')}
           </p>
         </div>
