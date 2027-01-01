@@ -1,6 +1,7 @@
 ---
 title: "Caffeine and migraine: friend or foe?"
 date: 2026-12-25
+updated: 2027-01-01
 description: Caffeine sits in some headache medicines, appears in an ICHD-3 withdrawal diagnosis, and shows up in diary studies of triggers. Here is what four sources found.
 ---
 
@@ -12,7 +13,7 @@ A [Cochrane review by Derry, Derry and Moore (2014)](https://www.cochrane.org/CD
 
 Adding caffeine raised the share of people with good pain relief by about 5% to 10%. Good relief meant at least 50% of the maximum possible relief over 4 to 6 hours. The review rates this as high-quality evidence. It reports a number needed to treat of about 14. That means about 14 people needed the combination for 1 more person to reach good relief.
 
-The caffeine doses in these studies were 100 mg or more, mostly 100 to 130 mg. Most studies paired caffeine with paracetamol or ibuprofen. The review found no serious adverse events related to the medicines or the caffeine. It rates that safety evidence as low quality.
+The caffeine doses in these studies were 100 mg or more, mostly 100 to 130 mg. Most studies paired caffeine with paracetamol or ibuprofen. The review found no serious adverse events related to the medicines or the caffeine. It rates that safety evidence as low quality. ICHD-3 counts medicines that pair a painkiller with caffeine separately, as our post on [medication-overuse headache](/blog/medication-overuse-headache-explained) describes.
 
 ## What did a review of headache trials find?
 
@@ -48,7 +49,7 @@ The authors concluded that high levels of caffeinated drinks may trigger migrain
 
 The 4 sources study different things. One looks at pain relief in many pain conditions. One reviews headache medicines. One is a classification. One is a diary study of 98 people.
 
-None of them can say what caffeine does for one person. A caffeinated drink varies in size and strength. The Mostofsky study counted drinks, not milligrams.
+None of them can say what caffeine does for one person. A caffeinated drink varies in size and strength. The Mostofsky study counted drinks, not milligrams. Our post on [reading your own headache diary](/blog/reading-your-headache-diary) explains why a handful of matching days is weak evidence. The [Migraine Club diary](/product) keeps attacks, headache-free days and suspected triggers in one record.
 
 Decisions about caffeine, in drinks or in medicines, belong to the reader and their doctor. Some questions a person could bring to an appointment:
 

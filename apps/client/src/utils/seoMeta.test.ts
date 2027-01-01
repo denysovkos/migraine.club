@@ -1,5 +1,10 @@
+import de from '@migraine/locales/de.json';
 import en from '@migraine/locales/en.json';
+import es from '@migraine/locales/es.json';
 import fr from '@migraine/locales/fr.json';
+import it_ from '@migraine/locales/it.json';
+import pl from '@migraine/locales/pl.json';
+import pt from '@migraine/locales/pt.json';
 import uk from '@migraine/locales/uk.json';
 import { describe, expect, it } from 'vitest';
 
@@ -33,6 +38,28 @@ describe('marketing page metadata', () => {
 
     expect(new Set(titles).size).toBe(titles.length);
     expect(new Set(descriptions).size).toBe(descriptions.length);
+  });
+
+  // One pattern for every public page in every language: "Topic | Migraine Club".
+  const ALL = { de, en, es, fr, it: it_, pl, pt, uk } as unknown as Record<string, Record<string, Record<string, string>>>;
+  const titles = Object.entries(ALL).flatMap(([locale, m]) => [
+    ...['Index', 'ProductPage', 'Tour', 'InstallPage', 'HelpAiConnector', 'HelpInstallNotifications', 'BlogPage', 'Testers', 'FirstEntry', 'NotFound'].map(ns => ({ locale, page: ns, title: m[ns]!.meta_title! })),
+    ...['terms', 'privacy', 'impressum'].map(doc => ({ locale, page: doc, title: m.Legal![`${doc}_meta_title`]! })),
+  ]);
+
+  it.each(titles)('$locale $page title ends in the site name', ({ title }) => {
+    expect(title).toMatch(/^[^|]{5,} \| Migraine Club$/);
+  });
+
+  it.each(titles.filter(t => ['Tour', 'InstallPage', 'BlogPage', 'HelpAiConnector'].includes(t.page)))('$locale $page title fits in search results', ({ title }) => {
+    expect(title.length).toBeLessThanOrEqual(MAX_TITLE);
+  });
+
+  it('the blog index heading says what the blog is about', () => {
+    for (const m of Object.values(ALL)) {
+      expect(m.BlogPage!.title!.length).toBeGreaterThan(30);
+      expect(m.BlogPage!.title).not.toContain('|');
+    }
   });
 
   it('no user-facing string uses the retired Migrennity name', () => {

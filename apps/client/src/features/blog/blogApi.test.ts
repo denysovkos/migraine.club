@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clearBlogPostCache, fetchBlogPost, fetchBlogPosts } from './blogApi';
@@ -8,7 +9,48 @@ function json(body: unknown, status = 200) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  delete window.__blogPage;
   clearBlogPostCache();
+});
+
+// The server sets the page's data (DataScript, internal/service/blog).
+function embed(slug: string, locale: string, data: unknown) {
+  window.__blogPage = { slug, locale, data };
+}
+
+describe('data embedded in the page', () => {
+  it('answers without a request, which a crawler may not make', async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    embed('', 'de', { posts: [{ slug: 'a' }] });
+
+    await expect(fetchBlogPosts('de')).resolves.toEqual([{ slug: 'a' }]);
+
+    delete window.__blogPage;
+    embed('a', 'en', { slug: 'a', body: 'b' });
+
+    await expect(fetchBlogPost('a', 'en')).resolves.toEqual({ slug: 'a', body: 'b' });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Once read, the post is kept.
+    delete window.__blogPage;
+
+    await expect(fetchBlogPost('a', 'en')).resolves.toEqual({ slug: 'a', body: 'b' });
+  });
+
+  it('is only used for its own page and locale', async () => {
+    const fetchMock = vi.fn(async () => json({ posts: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    embed('a', 'en', { slug: 'a', body: 'b' });
+
+    await fetchBlogPosts('en');
+    await fetchBlogPost('b', 'en');
+    await fetchBlogPost('a', 'de');
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
 });
 
 describe('fetchBlogPosts', () => {

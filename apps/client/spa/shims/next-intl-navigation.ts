@@ -36,17 +36,17 @@ export function createNavigation({ locales, defaultLocale }: Config) {
     return useMemo(() => ({
       push: (href: string, opts?: { locale?: string }) => {
         setLocaleCookie(current, opts?.locale ?? current);
-        void navigate(middlewareHref(prefix(href, opts?.locale ?? current, opts?.locale !== undefined)));
+        void navigate(middlewareHref(prefix(href, opts?.locale ?? current, opts?.locale !== undefined), pathname));
       },
       replace: (href: string, opts?: { locale?: string }) => {
         setLocaleCookie(current, opts?.locale ?? current);
-        void navigate(middlewareHref(prefix(href, opts?.locale ?? current, opts?.locale !== undefined)), { replace: true });
+        void navigate(middlewareHref(prefix(href, opts?.locale ?? current, opts?.locale !== undefined), pathname), { replace: true });
       },
       back: () => window.history.back(),
       forward: () => window.history.forward(),
       refresh: () => {},
       prefetch: () => {},
-    }), [navigate, current]);
+    }), [navigate, current, pathname]);
   }
   return { usePathname, useRouter };
 }

@@ -1,9 +1,9 @@
-// next/link on react-router: the same <a href> in the DOM; internal clicks
-// navigate on the client through the locale rules of next-intl's middleware.
+// next/link on react-router: the same <a href> in the DOM, with the page's
+// locale prefix on links to public pages; internal clicks navigate on the client through the locale rules of next-intl's middleware.
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode, Ref } from 'react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 
-import { middlewareHref } from './locale-state';
+import { localizedHref, middlewareHref } from './locale-state';
 
 type UrlObject = { pathname?: string | null; query?: Record<string, string | number | boolean | string[] | undefined> | string | null; hash?: string | null };
 
@@ -48,6 +48,7 @@ function isExternal(href: string): boolean {
 
 export default function Link({ href, replace, scroll: _scroll, prefetch: _prefetch, shallow: _shallow, passHref: _passHref, legacyBehavior: _legacy, locale: _locale, onNavigate, ref, children, onClick, ...rest }: LinkProps) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const to = formatHref(href);
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);
@@ -61,8 +62,8 @@ export default function Link({ href, replace, scroll: _scroll, prefetch: _prefet
     } });
     e.preventDefault();
     if (!prevented) {
-      void navigate(middlewareHref(to), { replace });
+      void navigate(middlewareHref(to, pathname), { replace });
     }
   };
-  return <a ref={ref} {...rest} href={to} onClick={handleClick}>{children}</a>;
+  return <a ref={ref} {...rest} href={localizedHref(to, pathname)} onClick={handleClick}>{children}</a>;
 }

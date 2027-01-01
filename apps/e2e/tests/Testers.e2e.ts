@@ -46,13 +46,15 @@ test('the page fits a small phone and leads to a first attack', async ({ page })
   await expect(page).toHaveURL(/\/de\/start$/);
 });
 
-test('the shared link keeps its source tag when the visitor is sent to their own language', async ({ playwright, baseURL }) => {
+test('the shared link opens the page it names, whatever language the visitor reads', async ({ playwright, baseURL }) => {
   const visitor = await playwright.request.newContext({ baseURL, extraHTTPHeaders: { 'Accept-Language': 'uk' } });
   const res = await visitor.get('/testers?utm_source=testers', { maxRedirects: 0 });
 
-  expect(res.status()).toBe(307);
-  expect(new URL(res.headers().location!, baseURL).pathname).toBe('/uk/testers');
-  expect(new URL(res.headers().location!, baseURL).search).toBe('?utm_source=testers');
+  expect(res.status()).toBe(200);
+  expect(await res.text()).toContain('<html lang="en">');
+
+  // The locale-prefixed link still serves its own language.
+  expect(await (await visitor.get('/uk/testers?utm_source=testers', { maxRedirects: 0 })).text()).toContain('<html lang="uk">');
 
   await visitor.dispose();
 });

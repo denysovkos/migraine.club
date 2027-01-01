@@ -73,7 +73,7 @@ These questions come from the findings above. The answers belong to the person's
 - Does my history rule out any group of migraine medicines?
 - How many days a month do I use acute medicines now?
 
-Our post on [medication-overuse headache](/blog/medication-overuse-headache-explained) covers how classification counts medicine days.
+Our post on [medication-overuse headache](/blog/medication-overuse-headache-explained) covers how classification counts medicine days. The [Migraine Club diary](/product) records medicines next to attacks and counts those days for you.
 
 What did you most want to know about migraine medicines when you were first diagnosed? Tell us on [r/MigraineClub](https://www.reddit.com/r/MigraineClub/).
 

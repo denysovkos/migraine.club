@@ -3,7 +3,9 @@
 One post per week. Each post is a Markdown file named after its URL slug:
 
 - `apps/server/content/blog/<slug>.md`: English, canonical. Required.
-- `apps/server/content/blog/<slug>.fr.md`, `apps/server/content/blog/<slug>.uk.md`: optional translations. Untranslated locales show the English post.
+- `apps/server/content/blog/<slug>.fr.md`, `apps/server/content/blog/<slug>.uk.md`: optional translations, one per locale.
+
+A post appears in a locale's blog index, sitemap entries and language links only when it is translated. Its URL under any other locale still works and shows the English text, with the English URL as its canonical. An index without posts is `noindex` and points to the English blog.
 
 The page is served at `/blog/<slug>` (and `/fr/blog/<slug>`, `/uk/blog/<slug>`).
 
@@ -13,12 +15,15 @@ The page is served at `/blog/<slug>` (and `/fr/blog/<slug>`, `/uk/blog/<slug>`).
 ---
 title: Why a headache diary beats memory
 date: 2026-11-30
+updated: 2027-01-01
 description: One sentence. Used in the post list, the RSS feed, search results and the Reddit post.
 ---
 ```
 
 - `date` is `YYYY-MM-DD`, read as UTC midnight. **A post with a future date stays hidden** until that day: it's left out of the blog, the sitemap and `/blog/feed.xml`. The Go server embeds every post at build time and checks the date on each request, so you can merge a few weeks of posts at once and each one goes live at 00:00 UTC on its date, with no redeploy.
-- Translations only need `title` and `description`. Their `date` is ignored, and every language uses the English post's date.
+- `updated` is optional: the day the text last changed in a way readers would notice. The page, the article data for search engines and the sitemap show it. Leave it out until the first revision.
+- Translations only need `title` and `description`. Their dates are ignored, and every language uses the English post's dates.
+- The author is the same for every post: `AuthorName` in `apps/server/internal/service/blog/author.go`.
 
 ## Body
 

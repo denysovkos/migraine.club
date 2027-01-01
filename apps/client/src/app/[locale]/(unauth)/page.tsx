@@ -11,7 +11,8 @@ import { AttacksScreen, DashboardScreen, DiaryScreen, OutcomesScreen } from '@/f
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
 import { jsonLdHtml } from '@/utils/jsonLd';
-import { getAbsoluteUrl, marketingMetadata } from '@/utils/seo';
+import { marketingMetadata } from '@/utils/seo';
+import { organizationJsonLd, softwareApplicationJsonLd, webSiteJsonLd } from '@/utils/siteJsonLd';
 import './marketing.css';
 
 const fraunces = Fraunces({
@@ -40,19 +41,20 @@ export async function generateMetadata({ params }: GenerateMetadataProps): Promi
 }
 
 const IndexPage = async (props: { params: Promise<{ locale: string }> }) => {
-  setRequestLocale((await props.params).locale);
+  const { locale } = await props.params;
+  setRequestLocale(locale);
 
   return (
     <>
       <Navbar />
-      <HomeContent />
+      <HomeContent locale={locale} />
       <Footer />
       <StickyCtaBar />
     </>
   );
 };
 
-async function HomeContent() {
+async function HomeContent({ locale }: { locale: string }) {
   const t = await getTranslations('HomePage');
   const mk = await getTranslations('Marketing');
   const hl = (chunks: React.ReactNode) => <span className="text-[var(--mk-highlight)]">{chunks}</span>;
@@ -64,25 +66,9 @@ async function HomeContent() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'Organization',
-        'name': 'Migraine Club',
-        'url': getAbsoluteUrl('/'),
-        'description': t('schema_org_description'),
-      },
-      {
-        '@type': 'WebSite',
-        'name': 'Migraine Club',
-        'url': getAbsoluteUrl('/'),
-      },
-      {
-        '@type': 'SoftwareApplication',
-        'name': 'Migraine Club',
-        'applicationCategory': 'HealthApplication',
-        'operatingSystem': 'iOS, Android, Web',
-        'description': t('schema_app_description'),
-        'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
-      },
+      organizationJsonLd(t('schema_org_description')),
+      webSiteJsonLd(locale),
+      softwareApplicationJsonLd(t('schema_app_description'), locale),
       {
         '@type': 'FAQPage',
         'mainEntity': faqItems.map(item => ({

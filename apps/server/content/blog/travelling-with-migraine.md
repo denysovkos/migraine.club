@@ -1,6 +1,7 @@
 ---
 title: "Travelling with migraine: what the research shows"
 date: 2026-12-22
+updated: 2027-01-01
 description: Flights, cabin pressure, altitude and clock changes are linked to headache in several studies. Here is what each one measured, and what none of them can say.
 ---
 
@@ -38,7 +39,7 @@ Gorantla and colleagues followed 23 adults with episodic migraine for 4 weeks ar
 
 Mean sleep time did not change. Migraine incidence rose from 7.76 to 13.35 per 100 person-days after the change (p = 0.029). Deep sleep fell from 94.26 to 83.97 minutes.
 
-The study had 23 people and no control group. The clock moved by 1 hour, not by several time zones. The authors wrote that the findings may have wider relevance for jet lag, but they did not test jet lag.
+The study had 23 people and no control group. The clock moved by 1 hour, not by several time zones. The authors wrote that the findings may have wider relevance for jet lag, but they did not test jet lag. Other research on [sleep and migraine](/blog/sleep-and-migraine) looks at ordinary nights.
 
 ## What can't these studies say?
 
@@ -48,7 +49,7 @@ A 2022 survey, a 2016 lab trial and a 2026 observational study give different nu
 
 ## What belongs with a doctor?
 
-Whether and how to change anything about a trip is a decision for the reader and their doctor. The studies above can't make that decision for one person.
+Whether and how to change anything about a trip is a decision for the reader and their doctor. The studies above can't make that decision for one person. Notes from several trips can add detail, and Migraine Club [installs on a phone's home screen](/install), so the diary travels too.
 
 Some questions a person could bring to an appointment:
 

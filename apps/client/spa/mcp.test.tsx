@@ -16,6 +16,8 @@ describe('/mcp', () => {
       .find(data => data['@type'] === 'HowTo');
     const t = uk.HelpAiConnector;
 
+    expect(howTo.name).toBe(t.title);
+
     expect(howTo.step.map((s: { name: string; text: string }) => [s.name, s.text])).toEqual([
       [t.step1_title, t.step1_body],
       [t.step2_title, t.step2_body],

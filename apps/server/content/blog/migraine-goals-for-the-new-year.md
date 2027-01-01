@@ -1,6 +1,7 @@
 ---
 title: Realistic migraine goals for the new year
 date: 2026-12-28
+updated: 2027-01-01
 description: How trials and doctors measure migraine, from headache days to HIT-6 and MIDAS, and why a number makes a goal easier to discuss with a doctor.
 ---
 
@@ -37,13 +38,13 @@ The Migraine Disability Assessment (MIDAS) asks about disability over the previo
 
 The Headache Impact Test (HIT-6) has 6 questions. Kosinski and colleagues developed it and tested it in an internet survey of [1,103 people with headache](https://doi.org/10.1023/a:1026119331193). A follow-up survey after 14 days reached 540 of them. The authors reported good internal consistency and test-retest reliability. They also found that HIT-6 responded to self-reported changes in headache impact.
 
-Neither questionnaire replaces a doctor's assessment. Both give a number that can be compared over time. Those numbers describe groups of people in these studies, so a single score tells a doctor only part of the picture.
+Neither questionnaire replaces a doctor's assessment. Both give a number that can be compared over time, and both are [part of the free Migraine Club diary](/product). Those numbers describe groups of people in these studies, so a single score tells a doctor only part of the picture.
 
 ## Why does a number help a conversation?
 
 A goal with a number can be checked later. "Fewer migraine days than last quarter" has an answer. "Feeling better" is harder to settle.
 
-Every one of the measures above needs a record. The IHS guideline treats baseline data as central to a trial. A personal diary does a similar job for one person. It records the starting point, and any later change is compared with it. Days with no headache count as data too, because they show how many days an attack didn't happen.
+Every one of the measures above needs a record. The IHS guideline treats baseline data as central to a trial. A personal diary does a similar job for one person, and it [counts days more reliably than memory](/blog/why-a-headache-diary-beats-memory). It records the starting point, and any later change is compared with it. Days with no headache count as data too, because they show how many days an attack didn't happen.
 
 These questions could start a talk with a doctor. The answers belong to the person and their doctor.
 

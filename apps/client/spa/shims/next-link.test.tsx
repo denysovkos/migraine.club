@@ -9,14 +9,14 @@ function Where() {
   return <output>{pathname + search}</output>;
 }
 
-function setup(element: React.ReactNode) {
+function setup(element: React.ReactNode, start = '/start') {
   const page = (
     <>
       {element}
       <Where />
     </>
   );
-  const router = createMemoryRouter([{ path: '*', element: page }], { initialEntries: ['/start'] });
+  const router = createMemoryRouter([{ path: '*', element: page }], { initialEntries: [start] });
   render(<RouterProvider router={router} />);
   return router;
 }
@@ -43,6 +43,25 @@ describe('Link', () => {
 
     expect(a).toHaveAttribute('href', '/dashboard');
     expect(a).toHaveClass('c', { exact: true });
+  });
+
+  it('keeps the page\'s language on links to public pages', () => {
+    setup(
+      <>
+        <Link href="/tour?x=1#top">Tour</Link>
+        <Link href="/">Home</Link>
+        <Link href="/uk/product">Ukrainian</Link>
+        <Link href="/sign-up">Sign up</Link>
+        <Link href="#faq">FAQ</Link>
+      </>,
+      '/de/product',
+    );
+
+    expect(screen.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(['/de/tour?x=1#top', '/de', '/uk/product', '/sign-up', '#faq']);
+
+    fireEvent.click(screen.getByRole('link', { name: 'Tour' }));
+
+    expect(screen.getByRole('status')).toHaveTextContent('/de/tour?x=1');
   });
 
   it('navigates on the client through the locale rules', () => {

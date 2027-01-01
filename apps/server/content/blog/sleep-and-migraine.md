@@ -1,6 +1,7 @@
 ---
 title: "Sleep and migraine: does regular beat long?"
 date: 2026-12-10
+updated: 2027-01-01
 description: Four studies on sleep length, broken sleep and irregular sleep before migraine attacks, what each one measured, and where the evidence disagrees.
 ---
 
@@ -40,11 +41,11 @@ Not fully. The clinic study linked a 6-hour average to more frequent and more se
 
 The designs differ. The clinic study compared people with each other at one time. The app study compared each person with their own usual sleep from day to day. It also covered only people with frequent attacks, and the users chose to log their data in an app.
 
-None of the four studies tested whether a change in sleep changes the number of attacks. The clinic authors named that as a question for future research. Whether regular sleep beats long sleep for any one person is not something these studies can answer.
+None of the four studies tested whether a change in sleep changes the number of attacks. The clinic authors named that as a question for future research. Whether regular sleep beats long sleep for any one person is not something these studies can answer. Our post on [pattern or coincidence](/blog/reading-your-headache-diary) looks at what one person's records can show.
 
 ## What can the reader take to a doctor?
 
-Sleep decisions and migraine decisions belong to the reader and their doctor. These studies describe groups of people, not any one person.
+Sleep decisions and migraine decisions belong to the reader and their doctor. These studies describe groups of people, not any one person. For your own nights and attacks, the [Migraine Club diary](/product) keeps sleep next to headache days.
 
 The 2020 authors suggested that clinical evaluation of sleep disturbance in people with episodic migraine be kept separate from their migraine status ([Vgontzas et al., 2020](https://pubmed.ncbi.nlm.nih.gov/31930318/)). Some questions a person could bring to an appointment:
 

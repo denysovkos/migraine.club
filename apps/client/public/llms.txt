@@ -1,0 +1,34 @@
+# Migraine Club
+
+> Migraine Club is a free migraine and headache diary that runs in the browser and installs to a phone's home screen. People log attacks, medication and headache-free days, and get a summary for their doctor. It is not a medical device and gives no diagnosis, treatment advice or predictions.
+
+Facts:
+
+- Price: free. There is no paid tier and there are no ads. That covers the questionnaires (HIT-6, MIDAS, MSQ-21), weather context, exports, the PDF for a doctor and share links.
+- Platforms: any current browser on iPhone, Android, Windows, macOS and Linux. It is a Progressive Web App, so there is no app store download. Attacks can be logged offline.
+- Privacy: health data is stored in the EU (Frankfurt), is never sold and is not used for advertising. Analytics do not see diary entries. Users can export or delete all their data.
+- Method: days without an entry stay unknown and are never counted as headache-free. Every metric shows its coverage, the share of days that were logged. Insights appear only above a minimum amount of data.
+- Languages: English, German, Spanish, French, Italian, Polish, Portuguese and Ukrainian. English pages have no prefix, the others start with /de, /es, /fr, /it, /pl, /pt or /uk.
+
+## Key pages
+
+- [Home](https://www.migraine.club): what Migraine Club does, and common questions
+- [Features](https://www.migraine.club/product): attack log, medication days, questionnaires, weather context and doctor reports
+- [Tour](https://www.migraine.club/tour): the app in screenshots
+- [Install](https://www.migraine.club/install): how to add it to iPhone, Android or a desktop
+- [AI connector](https://www.migraine.club/mcp): the MCP server that lets a user connect Claude to their own diary
+
+## Blog
+
+- [Blog](https://www.migraine.club/blog): weekly notes on migraine research, each claim linked to its source
+- [RSS feed](https://www.migraine.club/blog/feed.xml)
+
+## Policies
+
+- [Privacy policy](https://www.migraine.club/privacy)
+- [Terms of use](https://www.migraine.club/terms)
+
+## Optional
+
+- [Notification help](https://www.migraine.club/help/install-notifications)
+- [Sitemap](https://www.migraine.club/sitemap.xml)
