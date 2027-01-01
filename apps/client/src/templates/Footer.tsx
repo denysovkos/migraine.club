@@ -2,6 +2,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { TrustBar } from '@/components/TrustBar';
+import { LEGAL_LINKS } from '@/features/legal/operator';
 import { AppConfig } from '@/utils/AppConfig';
 
 import { MarketingLogo } from './MarketingLogo';
@@ -10,38 +11,55 @@ import { MarketingLogo } from './MarketingLogo';
 export const Footer = () => {
   const t = useTranslations('Footer');
 
-  const productLinks = [
-    { href: '/product', label: t('product') },
-    { href: '/install', label: t('install') },
-    { href: '/mcp', label: t('ai_connector') },
-  ];
-  const clubLinks = [
-    { href: '/blog', label: t('blog') },
-  ];
-  const legalLinks = [
-    { href: '/privacy', label: t('privacy_policy') },
-    { href: '/terms', label: t('terms_of_service') },
-    { href: '/impressum', label: t('impressum') },
+  const groups = [
+    {
+      heading: t('product_heading'),
+      links: [
+        { href: '/tour', label: t('see_app') },
+        { href: '/product', label: t('product') },
+        { href: '/install', label: t('install') },
+        { href: '/mcp', label: t('ai_connector') },
+      ],
+    },
+    {
+      heading: t('about_heading'),
+      links: [
+        { href: '/#about', label: t('who') },
+        { href: '/blog', label: t('blog') },
+        { href: LEGAL_LINKS.reddit, label: t('community') },
+      ],
+    },
+    {
+      heading: t('legal_heading'),
+      links: [
+        { href: '/privacy', label: t('privacy_policy') },
+        { href: '/terms', label: t('terms_of_service') },
+        { href: '/impressum', label: t('impressum') },
+      ],
+    },
   ];
 
   return (
-    <footer className="bg-[var(--mk-band)] text-[var(--mk-band-ink)]">
+    <footer data-sticky-hide className="bg-[var(--mk-band)] text-[var(--mk-band-ink)] [--mk-logo-accent:var(--mk-deep-accent)]">
       <div className="mx-auto max-w-6xl px-5 pb-12 pt-16 md:pt-20">
-        <div className="grid grid-cols-3 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-12">
-          <div className="col-span-3 space-y-4 md:col-span-1">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[1.4fr_1fr_1fr_1fr] md:gap-12">
+          <div className="col-span-2 space-y-4 md:col-span-1">
             <MarketingLogo />
             <p className="max-w-xs text-[15px] leading-relaxed text-[var(--mk-band-mute)]">{t('tagline')}</p>
           </div>
-          {[productLinks, clubLinks, legalLinks].map((group, i) => (
-            <ul key={group[0]!.href} className="min-w-0 space-y-3 hyphens-auto break-words text-[15px]" aria-label={i === 2 ? 'Legal' : undefined}>
-              {group.map(link => (
-                <li key={link.href}>
-                  <Link href={link.href} className="text-[var(--mk-band-ink)] opacity-85 transition-opacity hover:opacity-100">
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+          {groups.map(group => (
+            <div key={group.heading} className="min-w-0 hyphens-auto break-words text-[15px]">
+              <h2 className="font-semibold">{group.heading}</h2>
+              <ul className="mt-4 space-y-3">
+                {group.links.map(link => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="text-[var(--mk-band-ink)] underline-offset-4 hover:underline">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
         </div>
 

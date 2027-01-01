@@ -15,10 +15,10 @@ const MCP_CLIENT_ID = 'LlUMuWLF7MHotG0V';
 function Field(props: { label: string; value: string }) {
   return (
     <div className="rounded-lg border bg-muted/40 p-3">
-      <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <div className="text-[13px] font-medium uppercase tracking-wide text-muted-foreground">
         {props.label}
       </div>
-      <code className="mt-1 block break-all font-mono text-sm">{props.value}</code>
+      <code className="mt-1 block break-all font-mono text-[15px]">{props.value}</code>
     </div>
   );
 }
@@ -28,13 +28,13 @@ function Step(props: { index: number; title: string; children: React.ReactNode }
     <li className="flex gap-3">
       <span
         aria-hidden="true"
-        className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+        className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[13px] font-semibold text-primary"
       >
         {props.index}
       </span>
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold">{props.title}</h3>
-        <div className="text-sm leading-relaxed text-muted-foreground">{props.children}</div>
+        <h3 className="text-[15px] font-semibold">{props.title}</h3>
+        <div className="text-[15px] leading-relaxed text-muted-foreground">{props.children}</div>
       </div>
     </li>
   );
@@ -46,14 +46,15 @@ export function AiConnectorGuide() {
   return (
     <div className="space-y-10">
       <header className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">{t('eyebrow')}</p>
+        <p className="text-[13px] font-semibold uppercase tracking-wide text-primary">{t('eyebrow')}</p>
         <h1 className="text-3xl font-semibold tracking-tight">{t('title')}</h1>
+        <p className="text-lg leading-relaxed">{t('mcp_explained')}</p>
         <p className="text-base leading-relaxed text-muted-foreground">{t('intro')}</p>
       </header>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t('what_title')}</h2>
-        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
+        <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-muted-foreground">
           <li>{t('what_read')}</li>
           <li>{t('what_write')}</li>
           <li>{t('what_never_delete')}</li>
@@ -62,7 +63,7 @@ export function AiConnectorGuide() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t('before_title')}</h2>
-        <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
+        <ul className="list-disc space-y-1.5 pl-5 text-[15px] leading-relaxed text-muted-foreground">
           <li>{t('before_account')}</li>
           <li>{t('before_consent')}</li>
           <li>{t('before_claude')}</li>
@@ -86,8 +87,8 @@ export function AiConnectorGuide() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t('try_title')}</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t('try_intro')}</p>
-        <ul className="space-y-2 text-sm">
+        <p className="text-[15px] leading-relaxed text-muted-foreground">{t('try_intro')}</p>
+        <ul className="space-y-2 text-[15px]">
           <li className="rounded-lg border bg-muted/40 px-3 py-2 italic">{t('try_example_read')}</li>
           <li className="rounded-lg border bg-muted/40 px-3 py-2 italic">{t('try_example_log')}</li>
           <li className="rounded-lg border bg-muted/40 px-3 py-2 italic">{t('try_example_insight')}</li>
@@ -96,13 +97,13 @@ export function AiConnectorGuide() {
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t('privacy_title')}</h2>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t('privacy_body')}</p>
-        <p className="text-sm leading-relaxed text-muted-foreground">{t('privacy_revoke')}</p>
+        <p className="text-[15px] leading-relaxed text-muted-foreground">{t('privacy_body')}</p>
+        <p className="text-[15px] leading-relaxed text-muted-foreground">{t('privacy_revoke')}</p>
       </section>
 
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">{t('trouble_title')}</h2>
-        <dl className="space-y-3 text-sm leading-relaxed">
+        <dl className="space-y-3 text-[15px] leading-relaxed">
           <div>
             <dt className="font-medium">{t('trouble_consent_title')}</dt>
             <dd className="text-muted-foreground">{t('trouble_consent_body')}</dd>
@@ -126,7 +127,7 @@ export function AiConnectorGuide() {
         </dl>
       </section>
 
-      <p className="border-t pt-6 text-xs leading-relaxed text-muted-foreground">
+      <p className="border-t pt-6 text-[13px] leading-relaxed text-muted-foreground">
         {t('disclaimer')}
       </p>
     </div>

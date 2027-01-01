@@ -7,14 +7,23 @@ async function getHorizontalOverflow(page: Page) {
     const doc = document.documentElement;
     const body = document.body;
     const scrollWidth = Math.max(doc.scrollWidth, body?.scrollWidth ?? 0);
-    return { innerWidth: w, scrollWidth, overflowPx: Math.max(0, scrollWidth - w) };
+    const sticksOut = [...document.querySelectorAll('body *')]
+      .filter(el => el.getBoundingClientRect().right > w + 1)
+      .slice(0, 5)
+      .map(el => `${el.tagName}.${el.getAttribute('class')} "${el.textContent?.slice(0, 30)}"`);
+    return { innerWidth: w, scrollWidth, overflowPx: Math.max(0, scrollWidth - w), sticksOut };
   });
 }
 
 test.describe('Mobile-first layout', () => {
   const routes = [
     '/',
+    '/tour',
+    '/de/tour',
+    '/de',
     '/product',
+    '/install',
+    '/mcp',
     '/privacy',
     '/terms',
     '/impressum',
@@ -38,7 +47,7 @@ test.describe('Mobile-first layout', () => {
 
         expect(
           m.scrollWidth,
-          `Horizontal overflow on ${route} @ ${vp.name}: scrollWidth=${m.scrollWidth}, innerWidth=${m.innerWidth}, overflowPx=${m.overflowPx}`,
+          `Horizontal overflow on ${route} @ ${vp.name}: scrollWidth=${m.scrollWidth}, innerWidth=${m.innerWidth}, overflowPx=${m.overflowPx}, ${m.sticksOut.join(' | ')}`,
         ).toBeLessThanOrEqual(m.innerWidth);
       }
     });

@@ -349,3 +349,7 @@ func TestPrerenderedBodies(t *testing.T) {
 	require.Contains(t, get(h, "/no-such-page").Body.String(), "<body></body>")
 	require.Equal(t, 404, get(h, "/bodies.json").Code, "the build's bodies are not a public file")
 }
+
+func TestTourIsAPublicPage(t *testing.T) {
+	require.True(t, publicPages["/tour"], "the app tour is the same for every signed-out visitor")
+}

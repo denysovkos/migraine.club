@@ -5,7 +5,7 @@ import { expect, test } from './_fixtures';
  * marketing.css): scoped to the public pages by the `.mk` wrapper, with a soft
  * dark variant from the OS colour scheme. The app itself must not change.
  */
-const MARKETING_PAGES = ['/', '/start', '/testers', '/product', '/install', '/mcp', '/blog', '/privacy', '/terms', '/impressum'];
+const MARKETING_PAGES = ['/', '/tour', '/start', '/testers', '/product', '/install', '/mcp', '/blog', '/privacy', '/terms', '/impressum'];
 
 const CANVAS_LIGHT = 'rgb(238, 237, 230)';
 const CANVAS_DARK = 'rgb(28, 32, 30)';
@@ -21,9 +21,11 @@ test.describe('marketing theme', () => {
       await expect(wrapper).toBeVisible();
       await expect(wrapper).toHaveCSS('background-color', CANVAS_LIGHT);
 
-      const nav = page.locator('.mk').getByRole('link').first();
+      // The skip link comes before it, out of sight until it has focus.
+      const logo = page.locator('.mk').getByRole('link', { name: 'Migraine Club' }).first();
 
-      await expect(nav).toContainText('Migraine Club');
+      await expect(logo).toBeVisible();
+      await expect(logo).toHaveAttribute('href', '/');
       await expect(page.getByRole('contentinfo')).toContainText('Migraine Club');
     });
   }
@@ -109,7 +111,7 @@ test.describe('marketing pages on a phone', () => {
   test('the three outcome stats sit in one row', async ({ page }) => {
     await page.goto('/');
 
-    const tops = await page.getByRole('main').locator('.rounded-full', { hasText: /^(MMD0|HIT-652|Acute3)/ }).evaluateAll(
+    const tops = await page.getByRole('main').locator('[data-stat]', { hasText: /^(MMD4|HIT-652|Acute3)/ }).evaluateAll(
       els => els.map(el => Math.round(el.getBoundingClientRect().top)),
     );
 
