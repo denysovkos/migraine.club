@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import pg from 'pg';
@@ -410,4 +411,112 @@ test('Background Sync replays the queue after the app was closed (Chromium)', as
     const res = await context.request.get('/api/diary/today');
     return (await res.json()).entry?.dayType ?? null;
   }, { timeout: 20_000 }).toBe('headache_free');
+});
+
+/** Waits until the service worker holds the dashboard page and the consent answer. */
+async function waitForOfflineCopy(page: Page) {
+  await expect.poll(() => page.evaluate(async () => {
+    const consent = await caches.match('/api/user/consent');
+    const home = await caches.match('/en/dashboard') ?? await caches.match('/dashboard');
+    return !!consent && !!home;
+  }), { timeout: 15_000 }).toBe(true);
+}
+
+async function logAttackOffline(page: Page) {
+  await expect(page.getByRole('button', { name: 'Start attack' }).first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('dialog', { name: /consent/i })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Start attack' }).first().click();
+  const sheet = page.locator('div.fixed.inset-0.z-50').filter({ hasText: 'Start an attack' });
+  await sheet.getByRole('button', { name: /Migraine/ }).first().click();
+
+  await expect(page.getByRole('button', { name: /Offline · 1 entry waiting to sync/ })).toBeVisible({ timeout: 10_000 });
+}
+
+test('opened online only once, the app opens offline without asking for consent and logs an attack', async ({ page, context }) => {
+  await page.goto('/dashboard');
+
+  await expect(page.getByRole('heading', { name: /Hi,\s*E2E\./i })).toBeVisible();
+
+  await waitForOfflineCopy(page);
+  await context.setOffline(true);
+  await page.goto('/dashboard');
+
+  await logAttackOffline(page);
+
+  await context.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+
+  await expect.poll(() => query('select id from episode where user_id = $1', [USER]).then(r => r.length), { timeout: 20_000 }).toBe(1);
+});
+
+test('with the saved reads gone, the app still remembers the consent and logs an attack offline', async ({ page, context }) => {
+  await page.goto('/dashboard');
+
+  await expect(page.getByRole('heading', { name: /Hi,\s*E2E\./i })).toBeVisible();
+
+  await waitForOfflineCopy(page);
+  // What a browser short of space, or a version update, can do.
+  await page.evaluate(() => caches.delete('migrennity-user-api'));
+  await context.setOffline(true);
+  await page.goto('/dashboard');
+
+  await logAttackOffline(page);
+});
+
+test('when consent was never confirmed on this device, offline says so and still offers attack mode', async ({ page, context, browserName }) => {
+  await page.goto('/dashboard');
+
+  await expect(page.getByRole('heading', { name: /Hi,\s*E2E\./i })).toBeVisible();
+
+  await waitForOfflineCopy(page);
+  await page.evaluate(async () => {
+    await caches.delete('migrennity-user-api');
+    localStorage.removeItem('mc-consent-version');
+  });
+  if (browserName === 'firefox') {
+    // Playwright's Firefox keeps the service worker online: it still gets the
+    // consent from the server. Fail that one read as a lost connection would.
+    await page.addInitScript(() => {
+      const realFetch = window.fetch;
+      window.fetch = (input, init) => String(input).includes('/api/user/consent')
+        ? Promise.reject(new TypeError('NetworkError'))
+        : realFetch(input, init);
+    });
+  }
+  await context.setOffline(true);
+  await page.goto('/dashboard');
+
+  await expect(page.getByRole('heading', { name: 'We can’t reach Migraine Club right now' })).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('checkbox')).toHaveCount(0);
+
+  await page.getByRole('link', { name: 'Open attack mode' }).click();
+  await page.getByRole('button', { name: /Attack started/ }).click();
+
+  await expect.poll(() => page.evaluate(() => new Promise<number>((resolve) => {
+    const open = indexedDB.open('mc-offline');
+    open.onsuccess = () => {
+      const count = open.result.transaction('outbox').objectStore('outbox').count();
+      count.onsuccess = () => resolve(count.result);
+    };
+  }))).toBe(1);
+});
+
+test('an app used in German opens offline from the home screen, which always starts at /dashboard', async ({ page, context }) => {
+  await page.goto('/de/dashboard');
+
+  await expect(page.getByRole('button', { name: 'Attacke starten' }).first()).toBeVisible();
+  await expect.poll(() => page.evaluate(async () => !!(await caches.match('/api/user/consent')) && !!(await caches.match('/de/dashboard'))), { timeout: 15_000 }).toBe(true);
+
+  // Only the German page is on the device.
+  await page.evaluate(async () => {
+    for (const name of await caches.keys()) {
+      await (await caches.open(name)).delete('/dashboard');
+    }
+  });
+  await context.setOffline(true);
+  await page.goto('/dashboard');
+
+  await expect(page).toHaveURL(/\/de\/dashboard$/);
+  await expect(page.getByRole('button', { name: 'Attacke starten' }).first()).toBeVisible();
 });

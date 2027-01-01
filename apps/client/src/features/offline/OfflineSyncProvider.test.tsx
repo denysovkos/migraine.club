@@ -65,8 +65,23 @@ describe('OfflineSyncProvider', () => {
     await waitFor(() => expect(getOutboxUser()).toBe('user_a'));
 
     expect(localStorage.getItem('mc-offline-user')).toBe('user_a');
-    expect(postMessage).not.toHaveBeenCalled();
+    expect(postMessage).not.toHaveBeenCalledWith({ type: 'CLEAR_USER_DATA' });
     expect(unsubscribe).not.toHaveBeenCalled();
+  });
+
+  it('has the worker save the app once the user is confirmed, so one online visit is enough', async () => {
+    render(<OfflineSyncProvider><div /></OfflineSyncProvider>);
+
+    await waitFor(() => expect(postMessage).toHaveBeenCalledWith({ type: 'SAVE_APP' }));
+  });
+
+  it.each([['user_b'], [null]])('forgets the confirmed consent when user_a is followed by %s', async (next) => {
+    localStorage.setItem('mc-offline-user', 'user_a');
+    localStorage.setItem('mc-consent-version', '2.0');
+    authState.userId = next;
+    render(<OfflineSyncProvider><div /></OfflineSyncProvider>);
+
+    await waitFor(() => expect(localStorage.getItem('mc-consent-version')).toBeNull());
   });
 
   it('replays what is waiting on start', async () => {
