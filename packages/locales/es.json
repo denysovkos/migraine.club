@@ -253,10 +253,9 @@
     "ai_connector": "Conector de IA",
     "see_app": "Ver la app",
     "product_heading": "La app",
-    "about_heading": "Acerca de",
+    "community_heading": "Comunidad",
     "legal_heading": "Legal",
-    "who": "Quién está detrás",
-    "community": "Comunidad en Reddit"
+    "community": "Reddit"
   },
   "ProductPage": {
     "meta_title": "Funciones del registro de migraña e informes médicos | Migraine Club",
@@ -3949,16 +3948,6 @@
   },
   "LocaleSwitcher": {
     "label": "Idioma: {language} ({code})"
-  },
-  "Trust": {
-    "eyebrow": "Quién está detrás",
-    "title": "Quién lleva Migraine Club",
-    "text": "Una persona particular en Alemania lo lleva como proyecto no comercial y lo paga de su bolsillo. El <repo>código es abierto</repo>, así que cualquiera puede comprobar cómo funciona.",
-    "team_title": "Fundación y equipo",
-    "reviewers_title": "Revisión clínica",
-    "contact_title": "Empresa y contacto",
-    "quotes_title": "De quienes la usan",
-    "links_title": "Lee los detalles"
   },
   "Tour": {
     "meta_title": "Ver la app Migraine Club: recorrido con capturas",

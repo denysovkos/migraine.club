@@ -1,6 +1,6 @@
 import { expect, test } from './_fixtures';
 
-/** What the marketing pages say: free, who runs it, plain words, sample data. */
+/** What the marketing pages say: free, plain words, sample data. */
 
 const FREE = 'Free. No paid tier, no ads, no selling your data.';
 
@@ -51,16 +51,18 @@ test('the menu calls the connector "AI connector"', async ({ page }) => {
   await expect(page).toHaveURL(/\/mcp$/);
 });
 
-test('"Who runs this" in the footer leads to the section on the home page, from any page', async ({ page }) => {
+test('a footer link opens its page at the top, and the site carries no placeholder text', async ({ page }) => {
   await page.goto('/product');
-  await page.getByRole('contentinfo').getByRole('link', { name: 'Who runs this' }).click();
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Legal notice' }).click();
 
-  const section = page.getByRole('region', { name: 'Who runs Migraine Club' });
+  await expect(page).toHaveURL(/\/impressum$/);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
-  await expect(section.getByRole('heading', { level: 2 })).toBeInViewport();
+  for (const path of ['/', '/tour', '/product', '/install']) {
+    await page.goto(path);
 
-  for (const name of ['Privacy', 'Terms', 'Legal notice', 'support@migraine.club']) {
-    await expect(section.getByRole('link', { name })).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+    await expect(page.locator('body')).not.toContainText('TODO');
   }
 });
 

@@ -253,10 +253,9 @@
     "ai_connector": "Conector de IA",
     "see_app": "Ver o app",
     "product_heading": "O app",
-    "about_heading": "Sobre",
+    "community_heading": "Comunidade",
     "legal_heading": "Legal",
-    "who": "Quem está por trás",
-    "community": "Comunidade no Reddit"
+    "community": "Reddit"
   },
   "ProductPage": {
     "meta_title": "Recursos do diário de enxaqueca e relatórios médicos | Migraine Club",
@@ -3949,16 +3948,6 @@
   },
   "LocaleSwitcher": {
     "label": "Idioma: {language} ({code})"
-  },
-  "Trust": {
-    "eyebrow": "Quem está por trás",
-    "title": "Quem mantém o Migraine Club",
-    "text": "Uma pessoa física na Alemanha mantém o projeto sem fins comerciais e paga tudo do próprio bolso. O <repo>código é aberto</repo>, então qualquer pessoa pode conferir como funciona.",
-    "team_title": "Fundação e equipe",
-    "reviewers_title": "Revisão clínica",
-    "contact_title": "Empresa e contato",
-    "quotes_title": "De quem usa",
-    "links_title": "Leia os detalhes"
   },
   "Tour": {
     "meta_title": "Ver o app Migraine Club: tour com capturas de tela",

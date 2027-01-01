@@ -253,10 +253,9 @@
     "ai_connector": "Connecteur IA",
     "see_app": "Voir l’application",
     "product_heading": "L’application",
-    "about_heading": "À propos",
+    "community_heading": "Communauté",
     "legal_heading": "Informations légales",
-    "who": "Qui est derrière",
-    "community": "Communauté sur Reddit"
+    "community": "Reddit"
   },
   "ProductPage": {
     "meta_title": "Suivi des migraines : journal, bilan médecin | Migraine Club",
@@ -3949,16 +3948,6 @@
   },
   "LocaleSwitcher": {
     "label": "Langue : {language} ({code})"
-  },
-  "Trust": {
-    "eyebrow": "Qui est derrière",
-    "title": "Qui s’occupe de Migraine Club",
-    "text": "Une personne privée en Allemagne s’en occupe comme d’un projet non commercial et le finance de sa poche. Le <repo>code est open source</repo> : chacun peut vérifier son fonctionnement.",
-    "team_title": "Fondation et équipe",
-    "reviewers_title": "Relecture médicale",
-    "contact_title": "Société et contact",
-    "quotes_title": "Par celles et ceux qui l’utilisent",
-    "links_title": "Lire les détails"
   },
   "Tour": {
     "meta_title": "Voir l’application Migraine Club : visite en images",

@@ -253,10 +253,9 @@
     "ai_connector": "Connettore IA",
     "see_app": "Guarda l’app",
     "product_heading": "L’app",
-    "about_heading": "Chi siamo",
+    "community_heading": "Comunità",
     "legal_heading": "Note legali",
-    "who": "Chi c’è dietro",
-    "community": "Community su Reddit"
+    "community": "Reddit"
   },
   "ProductPage": {
     "meta_title": "Funzioni del diario dell'emicrania e resoconti per il medico | Migraine Club",
@@ -3949,16 +3948,6 @@
   },
   "LocaleSwitcher": {
     "label": "Lingua: {language} ({code})"
-  },
-  "Trust": {
-    "eyebrow": "Chi c’è dietro",
-    "title": "Chi gestisce Migraine Club",
-    "text": "Una persona privata in Germania lo gestisce come progetto non commerciale e lo paga di tasca propria. Il <repo>codice è open source</repo>, quindi chiunque può verificare come funziona.",
-    "team_title": "Fondatore e team",
-    "reviewers_title": "Revisione clinica",
-    "contact_title": "Azienda e contatti",
-    "quotes_title": "Da chi la usa",
-    "links_title": "Leggi i dettagli"
   },
   "Tour": {
     "meta_title": "Guarda l’app Migraine Club: tour con schermate",

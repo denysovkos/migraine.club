@@ -6,7 +6,7 @@ const WAIT_MS = 3_000;
 
 /**
  * What Next's router did on a client-side navigation: a new page starts at
- * the top, and a link to a section (/#about) goes to that section, also when
+ * the top, and a link to a section (/#faq) goes to that section, also when
  * its page has yet to render. Back and forward are left to the browser.
  */
 export function ScrollToTarget() {

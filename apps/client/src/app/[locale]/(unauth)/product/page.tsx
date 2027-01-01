@@ -507,7 +507,7 @@ async function ProductContent() {
               ].map(item => (
                 <div key={item.label} className={`flex items-start gap-2.5 rounded-xl border p-3.5 ${item.color}`}>
                   <span aria-hidden="true" className="text-xl leading-none">{item.icon}</span>
-                  <span className="text-[15px] font-medium text-foreground">{item.label}</span>
+                  <span className="mk-long-words min-w-0 text-[15px] font-medium text-foreground">{item.label}</span>
                 </div>
               ))}
             </div>

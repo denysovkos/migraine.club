@@ -51,7 +51,7 @@ export default async function TourPage(props: { params: Promise<{ locale: string
             >
               <div className={`min-w-0 max-w-xl ${i % 2 === 1 ? 'md:order-2' : ''}`}>
                 <div aria-hidden="true" className="font-display text-3xl leading-none text-[var(--mk-action)]">{i + 1}</div>
-                <h2 className="font-display mt-4 hyphens-auto text-4xl leading-[1.1] break-words text-foreground md:text-5xl">{t(`${step}_title`)}</h2>
+                <h2 className="font-display mt-4 text-4xl leading-[1.1] text-foreground md:text-5xl">{t(`${step}_title`)}</h2>
                 <p className="mt-5 text-lg leading-relaxed text-[var(--mk-stone)]">{t(`${step}_text`)}</p>
                 <ul className="mt-6 space-y-3 border-l-2 border-[var(--mk-action)] pl-5 text-[17px] leading-relaxed text-foreground">
                   <li>{t(`${step}_note1`)}</li>

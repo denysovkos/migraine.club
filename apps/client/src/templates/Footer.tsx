@@ -22,9 +22,8 @@ export const Footer = () => {
       ],
     },
     {
-      heading: t('about_heading'),
+      heading: t('community_heading'),
       links: [
-        { href: '/#about', label: t('who') },
         { href: '/blog', label: t('blog') },
         { href: LEGAL_LINKS.reddit, label: t('community') },
       ],

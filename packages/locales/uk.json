@@ -253,10 +253,9 @@
     "ai_connector": "ШІ-конектор",
     "see_app": "Переглянути застосунок",
     "product_heading": "Застосунок",
-    "about_heading": "Про нас",
+    "community_heading": "Спільнота",
     "legal_heading": "Правова інформація",
-    "who": "Хто за цим стоїть",
-    "community": "Спільнота на Reddit"
+    "community": "Reddit"
   },
   "ProductPage": {
     "meta_title": "Трекер мігрені: щоденник і звіти для лікаря | Migraine Club",
@@ -3949,16 +3948,6 @@
   },
   "LocaleSwitcher": {
     "label": "Мова: {language} ({code})"
-  },
-  "Trust": {
-    "eyebrow": "Хто за цим стоїть",
-    "title": "Хто веде Migraine Club",
-    "text": "Його веде одна приватна особа в Німеччині як некомерційний проєкт і оплачує з власної кишені. <repo>Код відкритий</repo>, тож кожен може перевірити, як це працює.",
-    "team_title": "Засновник і команда",
-    "reviewers_title": "Медична перевірка",
-    "contact_title": "Компанія та контакти",
-    "quotes_title": "Від тих, хто користується",
-    "links_title": "Докладніше"
   },
   "Tour": {
     "meta_title": "Застосунок Migraine Club: огляд зі знімками екрана",

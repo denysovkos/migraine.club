@@ -226,9 +226,13 @@ test.describe('on a phone', () => {
   test('the install page ends in its footer, with no empty band before it', async ({ page }) => {
     await page.goto('/install');
     const note = page.getByRole('main').getByText('Free. No paid tier, no ads, no selling your data.');
-    const noteBox = (await note.boundingBox())!;
-    const footer = (await page.getByRole('contentinfo').boundingBox())!;
 
-    expect(footer.y - (noteBox.y + noteBox.height)).toBeLessThan(80);
+    await expect(note).toBeVisible();
+
+    // Both in one call: the page still moves a little while its fonts load.
+    const gap = await note.evaluate(el => document.querySelector('footer')!.getBoundingClientRect().top - el.getBoundingClientRect().bottom);
+
+    expect(gap).toBeGreaterThanOrEqual(0);
+    expect(gap).toBeLessThan(80);
   });
 });

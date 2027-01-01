@@ -18,7 +18,7 @@ describe('Footer', () => {
     const footer = screen.getByRole('contentinfo');
     const hrefs = within(footer).getAllByRole('link').map(a => a.getAttribute('href'));
 
-    for (const href of ['/tour', '/product', '/install', '/mcp', '/#about', '/blog', '/privacy', '/terms', '/impressum']) {
+    for (const href of ['/tour', '/product', '/install', '/mcp', '/blog', '/privacy', '/terms', '/impressum']) {
       expect(hrefs.filter(h => h === href)).toHaveLength(1);
     }
   });
@@ -28,7 +28,7 @@ describe('Footer', () => {
 
     const columns = screen.getAllByRole('heading', { level: 2 }).map(h => [h.textContent, h.parentElement!.querySelectorAll('li').length]);
 
-    expect(columns).toEqual([['product_heading', 4], ['about_heading', 3], ['legal_heading', 3]]);
+    expect(columns).toEqual([['product_heading', 4], ['community_heading', 2], ['legal_heading', 3]]);
   });
 
   it('uses the marketing logo and the calm dark band tokens', () => {

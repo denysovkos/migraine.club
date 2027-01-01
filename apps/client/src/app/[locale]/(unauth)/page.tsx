@@ -7,7 +7,6 @@ import { StickyCtaBar } from '@/components/StickyCtaBar';
 import { FeatureHighlights } from '@/features/landing/FeatureHighlights';
 import { MeasuresGlossary } from '@/features/landing/MeasuresGlossary';
 import { AttacksScreen, DashboardScreen, DiaryScreen, OutcomesScreen } from '@/features/landing/PhoneMockups';
-import { TrustSection } from '@/features/landing/TrustSection';
 
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
@@ -345,9 +344,6 @@ async function HomeContent() {
           </ul>
         </div>
       </section>
-
-      {/* ── WHO RUNS IT ───────────────────────────────────────── */}
-      <TrustSection />
 
       {/* ── FAQ ───────────────────────────────────────────────── */}
       <section id="faq">

@@ -253,10 +253,9 @@
     "ai_connector": "KI-Connector",
     "see_app": "App ansehen",
     "product_heading": "Die App",
-    "about_heading": "Über uns",
+    "community_heading": "Community",
     "legal_heading": "Rechtliches",
-    "who": "Wer dahintersteht",
-    "community": "Community auf Reddit"
+    "community": "Reddit"
   },
   "ProductPage": {
     "meta_title": "Migräne-Tracker: Funktionen und Arztberichte | Migraine Club",
@@ -3949,16 +3948,6 @@
   },
   "LocaleSwitcher": {
     "label": "Sprache: {language} ({code})"
-  },
-  "Trust": {
-    "eyebrow": "Wer dahintersteht",
-    "title": "Wer Migraine Club betreibt",
-    "text": "Eine Privatperson in Deutschland betreibt es als nicht kommerzielles Projekt und bezahlt es aus eigener Tasche. Der <repo>Code ist quelloffen</repo>, jeder kann also nachsehen, wie es funktioniert.",
-    "team_title": "Gründung und Team",
-    "reviewers_title": "Fachliche Prüfung",
-    "contact_title": "Unternehmen und Kontakt",
-    "quotes_title": "Von Menschen, die es nutzen",
-    "links_title": "Die Einzelheiten"
   },
   "Tour": {
     "meta_title": "Die Migraine Club App ansehen: Tour mit Screenshots",

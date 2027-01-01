@@ -253,10 +253,9 @@
     "ai_connector": "AI connector",
     "see_app": "See the app",
     "product_heading": "The app",
-    "about_heading": "About",
+    "community_heading": "Community",
     "legal_heading": "Legal",
-    "who": "Who runs this",
-    "community": "Community on Reddit"
+    "community": "Reddit"
   },
   "ProductPage": {
     "meta_title": "Migraine Tracker Features and Doctor Reports | Migraine Club",
@@ -3949,16 +3948,6 @@
   },
   "LocaleSwitcher": {
     "label": "Language: {language} ({code})"
-  },
-  "Trust": {
-    "eyebrow": "Who runs this",
-    "title": "Who runs Migraine Club",
-    "text": "One private person in Germany runs it as a non-commercial project and pays for it out of their own pocket. The <repo>code is open source</repo>, so anyone can check how it works.",
-    "team_title": "Founder and team",
-    "reviewers_title": "Clinical review",
-    "contact_title": "Company and contact",
-    "quotes_title": "From people who use it",
-    "links_title": "Read the details"
   },
   "Tour": {
     "meta_title": "See the Migraine Club App: Screenshot Tour",

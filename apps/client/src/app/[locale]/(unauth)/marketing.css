@@ -142,6 +142,23 @@
     'WONK' 0;
 }
 
+/* A word longer than a narrow screen (German, Polish) breaks instead of
+   pushing the page sideways. Hyphens only there: they look odd elsewhere. */
+.mk :is(h1, h2, h3, .mk-long-words) {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .mk :is(h1, h2, h3, .mk-long-words) {
+    hyphens: auto;
+  }
+  .mk .mk-pill {
+    padding-block: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
+  }
+}
+
 /* Component classes sit in the components layer so Tailwind utilities
    (e.g. a text colour on one eyebrow) still override them. */
 @layer components {

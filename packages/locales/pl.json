@@ -253,10 +253,9 @@
     "ai_connector": "Łącznik AI",
     "see_app": "Zobacz aplikację",
     "product_heading": "Aplikacja",
-    "about_heading": "O nas",
+    "community_heading": "Społeczność",
     "legal_heading": "Informacje prawne",
-    "who": "Kto za tym stoi",
-    "community": "Społeczność na Reddicie"
+    "community": "Reddit"
   },
   "ProductPage": {
     "meta_title": "Funkcje dzienniczka migreny i raporty dla lekarza | Migraine Club",
@@ -3949,16 +3948,6 @@
   },
   "LocaleSwitcher": {
     "label": "Język: {language} ({code})"
-  },
-  "Trust": {
-    "eyebrow": "Kto za tym stoi",
-    "title": "Kto prowadzi Migraine Club",
-    "text": "Prowadzi go jedna osoba prywatna w Niemczech jako projekt niekomercyjny i płaci za niego z własnej kieszeni. <repo>Kod jest otwarty</repo>, więc każdy może sprawdzić, jak to działa.",
-    "team_title": "Założyciel i zespół",
-    "reviewers_title": "Weryfikacja medyczna",
-    "contact_title": "Firma i kontakt",
-    "quotes_title": "Od osób, które korzystają",
-    "links_title": "Przeczytaj szczegóły"
   },
   "Tour": {
     "meta_title": "Zobacz aplikację Migraine Club: przegląd ze zrzutami",

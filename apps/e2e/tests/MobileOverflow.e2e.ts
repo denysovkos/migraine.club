@@ -16,19 +16,19 @@ async function getHorizontalOverflow(page: Page) {
 }
 
 test.describe('Mobile-first layout', () => {
+  // Long words differ by language: German, Polish and Italian each broke a page.
+  const translated = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'uk'].flatMap(locale =>
+    ['', '/tour', '/product', '/install', '/mcp', '/privacy', '/terms', '/impressum'].map(route => `/${locale}${route}`));
   const routes = [
+    ...translated,
     '/',
     '/tour',
-    '/de/tour',
-    '/de',
     '/product',
     '/install',
     '/mcp',
     '/privacy',
     '/terms',
     '/impressum',
-    // German has the longest footer labels.
-    '/de/impressum',
     '/sign-in',
     // Auth-required routes should still not overflow (usually redirect to sign-in).
     '/dashboard',
@@ -39,6 +39,8 @@ test.describe('Mobile-first layout', () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
     test('key pages should not overflow horizontally', async ({ page }) => {
+      test.slow();
+
       for (const route of routes) {
         await page.goto(route);
         await page.waitForLoadState('domcontentloaded');

@@ -73,7 +73,7 @@ export function LegalDocument(props: {
       <Section className="pb-10 pt-16">
         <div className="mx-auto grid max-w-screen-lg gap-10 lg:grid-cols-[1fr_260px]">
           <article className="prose prose-slate max-w-none dark:prose-invert">
-            <h1 className="hyphens-auto break-words">{t(`${doc}_title`)}</h1>
+            <h1>{t(`${doc}_title`)}</h1>
             <p className="text-sm text-muted-foreground">
               {t('last_updated')}
               {': '}
