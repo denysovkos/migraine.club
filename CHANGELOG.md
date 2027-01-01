@@ -1,3 +1,9 @@
+# [1.55.0](https://github.com/denysovkos/migraine.club/compare/v1.54.1...v1.55.0) (2027-01-01)
+
+### Features
+
+* log attacks offline, app tour and clearer marketing pages ([#182](https://github.com/denysovkos/migraine.club/issues/182)) ([4fdbc6d](https://github.com/denysovkos/migraine.club/commit/4fdbc6d8b9a345715f43acab59b075eb842ea53b))
+
 ## [1.54.1](https://github.com/denysovkos/migraine.club/compare/v1.54.0...v1.54.1) (2026-12-25)
 
 ### Bug Fixes
