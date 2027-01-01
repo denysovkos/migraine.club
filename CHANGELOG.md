@@ -1,3 +1,9 @@
+## [1.55.2](https://github.com/denysovkos/migraine.club/compare/v1.55.1...v1.55.2) (2027-01-01)
+
+### Bug Fixes
+
+* **seo:** keep server content when the client fails and serve one URL per language ([#187](https://github.com/denysovkos/migraine.club/issues/187)) ([635be88](https://github.com/denysovkos/migraine.club/commit/635be88b7e6f91f82df27454a2767bc906f8c984))
+
 ## [1.55.1](https://github.com/denysovkos/migraine.club/compare/v1.55.0...v1.55.1) (2027-01-01)
 
 ### Bug Fixes
