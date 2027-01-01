@@ -615,6 +615,21 @@ describe('service worker: caching', () => {
     expect(await read!.json()).toEqual({ day: 'after' });
   });
 
+  it('does not take the browser\'s security reports for a write: they change nothing the user sees', async () => {
+    const sw = loadSw();
+    sw.fetchMock.mockResolvedValueOnce(json(200, { day: 'saved' }));
+    await sw.fetchEvent('/api/diary/today');
+    await sw.idle();
+
+    expect(await sw.fetchEvent('/api/csp-report', { method: 'POST' })).toBeUndefined();
+
+    await sw.idle();
+    const read = await sw.fetchEvent('/api/diary/today');
+
+    expect(await read!.json()).toEqual({ day: 'saved' });
+    expect(sw.fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('remembers the write across a restart of the service worker', async () => {
     const sw = loadSw();
     sw.fetchMock.mockResolvedValueOnce(json(200, { day: 'before' }));
