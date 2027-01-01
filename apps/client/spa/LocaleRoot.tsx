@@ -10,6 +10,7 @@ import { ServiceWorkerRegister } from '@/components/pwa';
 import { AnalyticsScripts, CookieBanner } from '@/features/consent';
 
 import { setDocument } from './metadata';
+import { ScrollToTarget } from './ScrollToTarget';
 import { currentLocale } from './shims/locale-state';
 
 export function LocaleRoot({ locale }: { locale: string }) {
@@ -23,6 +24,7 @@ export function LocaleRoot({ locale }: { locale: string }) {
     <>
       <NextIntlClientProvider locale={locale} messages={currentLocale().messages} timeZone="UTC">
         <DevMobileAuditGate>
+          <ScrollToTarget />
           <Outlet />
           <CookieBanner />
           <AnalyticsScripts />

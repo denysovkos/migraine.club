@@ -79,7 +79,7 @@ test('switching language on the home page translates the body, not only the head
 
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(plain(messages('en').HomePage!.hero_title!));
 
-  await page.getByRole('button', { name: 'lang-switcher' }).click();
+  await page.getByRole('button', { name: 'Language: English (EN)' }).click();
   await page.getByRole('menuitemradio', { name: /Deutsch/ }).click();
 
   await expect(page).toHaveURL(/\/de\/?$/);
@@ -89,13 +89,13 @@ test('switching language on the home page translates the body, not only the head
 
 test('the language switcher moves the product page to German and to Polish', async ({ page }) => {
   await page.goto('/product');
-  await page.getByRole('button', { name: 'lang-switcher' }).click();
+  await page.getByRole('button', { name: 'Language: English (EN)' }).click();
   await page.getByRole('menuitemradio', { name: /Deutsch/ }).click();
 
   await expect(page).toHaveURL(/\/de\/product\/?$/);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(productTitle('de'));
 
-  await page.getByRole('button', { name: 'lang-switcher' }).click();
+  await page.getByRole('button', { name: 'Sprache: Deutsch (DE)' }).click();
   await page.getByRole('menuitemradio', { name: /Polski/ }).click();
 
   await expect(page).toHaveURL(/\/pl\/product\/?$/);

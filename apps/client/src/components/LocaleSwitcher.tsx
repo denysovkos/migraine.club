@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -17,6 +17,7 @@ export const LocaleSwitcher = () => {
   const router = useRouter();
   const pathname = usePathname();
   const locale = useLocale();
+  const t = useTranslations('LocaleSwitcher');
 
   const handleChange = (value: string) => {
     router.push(pathname, { locale: value });
@@ -27,15 +28,20 @@ export const LocaleSwitcher = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button className="p-2 focus-visible:ring-offset-0" variant="ghost" size="icon" aria-label="lang-switcher">
-          <span className="text-xl">{currentLocale?.flag ?? '🌐'}</span>
+        <Button
+          className="gap-1.5 px-2 focus-visible:ring-offset-0"
+          variant="ghost"
+          aria-label={t('label', { language: currentLocale?.name ?? locale, code: locale.toUpperCase() })}
+        >
+          <span aria-hidden="true" className="text-xl">{currentLocale?.flag ?? '🌐'}</span>
+          <span aria-hidden="true" className="text-sm font-semibold uppercase">{locale}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuRadioGroup value={locale} onValueChange={handleChange}>
           {AppConfig.locales.map(elt => (
-            <DropdownMenuRadioItem key={elt.id} value={elt.id}>
-              <span className="mr-2">{elt.flag}</span>
+            <DropdownMenuRadioItem key={elt.id} value={elt.id} lang={elt.id}>
+              <span aria-hidden="true" className="mr-2">{elt.flag}</span>
               {elt.name}
             </DropdownMenuRadioItem>
           ))}

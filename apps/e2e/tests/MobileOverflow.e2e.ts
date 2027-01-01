@@ -7,19 +7,28 @@ async function getHorizontalOverflow(page: Page) {
     const doc = document.documentElement;
     const body = document.body;
     const scrollWidth = Math.max(doc.scrollWidth, body?.scrollWidth ?? 0);
-    return { innerWidth: w, scrollWidth, overflowPx: Math.max(0, scrollWidth - w) };
+    const sticksOut = [...document.querySelectorAll('body *')]
+      .filter(el => el.getBoundingClientRect().right > w + 1)
+      .slice(0, 5)
+      .map(el => `${el.tagName}.${el.getAttribute('class')} "${el.textContent?.slice(0, 30)}"`);
+    return { innerWidth: w, scrollWidth, overflowPx: Math.max(0, scrollWidth - w), sticksOut };
   });
 }
 
 test.describe('Mobile-first layout', () => {
+  // Long words differ by language: German, Polish and Italian each broke a page.
+  const translated = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'uk'].flatMap(locale =>
+    ['', '/tour', '/product', '/install', '/mcp', '/privacy', '/terms', '/impressum'].map(route => `/${locale}${route}`));
   const routes = [
+    ...translated,
     '/',
+    '/tour',
     '/product',
+    '/install',
+    '/mcp',
     '/privacy',
     '/terms',
     '/impressum',
-    // German has the longest footer labels.
-    '/de/impressum',
     '/sign-in',
     // Auth-required routes should still not overflow (usually redirect to sign-in).
     '/dashboard',
@@ -30,6 +39,8 @@ test.describe('Mobile-first layout', () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
     test('key pages should not overflow horizontally', async ({ page }) => {
+      test.slow();
+
       for (const route of routes) {
         await page.goto(route);
         await page.waitForLoadState('domcontentloaded');
@@ -38,7 +49,7 @@ test.describe('Mobile-first layout', () => {
 
         expect(
           m.scrollWidth,
-          `Horizontal overflow on ${route} @ ${vp.name}: scrollWidth=${m.scrollWidth}, innerWidth=${m.innerWidth}, overflowPx=${m.overflowPx}`,
+          `Horizontal overflow on ${route} @ ${vp.name}: scrollWidth=${m.scrollWidth}, innerWidth=${m.innerWidth}, overflowPx=${m.overflowPx}, ${m.sticksOut.join(' | ')}`,
         ).toBeLessThanOrEqual(m.innerWidth);
       }
     });

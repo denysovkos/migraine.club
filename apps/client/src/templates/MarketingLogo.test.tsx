@@ -13,7 +13,7 @@ describe('MarketingLogo', () => {
 
     expect(container).toHaveTextContent('Migraine Club');
     // jsdom cannot resolve var() in toHaveStyle, so check the markup.
-    expect(screen.getByText('Club').outerHTML).toContain('color: var(--mk-action)');
+    expect(screen.getByText('Club').outerHTML).toContain('color: var(--mk-logo-accent, var(--mk-action))');
   });
 
   it('keeps the mark decorative next to the wordmark', () => {
