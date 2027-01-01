@@ -85,6 +85,9 @@ const STORED_AT = 'X-Mc-Stored-At';
 // status) loops: refreshed, DATA_UPDATED, fetched again, refreshed again.
 const FRESH_MS = 60 * 1000;
 let lastWriteAt = 0;
+// The wipe of a user's data under way, so that saving for the next user
+// starts after it.
+let clearing = Promise.resolve();
 
 // Offline outbox. Must match src/libs/offline/outboxStore.ts and outbox.ts.
 const OUTBOX_DB = 'mc-offline';
@@ -219,7 +222,7 @@ async function refreshPages() {
 // with a redirected one). A redirect anywhere else (sign-in) keeps nothing.
 async function cacheDashboard() {
   const cache = await caches.open(PAGES_CACHE);
-  if (await cache.match('/dashboard')) {
+  if (await cache.match('/dashboard') || await localeHome(cache)) {
     return;
   }
   try {
@@ -239,6 +242,30 @@ async function cacheDashboard() {
   } catch {
     // Offline or failing: cached on the next visit instead.
   }
+}
+
+// The saved dashboard home of a user whose language is not English.
+async function localeHome(cache) {
+  const paths = (await cache.keys()).map(request => new URL(request.url).pathname);
+  return paths.find(path => LOCALE_DASHBOARD_RE.test(path));
+}
+
+// Saves the dashboard with the reads that open it, for an app opened online
+// only once. The page alone is not enough: without the consent answer it has
+// nothing to go by offline. Reads already saved are left as they are.
+async function saveApp() {
+  await clearing;
+  await cacheDashboard();
+  const cache = await caches.open(API_CACHE);
+  await Promise.allSettled(LOCAL_FIRST_API_PATHS.map(async (path) => {
+    if (await cache.match(path)) {
+      return;
+    }
+    const response = await fetch(path, { credentials: 'include' });
+    if (response.ok) {
+      await storeApi(cache, path, response);
+    }
+  }));
 }
 
 // Activate: remove older versions' caches and the build files this version
@@ -470,6 +497,12 @@ async function appPage(event, request, url) {
     if (home) {
       return home;
     }
+    // The installed app always opens /dashboard; the server would send this
+    // user on to their language, so do the same.
+    const locale = await localeHome(cache);
+    if (locale) {
+      return Response.redirect(new URL(locale, self.location.origin).href, 302);
+    }
     return offlineFallbackPage();
   }
 }
@@ -494,9 +527,12 @@ async function revalidatePage(cache, url) {
   }
 }
 
-async function clearUserData() {
-  const names = await caches.keys();
-  await Promise.all(names.filter(n => n.startsWith(USER_CACHE_PREFIX)).map(n => caches.delete(n)));
+function clearUserData() {
+  clearing = (async () => {
+    const names = await caches.keys();
+    await Promise.all(names.filter(n => n.startsWith(USER_CACHE_PREFIX)).map(n => caches.delete(n)));
+  })();
+  return clearing;
 }
 
 function offlineFallbackPage() {
@@ -851,5 +887,10 @@ self.addEventListener('message', (event) => {
   // responses that belong to the previous user.
   if (event.data && event.data.type === 'CLEAR_USER_DATA') {
     event.waitUntil(clearUserData());
+  }
+
+  // Sent by the app once the signed-in user is confirmed.
+  if (event.data && event.data.type === 'SAVE_APP') {
+    event.waitUntil(saveApp().catch(() => {}));
   }
 });

@@ -18,9 +18,17 @@ describe('Footer', () => {
     const footer = screen.getByRole('contentinfo');
     const hrefs = within(footer).getAllByRole('link').map(a => a.getAttribute('href'));
 
-    for (const href of ['/product', '/install', '/mcp', '/blog', '/privacy', '/terms', '/impressum']) {
+    for (const href of ['/tour', '/product', '/install', '/mcp', '/blog', '/privacy', '/terms', '/impressum']) {
       expect(hrefs.filter(h => h === href)).toHaveLength(1);
     }
+  });
+
+  it('puts every link in a column with a heading', () => {
+    render(<Footer />);
+
+    const columns = screen.getAllByRole('heading', { level: 2 }).map(h => [h.textContent, h.parentElement!.querySelectorAll('li').length]);
+
+    expect(columns).toEqual([['product_heading', 4], ['community_heading', 2], ['legal_heading', 3]]);
   });
 
   it('uses the marketing logo and the calm dark band tokens', () => {
@@ -30,6 +38,8 @@ describe('Footer', () => {
 
     expect(footer).toHaveTextContent('Migraine Club');
     expect(footer).toHaveClass('bg-[var(--mk-band)]');
+    // The action green is too dim on the dark band.
+    expect(footer).toHaveClass('[--mk-logo-accent:var(--mk-deep-accent)]');
     expect(footer.className).not.toMatch(/bg-black|bg-\[#/);
   });
 });

@@ -5,6 +5,8 @@ import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 
+import { rememberConsent } from './consentMemory';
+
 type Step = 'idle' | 'confirm' | 'sending' | 'done' | 'error';
 
 /**
@@ -23,6 +25,7 @@ export function WithdrawConsent({ active, onWithdrawn }: { active: boolean; onWi
         setStep('error');
         return;
       }
+      rememberConsent(null);
       setStep('done');
       await onWithdrawn();
     } catch {

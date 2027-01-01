@@ -88,7 +88,20 @@ test.describe('days with acute medication on the home page', () => {
     await expect(banner).not.toContainText(/risk|exceeded/i);
 
     // The app leads people to the language of their profile, not of the link.
-    await query('UPDATE "user" SET preferred_language = $2 WHERE id = $1', [E2E_USER_ID, 'de']);
+    // Changed from the page, as the settings do: the service worker then knows
+    // that the profile it saved is out of date. Changed behind its back, in the
+    // database, it would answer with the old language for up to a minute.
+    await expect.poll(() => page.evaluate(async () =>
+      !!navigator.serviceWorker.controller && !!await caches.match('/api/user/profile'))).toBe(true);
+
+    const status = await page.evaluate(async () => (await fetch('/api/user/profile', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ preferredLanguage: 'de' }),
+    })).status);
+
+    expect(status).toBe(200);
+
     await page.goto('/de/dashboard');
 
     await expect(banner).toContainText('Akutmedikamente: 11 Tage in 30 Tagen');

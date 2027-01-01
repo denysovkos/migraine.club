@@ -818,6 +818,47 @@ describe('service worker: install and updates', () => {
     expect(elsewhere.caches.stores.get('migrennity-user-pages-b2')?.size ?? 0).toBe(0);
   });
 
+  it('saves the page and the reads that open it when the app reports a confirmed user', async () => {
+    const sw = loadSw({ build });
+    sw.fetchMock.mockImplementation(async (input: any) =>
+      String(typeof input === 'string' ? input : input.url).includes('/api/') ? json(200, { ok: true }) : new Response('<html>shell</html>'));
+    await (await sw.dispatch('message', { data: { type: 'SAVE_APP' } })).pending;
+    sw.fetchMock.mockRejectedValue(new TypeError('offline'));
+
+    for (const path of ['/api/user/consent', '/api/user/profile', '/api/diary/today', '/api/episodes/recent', '/api/quick-add/suggestions']) {
+      expect((await sw.fetchEvent(path))!.status, path).toBe(200);
+    }
+
+    expect(await (await sw.fetchEvent('/dashboard', { mode: 'navigate' }))!.text()).toBe('<html>shell</html>');
+  });
+
+  it('saves for the next user only after the previous one is wiped, and fetches nothing it already has', async () => {
+    const sw = loadSw({ build });
+    sw.fetchMock.mockImplementation(async () => json(200, { user: 'a' }));
+    await (await sw.dispatch('message', { data: { type: 'SAVE_APP' } })).pending;
+    sw.fetchMock.mockClear();
+    await (await sw.dispatch('message', { data: { type: 'SAVE_APP' } })).pending;
+
+    expect(sw.fetchMock).not.toHaveBeenCalled();
+
+    sw.fetchMock.mockImplementation(async () => json(200, { user: 'b' }));
+    const wipe = await sw.dispatch('message', { data: { type: 'CLEAR_USER_DATA' } });
+    const save = await sw.dispatch('message', { data: { type: 'SAVE_APP' } });
+    await Promise.all([wipe.pending, save.pending]);
+
+    expect(await sw.caches.stores.get('migrennity-user-api')!.get(`${ORIGIN}/api/user/consent`)!.json()).toEqual({ user: 'b' });
+  });
+
+  it('sends the installed app on to the saved dashboard in the user\'s language when it opens offline', async () => {
+    const sw = loadSw({ build });
+    await (await sw.caches.api.open('migrennity-user-pages-b2')).put('/uk/dashboard', new Response('<html>uk</html>'));
+    sw.fetchMock.mockRejectedValue(new TypeError('offline'));
+    const response = (await sw.fetchEvent('/dashboard', { mode: 'navigate' }))!;
+
+    expect(response.status).toBe(302);
+    expect(response.headers.get('Location')).toBe(`${ORIGIN}/uk/dashboard`);
+  });
+
   it('takes over at once on the first install, but waits for the user when it replaces a running version', async () => {
     const fresh = loadSw({ build });
     fresh.fetchMock.mockResolvedValue(new Response('ok'));
