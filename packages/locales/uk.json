@@ -1748,7 +1748,7 @@
   },
   "CookieBanner": {
     "title": "Ми цінуємо вашу приватність",
-    "description": "Migraine Club використовує cookies для входу та збереження налаштувань. Аналітичні cookies використовуємо лише за вашою згодою.",
+    "description": "Cookies зберігають ваш вхід. Лише за вашою згодою Umami та Google Analytics показують нам, як люди користуються сайтом.",
     "essential_label": "Необхідні",
     "essential_description": "Потрібні для входу, безпеки та базового функціоналу.",
     "analytics_label": "Аналітика",
@@ -1757,7 +1757,8 @@
     "privacy_link": "Політиці конфіденційності",
     "accept_all": "Прийняти всі",
     "essential_only": "Лише необхідні",
-    "dismiss": "Закрити"
+    "dismiss": "Закрити",
+    "details": "Докладніше"
   },
   "HealthDataConsent": {
     "title": "Згода на обробку медичних даних",

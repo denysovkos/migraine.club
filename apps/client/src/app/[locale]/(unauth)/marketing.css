@@ -147,10 +147,13 @@
 .mk :is(h1, h2, h3, .mk-long-words) {
   overflow-wrap: anywhere;
 }
-@media (max-width: 480px) {
+@media (max-width: 340px) {
   .mk :is(h1, h2, h3, .mk-long-words) {
     hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
   }
+}
+@media (max-width: 480px) {
   .mk .mk-pill {
     padding-block: 0.75rem;
     line-height: 1.2;

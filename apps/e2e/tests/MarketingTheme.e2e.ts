@@ -118,4 +118,13 @@ test.describe('marketing pages on a phone', () => {
     expect(tops).toHaveLength(3);
     expect(new Set(tops).size).toBe(1);
   });
+
+  test('headings are not hyphenated on an ordinary phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    for (const path of ['/', '/de', '/de/product']) {
+      await page.goto(path);
+
+      await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('hyphens', 'manual');
+    }
+  });
 });

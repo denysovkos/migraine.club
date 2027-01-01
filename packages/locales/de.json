@@ -1748,7 +1748,7 @@
   },
   "CookieBanner": {
     "title": "Deine Privatsphäre ist uns wichtig",
-    "description": "Migraine Club verwendet Cookies, damit du angemeldet bleibst und deine Einstellungen gespeichert werden. Optionale Analyse-Cookies nutzen wir nur, wenn du sie erlaubst.",
+    "description": "Cookies halten dich angemeldet. Nur wenn du es erlaubst, zeigen uns Umami und Google Analytics auch, wie Menschen die Seite finden und nutzen.",
     "essential_label": "Notwendig",
     "essential_description": "Erforderlich für Anmeldung, Sicherheit und Grundfunktionen.",
     "analytics_label": "Analyse",
@@ -1757,7 +1757,8 @@
     "privacy_link": "Datenschutzerklärung",
     "accept_all": "Alle akzeptieren",
     "essential_only": "Nur notwendige",
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "details": "Details"
   },
   "HealthDataConsent": {
     "title": "Einwilligung in die Verarbeitung von Gesundheitsdaten",

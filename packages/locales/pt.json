@@ -1748,7 +1748,7 @@
   },
   "CookieBanner": {
     "title": "Valorizamos a sua privacidade",
-    "description": "O Migraine Club usa cookies para manter você conectado e lembrar suas preferências. Só usamos cookies de análise opcionais se você permitir.",
+    "description": "Os cookies mantêm você conectado. Só se você permitir, o Umami e o Google Analytics também nos mostram como as pessoas encontram e usam o site.",
     "essential_label": "Essenciais",
     "essential_description": "Necessários para login, segurança e funcionamento básico.",
     "analytics_label": "Análise",
@@ -1757,7 +1757,8 @@
     "privacy_link": "Política de Privacidade",
     "accept_all": "Aceitar tudo",
     "essential_only": "Somente essenciais",
-    "dismiss": "Fechar"
+    "dismiss": "Fechar",
+    "details": "Detalhes"
   },
   "HealthDataConsent": {
     "title": "Consentimento para tratamento de dados de saúde",
