@@ -10,20 +10,35 @@ import (
 
 // Ported from scoring.test.ts, with exact MSQ values.
 
+// HIT-6 and MIDAS are licensed: the app stores the total people bring from the
+// official form and knows neither the questions nor the scoring of the items.
+
 func TestHit6(t *testing.T) {
-	s, err := Score("HIT6", map[string]any{"q1": "NEVER", "q2": "RARELY", "q3": "SOMETIMES", "q4": "VERY_OFTEN", "q5": "ALWAYS", "q6": "NEVER"})
+	s, err := Score("HIT6", map[string]any{"score": 54.0, "extra": 1.0})
 	require.NoError(t, err)
 	require.Equal(t, int32(54), s.Total)
 	require.Nil(t, s.Details)
-	_, err = Score("HIT6", map[string]any{"q1": "SOMETIMES"})
-	require.IsType(t, &zod.Error{}, err)
+	for _, ok := range []float64{36, 78} {
+		_, err = Score("HIT6", map[string]any{"score": ok})
+		require.NoError(t, err, ok)
+	}
+	for _, bad := range []map[string]any{{"score": 35.0}, {"score": 79.0}, {"score": 54.5}, {"score": "54"}, {}, {"q1": "NEVER"}} {
+		_, err = Score("HIT6", bad)
+		require.IsType(t, &zod.Error{}, err, "%v", bad)
+	}
 }
 
 func TestMidas(t *testing.T) {
-	s, err := Score("MIDAS", map[string]any{"q1": 1.0, "q2": 2.0, "q3": 3.0, "q4": 4.0, "q5": 5.0})
-	require.NoError(t, err)
-	require.Equal(t, int32(15), s.Total)
-	require.Equal(t, map[string]any{"grade": "Grade III"}, s.Details)
+	for score, grade := range map[float64]string{0: "Grade I", 15: "Grade III", 450: "Grade IV"} {
+		s, err := Score("MIDAS", map[string]any{"score": score})
+		require.NoError(t, err)
+		require.Equal(t, int32(score), s.Total)
+		require.Equal(t, map[string]any{"grade": grade}, s.Details)
+	}
+	for _, bad := range []map[string]any{{"score": -1.0}, {"score": 451.0}, {"score": 1.5}, {}, {"q1": 1.0}} {
+		_, err := Score("MIDAS", bad)
+		require.IsType(t, &zod.Error{}, err, "%v", bad)
+	}
 	for total, grade := range map[float64]string{0: "Grade I", 5: "Grade I", 6: "Grade II", 10: "Grade II", 11: "Grade III", 20: "Grade III", 21: "Grade IV", 100: "Grade IV"} {
 		require.Equal(t, grade, MidasGrade(total))
 	}

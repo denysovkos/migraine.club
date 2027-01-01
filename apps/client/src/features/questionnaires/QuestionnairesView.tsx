@@ -15,9 +15,9 @@ import {
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { QuestionnaireType } from '@/services/questionnaires/scoring';
 import { Mibs4Card } from './Mibs4Card';
+import { ScoreCard } from './ScoreCard';
 
 type QuestionnaireResponse = {
   id: string;
@@ -31,31 +31,6 @@ type QuestionnaireResponse = {
 };
 
 type ListResponse = { responses: QuestionnaireResponse[] };
-
-const HIT6_QUESTIONS = [
-  'When you have headaches, how often is the pain severe?',
-  'How often do headaches limit your ability to do usual daily activities?',
-  'When you have headaches, how often do you wish you could lie down?',
-  'In the past 4 weeks, how often have you felt too tired to do work or daily activities because of headaches?',
-  'In the past 4 weeks, how often have you felt fed up or irritated because of headaches?',
-  'In the past 4 weeks, how often did headaches limit your ability to concentrate?',
-] as const;
-
-const HIT6_CHOICES: Array<{ value: string; label: string }> = [
-  { value: 'NEVER', label: 'Never' },
-  { value: 'RARELY', label: 'Rarely' },
-  { value: 'SOMETIMES', label: 'Sometimes' },
-  { value: 'VERY_OFTEN', label: 'Very often' },
-  { value: 'ALWAYS', label: 'Always' },
-];
-
-const MIDAS_QUESTIONS = [
-  'In the last 3 months, how many days did you miss work or school because of headaches?',
-  'In the last 3 months, how many days was your productivity at work or school reduced by half or more because of headaches (excluding days missed)?',
-  'In the last 3 months, how many days did you not do household work because of headaches?',
-  'In the last 3 months, how many days was your productivity in household work reduced by half or more because of headaches (excluding days you did not do household work)?',
-  'In the last 3 months, how many days did you miss family, social, or leisure activities because of headaches?',
-] as const;
 
 function msqDomainForQuestionNumber(n: number): string {
   if (n >= 1 && n <= 7) {
@@ -72,6 +47,10 @@ function formatShortDate(iso: string): string {
   return dt.isValid ? dt.toLocaleString(DateTime.DATE_MED) : iso;
 }
 
+function toResults(responses: QuestionnaireResponse[]) {
+  return responses.map(r => ({ date: formatShortDate(r.takenAt), score: r.scoreTotal ?? 0 }));
+}
+
 export function QuestionnairesView() {
   const t = useTranslations('Questionnaires');
   const [loading, setLoading] = useState(true);
@@ -83,11 +62,9 @@ export function QuestionnairesView() {
 
   const [mibs4, setMibs4] = useState<QuestionnaireResponse[]>([]);
 
-  const [open, setOpen] = useState<'HIT6' | 'MIDAS' | 'MSQ21' | null>(null);
+  const [msqOpen, setMsqOpen] = useState(false);
 
   // Form state
-  const [hit6Answers, setHit6Answers] = useState<Record<string, string>>({});
-  const [midasAnswers, setMidasAnswers] = useState<Record<string, number>>({});
   const [msqAnswers, setMsqAnswers] = useState<Record<string, number>>({});
   const [showMsq, setShowMsq] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -129,22 +106,6 @@ export function QuestionnairesView() {
   const latestMidas = midas[0] ?? null;
   const latestMsq = msq[0] ?? null;
 
-  const hit6Trend = useMemo(() => hit6
-    .slice()
-    .reverse()
-    .map(r => ({
-      x: formatShortDate(r.takenAt),
-      score: r.scoreTotal ?? 0,
-    })), [hit6]);
-
-  const midasTrend = useMemo(() => midas
-    .slice()
-    .reverse()
-    .map(r => ({
-      x: formatShortDate(r.takenAt),
-      score: r.scoreTotal ?? 0,
-    })), [midas]);
-
   const msqTrend = useMemo(() => msq
     .slice()
     .reverse()
@@ -156,48 +117,28 @@ export function QuestionnairesView() {
       emotional: r.scoreDetails?.domains?.emotional ?? null,
     })), [msq]);
 
-  const submit = async (type: 'HIT6' | 'MIDAS' | 'MSQ21') => {
+  const submitMsq = async () => {
     setSubmitting(true);
     setError(null);
     try {
-      let answers: any;
-      if (type === 'HIT6') {
-        answers = {
-          q1: hit6Answers.q1,
-          q2: hit6Answers.q2,
-          q3: hit6Answers.q3,
-          q4: hit6Answers.q4,
-          q5: hit6Answers.q5,
-          q6: hit6Answers.q6,
-        };
-      } else if (type === 'MIDAS') {
-        answers = {
-          q1: Number(midasAnswers.q1 ?? 0),
-          q2: Number(midasAnswers.q2 ?? 0),
-          q3: Number(midasAnswers.q3 ?? 0),
-          q4: Number(midasAnswers.q4 ?? 0),
-          q5: Number(midasAnswers.q5 ?? 0),
-        };
-      } else {
-        answers = Object.fromEntries(
-          Array.from({ length: 14 }, (_, i) => {
-            const k = `q${i + 1}`;
-            return [k, Number(msqAnswers[k] ?? 1)];
-          }),
-        );
-      }
+      const answers = Object.fromEntries(
+        Array.from({ length: 14 }, (_, i) => {
+          const k = `q${i + 1}`;
+          return [k, Number(msqAnswers[k] ?? 1)];
+        }),
+      );
 
       const res = await fetch('/api/questionnaires', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, answers }),
+        body: JSON.stringify({ type: QuestionnaireType.MSQ21, answers }),
       });
       if (!res.ok) {
         const e = await res.json().catch(() => ({}));
         throw new Error(e.error || t('submit_error'));
       }
       await load();
-      setOpen(null);
+      setMsqOpen(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : t('submit_error'));
     } finally {
@@ -218,162 +159,32 @@ export function QuestionnairesView() {
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        {/* HIT-6 */}
-        <div className="rounded-xl border bg-card p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="text-sm font-semibold">HIT-6</div>
-              <div className="mt-1 text-xs text-muted-foreground">{t('hit6_subtitle')}</div>
-            </div>
-            <Badge variant="secondary">{t('validated')}</Badge>
-          </div>
-          <div className="mt-3 text-xs text-muted-foreground">
-            {latestHit6
-              ? t('last_taken', { date: formatShortDate(latestHit6.takenAt), score: latestHit6.scoreTotal ?? '-' })
-              : t('not_taken_yet')}
-          </div>
-          <div className="mt-3 flex gap-2">
-            <Button size="sm" onClick={() => setOpen(open === 'HIT6' ? null : 'HIT6')}>
-              {t('take_now')}
-            </Button>
-          </div>
+        <ScoreCard
+          type="HIT6"
+          name="HIT-6"
+          subtitle={t('hit6_subtitle')}
+          summary={latestHit6 ? t('hit6_summary', { score: latestHit6.scoreTotal ?? '-' }) : t('hit6_summary_empty')}
+          results={toResults(hit6)}
+          chartDomain={[36, 78]}
+          color="hsl(234, 100%, 71%)"
+          onSaved={load}
+        />
 
-          {hit6Trend.length >= 2 && (
-            <div className="mt-4 h-40">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={hit6Trend}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="x" tick={{ fontSize: 10 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 10 }} domain={[36, 78]} />
-                  <RechartsTooltip />
-                  <Line type="monotone" dataKey="score" stroke="hsl(234, 100%, 71%)" strokeWidth={2} dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-
-          <div className="mt-2 text-xs text-muted-foreground">
-            {latestHit6 ? t('hit6_summary', { score: latestHit6.scoreTotal ?? '-' }) : t('hit6_summary_empty')}
-          </div>
-
-          {open === 'HIT6' && (
-            <div className="mt-4 space-y-3">
-              {HIT6_QUESTIONS.map((q, idx) => {
-                const key = `q${idx + 1}`;
-                return (
-                  <div key={key} className="space-y-1">
-                    <div className="text-xs font-medium">
-                      {idx + 1}
-                      .
-                      {' '}
-                      {q}
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {HIT6_CHOICES.map(c => (
-                        <Button
-                          key={c.value}
-                          type="button"
-                          size="sm"
-                          variant={hit6Answers[key] === c.value ? 'default' : 'outline'}
-                          onClick={() => setHit6Answers(prev => ({ ...prev, [key]: c.value }))}
-                        >
-                          {c.label}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-              <Button
-                type="button"
-                onClick={() => submit(QuestionnaireType.HIT6)}
-                disabled={submitting}
-              >
-                {submitting ? t('submitting') : t('save')}
-              </Button>
-            </div>
-          )}
-        </div>
-
-        {/* MIDAS */}
-        <div className="rounded-xl border bg-card p-4">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <div className="text-sm font-semibold">MIDAS</div>
-              <div className="mt-1 text-xs text-muted-foreground">{t('midas_subtitle')}</div>
-            </div>
-            <Badge variant="secondary">{t('validated')}</Badge>
-          </div>
-          <div className="mt-3 text-xs text-muted-foreground">
-            {latestMidas
-              ? t('last_taken', { date: formatShortDate(latestMidas.takenAt), score: latestMidas.scoreTotal ?? '-' })
-              : t('not_taken_yet')}
-          </div>
-          <div className="mt-3 flex gap-2">
-            <Button size="sm" onClick={() => setOpen(open === 'MIDAS' ? null : 'MIDAS')}>
-              {t('take_now')}
-            </Button>
-          </div>
-
-          {midasTrend.length >= 2 && (
-            <div className="mt-4 h-40">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={midasTrend}>
-                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                  <XAxis dataKey="x" tick={{ fontSize: 10 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
-                  <RechartsTooltip />
-                  <Line type="monotone" dataKey="score" stroke="hsl(346, 77%, 60%)" strokeWidth={2} dot={false} />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-
-          <div className="mt-2 text-xs text-muted-foreground">
-            {latestMidas
-              ? t('midas_summary', {
-                  score: latestMidas.scoreTotal ?? '-',
-                  grade: latestMidas.scoreDetails?.grade ?? '-',
-                })
-              : t('midas_summary_empty')}
-          </div>
-
-          {open === 'MIDAS' && (
-            <div className="mt-4 space-y-3">
-              <div className="text-xs text-muted-foreground">{t('midas_cadence')}</div>
-              {MIDAS_QUESTIONS.map((q, idx) => {
-                const key = `q${idx + 1}`;
-                return (
-                  <div key={key} className="space-y-1">
-                    <div className="text-xs font-medium">
-                      {idx + 1}
-                      .
-                      {' '}
-                      {q}
-                    </div>
-                    <Input
-                      type="number"
-                      min={0}
-                      value={String(midasAnswers[key] ?? 0)}
-                      onChange={e => setMidasAnswers(prev => ({ ...prev, [key]: Number(e.target.value) }))}
-                      className="w-28"
-                    />
-                  </div>
-                );
-              })}
-              <Button
-                type="button"
-                onClick={() => submit(QuestionnaireType.MIDAS)}
-                disabled={submitting}
-              >
-                {submitting ? t('submitting') : t('save')}
-              </Button>
-            </div>
-          )}
-        </div>
+        <ScoreCard
+          type="MIDAS"
+          name="MIDAS"
+          subtitle={t('midas_subtitle')}
+          summary={latestMidas
+            ? t('midas_summary', { score: latestMidas.scoreTotal ?? '-', grade: latestMidas.scoreDetails?.grade ?? '-' })
+            : t('midas_summary_empty')}
+          hint={t('midas_cadence')}
+          results={toResults(midas)}
+          color="hsl(346, 77%, 60%)"
+          onSaved={load}
+        />
 
         <Mibs4Card
-          results={mibs4.map(r => ({ date: formatShortDate(r.takenAt), score: r.scoreTotal ?? 0 }))}
+          results={toResults(mibs4)}
           onSaved={load}
         />
 
@@ -396,7 +207,7 @@ export function QuestionnairesView() {
               {showMsq ? t('hide') : t('show_advanced')}
             </Button>
             {showMsq && (
-              <Button size="sm" onClick={() => setOpen(open === 'MSQ21' ? null : 'MSQ21')}>
+              <Button size="sm" onClick={() => setMsqOpen(v => !v)}>
                 {t('take_now')}
               </Button>
             )}
@@ -420,7 +231,7 @@ export function QuestionnairesView() {
             {latestMsq ? t('msq_summary', { score: latestMsq.scoreTotal ?? '-' }) : t('msq_summary_empty')}
           </div>
 
-          {showMsq && open === 'MSQ21' && (
+          {showMsq && msqOpen && (
             <div className="mt-4 space-y-3">
               <div className="text-xs text-muted-foreground">{t('msq_time')}</div>
               <div className="text-xs text-muted-foreground">
@@ -479,7 +290,7 @@ export function QuestionnairesView() {
               })}
               <Button
                 type="button"
-                onClick={() => submit(QuestionnaireType.MSQ21)}
+                onClick={() => submitMsq()}
                 disabled={submitting}
               >
                 {submitting ? t('submitting') : t('save')}

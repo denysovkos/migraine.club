@@ -136,8 +136,8 @@ async function seed() {
   }
 
   await db.insert(schema.questionnaireResponseSchema).values([
-    { userId: USER_ID, type: 'HIT6', takenAt: at(7, 20), answers: { items: ['sometimes', 'sometimes', 'rarely', 'sometimes', 'rarely', 'rarely'] }, scoreTotal: 54, scoreDetails: null },
-    { userId: USER_ID, type: 'MIDAS', takenAt: at(7, 20), answers: { q1: 2, q2: 2, q3: 2, q4: 1, q5: 2 }, scoreTotal: 9, scoreDetails: { grade: 'Grade II' } },
+    { userId: USER_ID, type: 'HIT6', takenAt: at(7, 20), answers: { score: 54 }, scoreTotal: 54, scoreDetails: null },
+    { userId: USER_ID, type: 'MIDAS', takenAt: at(7, 20), answers: { score: 9 }, scoreTotal: 9, scoreDetails: { grade: 'Grade II' } },
   ]);
 
   // Stress the evening before most attacks and rarely otherwise; coffee most

@@ -35,23 +35,23 @@ func TestCreateAndList(t *testing.T) {
 	require.Equal(t, 401, e.Do(apitest.Request{Path: "/api/questionnaires"}).Status)
 
 	res := post(e, "u", map[string]any{"type": "HIT6", "takenAt": "2026-01-02T03:04:05.123456Z",
-		"answers": map[string]any{"q1": "NEVER", "q2": "RARELY", "q3": "SOMETIMES", "q4": "VERY_OFTEN", "q5": "ALWAYS", "q6": "NEVER", "extra": 1}})
+		"answers": map[string]any{"score": 54, "extra": 1}})
 	require.Equal(t, 201, res.Status, string(res.Body))
 	m := res.Map(t)
 	require.Equal(t, float64(54), m["scoreTotal"])
 	require.Nil(t, m["scoreDetails"])
 	require.Equal(t, "2026-01-02T03:04:05.123Z", m["takenAt"])
-	require.NotContains(t, m["answers"], "extra")
+	require.Equal(t, map[string]any{"score": float64(54)}, m["answers"])
 
 	// MIDAS without a full window gets the 90 days before takenAt.
 	m = post(e, "u", map[string]any{"type": "MIDAS", "periodStart": "2026-01-01T00:00:00Z",
-		"answers": map[string]any{"q1": 1, "q2": 2, "q3": 3, "q4": 4, "q5": 12}}).Map(t)
+		"answers": map[string]any{"score": 22}}).Map(t)
 	require.Equal(t, float64(22), m["scoreTotal"])
 	require.Equal(t, map[string]any{"grade": "Grade IV"}, m["scoreDetails"])
 	require.Equal(t, "2026-03-01T12:00:00.000Z", m["periodEnd"])
 	require.Equal(t, "2025-12-01T12:00:00.000Z", m["periodStart"])
 
-	post(e, "other", map[string]any{"type": "MIDAS", "answers": map[string]any{"q1": 0, "q2": 0, "q3": 0, "q4": 0, "q5": 0}})
+	post(e, "other", map[string]any{"type": "MIDAS", "answers": map[string]any{"score": 0}})
 
 	list := e.Do(apitest.Request{Path: "/api/questionnaires", User: "u"}).Map(t)["responses"].([]any)
 	require.Len(t, list, 2)
@@ -72,7 +72,7 @@ func TestValidation(t *testing.T) {
 	e := newEnv(t)
 	res := post(e, "u", map[string]any{"type": "PHQ9", "answers": map[string]any{}})
 	require.Equal(t, 400, res.Status)
-	res = post(e, "u", map[string]any{"type": "MIDAS", "answers": map[string]any{"q1": -1}})
+	res = post(e, "u", map[string]any{"type": "MIDAS", "answers": map[string]any{"score": -1}})
 	require.Equal(t, 400, res.Status)
 	require.Equal(t, "Validation error", res.Map(t)["error"])
 	res = e.Do(apitest.Request{Method: "POST", Path: "/api/questionnaires", User: "u", Raw: "{x"})

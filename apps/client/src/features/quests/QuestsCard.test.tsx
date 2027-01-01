@@ -44,7 +44,7 @@ describe('QuestsCard', () => {
     expect(screen.getByTestId('quest-rateDoses')).toHaveTextContent('1 of 3 rated');
     expect(screen.getByRole('link', { name: /Rate how your doses worked/ })).toHaveAttribute('href', '/quick/dose/dose-7');
     expect(screen.getByRole('link', { name: /Log your period days/ })).toHaveAttribute('href', '/dashboard/cycle');
-    expect(screen.getByRole('link', { name: /Take the HIT-6/ })).toHaveAttribute('href', '/dashboard/questionnaires');
+    expect(screen.getByRole('link', { name: /Add your HIT-6 score/ })).toHaveAttribute('href', '/dashboard/questionnaires');
     expect(screen.queryByTestId('quests-all-done')).not.toBeInTheDocument();
   });
 

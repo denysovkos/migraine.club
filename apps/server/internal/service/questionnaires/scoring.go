@@ -12,8 +12,6 @@ import (
 // Types are QuestionnaireType's values.
 var Types = []string{"HIT6", "MIDAS", "MSQ21", "MIBS4"}
 
-var hit6Points = map[string]float64{"NEVER": 6, "RARELY": 8, "SOMETIMES": 10, "VERY_OFTEN": 11, "ALWAYS": 13}
-
 // mibs4Points are the item scores of the Migraine Interictal Burden Scale
 // (Buse et al. 2009; item table in Neurol Sci 2026;47:430).
 var mibs4Points = map[string]int32{"NOT_APPLICABLE": 0, "NEVER": 0, "RARELY": 1, "SOMETIMES": 2, "OFTEN": 3, "ALWAYS": 3}
@@ -26,9 +24,16 @@ func questions(n int, s func() zod.Schema) *zod.ObjectSchema {
 	return zod.Object(fs...)
 }
 
+// scoreOnly takes a questionnaire's total instead of its answers.
+func scoreOnly(low, high float64) *zod.ObjectSchema {
+	return zod.Object(zod.F("score", zod.Number().Int().Min(low).Max(high)))
+}
+
 var (
-	hit6Schema  = questions(6, func() zod.Schema { return zod.Enum("NEVER", "RARELY", "SOMETIMES", "VERY_OFTEN", "ALWAYS") })
-	midasSchema = questions(5, func() zod.Schema { return zod.Number().Int().Min(0).Max(180) })
+	// HIT-6 and MIDAS are licensed: people enter the total from the official
+	// form, and the app holds neither the questions nor their scoring.
+	hit6Schema  = scoreOnly(36, 78)
+	midasSchema = scoreOnly(0, 450)
 	msqSchema   = questions(14, func() zod.Schema { return zod.Number().Int().Min(1).Max(6) })
 	mibs4Schema = questions(4, func() zod.Schema {
 		return zod.Enum("NOT_APPLICABLE", "NEVER", "RARELY", "SOMETIMES", "OFTEN", "ALWAYS")
@@ -92,18 +97,13 @@ func Score(kind string, answers any) (Scored, error) {
 		if err != nil {
 			return Scored{}, err
 		}
-		m := out.(map[string]any)
-		total := 0.0
-		for i := 1; i <= 6; i++ {
-			total += hit6Points[m[fmt.Sprintf("q%d", i)].(string)]
-		}
-		return Scored{Answers: zod.Ordered(hit6Schema, out), Total: int32(total)}, nil
+		return Scored{Answers: zod.Ordered(hit6Schema, out), Total: int32(out.(map[string]any)["score"].(float64))}, nil
 	case "MIDAS":
 		out, err := zod.Parse(midasSchema, answers)
 		if err != nil {
 			return Scored{}, err
 		}
-		total := sum(out.(map[string]any), 1, 5)
+		total := out.(map[string]any)["score"].(float64)
 		return Scored{Answers: zod.Ordered(midasSchema, out), Total: int32(total),
 			Details: map[string]any{"grade": MidasGrade(total)}}, nil
 	case "MIBS4":
