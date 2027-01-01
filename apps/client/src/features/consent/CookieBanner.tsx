@@ -181,10 +181,10 @@ export function CookieBanner() {
           </div>
 
           <div className="mt-2 grid shrink-0 grid-cols-2 gap-2 sm:mt-0">
-            <Button onClick={handleAcceptAll} size="sm" className="h-auto min-h-9 whitespace-normal py-1.5">
+            <Button onClick={handleAcceptAll} size="sm" className="h-auto min-h-9 whitespace-normal px-1.5 py-1.5">
               {t('accept_all')}
             </Button>
-            <Button onClick={handleEssentialOnly} variant="outline" size="sm" className="h-auto min-h-9 whitespace-normal py-1.5">
+            <Button onClick={handleEssentialOnly} variant="outline" size="sm" className="h-auto min-h-9 whitespace-normal px-1.5 py-1.5">
               {t('essential_only')}
             </Button>
           </div>

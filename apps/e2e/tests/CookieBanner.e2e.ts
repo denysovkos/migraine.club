@@ -3,7 +3,7 @@ import { expect, test } from './_fixtures';
 // The shared fixture answers the banner for every other spec.
 test.use({ viewport: { width: 390, height: 844 }, dismissCookies: async ({}, provide) => provide() });
 
-for (const path of ['/', '/de', '/fr', '/pl', '/uk']) {
+for (const path of ['/', '/de', '/es', '/fr', '/it', '/pl', '/pt', '/uk']) {
   test(`on a phone the cookie banner on ${path} takes at most a quarter of the screen and names who gets data`, async ({ page }) => {
     await page.goto(path);
     const banner = page.getByRole('dialog');
@@ -11,7 +11,12 @@ for (const path of ['/', '/de', '/fr', '/pl', '/uk']) {
     await expect(banner).toBeVisible();
     await expect(banner.locator('p').first()).toContainText('Umami');
     await expect(banner.locator('p').first()).toContainText('Google Analytics');
-    expect((await banner.boundingBox())!.height).toBeLessThanOrEqual(844 / 4);
+
+    for (const width of [390, 375]) {
+      await page.setViewportSize({ width, height: 844 });
+
+      expect((await banner.boundingBox())!.height, `at ${width}px`).toBeLessThanOrEqual(844 / 4);
+    }
   });
 }
 
