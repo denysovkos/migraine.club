@@ -36,9 +36,9 @@ export async function generateMetadata(props: Params) {
     });
   }
   return {
-    title: `${post.title} – ${AppConfig.name}`,
+    title: `${post.title} | ${AppConfig.name}`,
     description: post.description,
-    alternates: getPageAlternates(locale, `/blog/${post.slug}`),
+    alternates: { canonical: getPageAlternates(post.lang, `/blog/${post.slug}`).canonical },
   };
 }
 
@@ -56,7 +56,7 @@ export default async function BlogPostPage(props: Params) {
       <main className={`pb-24 md:pb-16 ${blogDisplayFont.variable}`}>
         <BlogPostView post={post} locale={locale} />
       </main>
-      <Footer />
+      <Footer languages={false} />
     </>
   );
 }

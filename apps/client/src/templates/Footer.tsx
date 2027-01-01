@@ -1,15 +1,21 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 
+import { LocaleLink } from '@/components/LocaleLink';
 import { TrustBar } from '@/components/TrustBar';
 import { LEGAL_LINKS } from '@/features/legal/operator';
 import { AppConfig } from '@/utils/AppConfig';
 
 import { MarketingLogo } from './MarketingLogo';
 
-/** The dark footer band: soft, not pure black, with muted text. */
-export const Footer = () => {
+/**
+ * The dark footer band: soft, not pure black, with muted text. `languages`
+ * links the page's other language versions; pages without any (a blog post in
+ * one language, the 404 page) turn it off.
+ */
+export const Footer = ({ languages = true }: { languages?: boolean }) => {
   const t = useTranslations('Footer');
+  const locale = useLocale();
 
   const groups = [
     {
@@ -61,6 +67,24 @@ export const Footer = () => {
             </div>
           ))}
         </div>
+
+        {languages && (
+          <nav aria-label={t('languages')} className="mt-14 text-[15px]">
+            <ul className="flex flex-wrap gap-x-6 gap-y-3">
+              {AppConfig.locales.map(({ id, name }) => (
+                <li key={id}>
+                  <LocaleLink
+                    locale={id}
+                    aria-current={id === locale ? 'true' : undefined}
+                    className="text-[var(--mk-band-mute)] underline-offset-4 hover:text-[var(--mk-band-ink)] hover:underline aria-[current]:text-[var(--mk-band-ink)]"
+                  >
+                    {name}
+                  </LocaleLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
 
         <TrustBar className="mt-14 text-[var(--mk-band-mute)] [&>*]:border-[var(--mk-band-line)] [&_a:hover]:text-[var(--mk-band-ink)]" />
 

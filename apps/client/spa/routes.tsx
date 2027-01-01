@@ -13,7 +13,7 @@
  *   Client components render directly. Params and searchParams are passed
  *   as already-settled promises, so `use()` never suspends.
  * - redirect() and notFound() thrown from those functions become react-router
- *   redirects and the Next 404 page.
+ *   redirects and the 404 page.
  */
 import type { ComponentType, ReactNode } from 'react';
 import type { LoaderFunctionArgs, RouteObject } from 'react-router';
@@ -25,7 +25,7 @@ import { GlobalError } from './GlobalError';
 import { LocaleRoot } from './LocaleRoot';
 import { applyMetadata } from './metadata';
 import { NotFoundPage } from './NotFoundPage';
-import { DEFAULT_LOCALE, loadLocale, LOCALES } from './shims/locale-state';
+import { DEFAULT_LOCALE, loadLocale, localeOfPath, LOCALES } from './shims/locale-state';
 import { NotFoundError } from './shims/next-navigation';
 
 type Module = {
@@ -288,8 +288,16 @@ export function routes(): RouteObject[] {
     plainRoutes('admin'),
     plainRoutes('share'),
     localeRoutes(DEFAULT_LOCALE),
-    // A URL no page matches got Next's global 404, outside every layout.
-    { path: '*', Component: NotFoundPage },
+    // A URL no page matches: the 404 page, outside every layout.
+    {
+      path: '*',
+      loader: async ({ request }) => {
+        await loadLocale(localeOfPath(new URL(request.url).pathname));
+        return null;
+      },
+      Component: NotFoundPage,
+      ErrorBoundary: errorBoundary(),
+    },
   ];
 }
 

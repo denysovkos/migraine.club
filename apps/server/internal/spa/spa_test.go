@@ -24,13 +24,16 @@ func newHandler(t *testing.T) *Handler {
 		"manifest.webmanifest": {Data: []byte("{}")},
 		"heads.json": {Data: []byte(`{
 			"/": {"en": "<title>Home</title>", "fr": "<title>Accueil</title>", "uk": "<title>Головна</title>"},
+			"/product": {"en": "<title>Product</title><link rel=\"alternate\" hrefLang=\"en\" href=\"https://migraine.club/product\"/><link rel=\"alternate\" hrefLang=\"fr\" href=\"https://migraine.club/fr/product?a=1&amp;b=2\"/>", "fr": "<title>Produit</title>"},
+			"/blog/:slug": {"en": "<title>Post</title>", "de": "<title>Beitrag</title>"},
+			"*": {"en": "<title>Page not found</title>", "fr": "<title>Page introuvable</title>"},
 			"/dashboard/episodes/:id": {"en": "<title>Episode</title>", "fr": "<title>Épisode</title>", "uk": "<title>Епізод</title>"},
 			"/sign-in/*?": {"en": "<title>Sign in</title>", "fr": "<title>Connexion</title>", "uk": "<title>Вхід</title>"},
 			"/dashboard/episodes/new": {"en": "<title>New</title>", "fr": "<title>Nouveau</title>", "uk": "<title>Новий</title>"},
 			"/share/:token": {"en": "<title>Report</title>"},
 			"/admin/feature-requests": {"en": "<title>Admin</title>"}
 		}`)},
-		"routes.json": {Data: []byte(`[{"pattern":"/","localized":true},{"pattern":"/dashboard/episodes/:id","localized":true},
+		"routes.json": {Data: []byte(`[{"pattern":"/","localized":true},{"pattern":"/product","localized":true},{"pattern":"/blog/:slug","localized":true},{"pattern":"/dashboard/episodes/:id","localized":true},
 			{"pattern":"/dashboard/episodes/new","localized":true,"requiresUser":true},{"pattern":"/sign-in/*?","localized":true,"signedInRedirect":"/dashboard"},
 			{"pattern":"/reports","localized":true,"redirect":"/dashboard/reports"},
 			{"pattern":"/share/:token","localized":false},{"pattern":"/admin/feature-requests","localized":false,"requiresUser":true}]`)},
@@ -57,17 +60,26 @@ func TestLocaleRouting(t *testing.T) {
 		status                int
 		location, cookie      string
 	}{
-		{"/", "", "", 200, "", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
-		{"/", "Accept-Language", "fr-FR,fr;q=0.9", 307, "/fr", ""},
+		// The URL decides the language of a public page: no redirect and no
+		// cookie for crawlers, first visits, or a stored language choice.
+		{"/", "", "", 200, "", ""},
+		{"/", "Accept-Language", "fr-FR,fr;q=0.9", 200, "", ""},
+		{"/", "Accept-Language", "pt-BR,pt;q=0.9", 200, "", ""},
+		{"/", "Cookie", "NEXT_LOCALE=uk", 200, "", ""},
+		{"/product", "Accept-Language", "de-DE,de;q=0.9", 200, "", ""},
+		{"/product", "Cookie", "NEXT_LOCALE=uk", 200, "", ""},
+		{"/blog/hello", "Cookie", "NEXT_LOCALE=de", 200, "", ""},
+		{"/fr/product", "Cookie", "NEXT_LOCALE=uk", 200, "", "NEXT_LOCALE=fr; Path=/; SameSite=Lax"},
+		// The app's own pages still follow the visitor.
+		{"/dashboard/episodes/new", "Cookie", "NEXT_LOCALE=uk", 307, "/uk/dashboard/episodes/new", ""},
 		{"/dashboard/episodes/new", "Accept-Language", "uk", 307, "/uk/dashboard/episodes/new", ""},
-		{"/", "Cookie", "NEXT_LOCALE=uk", 307, "/uk", ""},
 		{"/en/dashboard/episodes/new", "", "", 307, "/dashboard/episodes/new", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
 		{"/en", "", "", 307, "/", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
 		{"/fr", "Cookie", "NEXT_LOCALE=uk", 200, "", "NEXT_LOCALE=fr; Path=/; SameSite=Lax"},
 		{"/en/terms?x=1", "", "", 307, "/terms?x=1", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
 		{"/FR/dashboard/episodes/new", "", "", 307, "/fr/dashboard/episodes/new", "NEXT_LOCALE=fr; Path=/; SameSite=Lax"},
-		{"/ja/dashboard", "", "", 404, "", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
-		{"/", "Accept-Language", "pt-BR,pt;q=0.9", 307, "/pt", ""},
+		{"/ja/dashboard", "", "", 404, "", ""},
+		{"/no-such-page", "Accept-Language", "fr", 404, "", ""},
 	}
 	for _, c := range cases {
 		t.Run(c.target+" "+c.value, func(t *testing.T) {
@@ -90,7 +102,7 @@ func TestPages(t *testing.T) {
 	require.Equal(t, 200, w.Code)
 	body := w.Body.String()
 	require.Contains(t, body, `<head><title>Épisode</title><script>window.__APP_CONFIG__={"enableInsights":true}</script><script type="module"`)
-	require.Equal(t, `<http://example.com/dashboard/episodes/12>; rel="alternate"; hreflang="en", <http://example.com/de/dashboard/episodes/12>; rel="alternate"; hreflang="de", <http://example.com/es/dashboard/episodes/12>; rel="alternate"; hreflang="es", <http://example.com/fr/dashboard/episodes/12>; rel="alternate"; hreflang="fr", <http://example.com/it/dashboard/episodes/12>; rel="alternate"; hreflang="it", <http://example.com/pl/dashboard/episodes/12>; rel="alternate"; hreflang="pl", <http://example.com/pt/dashboard/episodes/12>; rel="alternate"; hreflang="pt", <http://example.com/uk/dashboard/episodes/12>; rel="alternate"; hreflang="uk", <http://example.com/dashboard/episodes/12>; rel="alternate"; hreflang="x-default"`, w.Header().Get("Link"))
+	require.Empty(t, w.Header().Get("Link"), "a page behind sign-in has no language versions to announce")
 	require.Equal(t, "private, no-cache, no-store, max-age=0, must-revalidate", w.Header().Get("Cache-Control"))
 
 	require.Contains(t, get(h, "/dashboard/episodes/new").Body.String(), "<title>New</title>", "static segments win over dynamic ones")
@@ -108,13 +120,25 @@ func TestPages(t *testing.T) {
 	rd := get(h, "/fr/reports")
 	require.Equal(t, 307, rd.Code, "a redirect-only page answers 307")
 	require.Equal(t, "/dashboard/reports", rd.Header().Get("Location"))
-	require.NotEmpty(t, rd.Header().Get("Link"))
+	require.Empty(t, rd.Header().Get("Link"), "a redirect has no translations")
 
 	nf := get(h, "/no-such-page")
 	require.Equal(t, 404, nf.Code)
-	require.Contains(t, nf.Body.String(), "<title>404: This page could not be found.</title>")
+	require.Contains(t, nf.Body.String(), "<title>Page not found</title>")
+	require.Empty(t, nf.Header().Get("Link"), "an error page has no translations")
+	require.Contains(t, get(h, "/fr/no-such-page").Body.String(), "<title>Page introuvable</title>")
+	require.Contains(t, get(h, "/uk/no-such-page").Body.String(), `<meta name="robots" content="noindex"/><title>404: This page could not be found.</title>`, "a build without a not-found page still says so")
 	require.Equal(t, 404, get(h, "/admin/nope").Code)
 	require.Equal(t, 404, get(h, "/missing.png").Code)
+}
+
+// The Link header repeats the head's own language links, so the two cannot
+// disagree, and takes nothing from the request.
+func TestLinkHeaderComesFromTheHead(t *testing.T) {
+	h := newHandler(t)
+	w := get(h, "/product", "X-Forwarded-Host", "evil.example", "X-Forwarded-Proto", "https")
+	require.Equal(t, `<https://migraine.club/product>; rel="alternate"; hreflang="en", <https://migraine.club/fr/product?a=1&b=2>; rel="alternate"; hreflang="fr"`, w.Header().Get("Link"))
+	require.Empty(t, get(h, "/fr/product").Header().Get("Link"), "no links in the head, no header")
 }
 
 func TestSignedOutVisitorsGoToSignIn(t *testing.T) {
@@ -252,7 +276,7 @@ func TestPageHooks(t *testing.T) {
 
 	w = get(h, "/dashboard/episodes/missing")
 	require.Equal(t, 404, w.Code)
-	require.Contains(t, w.Body.String(), "404: This page could not be found.")
+	require.Contains(t, w.Body.String(), "<title>Page not found</title>")
 
 	require.Contains(t, get(h, "/").Body.String(), "<title>Home</title>", "other patterns are untouched")
 }
@@ -273,7 +297,7 @@ func TestSitemapHook(t *testing.T) {
 
 func TestTestersPageIsPublic(t *testing.T) {
 	r := httptest.NewRequest(http.MethodGet, "/de/testers", nil)
-	value, _ := pageCacheControl(httptest.NewRecorder(), r, Route{Pattern: "/testers"}, http.StatusOK)
+	value := pageCacheControl(httptest.NewRecorder(), r, Route{Pattern: "/testers"}, http.StatusOK)
 	require.NotEqual(t, privatePage, value, "the invitation is the same for every signed-out visitor")
 }
 
@@ -290,11 +314,12 @@ func TestMarketingPageCaching(t *testing.T) {
 	unprefixed := get(h, "/", "Cookie", "NEXT_LOCALE=en")
 	require.Equal(t, 200, unprefixed.Code)
 	require.Equal(t, "public, max-age=0, must-revalidate", unprefixed.Header().Get("Cache-Control"),
-		"an unprefixed page redirects by cookie and Accept-Language, so no shared cache may reuse it")
-	require.Contains(t, unprefixed.Header().Get("Vary"), "Cookie")
-	require.Contains(t, unprefixed.Header().Get("Vary"), "Accept-Language")
+		"the English pages are checked with the server, so they are current after a deploy")
+	require.NotContains(t, unprefixed.Header().Get("Vary"), "Cookie", "the page no longer depends on the visitor")
+	require.NotContains(t, unprefixed.Header().Get("Vary"), "Accept-Language")
+	require.Equal(t, unprefixed.Header().Get("Cache-Control"), get(h, "/").Header().Get("Cache-Control"))
 
-	setsCookie := get(h, "/")
+	setsCookie := get(h, "/fr")
 	require.NotEmpty(t, setsCookie.Header().Get("Set-Cookie"))
 	require.Equal(t, private, setsCookie.Header().Get("Cache-Control"), "a response that sets a cookie is never public")
 
@@ -322,9 +347,9 @@ func TestPagesDeclareTheirLanguage(t *testing.T) {
 func TestPrerenderedBodies(t *testing.T) {
 	dist := fstest.MapFS{
 		"index.html":  {Data: []byte("<!doctype html><html><head><!--app-head--></head><body></body></html>")},
-		"heads.json":  {Data: []byte(`{"/": {"en": "<title>Home</title>", "fr": "<title>Accueil</title>"}, "/blog/:slug": {"en": "<title>Post</title>"}, "/dashboard": {"en": "<title>D</title>"}}`)},
+		"heads.json":  {Data: []byte(`{"/": {"en": "<title>Home</title>", "fr": "<title>Accueil</title>"}, "/blog/:slug": {"en": "<title>Post</title>"}, "/dashboard": {"en": "<title>D</title>"}, "*": {"en": "<title>Gone</title>"}}`)},
 		"routes.json": {Data: []byte(`[{"pattern":"/","localized":true},{"pattern":"/blog/:slug","localized":true},{"pattern":"/dashboard","localized":true,"requiresUser":true}]`)},
-		"bodies.json": {Data: []byte(`{"/": {"en": "<main><h1>Diary</h1><script type=\"application/ld+json\">{}</script></main>", "fr": "<main><h1>Journal</h1></main>"}}`)},
+		"bodies.json": {Data: []byte(`{"/": {"en": "<main><h1>Diary</h1><script type=\"application/ld+json\">{}</script></main>", "fr": "<main><h1>Journal</h1></main>"}, "*": {"en": "<main><h1>No page</h1></main>"}}`)},
 	}
 	h, err := New(dist, Config{})
 	require.NoError(t, err)
@@ -346,7 +371,11 @@ func TestPrerenderedBodies(t *testing.T) {
 
 	require.Contains(t, get(h, "/blog/hello", "Cookie", "NEXT_LOCALE=en").Body.String(), "<body><article><h1>hello</h1></article></body>", "a hook's body is not marked for hydration")
 	require.Contains(t, get(h, "/dashboard", "Cookie", "NEXT_LOCALE=en").Body.String(), "<body></body>", "pages without a prerendered body stay empty")
-	require.Contains(t, get(h, "/no-such-page").Body.String(), "<body></body>")
+	nf := get(h, "/no-such-page")
+	require.Equal(t, 404, nf.Code)
+	require.Contains(t, nf.Body.String(), "<title>Gone</title>")
+	require.Contains(t, nf.Body.String(), "<body><main><h1>No page</h1></main></body>", "the client renders over the not-found page")
+	require.Contains(t, get(h, "/fr/no-such-page").Body.String(), "<body></body>")
 	require.Equal(t, 404, get(h, "/bodies.json").Code, "the build's bodies are not a public file")
 }
 

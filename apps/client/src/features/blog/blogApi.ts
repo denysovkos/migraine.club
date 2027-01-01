@@ -4,12 +4,36 @@ export type BlogPostMeta = {
   title: string;
   /** YYYY-MM-DD */
   date: string;
+  /** YYYY-MM-DD, the publishing date until the post is revised. */
+  updated: string;
+  author: string;
+  /** The language the text is written in: English when the page's locale has no translation. */
+  lang: string;
   description: string;
 };
 
 export type BlogPost = BlogPostMeta & { body: string };
 
+/**
+ * What the server embedded in the page for this request (DataScript in
+ * internal/service/blog/html.go): the same data /api/blog/posts returns.
+ * Reading it here means the first load shows its content without a second
+ * request, which a crawler may not make.
+ */
+function embedded<T>(slug: string, locale: string): T | null {
+  const text = typeof document === 'undefined' ? null : document.getElementById('blog-data')?.textContent;
+  if (!text) {
+    return null;
+  }
+  const page = JSON.parse(text) as { slug: string; locale: string; data: T };
+  return page.slug === slug && page.locale === locale ? page.data : null;
+}
+
 export async function fetchBlogPosts(locale: string): Promise<BlogPostMeta[]> {
+  const page = embedded<{ posts: BlogPostMeta[] }>('', locale);
+  if (page) {
+    return page.posts;
+  }
   const res = await fetch(`/api/blog/posts?locale=${encodeURIComponent(locale)}`);
   if (!res.ok) {
     throw new Error('Failed to load blog posts');
@@ -26,6 +50,11 @@ const postRequests = new Map<string, Promise<BlogPost | null>>();
 export function fetchBlogPost(slug: string, locale: string): Promise<BlogPost | null> {
   const key = `${locale}:${slug}`;
   let request = postRequests.get(key);
+  const page = request ? null : embedded<BlogPost>(slug, locale);
+  if (page) {
+    request = Promise.resolve(page);
+    postRequests.set(key, request);
+  }
   if (!request) {
     request = fetch(`/api/blog/posts/${encodeURIComponent(slug)}?locale=${encodeURIComponent(locale)}`)
       .then(async (res) => {

@@ -12,6 +12,7 @@ import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
 import { jsonLdHtml } from '@/utils/jsonLd';
 import { marketingMetadata } from '@/utils/seo';
+import { softwareApplicationJsonLd } from '@/utils/siteJsonLd';
 import '../marketing.css';
 
 const fraunces = Fraunces({
@@ -36,18 +37,19 @@ export async function generateMetadata(props: { params: Promise<{ locale: string
 }
 
 const ProductPage = async (props: { params: Promise<{ locale: string }> }) => {
-  setRequestLocale((await props.params).locale);
+  const { locale } = await props.params;
+  setRequestLocale(locale);
   return (
     <>
       <Navbar />
-      <ProductContent />
+      <ProductContent locale={locale} />
       <Footer />
       <StickyCtaBar />
     </>
   );
 };
 
-async function ProductContent() {
+async function ProductContent({ locale }: { locale: string }) {
   const t = await getTranslations('ProductPage');
   const mk = await getTranslations('Marketing');
 
@@ -63,14 +65,7 @@ async function ProductContent() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@graph': [
-      {
-        '@type': 'SoftwareApplication',
-        'name': 'Migraine Club',
-        'applicationCategory': 'HealthApplication',
-        'operatingSystem': 'iOS, Android, Web',
-        'description': t('schema_app_description'),
-        'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
-      },
+      softwareApplicationJsonLd(t('schema_app_description'), locale),
       {
         '@type': 'FAQPage',
         'mainEntity': faqItems.map(item => ({

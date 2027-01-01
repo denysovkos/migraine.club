@@ -1,6 +1,7 @@
 ---
 title: "Reading your own headache diary: pattern or coincidence?"
 date: 2026-12-31
+updated: 2027-01-01
 description: Why patterns in a small personal diary can mislead, using base rates and published research on recall, perceived triggers and warning symptoms.
 ---
 
@@ -10,7 +11,7 @@ You open your diary and see it: 3 of your last 4 attacks came after a cloudy day
 
 Start with what a diary fixes. A 2020 analysis of a trial used [182 people with migraine](https://doi.org/10.1177/0333102420949180). They kept a daily electronic diary and also answered a monthly recall questionnaire. The diary averaged 13.7 headache days per 28-day period. The recall questionnaire averaged 11.1.
 
-The questionnaire gave lower counts in all four periods. The authors concluded that monthly recall may underestimate headache frequency. Recall and diary data are not interchangeable.
+The questionnaire gave lower counts in all four periods. The authors concluded that monthly recall may underestimate headache frequency. Recall and diary data are not interchangeable. An earlier post covers [what a diary captures that memory doesn't](/blog/why-a-headache-diary-beats-memory).
 
 So a diary gives a better count of days. A better count doesn't explain why the days happen. That second step is where patterns mislead.
 
@@ -20,7 +21,7 @@ A base rate is how often something happens in general. Say you log 30 days, and 
 
 If clouds and headaches were unrelated, you'd expect about 3 of your 9 headache days to fall on cloudy days. Seeing 4 would not be a surprise. The only way to judge an overlap is to compare it with this expected count.
 
-This is an example with made-up numbers. It shows the arithmetic, not a result about weather. With so few days, one or two extra overlaps change the picture a lot. A 30-day diary is a small dataset.
+This is an example with made-up numbers. It shows the arithmetic, not a result about weather. What the studies found is in [can the weather really trigger a migraine](/blog/weather-and-migraine). With so few days, one or two extra overlaps change the picture a lot. A 30-day diary is a small dataset.
 
 ## How common are perceived triggers?
 
@@ -50,7 +51,7 @@ The sample was small: 34 people, with a median of 28 days each. Even a careful d
 
 ## What can a diary show your doctor?
 
-A diary is strong at counting. It records headache days, medication days and how long attacks last. Those counts are the numbers doctors and trials use.
+A diary is strong at counting. It records headache days, medication days and how long attacks last. Those counts are the numbers doctors and trials use. [Migraine Club](/product) shows each of them with its coverage, the share of days that have an entry.
 
 A pattern in your own records is a question, not an answer. Questions you could bring to your doctor:
 

@@ -1,6 +1,7 @@
 ---
 title: "Holiday migraine triggers: what the studies found"
 date: 2026-12-16
+updated: 2027-01-01
 description: Late nights, alcohol and irregular meals are common holiday-season changes. Four studies show how often people report them as triggers, and how firm that evidence is.
 ---
 
@@ -10,7 +11,7 @@ A holiday week changes almost everything at once: bedtime, meals, drinks and the
 
 Kelman asked 1,207 people with migraine to rate their triggers. 75.9% reported at least one trigger ([Kelman, 2007](https://pubmed.ncbi.nlm.nih.gov/17403039/)).
 
-Stress led the list at 79.7%. Hormones in women came second at 65.1%. Not eating came third at 57.3%, and weather followed at 53.2%. Sleep disturbance was reported by 49.8%, alcohol by 37.8% and sleeping late by 32.0%.
+Stress led the list at 79.7%. Hormones in women came second at 65.1%. Not eating came third at 57.3%, and weather followed at 53.2%. Sleep disturbance was reported by 49.8%, alcohol by 37.8% and sleeping late by 32.0%. Separate posts look at the studies on [weather](/blog/weather-and-migraine) and [sleep](/blog/sleep-and-migraine).
 
 These are ratings of the average attack. They show what people believe sets off their attacks. They don't prove that each item causes an attack.
 
@@ -48,7 +49,7 @@ The studies also use different methods, so their numbers can't be added together
 
 ## What can the reader take to a doctor?
 
-How to handle holiday changes in sleep, meals or alcohol is a decision for the reader and their doctor. The studies above describe groups of people, not individuals.
+How to handle holiday changes in sleep, meals or alcohol is a decision for the reader and their doctor. The studies above describe groups of people, not individuals. A record of your own weeks is a different kind of evidence, and the [tour of Migraine Club](/tour) shows what such a diary looks like.
 
 Some questions a person could bring to an appointment:
 

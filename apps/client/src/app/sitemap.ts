@@ -10,7 +10,7 @@ import { SITEMAP_PAGES } from './sitemapPages';
 /**
  * The static pages of every locale, with hreflang alternates. lastmod comes
  * from git history (sitemap-lastmod.json), never from the build time; the Go
- * server adds the live blog posts (internal/service/blog).
+ * server adds the blog index and the live posts (internal/service/blog).
  */
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = getBaseUrl();

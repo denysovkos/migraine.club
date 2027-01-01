@@ -36,6 +36,9 @@ const DEFAULT_LOCALE = 'en';
 /** The marketing pages rendered at build time (route patterns, routes.json). */
 export const PRERENDERED_PAGES = ['/', '/tour', '/product', '/mcp', '/install', '/testers', '/help/install-notifications', '/privacy', '/terms', '/impressum'];
 
+/** '*' is the 404 page, which the server sends for any URL no page matches. */
+const BODIES = [...PRERENDERED_PAGES, '*'];
+
 function pathname(locale: string, route: string): string {
   if (locale === DEFAULT_LOCALE) {
     return route;
@@ -60,10 +63,10 @@ async function main() {
       logError(...args);
     }
   };
-  for (const route of PRERENDERED_PAGES) {
+  for (const route of BODIES) {
     bodies[route] = {};
     for (const locale of LOCALES) {
-      const url = `https://www.migraine.club${pathname(locale, route)}`;
+      const url = `https://www.migraine.club${pathname(locale, route === '*' ? '/404' : route)}`;
       try {
         const result = await renderBody(url);
         if ('error' in result) {

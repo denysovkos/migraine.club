@@ -12,14 +12,17 @@ test.describe('blog', () => {
   test('lists posts and opens one', async ({ page }) => {
     await page.goto('/blog');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Blog' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /^Migraine blog: / })).toBeVisible();
 
     await page.getByRole('link', { name: new RegExp(TITLE) }).click();
 
     await expect(page).toHaveURL(`/blog/${SLUG}`);
     await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Memory is a poor record-keeper' })).toBeVisible();
-    await expect(page).toHaveTitle(`${TITLE} – Migraine Club`);
+    await expect(page).toHaveTitle(`${TITLE} | Migraine Club`);
+    await expect(page.getByText('By Migraine Club')).toBeVisible();
+    await expect(page.locator('dl', { hasText: 'Published' }).locator('time').first()).toHaveAttribute('datetime', '2026-11-30');
+    await expect(page.getByRole('link', { name: 'See the app first' })).toHaveAttribute('href', '/tour');
 
     await page.getByRole('link', { name: /All posts/ }).click();
 
@@ -37,28 +40,48 @@ test.describe('blog', () => {
     const html = await res!.text();
 
     expect(res!.status()).toBe(200);
-    expect(html).toContain(`<title>${TITLE} – Migraine Club</title>`);
-    expect(html).toMatch(new RegExp(`<link rel="canonical" href="[^"]+/fr/blog/${SLUG}"/>`));
+    expect(html).toContain(`<title>${TITLE} | Migraine Club</title>`);
+    // No French translation: the text belongs to the English URL.
+    expect(html).toMatch(new RegExp(`<link rel="canonical" href="https?://[^/"]+/blog/${SLUG}"/>`));
+    expect(html).not.toContain('hrefLang');
+    expect(res!.headers().link).toBeUndefined();
     expect(html).toMatch(/<script nonce="[^"]+" type="application\/ld\+json">\{[^<]*"@type":"BlogPosting"/);
 
     await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible();
     expect(violations).toEqual([]);
   });
 
+  test('a language without posts points to the English blog and is not indexed', async ({ page }) => {
+    const res = await page.goto('/uk/blog');
+    const html = await res!.text();
+
+    expect(html).toContain('<meta name="robots" content="noindex, follow"/>');
+    expect(html).not.toContain(`/uk/blog/${SLUG}`);
+    await expect(page.getByRole('heading', { level: 1, name: /^Блог про мігрень/ })).toBeVisible();
+    await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(0);
+
+    await page.getByRole('link', { name: /Читати блог англійською/ }).click();
+
+    await expect(page).toHaveURL('/blog');
+    await expect(page.getByRole('link', { name: new RegExp(TITLE) })).toBeVisible();
+  });
+
   test('unknown posts are a 404', async ({ page, request }) => {
     const res = await page.goto('/blog/no-such-post');
 
     expect(res!.status()).toBe(404);
-    await expect(page.getByText(/could not be found/i)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'This page doesn’t exist.' })).toBeVisible();
 
     expect((await request.get('/api/blog/posts/no-such-post')).status()).toBe(404);
   });
 
   test('the API, RSS feed and sitemap list the post', async ({ request }) => {
-    const list = await request.get('/api/blog/posts?locale=uk');
+    const list = await request.get('/api/blog/posts');
 
     expect(list.status()).toBe(200);
-    expect((await list.json()).posts).toContainEqual(expect.objectContaining({ slug: SLUG, title: TITLE }));
+    expect((await list.json()).posts).toContainEqual(expect.objectContaining({ slug: SLUG, title: TITLE, lang: 'en', author: 'Migraine Club' }));
+    // Only what is written in a language is listed in it.
+    expect(await (await request.get('/api/blog/posts?locale=uk')).json()).toEqual({ posts: [] });
 
     const feed = await request.get('/blog/feed.xml');
 
@@ -74,7 +97,7 @@ test.describe('blog', () => {
 
     expect(sitemap).toMatch(new RegExp(`<loc>[^<]+/blog/${SLUG}</loc>`));
     // The post has no Ukrainian translation: /uk/blog/{slug} shows the English
-    // text, is noindex and stays out of the sitemap.
+    // text, names the English URL as canonical and stays out of the sitemap.
     expect(sitemap).not.toMatch(new RegExp(`<loc>[^<]+/uk/blog/${SLUG}</loc>`));
     expect(sitemap).toMatch(/<loc>[^<]+\/blog<\/loc>/);
   });

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { clearBlogPostCache, fetchBlogPost, fetchBlogPosts } from './blogApi';
@@ -8,7 +9,52 @@ function json(body: unknown, status = 200) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  document.body.innerHTML = '';
   clearBlogPostCache();
+});
+
+// The server writes the page's data into it (DataScript, internal/service/blog).
+function embed(slug: string, locale: string, data: unknown) {
+  const script = document.createElement('script');
+  script.type = 'application/json';
+  script.id = 'blog-data';
+  script.textContent = JSON.stringify({ slug, locale, data });
+  document.body.append(script);
+}
+
+describe('data embedded in the page', () => {
+  it('answers without a request, which a crawler may not make', async () => {
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    embed('', 'de', { posts: [{ slug: 'a' }] });
+
+    await expect(fetchBlogPosts('de')).resolves.toEqual([{ slug: 'a' }]);
+
+    document.body.innerHTML = '';
+    embed('a', 'en', { slug: 'a', body: 'b' });
+
+    await expect(fetchBlogPost('a', 'en')).resolves.toEqual({ slug: 'a', body: 'b' });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Once read, the post outlives the element.
+    document.body.innerHTML = '';
+
+    await expect(fetchBlogPost('a', 'en')).resolves.toEqual({ slug: 'a', body: 'b' });
+  });
+
+  it('is only used for its own page and locale', async () => {
+    const fetchMock = vi.fn(async () => json({ posts: [] }));
+    vi.stubGlobal('fetch', fetchMock);
+    embed('a', 'en', { slug: 'a', body: 'b' });
+
+    await fetchBlogPosts('en');
+    await fetchBlogPost('b', 'en');
+    await fetchBlogPost('a', 'de');
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
 });
 
 describe('fetchBlogPosts', () => {

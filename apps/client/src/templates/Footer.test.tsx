@@ -9,6 +9,12 @@ vi.mock('next/font/google', () => ({
 
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
+  useLocale: () => 'de',
+}));
+
+vi.mock('@/libs/i18nNavigation', () => ({
+  useRouter: () => ({ push: () => {} }),
+  usePathname: () => '/testers',
 }));
 
 describe('Footer', () => {
@@ -21,6 +27,24 @@ describe('Footer', () => {
     for (const href of ['/tour', '/product', '/install', '/mcp', '/blog', '/privacy', '/terms', '/impressum']) {
       expect(hrefs.filter(h => h === href)).toHaveLength(1);
     }
+  });
+
+  it('links the page in every language, for crawlers too', () => {
+    render(<Footer />);
+
+    const links = within(screen.getByRole('navigation', { name: 'languages' })).getAllByRole('link');
+
+    expect(links.map(a => [a.getAttribute('hreflang'), a.getAttribute('href')])).toEqual([
+      ['en', '/testers'],
+      ...['de', 'es', 'fr', 'it', 'pl', 'pt', 'uk'].map(l => [l, `/${l}/testers`]),
+    ]);
+    expect(links.filter(a => a.hasAttribute('aria-current')).map(a => a.textContent)).toEqual(['Deutsch']);
+  });
+
+  it('leaves the languages out on a page that has one', () => {
+    render(<Footer languages={false} />);
+
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
   });
 
   it('puts every link in a column with a heading', () => {

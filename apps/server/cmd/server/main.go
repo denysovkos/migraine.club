@@ -157,13 +157,14 @@ func run() error {
 	opts := server.Options{}
 	if dist := os.Getenv("SPA_DIST"); dist != "" {
 		// The client build (apps/client/dist) serves every page.
-		pages, err := spa.New(os.DirFS(dist), spa.Config{EnableInsights: cfg.EnableInsights, AppURL: cfg.AppURL})
+		pages, err := spa.New(os.DirFS(dist), spa.Config{EnableInsights: cfg.EnableInsights})
 		if err != nil {
 			return err
 		}
 		// The blog's posts are known at runtime, not at build time.
 		pages.HandlePage("/blog/:slug", blogapi.PostPage(deps, blog.Default()))
 		pages.HandleBody("/blog/:slug", blogapi.PostBody(deps, blog.Default()))
+		pages.HandlePage("/blog", blogapi.IndexPage(deps, blog.Default()))
 		pages.HandleBody("/blog", blogapi.IndexBody(deps, blog.Default()))
 		pages.SetSitemap(blogapi.Sitemap(deps, blog.Default()))
 		opts.Fallback = pages

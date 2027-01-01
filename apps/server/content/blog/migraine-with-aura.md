@@ -1,6 +1,7 @@
 ---
 title: Migraine with aura, what happens and when it's urgent
 date: 2026-12-19
+updated: 2027-01-01
 description: What ICHD-3, a Danish population study and the NHS say about aura symptoms, how long they last, and which symptoms the NHS lists as urgent.
 ---
 
@@ -16,7 +17,7 @@ ICHD-3 lists 6 types of aura symptom: visual, sensory, speech and language, moto
 
 ICHD-3 says visual aura is the most common type. It occurs in over 90% of people with migraine with aura, at least in some attacks. It often shows as a zigzag figure near the point of fixation that may slowly spread to one side ([ICHD-3, 1.2](https://ichd-3.org/1-migraine/1-2-migraine-with-aura/)).
 
-The next most common type is sensory. ICHD-3 describes pins and needles that move slowly from the point of origin and affect part of one side of the body, the face or the tongue. Numbness can follow. Speech problems are less frequent ([ICHD-3, 1.2](https://ichd-3.org/1-migraine/1-2-migraine-with-aura/)).
+The next most common type is sensory. ICHD-3 describes pins and needles that move slowly from the point of origin and affect part of one side of the body, the face or the tongue. Numbness can follow. Speech problems are less frequent ([ICHD-3, 1.2](https://ichd-3.org/1-migraine/1-2-migraine-with-aura/)). The features of the headache itself are in our post on [how doctors tell migraine from tension-type headache](/blog/how-to-tell-migraine-from-tension-headache).
 
 The Danish study found the same order. Of the 163 people with aura, 99% had visual symptoms, 31% sensory, 18% aphasic and 6% motor symptoms. (Aphasic means trouble with speech or language.) The authors described the typical visual aura as a flickering, uncoloured zigzag line that gradually moves toward the edge of one half of the visual field ([Russell and Olesen, 1996](https://doi.org/10.1093/brain/119.2.355)).
 
@@ -53,7 +54,7 @@ This list comes from the [NHS](https://www.nhs.uk/conditions/migraine/). We add 
 
 ## What could a person ask a doctor?
 
-These are questions only. The answers belong to the doctor.
+These are questions only. The answers belong to the doctor. Details fade between an attack and an appointment, which is [why a headache diary beats memory](/blog/why-a-headache-diary-beats-memory). The [tour](/tour) shows how Migraine Club records an attack.
 
 - Do my symptoms fit the ICHD-3 description of aura?
 - Does my history change how my doctor thinks about my risk factors?

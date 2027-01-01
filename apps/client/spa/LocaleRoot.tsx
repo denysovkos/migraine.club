@@ -9,7 +9,7 @@ import { DevMobileAuditGate } from '@/components/dev/DevMobileAuditGate';
 import { ServiceWorkerRegister } from '@/components/pwa';
 import { AnalyticsScripts, CookieBanner } from '@/features/consent';
 
-import { setDocument } from './metadata';
+import { BODY_CLASS, setDocument } from './metadata';
 import { ScrollToTarget } from './ScrollToTarget';
 import { currentLocale } from './shims/locale-state';
 
@@ -18,7 +18,7 @@ export function LocaleRoot({ locale }: { locale: string }) {
   // routes only (see the next/font shim).
   const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-inter' });
   useLayoutEffect(() => {
-    setDocument({ lang: locale, htmlClass: inter.variable, bodyClass: 'bg-background font-sans text-foreground antialiased' });
+    setDocument({ lang: locale, htmlClass: inter.variable, bodyClass: BODY_CLASS });
   }, [locale, inter.variable]);
   return (
     <>

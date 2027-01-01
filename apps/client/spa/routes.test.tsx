@@ -1,12 +1,14 @@
-import { act, render, screen } from '@testing-library/react';
+import fr from '@migraine/locales/fr.json';
+import uk from '@migraine/locales/uk.json';
+import { act, render, screen, within } from '@testing-library/react';
 import { isValidElement, use } from 'react';
 import { createMemoryRouter, matchRoutes, RouterProvider, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { errorBoundary, resolveAsync, routes, settled } from './routes';
+import { captureServerPage } from './serverPage';
+import { loadLocale } from './shims/locale-state';
 import { notFound, redirect } from './shims/next-navigation';
-
-vi.mock('./NotFoundPage', () => ({ NotFoundPage: () => <h1>404</h1> }));
 
 const captureException = vi.hoisted(() => vi.fn());
 vi.mock('@sentry/react', () => ({ captureException }));
@@ -97,10 +99,11 @@ describe('ErrorBoundary', () => {
   });
 
   it('renders the 404 page for notFound()', async () => {
+    await loadLocale('fr');
     setup(() => notFound());
 
-    expect(await screen.findByRole('heading', { name: '404' })).toBeInTheDocument();
-  });
+    expect(await screen.findByRole('heading', { name: fr.NotFound.title }, { timeout: 20_000 })).toBeInTheDocument();
+  }, 30_000);
 
   it('reports anything else to Sentry and shows the global error page', async () => {
     const boom = new Error('boom');
@@ -115,17 +118,70 @@ describe('ErrorBoundary', () => {
 
     expect(document.documentElement).toHaveAttribute('lang', 'fr');
     expect(document.title).toBe('');
+    // A document that could not show its page must not be indexed.
+    expect(document.querySelector('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  });
+
+  // Googlebot may not fetch /api/, and a cached page can name bundles that a
+  // deploy has replaced. The page it was sent must survive both.
+  describe('on a page the server sent complete', () => {
+    beforeEach(() => {
+      document.title = 'Migraine blog';
+      document.body.innerHTML = '<main><h1>Migraine blog</h1><a href="/blog/diary">Diary</a></main>';
+      captureServerPage();
+      document.body.innerHTML = '';
+    });
+
+    afterEach(() => {
+      window.history.replaceState(null, '', '/');
+      document.body.innerHTML = '';
+      captureServerPage();
+    });
+
+    it('keeps the server page and its title, and still reports the error', async () => {
+      const boom = new Error('Failed to load blog posts');
+      setup(() => {
+        throw boom;
+      });
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Migraine blog' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Diary' })).toHaveAttribute('href', '/blog/diary');
+      expect(screen.queryByText(/Application error/)).not.toBeInTheDocument();
+      expect(document.title).toBe('Migraine blog');
+      expect(document.querySelector('meta[name="robots"]')).toBeNull();
+
+      await vi.waitFor(() => expect(captureException).toHaveBeenCalledWith(boom));
+    });
+
+    it('shows the error page once the visitor has moved on', async () => {
+      window.history.replaceState(null, '', '/dashboard');
+      setup(() => {
+        throw new Error('boom');
+      });
+
+      expect(await screen.findByText(/Application error/)).toBeInTheDocument();
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument();
+    });
   });
 });
 
 describe('routes', () => {
-  it('answers a URL no page matches with the bare 404, outside the locale layout', async () => {
+  it('answers a URL no page matches with the 404 page, in its language and with ways on', async () => {
     const router = createMemoryRouter(routes(), { initialEntries: ['/uk/no-such-page'] });
+    await vi.waitFor(() => expect(router.state.initialized).toBe(true), 20_000);
     render(<RouterProvider router={router} />);
 
-    expect(await screen.findByRole('heading', { name: '404' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: uk.NotFound.title }, { timeout: 20_000 })).toBeInTheDocument();
     expect(router.state.matches.map(m => m.route.path)).toEqual(['*']);
-  });
+    expect(document.title).toBe(uk.NotFound.meta_title);
+    expect(document.documentElement).toHaveAttribute('lang', 'uk');
+
+    const main = within(screen.getByRole('main'));
+
+    expect(main.getAllByRole('link').map(a => a.getAttribute('href'))).toEqual(['/uk', '/uk/product', '/uk/tour', '/uk/blog']);
+    // The page has no other language versions to link to.
+    expect(screen.queryByRole('navigation', { name: uk.Footer.languages })).not.toBeInTheDocument();
+  }, 30_000);
 
   // Pages outside [locale] (share links, admin) are found by a glob relative
   // to this directory; a wrong path leaves those trees empty and every such
