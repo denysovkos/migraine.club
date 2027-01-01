@@ -1,3 +1,9 @@
+## [1.55.1](https://github.com/denysovkos/migraine.club/compare/v1.55.0...v1.55.1) (2027-01-01)
+
+### Bug Fixes
+
+* **offline:** do not count security reports as writes ([#183](https://github.com/denysovkos/migraine.club/issues/183)) ([7afdd02](https://github.com/denysovkos/migraine.club/commit/7afdd02a5a47fbcb052e2afb85309448c319c25e))
+
 # [1.55.0](https://github.com/denysovkos/migraine.club/compare/v1.54.1...v1.55.0) (2027-01-01)
 
 ### Features
