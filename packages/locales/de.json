@@ -1748,7 +1748,7 @@
   },
   "CookieBanner": {
     "title": "Deine Privatsphäre ist uns wichtig",
-    "description": "Cookies halten dich angemeldet. Nur wenn du es erlaubst, zeigen uns Umami und Google Analytics auch, wie Menschen die Seite finden und nutzen.",
+    "description": "Cookies halten dich angemeldet. Nur mit deiner Erlaubnis zeigen uns Umami und Google Analytics, wie Menschen die Seite nutzen.",
     "essential_label": "Notwendig",
     "essential_description": "Erforderlich für Anmeldung, Sicherheit und Grundfunktionen.",
     "analytics_label": "Analyse",

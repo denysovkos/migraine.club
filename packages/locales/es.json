@@ -1748,7 +1748,7 @@
   },
   "CookieBanner": {
     "title": "Valoramos tu privacidad",
-    "description": "Las cookies mantienen tu sesión iniciada. Solo si lo permites, Umami y Google Analytics nos muestran también cómo la gente encuentra y usa el sitio.",
+    "description": "Las cookies mantienen tu sesión iniciada. Solo con tu permiso, Umami y Google Analytics nos muestran cómo se usa el sitio.",
     "essential_label": "Esenciales",
     "essential_description": "Necesarias para el inicio de sesión, la seguridad y el funcionamiento básico.",
     "analytics_label": "Análisis",

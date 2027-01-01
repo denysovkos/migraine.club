@@ -1748,7 +1748,7 @@
   },
   "CookieBanner": {
     "title": "Szanujemy Twoją prywatność",
-    "description": "Pliki cookie utrzymują Twoje logowanie. Tylko jeśli na to zezwolisz, Umami i Google Analytics pokazują nam też, jak ludzie znajdują stronę i jej używają.",
+    "description": "Pliki cookie utrzymują Twoje logowanie. Tylko za Twoją zgodą Umami i Google Analytics pokazują nam, jak ludzie używają strony.",
     "essential_label": "Niezbędne",
     "essential_description": "Wymagane do logowania, bezpieczeństwa i podstawowego działania.",
     "analytics_label": "Analityka",
