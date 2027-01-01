@@ -313,7 +313,9 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (request.method !== 'GET') {
-    if (url.pathname.startsWith('/api/') && request.method !== 'HEAD' && request.method !== 'OPTIONS') {
+    // Chromium sends its security (CSP) reports through the worker, about one
+    // per page load. Counted as writes, they made every saved copy look old.
+    if (url.pathname.startsWith('/api/') && url.pathname !== '/api/csp-report' && request.method !== 'HEAD' && request.method !== 'OPTIONS') {
       event.waitUntil(noteWrite().catch(() => {}));
     }
     return;

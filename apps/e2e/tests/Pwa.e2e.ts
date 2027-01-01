@@ -158,6 +158,33 @@ test('API responses are never stored by the browser\'s own cache', async ({ requ
   }
 });
 
+test('a reload answers from the device, and only a write by the user asks the server again', async ({ page }) => {
+  const savedAt = () => page.evaluate(async () =>
+    (await (await caches.open('migrennity-user-api')).match('/api/user/profile'))?.headers.get('X-Mc-Stored-At') ?? null);
+  await controlled(page);
+  await page.reload();
+
+  await expect.poll(savedAt).not.toBeNull();
+
+  const first = await savedAt();
+  // Chromium sends these through the service worker on its own, other
+  // browsers do not. Sent here so that every browser covers it.
+  await page.evaluate(() => fetch('/api/csp-report', { method: 'POST', body: '{}' }));
+  await page.reload();
+
+  await expect(page.getByRole('heading', { name: greeting })).toBeVisible();
+  expect(await savedAt()).toBe(first);
+
+  await page.evaluate(() => fetch('/api/user/profile', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ themePreference: 'light' }),
+  }));
+  await page.reload();
+
+  await expect.poll(savedAt).not.toBe(first);
+});
+
 test('the next person to sign in on this device never sees the previous user\'s data', async ({ page }) => {
   await controlled(page);
   await page.reload();
