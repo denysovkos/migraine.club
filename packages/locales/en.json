@@ -1775,7 +1775,8 @@
     "terms_checkbox_suffix": ".",
     "health_checkbox": "I consent to Migraine Club processing my health data (attacks, symptoms, triggers, medications, diary entries and similar) to run my diary.",
     "privacy_note": "How we handle your data is described in the",
-    "manage_data": "Export or delete my data"
+    "manage_data": "Export or delete my data",
+    "submit_failed": "That didn’t go through. Check your connection and try again."
   },
   "PrivacySettings": {
     "loading": "Loading...",
@@ -3932,5 +3933,11 @@
     "know_2": "Your health data is stored only after you agree to it. You can export it or delete your account in Settings → Privacy.",
     "know_3": "The diary does not replace medical advice and makes no diagnosis.",
     "know_4": "You need to be at least 18."
+  },
+  "ConsentUnknown": {
+    "title": "We can’t reach Migraine Club right now",
+    "text": "Your diary can’t load here until the connection is back. You can still log an attack. Without a connection it stays on this device and syncs later.",
+    "attack_mode": "Open attack mode",
+    "retry": "Try again"
   }
 }

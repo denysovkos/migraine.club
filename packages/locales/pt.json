@@ -1775,7 +1775,8 @@
     "terms_checkbox_suffix": ".",
     "health_checkbox": "Consinto que o Migraine Club trate meus dados de saúde (crises, sintomas, gatilhos, medicamentos, registros do diário e similares) para manter meu diário.",
     "privacy_note": "Como tratamos seus dados está descrito na",
-    "manage_data": "Exportar ou excluir meus dados"
+    "manage_data": "Exportar ou excluir meus dados",
+    "submit_failed": "Não foi possível enviar. Verifique sua conexão e tente novamente."
   },
   "PrivacySettings": {
     "loading": "Carregando...",
@@ -3932,5 +3933,11 @@
     "know_2": "Seus dados de saúde só são salvos depois do seu consentimento. Em Configurações → Privacidade, você pode exportá-los ou excluir sua conta.",
     "know_3": "O diário não substitui a orientação médica e não faz diagnósticos.",
     "know_4": "Você precisa ter pelo menos 18 anos."
+  },
+  "ConsentUnknown": {
+    "title": "No momento não conseguimos acessar o Migraine Club",
+    "text": "Seu diário não pode ser carregado aqui até a conexão voltar. Mesmo assim, você pode registrar uma crise. Sem conexão, ela fica neste dispositivo e é sincronizada depois.",
+    "attack_mode": "Abrir o modo crise",
+    "retry": "Tentar novamente"
   }
 }

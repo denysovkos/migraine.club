@@ -1775,7 +1775,8 @@
     "terms_checkbox_suffix": ".",
     "health_checkbox": "Ich willige ein, dass Migraine Club meine Gesundheitsdaten (Attacken, Symptome, Auslöser, Medikamente, Tagebucheinträge und Ähnliches) verarbeitet, um mein Tagebuch zu führen.",
     "privacy_note": "Wie wir mit deinen Daten umgehen, steht in der",
-    "manage_data": "Meine Daten exportieren oder löschen"
+    "manage_data": "Meine Daten exportieren oder löschen",
+    "submit_failed": "Das hat nicht geklappt. Prüfe deine Verbindung und versuche es noch einmal."
   },
   "PrivacySettings": {
     "loading": "Wird geladen …",
@@ -3932,5 +3933,11 @@
     "know_2": "Deine Gesundheitsdaten werden erst gespeichert, wenn du zugestimmt hast. Unter Einstellungen → Datenschutz kannst du sie exportieren oder dein Konto löschen.",
     "know_3": "Das Tagebuch ersetzt keine ärztliche Beratung und stellt keine Diagnose.",
     "know_4": "Du musst mindestens 18 Jahre alt sein."
+  },
+  "ConsentUnknown": {
+    "title": "Migraine Club ist gerade nicht erreichbar",
+    "text": "Dein Tagebuch kann hier erst wieder laden, wenn die Verbindung zurück ist. Eine Attacke kannst du trotzdem eintragen. Ohne Verbindung bleibt sie auf diesem Gerät und wird später übertragen.",
+    "attack_mode": "Attackenmodus öffnen",
+    "retry": "Erneut versuchen"
   }
 }

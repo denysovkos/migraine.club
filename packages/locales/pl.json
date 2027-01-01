@@ -1775,7 +1775,8 @@
     "terms_checkbox_suffix": ".",
     "health_checkbox": "Wyrażam zgodę na przetwarzanie przez Migraine Club moich danych o zdrowiu (napadów, objawów, czynników wyzwalających, leków, wpisów w dzienniku i podobnych) w celu prowadzenia mojego dziennika.",
     "privacy_note": "O tym, co robimy z Twoimi danymi, przeczytasz tutaj:",
-    "manage_data": "Eksportuj lub usuń moje dane"
+    "manage_data": "Eksportuj lub usuń moje dane",
+    "submit_failed": "Nie udało się wysłać. Sprawdź połączenie i spróbuj ponownie."
   },
   "PrivacySettings": {
     "loading": "Ładowanie...",
@@ -3932,5 +3933,11 @@
     "know_2": "Dane o zdrowiu zapisujemy dopiero po Twojej zgodzie. W Ustawieniach → Prywatność możesz je wyeksportować lub usunąć konto.",
     "know_3": "Dzienniczek nie zastępuje porady lekarskiej i nie stawia diagnoz.",
     "know_4": "Musisz mieć co najmniej 18 lat."
+  },
+  "ConsentUnknown": {
+    "title": "Nie możemy teraz połączyć się z Migraine Club",
+    "text": "Dziennik nie wczyta się tutaj, dopóki nie wróci połączenie. Nadal możesz zapisać napad. Bez połączenia zostanie na tym urządzeniu i zsynchronizuje się później.",
+    "attack_mode": "Otwórz tryb napadu",
+    "retry": "Spróbuj ponownie"
   }
 }

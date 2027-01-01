@@ -1775,7 +1775,8 @@
     "terms_checkbox_suffix": ".",
     "health_checkbox": "Je consens à ce que Migraine Club traite mes données de santé (crises, symptômes, déclencheurs, médicaments, entrées du journal et similaires) pour tenir mon journal.",
     "privacy_note": "La façon dont nous traitons vos données est décrite dans la",
-    "manage_data": "Exporter ou supprimer mes données"
+    "manage_data": "Exporter ou supprimer mes données",
+    "submit_failed": "L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez."
   },
   "PrivacySettings": {
     "loading": "Chargement...",
@@ -3932,5 +3933,11 @@
     "know_2": "Vos données de santé ne sont enregistrées qu’après votre accord. Dans Paramètres → Confidentialité, vous pouvez les exporter ou supprimer votre compte.",
     "know_3": "Le journal ne remplace pas un avis médical et ne pose aucun diagnostic.",
     "know_4": "Vous devez avoir au moins 18 ans."
+  },
+  "ConsentUnknown": {
+    "title": "Migraine Club est injoignable pour le moment",
+    "text": "Votre journal ne peut pas se charger ici tant que la connexion n’est pas revenue. Vous pouvez quand même noter une crise. Sans connexion, elle reste sur cet appareil et se synchronise plus tard.",
+    "attack_mode": "Ouvrir le mode crise",
+    "retry": "Réessayer"
   }
 }
