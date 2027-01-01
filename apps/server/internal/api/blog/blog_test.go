@@ -110,11 +110,11 @@ func TestPostPageAndSitemapHooks(t *testing.T) {
 	require.Contains(t, body, "<h1>Live</h1>")
 	require.Contains(t, body, "<p>Body</p>")
 	require.Empty(t, blogapi.PostBody(d, store)(r, "/blog/later", "en"), "a future post has no body")
-	require.Contains(t, body, `id="blog-data">{"data":{"slug":"live"`, "the client starts from the data in the page")
+	require.Contains(t, body, `window.__blogPage={"data":{"slug":"live"`, "the client starts from the data in the page")
 	index := blogapi.IndexBody(d, store)(r, "/blog", "en")
 	require.Contains(t, index, `<a href="/blog/live">Live</a>`)
 	require.NotContains(t, index, "Later")
-	require.Contains(t, index, `id="blog-data">{"data":{"posts":[{"slug":"live"`)
+	require.Contains(t, index, `window.__blogPage={"data":{"posts":[{"slug":"live"`)
 	require.NotContains(t, blogapi.IndexBody(d, store)(r, "/blog", "fr"), "/blog/live", "no French posts yet")
 
 	indexHead, status := blogapi.IndexPage(d, store)(r, "/blog", "en", "<title>Blog</title>")

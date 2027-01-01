@@ -9,17 +9,13 @@ function json(body: unknown, status = 200) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  document.body.innerHTML = '';
+  delete window.__blogPage;
   clearBlogPostCache();
 });
 
-// The server writes the page's data into it (DataScript, internal/service/blog).
+// The server sets the page's data (DataScript, internal/service/blog).
 function embed(slug: string, locale: string, data: unknown) {
-  const script = document.createElement('script');
-  script.type = 'application/json';
-  script.id = 'blog-data';
-  script.textContent = JSON.stringify({ slug, locale, data });
-  document.body.append(script);
+  window.__blogPage = { slug, locale, data };
 }
 
 describe('data embedded in the page', () => {
@@ -32,14 +28,14 @@ describe('data embedded in the page', () => {
 
     await expect(fetchBlogPosts('de')).resolves.toEqual([{ slug: 'a' }]);
 
-    document.body.innerHTML = '';
+    delete window.__blogPage;
     embed('a', 'en', { slug: 'a', body: 'b' });
 
     await expect(fetchBlogPost('a', 'en')).resolves.toEqual({ slug: 'a', body: 'b' });
     expect(fetchMock).not.toHaveBeenCalled();
 
-    // Once read, the post outlives the element.
-    document.body.innerHTML = '';
+    // Once read, the post is kept.
+    delete window.__blogPage;
 
     await expect(fetchBlogPost('a', 'en')).resolves.toEqual({ slug: 'a', body: 'b' });
   });

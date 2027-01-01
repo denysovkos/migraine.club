@@ -62,7 +62,7 @@ func TestInlineLinksKeepTheirTargets(t *testing.T) {
 
 func TestDataScript(t *testing.T) {
 	out := DataScript("diary", "fr", Post{Slug: "diary", Title: "</script><b>"})
-	require.True(t, strings.HasPrefix(out, `<script type="application/json" id="blog-data">{`), out)
+	require.True(t, strings.HasPrefix(out, `<script>window.__blogPage={`), out)
 	require.Equal(t, 1, strings.Count(out, "</script>"), "the data cannot close the element")
 	require.Contains(t, out, `"slug":"diary"`)
 	require.Contains(t, out, `"locale":"fr"`)

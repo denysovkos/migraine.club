@@ -21,28 +21,50 @@ function pathOf(url: string): string {
   return new URL(url).pathname;
 }
 
-type Head = { title: string; h1: string; canonical: string; robots: string; languages: Record<string, string>; html: string; status: number; link: string };
+type Head = {
+  status: number;
+  /** The Link header. */
+  link: string;
+  title: string;
+  h1: string;
+  canonical: string;
+  robots: string;
+  languages: Record<string, string>;
+  /** What a reader sees: the body's text, without scripts. */
+  text: string;
+  jsonLd: Record<string, any>[];
+  footer: string[];
+  main: string[];
+  article: { links: string[]; times: string[] };
+};
 
-async function head(request: APIRequestContext, pathname: string): Promise<Head> {
+/** What the server sends for a path, parsed by the browser without running its scripts. */
+async function head(page: Page, request: APIRequestContext, pathname: string): Promise<Head> {
   const res = await request.get(pathname, { maxRedirects: 0 });
-  const html = await res.text();
-  const one = (re: RegExp) => re.exec(html)?.[1] ?? '';
+  const parsed = await page.evaluate((html) => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const attrs = (selector: string, name: string) => Array.from(doc.querySelectorAll(selector), el => el.getAttribute(name) ?? '');
+    const jsonLd = Array.from(doc.querySelectorAll('script[type="application/ld+json"]'), el => el.textContent ?? '');
+    const found = {
+      title: doc.title,
+      h1: doc.querySelector('h1')?.textContent ?? '',
+      canonical: attrs('link[rel="canonical"]', 'href')[0] ?? '',
+      robots: attrs('meta[name="robots"]', 'content')[0] ?? '',
+      languages: Object.fromEntries(Array.from(doc.querySelectorAll('link[rel="alternate"][hreflang]'), el => [el.getAttribute('hreflang')!, el.getAttribute('href')!])),
+      jsonLd,
+      footer: attrs('footer a[href]', 'href'),
+      main: attrs('main a[href]', 'href'),
+      article: { links: attrs('article a[href^="/"]', 'href'), times: attrs('article time', 'datetime') },
+    };
+    doc.querySelectorAll('script').forEach(el => el.remove());
+    return { ...found, text: doc.body.textContent ?? '' };
+  }, await res.text());
   return {
+    ...parsed,
     status: res.status(),
-    html,
-    title: one(/<title>([^<]*)<\/title>/),
-    h1: one(/<h1[^>]*>([\s\S]*?)<\/h1>/).replace(/<[^>]+>/g, ''),
-    canonical: one(/<link rel="canonical" href="([^"]+)"/),
-    robots: one(/<meta name="robots" content="([^"]+)"/),
-    languages: Object.fromEntries([...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/g)].map(m => [m[1]!, m[2]!])),
     link: res.headers().link ?? '',
+    jsonLd: parsed.jsonLd.map(text => JSON.parse(text)).flatMap(d => d['@graph'] ?? [d]),
   };
-}
-
-function jsonLd(html: string): Record<string, any>[] {
-  return [...html.matchAll(/<script[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
-    .map(m => JSON.parse(m[1]!))
-    .flatMap(d => d['@graph'] ?? [d]);
 }
 
 /** Loads a page as a crawler that refuses some requests, and waits until the client has taken over <body>. */
@@ -58,7 +80,7 @@ test.describe('crawler rendering', () => {
 
   for (const pathname of pages) {
     test(`${pathname} keeps its title and content when a crawler blocks /api/ or the page bundles`, async ({ page, request }) => {
-      const sent = await head(request, pathname);
+      const sent = await head(page, request, pathname);
 
       expect(sent.status).toBe(200);
       expect(sent.title).toMatch(/ \| Migraine Club$/);
@@ -71,7 +93,7 @@ test.describe('crawler rendering', () => {
         await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
         await expect(page.getByRole('heading', { level: 1 })).not.toBeEmpty();
         await expect(page.getByText('Application error')).toHaveCount(0);
-        expect(await page.title()).toBe(sent.title.replaceAll('&amp;', '&').replaceAll('&#39;', '’').replaceAll('&#x27;', '\''));
+        expect(await page.title()).toBe(sent.title);
 
         await page.unrouteAll();
       }
@@ -127,12 +149,9 @@ test.describe('language of a URL', () => {
 
 test('the page links its own versions in every language, before any script runs and in the switcher', async ({ page, request }) => {
   const expected = LOCALES.map(l => localized(l, '/tour'));
-  const { html } = await head(request, '/tour');
-  const footer = html.slice(html.indexOf('<footer'));
+  const { footer } = await head(page, request, '/tour');
 
-  for (const href of expected) {
-    expect(footer).toContain(`href="${href}"`);
-  }
+  expect(footer).toEqual(expect.arrayContaining(expected));
 
   await page.goto('/tour');
   await page.getByRole('button', { name: 'Language: English (EN)' }).click();
@@ -143,7 +162,7 @@ test('the page links its own versions in every language, before any script runs 
   expect(await items.evaluateAll(els => els.map(el => `${el.tagName} ${el.getAttribute('href')}`))).toEqual(expected.map(h => `A ${h}`));
 });
 
-test('every sitemap URL is indexable, canonical, dated, and in a language cluster that agrees', async ({ request }) => {
+test('every sitemap URL is indexable, canonical, dated, and in a language cluster that agrees', async ({ page: browser, request }) => {
   const xml = await (await request.get('/sitemap.xml')).text();
   const entries = [...xml.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1]!);
   const listed = new Map(entries.map(e => [/<loc>([^<]+)<\/loc>/.exec(e)![1]!, e]));
@@ -158,7 +177,7 @@ test('every sitemap URL is indexable, canonical, dated, and in a language cluste
 
   const heads = new Map<string, Head>();
   for (const url of listed.keys()) {
-    heads.set(url, await head(request, pathOf(url)));
+    heads.set(url, await head(browser, request, pathOf(url)));
   }
   for (const [url, entry] of listed) {
     const page = heads.get(url)!;
@@ -192,10 +211,9 @@ test('every sitemap URL is indexable, canonical, dated, and in a language cluste
   }
 });
 
-test('structured data describes the site, the app, the questions and each post', async ({ request }) => {
-  const home = await head(request, '/');
-  const nodes = jsonLd(home.html);
-  const byType = (type: string) => nodes.find(n => [n['@type']].flat().includes(type))!;
+test('structured data describes the site, the app, the questions and each post', async ({ page, request }) => {
+  const home = await head(page, request, '/');
+  const byType = (type: string) => home.jsonLd.find(n => [n['@type']].flat().includes(type))!;
 
   expect(byType('Organization')).toMatchObject({ name: 'Migraine Club' });
   expect(byType('WebSite')).toMatchObject({ name: 'Migraine Club' });
@@ -204,13 +222,12 @@ test('structured data describes the site, the app, the questions and each post',
   expect(byType('SoftwareApplication').browserRequirements).toContain('JavaScript');
 
   const faq: { name: string; acceptedAnswer: { text: string } }[] = byType('FAQPage').mainEntity;
-  const visible = home.html.replace(/<script[\s\S]*?<\/script>/g, '').replaceAll('&#x27;', '\'').replaceAll('&quot;', '"');
 
   expect(faq).toHaveLength(5);
 
   for (const { name, acceptedAnswer } of faq) {
-    expect(visible).toContain(name);
-    expect(visible).toContain(acceptedAnswer.text);
+    expect(home.text).toContain(name);
+    expect(home.text).toContain(acceptedAnswer.text);
   }
 
   const { posts } = await (await request.get('/api/blog/posts')).json() as { posts: { slug: string; title: string; date: string; updated: string }[] };
@@ -218,24 +235,21 @@ test('structured data describes the site, the app, the questions and each post',
   expect(posts.length).toBeGreaterThan(5);
 
   for (const post of posts) {
-    const { html } = await head(request, `/blog/${post.slug}`);
-    const article = jsonLd(html).find(n => n['@type'] === 'BlogPosting')!;
+    const sent = await head(page, request, `/blog/${post.slug}`);
+    const article = sent.jsonLd.find(n => n['@type'] === 'BlogPosting')!;
 
     expect(article).toMatchObject({ headline: post.title, datePublished: post.date, dateModified: post.updated, author: { name: 'Migraine Club' }, publisher: { '@type': 'Organization' } });
     expect((await request.get(pathOf(article.image))).status()).toBe(200);
 
-    const text = html.slice(html.indexOf('<article'), html.indexOf('</article>'));
-
-    expect(text).toContain(`<time datetime="${post.date}">`);
-    expect(text).toContain(`<time datetime="${post.updated}">`);
-    expect(new Set([...text.matchAll(/href="(\/[^"]+)"/g)].map(m => m[1])).size, post.slug).toBeGreaterThanOrEqual(2);
+    expect(sent.article.times).toEqual(expect.arrayContaining([post.date, post.updated]));
+    expect(new Set(sent.article.links).size, post.slug).toBeGreaterThanOrEqual(2);
   }
 });
 
 test.describe('404 page', () => {
   test('answers 404 with the site’s own page, in the language of the URL', async ({ page, request }) => {
     for (const [pathname, lang, prefix, title] of [['/no-such-page', 'en', '', 'This page doesn’t exist.'], ['/de/gibt-es-nicht', 'de', '/de', 'Diese Seite gibt es nicht.']] as const) {
-      const sent = await head(request, pathname);
+      const sent = await head(page, request, pathname);
 
       expect(sent.status).toBe(404);
       expect(sent.robots).toContain('noindex');
@@ -254,8 +268,8 @@ test.describe('404 page', () => {
       await expect(links).toHaveCount(4);
       expect(await links.evaluateAll(els => els.map(el => el.getAttribute('href')))).toEqual([prefix || '/', `${prefix}/product`, `${prefix}/tour`, `${prefix}/blog`]);
 
-      for (const href of sent.html.slice(sent.html.indexOf('<main')).matchAll(/href="(\/[^"#?]*)"/g)) {
-        expect((await request.get(href[1]!)).status(), href[1]).toBe(200);
+      for (const href of [...sent.main, ...sent.footer].filter(h => h.startsWith('/'))) {
+        expect((await request.get(href)).status(), href).toBe(200);
       }
     }
   });

@@ -36,6 +36,8 @@ test.describe('blog', () => {
         violations.push(msg.text());
       }
     });
+    const refetched: string[] = [];
+    page.on('request', r => r.url().includes('/api/blog/') && refetched.push(r.url()));
     const res = await page.goto(`/fr/blog/${SLUG}`);
     const html = await res!.text();
 
@@ -48,7 +50,10 @@ test.describe('blog', () => {
     expect(html).toMatch(/<script nonce="[^"]+" type="application\/ld\+json">\{[^<]*"@type":"BlogPosting"/);
 
     await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible();
+    await expect(page.locator('body')).toHaveClass(/bg-background/);
     expect(violations).toEqual([]);
+    // The client starts from the post in the page.
+    expect(refetched).toEqual([]);
   });
 
   test('a language without posts points to the English blog and is not indexed', async ({ page }) => {

@@ -14,6 +14,13 @@ export type BlogPostMeta = {
 
 export type BlogPost = BlogPostMeta & { body: string };
 
+declare global {
+  // eslint-disable-next-line ts/consistent-type-definitions -- extends the built-in Window
+  interface Window {
+    __blogPage?: { slug: string; locale: string; data: unknown };
+  }
+}
+
 /**
  * What the server embedded in the page for this request (DataScript in
  * internal/service/blog/html.go): the same data /api/blog/posts returns.
@@ -21,12 +28,8 @@ export type BlogPost = BlogPostMeta & { body: string };
  * request, which a crawler may not make.
  */
 function embedded<T>(slug: string, locale: string): T | null {
-  const text = typeof document === 'undefined' ? null : document.getElementById('blog-data')?.textContent;
-  if (!text) {
-    return null;
-  }
-  const page = JSON.parse(text) as { slug: string; locale: string; data: T };
-  return page.slug === slug && page.locale === locale ? page.data : null;
+  const page = typeof window === 'undefined' ? undefined : window.__blogPage;
+  return page?.slug === slug && page.locale === locale ? page.data as T : null;
 }
 
 export async function fetchBlogPosts(locale: string): Promise<BlogPostMeta[]> {

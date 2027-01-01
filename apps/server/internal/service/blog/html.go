@@ -194,15 +194,18 @@ func IndexBodyHTML(posts []Post, locale string) string {
 	return b.String()
 }
 
-// PageDataID is the id of the script element DataScript writes.
-const PageDataID = "blog-data"
+// PageDataVar is the variable DataScript sets on window.
+const PageDataVar = "__blogPage"
 
 // DataScript embeds what the page's API request would return. The client
 // takes it from there on the first load (blogApi.ts) instead of asking
 // /api/blog/posts again: a crawler that renders the page may not fetch /api/
 // (robots.txt), and a failed request must not cost the page its content.
+// It is a script that assigns the data, not an element the client reads text
+// from, so nothing else in the document can stand in for it.
 func DataScript(slug, locale string, data any) string {
-	// json.Marshal escapes <, > and & so the script cannot be closed early.
+	// json.Marshal escapes <, > and & so the script cannot be closed early,
+	// and U+2028 and U+2029, which JSON allows and older JavaScript does not.
 	b, _ := json.Marshal(map[string]any{"slug": slug, "locale": locale, "data": data})
-	return `<script type="application/json" id="` + PageDataID + `">` + string(b) + `</script>`
+	return `<script>window.` + PageDataVar + `=` + string(b) + `</script>`
 }
