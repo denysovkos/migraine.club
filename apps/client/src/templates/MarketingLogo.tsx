@@ -6,8 +6,9 @@ import { LogoMark } from './LogoMark';
 
 const fraunces = Fraunces({ subsets: ['latin'], display: 'swap' });
 
-// The accent comes from the marketing palette (marketing.css).
-const ACCENT = 'var(--mk-action)';
+// The accent comes from the marketing palette (marketing.css). A dark band
+// sets --mk-logo-accent, because the action green is too dim on it.
+const ACCENT = 'var(--mk-logo-accent, var(--mk-action))';
 
 export const MarketingLogo = (props: {
   isTextHidden?: boolean;

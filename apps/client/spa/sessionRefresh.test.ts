@@ -103,4 +103,16 @@ describe('installSessionRefresh', () => {
 
     expect(nativeFetch).toHaveBeenCalledWith('/api/episodes', { method: 'POST', body: 'x' });
   });
+
+  it('does not hold a request back while the device is offline: clerk-js cannot arrive', async () => {
+    cookie = `__client_uat=${NOW - 600}`;
+    const onLine = vi.spyOn(window.navigator, 'onLine', 'get').mockReturnValue(false);
+    installSessionRefresh(10_000);
+
+    // With fake timers, a wait of any length would hang here.
+    await window.fetch('/api/user/consent');
+    onLine.mockRestore();
+
+    expect(nativeFetch).toHaveBeenCalledTimes(1);
+  });
 });

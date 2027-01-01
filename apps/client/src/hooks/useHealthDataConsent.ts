@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 
+import { readConfirmedConsent, rememberConsent } from '@/features/consent/consentMemory';
+
 import { useDataVersion } from './useDataVersion';
 
 /**
@@ -24,10 +26,11 @@ type ConsentStatus = {
 };
 
 export function useHealthDataConsent() {
-  const [status, setStatus] = useState<ConsentStatus>({
-    hasConsent: false,
-    isLoading: true,
-    error: null,
+  // Confirmed on this device before: open at once and check in the background.
+  // A failed check changes nothing. Only the server's own answer does.
+  const [status, setStatus] = useState<ConsentStatus>(() => {
+    const confirmed = readConfirmedConsent() === CONSENT_VERSION;
+    return { hasConsent: confirmed, isLoading: !confirmed, error: null };
   });
 
   const fetchConsentStatus = useCallback(async () => {
@@ -35,8 +38,10 @@ export function useHealthDataConsent() {
       const response = await fetch('/api/user/consent');
       if (response.ok) {
         const data = await response.json();
+        const hasConsent = isCurrent(data.consents);
+        rememberConsent(hasConsent ? CONSENT_VERSION : null);
         setStatus({
-          hasConsent: isCurrent(data.consents),
+          hasConsent,
           isLoading: false,
           error: null,
         });
@@ -62,6 +67,16 @@ export function useHealthDataConsent() {
     fetchConsentStatus();
   }, [fetchConsentStatus, dataVersion]);
 
+  // Could not be checked: ask again as soon as the connection is back.
+  const failed = status.error !== null;
+  useEffect(() => {
+    if (!failed) {
+      return undefined;
+    }
+    window.addEventListener('online', fetchConsentStatus);
+    return () => window.removeEventListener('online', fetchConsentStatus);
+  }, [failed, fetchConsentStatus]);
+
   const giveConsent = useCallback(async () => {
     try {
       const consents = ['health_data', 'terms', 'privacy'] as const;
@@ -75,6 +90,7 @@ export function useHealthDataConsent() {
       })));
 
       if (responses.every(r => r.ok)) {
+        rememberConsent(CONSENT_VERSION);
         setStatus({
           hasConsent: true,
           isLoading: false,
