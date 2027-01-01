@@ -464,7 +464,7 @@ test('with the saved reads gone, the app still remembers the consent and logs an
   await logAttackOffline(page);
 });
 
-test('when consent was never confirmed on this device, offline says so and still offers attack mode', async ({ page, context }) => {
+test('when consent was never confirmed on this device, offline says so and still offers attack mode', async ({ page, context, browserName }) => {
   await page.goto('/dashboard');
 
   await expect(page.getByRole('heading', { name: /Hi,\s*E2E\./i })).toBeVisible();
@@ -474,6 +474,16 @@ test('when consent was never confirmed on this device, offline says so and still
     await caches.delete('migrennity-user-api');
     localStorage.removeItem('mc-consent-version');
   });
+  if (browserName === 'firefox') {
+    // Playwright's Firefox keeps the service worker online: it still gets the
+    // consent from the server. Fail that one read as a lost connection would.
+    await page.addInitScript(() => {
+      const realFetch = window.fetch;
+      window.fetch = (input, init) => String(input).includes('/api/user/consent')
+        ? Promise.reject(new TypeError('NetworkError'))
+        : realFetch(input, init);
+    });
+  }
   await context.setOffline(true);
   await page.goto('/dashboard');
 
