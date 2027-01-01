@@ -117,3 +117,20 @@ func TestPostPageAndSitemapHooks(t *testing.T) {
 	require.NotContains(t, out, "/fr/blog/live", "untranslated locales stay out of the sitemap")
 	require.NotContains(t, out, "later")
 }
+
+func TestPageLocales(t *testing.T) {
+	store, err := blog.New(fstest.MapFS{
+		"live.md":    {Data: []byte("---\ntitle: Live\ndate: 2026-11-30\ndescription: Live post\n---\nBody")},
+		"live.fr.md": {Data: []byte("---\ntitle: En ligne\ndescription: Article\n---\nCorps")},
+		"plain.md":   {Data: []byte("---\ntitle: Plain\ndate: 2026-11-30\ndescription: English only\n---\nBody")},
+		"later.md":   {Data: []byte("---\ntitle: Later\ndate: 2026-12-07\ndescription: Not yet\n---\nBody")},
+	})
+	require.NoError(t, err)
+	d := &app.Deps{Cfg: &config.Config{}, Now: func() time.Time { return time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC) }}
+	locales := blogapi.PageLocales(d, store)
+	require.Equal(t, []string{"en", "fr"}, locales("/blog/live"))
+	require.Equal(t, []string{"en"}, locales("/blog/plain"))
+	for _, p := range []string{"/", "/tour", "/blog", "/blog/", "/blog/later", "/blog/missing"} {
+		require.Nil(t, locales(p), p)
+	}
+}

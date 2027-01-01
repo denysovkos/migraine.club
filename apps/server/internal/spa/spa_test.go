@@ -353,3 +353,55 @@ func TestPrerenderedBodies(t *testing.T) {
 func TestTourIsAPublicPage(t *testing.T) {
 	require.True(t, publicPages["/tour"], "the app tour is the same for every signed-out visitor")
 }
+
+// A page that exists in some locales only (a blog post without translations)
+// must not send visitors, or search engines, to the locales it lacks.
+func TestPagesWrittenInSomeLocales(t *testing.T) {
+	h, err := New(fstest.MapFS{
+		"index.html":  {Data: []byte("<!doctype html><html><head><!--app-head--></head><body></body></html>")},
+		"heads.json":  {Data: []byte(`{}`)},
+		"routes.json": {Data: []byte(`[{"pattern":"/blog","localized":true},{"pattern":"/blog/:slug","localized":true},{"pattern":"/tour","localized":true}]`)},
+	}, Config{})
+	require.NoError(t, err)
+	h.SetPageLocales(func(pathname string) []string {
+		switch pathname {
+		case "/blog/english":
+			return []string{"en"}
+		case "/blog/french":
+			return []string{"en", "fr"}
+		}
+		return nil
+	})
+
+	for _, c := range []struct{ name, target, header, value, location string }{
+		{"no German version, by Accept-Language", "/blog/english", "Accept-Language", "de-DE,de;q=0.9", ""},
+		{"no Ukrainian version, by cookie", "/blog/english", "Cookie", "NEXT_LOCALE=uk", ""},
+		{"no German version of a translated post", "/blog/french", "Accept-Language", "de", ""},
+		{"a French version", "/blog/french", "Accept-Language", "fr", "/fr/blog/french"},
+		{"the index exists everywhere", "/blog", "Accept-Language", "de", "/de/blog"},
+		{"other pages exist everywhere", "/tour?x=1", "Accept-Language", "de", "/de/tour?x=1"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			w := get(h, c.target, c.header, c.value)
+			require.Equal(t, c.location, w.Header().Get("Location"))
+			if c.location != "" {
+				require.Equal(t, 307, w.Code)
+				return
+			}
+			require.Equal(t, 200, w.Code)
+			require.Contains(t, w.Body.String(), `<html lang="en">`)
+			require.Empty(t, w.Header().Get("Set-Cookie"), "reading an English post is not a choice of English")
+			require.Equal(t, revalidatedPage, w.Header().Get("Cache-Control"))
+			require.Contains(t, w.Header().Get("Vary"), "Accept-Language")
+		})
+	}
+
+	require.Equal(t, `<http://example.com/blog/english>; rel="alternate"; hreflang="en", <http://example.com/blog/english>; rel="alternate"; hreflang="x-default"`,
+		get(h, "/blog/english").Header().Get("Link"))
+	require.Equal(t, `<http://example.com/blog/french>; rel="alternate"; hreflang="en", <http://example.com/fr/blog/french>; rel="alternate"; hreflang="fr", <http://example.com/blog/french>; rel="alternate"; hreflang="x-default"`,
+		get(h, "/fr/blog/french").Header().Get("Link"))
+	untranslated := get(h, "/de/blog/english")
+	require.Equal(t, 200, untranslated.Code)
+	require.NotContains(t, untranslated.Header(), "Link", "the noindex copy is nobody's alternate")
+	require.Contains(t, get(h, "/de/tour").Header().Get("Link"), `hreflang="uk"`)
+}

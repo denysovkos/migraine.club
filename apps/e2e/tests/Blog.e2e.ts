@@ -45,6 +45,26 @@ test.describe('blog', () => {
     expect(violations).toEqual([]);
   });
 
+  test('an untranslated post stays in English for every visitor', async ({ request }) => {
+    for (const headers of [{ 'Accept-Language': 'de-DE,de;q=0.9' }, { Cookie: 'NEXT_LOCALE=uk' }] as Record<string, string>[]) {
+      const res = await request.get(`/blog/${SLUG}`, { headers, maxRedirects: 0 });
+
+      expect(res.status()).toBe(200);
+      expect(res.headers()['set-cookie']).toBeUndefined();
+
+      const link = res.headers().link ?? '';
+
+      expect([...link.matchAll(/hreflang="([^"]+)"/g)].map(m => m[1])).toEqual(['en', 'x-default']);
+    }
+
+    expect((await request.get(`/de/blog/${SLUG}`)).headers().link).toBeUndefined();
+
+    const tour = await request.get('/tour', { headers: { 'Accept-Language': 'de' }, maxRedirects: 0 });
+
+    expect(tour.status()).toBe(307);
+    expect(tour.headers().location).toBe('/de/tour');
+  });
+
   test('unknown posts are a 404', async ({ page, request }) => {
     const res = await page.goto('/blog/no-such-post');
 

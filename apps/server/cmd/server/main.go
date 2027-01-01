@@ -165,6 +165,7 @@ func run() error {
 		pages.HandlePage("/blog/:slug", blogapi.PostPage(deps, blog.Default()))
 		pages.HandleBody("/blog/:slug", blogapi.PostBody(deps, blog.Default()))
 		pages.HandleBody("/blog", blogapi.IndexBody(deps, blog.Default()))
+		pages.SetPageLocales(blogapi.PageLocales(deps, blog.Default()))
 		pages.SetSitemap(blogapi.Sitemap(deps, blog.Default()))
 		opts.Fallback = pages
 	}

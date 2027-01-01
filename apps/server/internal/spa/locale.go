@@ -3,6 +3,7 @@ package spa
 import (
 	"net/http"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -188,8 +189,9 @@ func withSearch(pathname string, r *http.Request) string {
 }
 
 // nextIntl is next-intl's createMiddleware for localePrefix 'as-needed'
-// without domains or localized pathnames.
-func nextIntl(r *http.Request, origin string) (localeResult, bool) {
+// without domains or localized pathnames. pageLocales (may be nil) is
+// SetPageLocales' function; next-intl assumes every page has every locale.
+func nextIntl(r *http.Request, origin string, pageLocales func(pathname string) []string) (localeResult, bool) {
 	decoded, ok := decodePathname(r.URL.EscapedPath())
 	if !ok {
 		return localeResult{}, false
@@ -206,8 +208,20 @@ func nextIntl(r *http.Request, origin string) (localeResult, bool) {
 	if locale == "" {
 		locale = DefaultLocale
 	}
-	isDefault := locale == DefaultLocale
 	unprefixed := normalizedPathname(external)
+	locales := Locales
+	if pageLocales != nil {
+		if only := pageLocales(unprefixed); only != nil {
+			locales = only
+		}
+	}
+	// The visitor's language has no version of this page: show the English
+	// one here, and leave their language choice alone.
+	fallback := matched == "" && !slices.Contains(locales, locale)
+	if fallback {
+		locale = DefaultLocale
+	}
+	isDefault := locale == DefaultLocale
 	res := localeResult{locale: locale, internal: unprefixed}
 	// Redirect targets are built from normalised pathnames, which carry no
 	// trailing slash (normalizeTrailingSlash).
@@ -229,9 +243,11 @@ func nextIntl(r *http.Request, origin string) (localeResult, bool) {
 			redirectTo(withSearch(prefixed(locale, unprefixed), r))
 		}
 	}
-	res.cookie = syncCookie(r, locale)
-	if res.redirect == "" {
-		res.links = alternateLinks(r, origin, unprefixed)
+	if !fallback {
+		res.cookie = syncCookie(r, locale)
+	}
+	if res.redirect == "" && slices.Contains(locales, locale) {
+		res.links = alternateLinks(origin, unprefixed, locales)
 	}
 	return res, true
 }
@@ -256,8 +272,9 @@ func syncCookie(r *http.Request, locale string) *http.Cookie {
 		Secure: r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"}
 }
 
-// alternateLinks is getAlternateLinksHeaderValue.
-func alternateLinks(r *http.Request, origin, unprefixed string) string {
+// alternateLinks is getAlternateLinksHeaderValue, for the locales the page
+// exists in.
+func alternateLinks(origin, unprefixed string, locales []string) string {
 	var links []string
 	entry := func(p, locale string) string {
 		if p != "/" {
@@ -265,7 +282,7 @@ func alternateLinks(r *http.Request, origin, unprefixed string) string {
 		}
 		return "<" + origin + p + `>; rel="alternate"; hreflang="` + locale + `"`
 	}
-	for _, l := range Locales {
+	for _, l := range locales {
 		p := unprefixed
 		if l != DefaultLocale {
 			p = prefixed(l, unprefixed)

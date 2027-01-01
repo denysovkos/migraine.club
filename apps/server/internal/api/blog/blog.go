@@ -142,3 +142,18 @@ func Sitemap(d *app.Deps, store *blog.Store) func(body string, r *http.Request) 
 		return store.WithSitemapEntries(body, SiteURL(d.Cfg.AppURL, r), d.Clock())
 	}
 }
+
+// PageLocales is the SPA page-locales hook: the locales a live post is
+// written in, and nil (every locale) for any other page.
+func PageLocales(d *app.Deps, store *blog.Store) func(pathname string) []string {
+	return func(pathname string) []string {
+		slug, ok := strings.CutPrefix(pathname, "/blog/")
+		if !ok {
+			return nil
+		}
+		if _, live := store.Get(slug, "en", d.Clock()); !live {
+			return nil
+		}
+		return store.Locales(slug)
+	}
+}

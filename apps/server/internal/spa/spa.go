@@ -64,6 +64,9 @@ type Handler struct {
 	sitemap func(body string, r *http.Request) string
 	// bodyHooks render the <body> of pages the build cannot (BodyHook).
 	bodyHooks map[string]BodyHook
+	// pageLocales restricts pages to the locales they exist in
+	// (SetPageLocales).
+	pageLocales func(pathname string) []string
 }
 
 // BodyHook renders a page's <body> HTML at request time for crawlers that
@@ -97,6 +100,14 @@ func (h *Handler) HandlePage(pattern string, hook PageHook) {
 // its live posts).
 func (h *Handler) SetSitemap(fn func(body string, r *http.Request) string) {
 	h.sitemap = fn
+}
+
+// SetPageLocales tells the handler which locales a page is written in: fn
+// gets the pathname without the locale prefix and returns nil for a page that
+// exists in all of them. An unprefixed page is not redirected to a locale it
+// lacks, and only existing versions are announced in the Link header.
+func (h *Handler) SetPageLocales(fn func(pathname string) []string) {
+	h.pageLocales = fn
 }
 
 // nextVary is the Vary header Next put on what it rendered.
@@ -521,7 +532,7 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		h.serveRoute(w, r, rt, p, DefaultLocale)
 		return
 	}
-	res, ok := nextIntl(r, h.origin(r))
+	res, ok := nextIntl(r, h.origin(r), h.pageLocales)
 	if !ok {
 		w.WriteHeader(http.StatusBadRequest)
 		return
@@ -534,7 +545,9 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusTemporaryRedirect)
 		return
 	}
-	w.Header().Set("Link", res.links)
+	if res.links != "" {
+		w.Header().Set("Link", res.links)
+	}
 	rt, ok := h.match(res.internal, true)
 	if !ok {
 		h.notFound(w, r)
