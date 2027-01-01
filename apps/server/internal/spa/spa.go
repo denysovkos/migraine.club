@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"io/fs"
 	"net/http"
-	"net/url"
 	"path"
 	"regexp"
 	"strings"
@@ -35,9 +34,6 @@ type Route struct {
 // Config is what the shell passes to the client (window.__APP_CONFIG__).
 type Config struct {
 	EnableInsights bool `json:"enableInsights"`
-	// AppURL (NEXT_PUBLIC_APP_URL) is the public origin links and redirects
-	// are built from. Empty falls back to the request's forwarded host.
-	AppURL string `json:"-"`
 }
 
 // Handler serves the SPA.
@@ -50,9 +46,9 @@ type Handler struct {
 	// apps/client/scripts/compress.mts), keyed by the original name.
 	brotli map[string][]byte
 	shell  string
-	// appOrigin is scheme://host of Config.AppURL, or empty.
-	appOrigin string
-	heads     map[string]map[string]string
+	// heads are the prerendered <head> tags by pattern and locale; "*" is the
+	// not-found page's.
+	heads map[string]map[string]string
 	// bodies are the build's prerendered <body> HTML of the marketing pages
 	// (apps/client/scripts/prerender-bodies.mts), by pattern and locale.
 	bodies map[string]map[string]string
@@ -64,9 +60,6 @@ type Handler struct {
 	sitemap func(body string, r *http.Request) string
 	// bodyHooks render the <body> of pages the build cannot (BodyHook).
 	bodyHooks map[string]BodyHook
-	// pageLocales restricts pages to the locales they exist in
-	// (SetPageLocales).
-	pageLocales func(pathname string) []string
 }
 
 // BodyHook renders a page's <body> HTML at request time for crawlers that
@@ -102,14 +95,6 @@ func (h *Handler) SetSitemap(fn func(body string, r *http.Request) string) {
 	h.sitemap = fn
 }
 
-// SetPageLocales tells the handler which locales a page is written in: fn
-// gets the pathname without the locale prefix and returns nil for a page that
-// exists in all of them. An unprefixed page is not redirected to a locale it
-// lacks, and only existing versions are announced in the Link header.
-func (h *Handler) SetPageLocales(fn func(pathname string) []string) {
-	h.pageLocales = fn
-}
-
 // nextVary is the Vary header Next put on what it rendered.
 const nextVary = "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch"
 
@@ -124,29 +109,28 @@ var publicPages = map[string]bool{
 // Cache-Control of the pages. Health data and anything behind sign-in stay
 // out of every cache (privatePage). A locale-prefixed marketing page (/fr/…)
 // can sit in a shared cache for an hour (sharedPage). An unprefixed one
-// (/product) may redirect a visitor by locale cookie or Accept-Language, so a
-// shared cache must check with the server every time (revalidatedPage, with
-// Vary: Cookie, Accept-Language; Cloudflare ignores Vary on HTML).
+// (/product) is the same for every signed-out visitor too, but a shared cache
+// checks with the server every time (revalidatedPage), so the English pages
+// are current right after a deploy.
 const (
 	privatePage     = "private, no-cache, no-store, max-age=0, must-revalidate"
 	sharedPage      = "public, max-age=0, s-maxage=3600, stale-while-revalidate=86400"
 	revalidatedPage = "public, max-age=0, must-revalidate"
 )
 
-// pageCacheControl picks the Cache-Control of a page response, and whether
-// it varies by the locale cookie and Accept-Language.
-func pageCacheControl(w http.ResponseWriter, r *http.Request, rt Route, status int) (value string, varyLocale bool) {
+// pageCacheControl picks the Cache-Control of a page response.
+func pageCacheControl(w http.ResponseWriter, r *http.Request, rt Route, status int) string {
 	if status != http.StatusOK || !publicPages[rt.Pattern] || rt.Redirect != "" || rt.SignedInRedirect != "" || rt.RequiresUser ||
 		auth.UserID(r.Context()) != "" || w.Header().Get("Set-Cookie") != "" {
-		return privatePage, false
+		return privatePage
 	}
 	if locale, _ := pathnameMatch(r.URL.Path); locale != "" {
-		return sharedPage, false
+		return sharedPage
 	}
-	return revalidatedPage, true
+	return revalidatedPage
 }
 
-// notFoundHead is the head Next sent with its built-in 404 page.
+// notFoundHead is the head of the not-found page when the build has none.
 const notFoundHead = `<meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/><title>404: This page could not be found.</title>`
 
 // New reads the build output.
@@ -155,7 +139,7 @@ func New(dist fs.FS, cfg Config) (*Handler, error) {
 	if err != nil {
 		return nil, err
 	}
-	h := &Handler{shell: string(shell), appOrigin: appOrigin(cfg.AppURL)}
+	h := &Handler{shell: string(shell)}
 	if h.files, h.gzipped, h.brotli, err = loadFiles(dist); err != nil {
 		return nil, err
 	}
@@ -397,8 +381,11 @@ func (h *Handler) serveRoute(w http.ResponseWriter, r *http.Request, rt Route, p
 		head, status = hook(r, pathname, locale, head)
 	}
 	if status == http.StatusNotFound {
-		h.notFound(w, r)
+		h.notFound(w, r, locale)
 		return
+	}
+	if links := alternateLinks(head); links != "" {
+		w.Header().Set("Link", links)
 	}
 	// The build's bodies are React's own markup and can be hydrated; a hook's
 	// body is plain HTML the client renders over.
@@ -406,8 +393,7 @@ func (h *Handler) serveRoute(w http.ResponseWriter, r *http.Request, rt Route, p
 	if hook, ok := h.bodyHooks[rt.Pattern]; ok {
 		body, hydratable = hook(r, pathname, locale), false
 	}
-	cacheControl, varyLocale := pageCacheControl(w, r, rt, status)
-	h.render(w, r, status, locale, head, body, hydratable, cacheControl, varyLocale)
+	h.render(w, r, status, locale, head, body, hydratable, pageCacheControl(w, r, rt, status))
 }
 
 // signInPath is getSignInPath (src/libs/AuthGuard.ts).
@@ -418,20 +404,12 @@ func signInPath(locale string) string {
 	return "/" + locale + "/sign-in"
 }
 
-func (h *Handler) page(w http.ResponseWriter, r *http.Request, status int, head string) {
-	h.render(w, r, status, DefaultLocale, head, "", false, privatePage, false)
-}
-
 // render writes the shell with head, and the page's language on <html> (the
 // client sets it too, but crawlers that do not run scripts read this one).
 // body is the page's prerendered HTML, if any; hydratable marks it as React's
 // markup for the client to hydrate.
-func (h *Handler) render(w http.ResponseWriter, r *http.Request, status int, locale, head, body string, hydratable bool, cacheControl string, varyLocale bool) {
-	vary := nextVary
-	if varyLocale {
-		vary += ", Cookie, Accept-Language"
-	}
-	w.Header().Set("Vary", vary)
+func (h *Handler) render(w http.ResponseWriter, r *http.Request, status int, locale, head, body string, hydratable bool, cacheControl string) {
+	w.Header().Set("Vary", nextVary)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", cacheControl)
 	w.WriteHeader(status)
@@ -448,8 +426,23 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, status int, loc
 	_, _ = w.Write([]byte(withNonce(html, cspnonce.From(r.Context()))))
 }
 
-func (h *Handler) notFound(w http.ResponseWriter, r *http.Request) {
-	h.page(w, r, http.StatusNotFound, notFoundHead)
+// notFound sends the site's not-found page in locale, with a 404. The client
+// renders over the prerendered body: which route failed decides the tree it
+// builds, so the markup cannot always be hydrated.
+func (h *Handler) notFound(w http.ResponseWriter, r *http.Request, locale string) {
+	head := h.heads["*"][locale]
+	if head == "" {
+		head = notFoundHead
+	}
+	h.render(w, r, http.StatusNotFound, locale, head, h.bodies["*"][locale], false, privatePage)
+}
+
+// negotiatesLocale reports whether an unprefixed pathname follows the
+// visitor's language: the app's own pages do (/dashboard, /sign-in), public
+// pages and unknown URLs never.
+func (h *Handler) negotiatesLocale(pathname string) bool {
+	rt, ok := h.match(pathname, true)
+	return ok && !publicPages[rt.Pattern]
 }
 
 // withNonce stamps the Content-Security-Policy nonce on the page's scripts
@@ -468,29 +461,6 @@ func withNonce(html, nonce string) string {
 // pages, discovery documents, the PWA files) and the API paths the proxy
 // only authenticated.
 var skipsMiddleware = regexp.MustCompile(`^/(?:.+\.\w+$|_next|monitoring|share|\.well-known|sw\.js|manifest\.webmanifest|api|trpc)`)
-
-// origin is the configured public origin, else requestOrigin. The
-// forwarded host is client input wherever the proxy passes it through, so
-// it only counts when no APP_URL is set.
-func (h *Handler) origin(r *http.Request) string {
-	if h.appOrigin != "" {
-		return h.appOrigin
-	}
-	return requestOrigin(r)
-}
-
-// requestOrigin is the URL origin next-intl built its links from.
-func requestOrigin(r *http.Request) string {
-	host := r.Header.Get("X-Forwarded-Host")
-	if host == "" {
-		host = r.Host
-	}
-	proto := r.Header.Get("X-Forwarded-Proto")
-	if proto == "" {
-		proto = "http"
-	}
-	return proto + "://" + host
-}
 
 // ServeHTTP serves files, then pages.
 //
@@ -526,13 +496,13 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if skipsMiddleware.MatchString(p) || strings.HasPrefix(p, "/admin") {
 		rt, ok := h.match(p, false)
 		if !ok {
-			h.notFound(w, r)
+			h.notFound(w, r, DefaultLocale)
 			return
 		}
 		h.serveRoute(w, r, rt, p, DefaultLocale)
 		return
 	}
-	res, ok := nextIntl(r, h.origin(r), h.pageLocales)
+	res, ok := nextIntl(r, h.negotiatesLocale)
 	if !ok {
 		w.WriteHeader(http.StatusBadRequest)
 		return
@@ -545,21 +515,10 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusTemporaryRedirect)
 		return
 	}
-	if res.links != "" {
-		w.Header().Set("Link", res.links)
-	}
 	rt, ok := h.match(res.internal, true)
 	if !ok {
-		h.notFound(w, r)
+		h.notFound(w, r, res.locale)
 		return
 	}
 	h.serveRoute(w, r, rt, res.internal, res.locale)
-}
-
-func appOrigin(appURL string) string {
-	u, err := url.Parse(strings.TrimSpace(appURL))
-	if err != nil || u.Scheme == "" || u.Host == "" {
-		return ""
-	}
-	return u.Scheme + "://" + u.Host
 }

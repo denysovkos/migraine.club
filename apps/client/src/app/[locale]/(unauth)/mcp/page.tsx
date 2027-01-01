@@ -6,7 +6,7 @@ import { Section } from '@/features/landing/Section';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
 import { jsonLdHtml } from '@/utils/jsonLd';
-import { getAbsoluteUrl, marketingMetadata } from '@/utils/seo';
+import { getPageAlternates, marketingMetadata } from '@/utils/seo';
 
 export async function generateMetadata(props: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const locale = (await props.params).locale;
@@ -33,9 +33,9 @@ export default async function McpPage(props: { params: Promise<{ locale: string 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'HowTo',
-    'name': t('meta_title'),
+    'name': t('title'),
     'description': t('meta_description'),
-    'url': getAbsoluteUrl('/mcp'),
+    'url': getPageAlternates(locale, '/mcp').canonical,
     'step': ([1, 2, 3, 4] as const).map((n, index) => ({
       '@type': 'HowToStep',
       'position': index + 1,

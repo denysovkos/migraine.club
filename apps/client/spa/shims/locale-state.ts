@@ -55,6 +55,14 @@ export function localeOfPath(pathname: string): string {
 const COOKIE = 'NEXT_LOCALE';
 const SKIPS = /^\/(?:.+\.\w+$|_next|monitoring|share|\.well-known|sw\.js|manifest\.webmanifest|api|trpc|admin)/;
 
+/**
+ * The public pages, the same list as publicPages in internal/spa/spa.go
+ * (locale-state.test.ts compares the two). Their URL alone decides the
+ * language: a stored choice or the browser's language never moves a visitor.
+ */
+export const PUBLIC_PAGES = ['/', '/tour', '/product', '/mcp', '/install', '/start', '/testers', '/blog', '/blog/:slug', '/help/install-notifications', '/privacy', '/terms', '/impressum'];
+const PUBLIC = new RegExp(`^(?:${PUBLIC_PAGES.map(p => p.replace(/:\w+/g, '[^/]+')).join('|')})$`);
+
 function readCookie(): string | undefined {
   const raw = document.cookie.split('; ').find(c => c.startsWith(`${COOKIE}=`))?.slice(COOKIE.length + 1);
   return raw && (LOCALES as readonly string[]).includes(raw) ? raw : undefined;
@@ -89,6 +97,9 @@ function redirectOf(pathname: string): string | undefined {
   const matched = (LOCALES as readonly string[]).find(l => l === first.toLowerCase());
   const rest = matched ? path.slice(first.length + 1) || '/' : path;
   const unprefixed = rest !== '/' ? rest.replace(/\/$/, '') : rest;
+  if (!matched && PUBLIC.test(unprefixed)) {
+    return undefined; // an explicit /en prefix led here
+  }
   const locale = matched ?? readCookie() ?? acceptLanguageLocale() ?? DEFAULT_LOCALE;
   if (matched) {
     if (first !== matched) {
@@ -99,8 +110,26 @@ function redirectOf(pathname: string): string | undefined {
   return locale === DEFAULT_LOCALE ? undefined : prefixed(locale, unprefixed);
 }
 
-/** Where a client navigation to `href` ended up after next-intl's redirects. */
-export function middlewareHref(href: string): string {
+/**
+ * The href of a link on the page at `from`: an unprefixed link to a public
+ * page leads to that page in the language of the page it is on. Anything
+ * else (app pages, external URLs, an explicit locale) stays as written.
+ */
+export function localizedHref(href: string, from: string): string {
+  const locale = localeOfPath(from);
+  if (locale === DEFAULT_LOCALE || !href.startsWith('/') || href.startsWith('//')) {
+    return href;
+  }
+  const end = href.search(/[?#]/);
+  const pathname = end < 0 ? href : href.slice(0, end);
+  return PUBLIC.test(pathname) ? `${prefixed(locale, pathname)}${href.slice(pathname.length)}` : href;
+}
+
+/**
+ * Where a client navigation to `href` ends up after the server's locale
+ * rules. `from` is the page the link is on.
+ */
+export function middlewareHref(href: string, from?: string): string {
   // Outside the browser (the prerender) a redirect is a plain 307 the
   // server answers with; the middleware sees the next request.
   if (typeof window === 'undefined') {
@@ -109,6 +138,10 @@ export function middlewareHref(href: string): string {
   const url = new URL(href, window.location.href);
   if (url.origin !== window.location.origin || SKIPS.test(url.pathname)) {
     return href;
+  }
+  const unprefixed = url.pathname.replace(/\/+/g, '/').replace(/(.)\/$/, '$1');
+  if (PUBLIC.test(unprefixed)) {
+    return `${localizedHref(unprefixed, from ?? window.location.pathname)}${url.search}${url.hash}`;
   }
   let pathname = url.pathname;
   for (let hops = 0; hops < 10; hops++) {

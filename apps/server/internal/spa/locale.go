@@ -1,9 +1,9 @@
 package spa
 
 import (
+	"html"
 	"net/http"
 	"regexp"
-	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -157,7 +157,6 @@ type localeResult struct {
 	locale   string
 	// internal is the unprefixed pathname the page tree renders.
 	internal string
-	links    string
 	cookie   *http.Cookie
 }
 
@@ -189,15 +188,22 @@ func withSearch(pathname string, r *http.Request) string {
 }
 
 // nextIntl is next-intl's createMiddleware for localePrefix 'as-needed'
-// without domains or localized pathnames. pageLocales (may be nil) is
-// SetPageLocales' function; next-intl assumes every page has every locale.
-func nextIntl(r *http.Request, origin string, pageLocales func(pathname string) []string) (localeResult, bool) {
+// without domains or localized pathnames, with one difference: an unprefixed
+// URL is sent to the visitor's language (cookie, then Accept-Language) only
+// when negotiates says so for its pathname. Everywhere else the URL decides:
+// a link to /product shows the English page to everyone, crawlers and first
+// visits included, and leaves a stored language choice alone.
+func nextIntl(r *http.Request, negotiates func(pathname string) bool) (localeResult, bool) {
 	decoded, ok := decodePathname(r.URL.EscapedPath())
 	if !ok {
 		return localeResult{}, false
 	}
 	external := sanitizePathname(decoded)
 	matched, exact := pathnameMatch(external)
+	unprefixed := normalizedPathname(external)
+	if matched == "" && !negotiates(unprefixed) {
+		return localeResult{locale: DefaultLocale, internal: unprefixed}, true
+	}
 	locale := matched
 	if locale == "" {
 		locale = cookieLocale(r)
@@ -206,19 +212,6 @@ func nextIntl(r *http.Request, origin string, pageLocales func(pathname string) 
 		locale = acceptLanguageLocale(r.Header.Get("Accept-Language"))
 	}
 	if locale == "" {
-		locale = DefaultLocale
-	}
-	unprefixed := normalizedPathname(external)
-	locales := Locales
-	if pageLocales != nil {
-		if only := pageLocales(unprefixed); only != nil {
-			locales = only
-		}
-	}
-	// The visitor's language has no version of this page: show the English
-	// one here, and leave their language choice alone.
-	fallback := matched == "" && !slices.Contains(locales, locale)
-	if fallback {
 		locale = DefaultLocale
 	}
 	isDefault := locale == DefaultLocale
@@ -243,12 +236,7 @@ func nextIntl(r *http.Request, origin string, pageLocales func(pathname string) 
 			redirectTo(withSearch(prefixed(locale, unprefixed), r))
 		}
 	}
-	if !fallback {
-		res.cookie = syncCookie(r, locale)
-	}
-	if res.redirect == "" && slices.Contains(locales, locale) {
-		res.links = alternateLinks(origin, unprefixed, locales)
-	}
+	res.cookie = syncCookie(r, locale)
 	return res, true
 }
 
@@ -272,24 +260,16 @@ func syncCookie(r *http.Request, locale string) *http.Cookie {
 		Secure: r.TLS != nil || r.Header.Get("X-Forwarded-Proto") == "https"}
 }
 
-// alternateLinks is getAlternateLinksHeaderValue, for the locales the page
-// exists in.
-func alternateLinks(origin, unprefixed string, locales []string) string {
+var hreflangTag = regexp.MustCompile(`<link rel="alternate" hrefLang="([^"]+)" href="([^"]*)"/>`)
+
+// alternateLinks is the Link header of a page: the language links of its own
+// <head>, so the two can never disagree. A page without them (behind sign-in,
+// noindex, an untranslated post) gets no header.
+func alternateLinks(head string) string {
 	var links []string
-	entry := func(p, locale string) string {
-		if p != "/" {
-			p = strings.TrimSuffix(p, "/")
-		}
-		return "<" + origin + p + `>; rel="alternate"; hreflang="` + locale + `"`
+	for _, m := range hreflangTag.FindAllStringSubmatch(head, -1) {
+		links = append(links, "<"+html.UnescapeString(m[2])+`>; rel="alternate"; hreflang="`+m[1]+`"`)
 	}
-	for _, l := range locales {
-		p := unprefixed
-		if l != DefaultLocale {
-			p = prefixed(l, unprefixed)
-		}
-		links = append(links, entry(p, l))
-	}
-	links = append(links, entry(unprefixed, "x-default"))
 	return strings.Join(links, ", ")
 }
 

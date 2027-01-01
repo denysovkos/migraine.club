@@ -6,6 +6,9 @@ export type Metadata = {
   [k: string]: unknown;
 };
 
+/** The classes of <body> inside the locale tree (src/app/[locale]/layout.tsx). */
+export const BODY_CLASS = 'bg-background font-sans text-foreground antialiased';
+
 type DocumentState = { lang: string | null; htmlClass: string | null; bodyClass: string | null; title?: string };
 
 function setAttr(el: Element, name: string, value: string | null) {

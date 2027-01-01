@@ -6,10 +6,12 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { captureSignupSource } from '@/libs/signupSource';
 import { applyMetadata } from './metadata';
 import { routes } from './routes';
+import { captureServerPage } from './serverPage';
 import { installSessionRefresh } from './sessionRefresh';
 import '@/styles/global.css';
 
 installSessionRefresh();
+captureServerPage();
 // Before the router: a redirect may drop the query.
 captureSignupSource(window.location.search);
 // Sentry (about half the size of the app's own bundle) loads in a chunk of
@@ -21,7 +23,9 @@ if (import.meta.env.NEXT_PUBLIC_SENTRY_DSN) {
 const router = createBrowserRouter(routes());
 
 router.subscribe((state) => {
-  if (state.navigation.state !== 'idle') {
+  // A page that failed has no metadata: the error page sets the title, or
+  // keeps the server's head with the server's page.
+  if (state.navigation.state !== 'idle' || state.errors) {
     return;
   }
   const chain = state.matches.map(m => (state.loaderData[m.route.id] as { metadata?: Metadata } | null)?.metadata);

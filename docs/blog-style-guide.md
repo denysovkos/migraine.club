@@ -96,7 +96,8 @@ Section 0 applies in full. In addition:
 - **Title:** sentence case, 70 characters maximum, a clear promise ("Why a headache diary beats memory").
 - **Description:** one sentence, 160 characters maximum. It's used in search results, the RSS feed and the post list.
 - **Headings:** sentence case, no numbering, no colons in `##` headings.
-- **Links to us:** at most one to `/product` (only where it genuinely helps) and one to [r/MigraineClub](https://www.reddit.com/r/MigraineClub/).
+- **Links to us:** 2 or 3 links to other pages of this site, in sentences where they help the reader, at least one of them to `/product`, `/tour` or `/install`. The others usually lead to related posts. Link only to posts that are live on the day the reader sees the link. Plus one link to [r/MigraineClub](https://www.reddit.com/r/MigraineClub/). A test checks the count and the targets.
+- **The page adds the rest:** the byline, both dates, the not-medical-advice note and the closing invitation to try the app. Don't write them into the post.
 
 ## 8. Before you submit: checklist
 
@@ -108,3 +109,5 @@ Section 0 applies in full. In addition:
 6. A `## Sources` section is present, and every entry matches its link.
 7. Nothing diagnoses, ranks treatments for the reader, or tells the reader to change anything.
 8. Only the supported Markdown is used, and the post is 700–1,100 words.
+9. 2 or 3 links lead to other pages of this site, at least one to `/product`, `/tour` or `/install`.
+10. A revised post has a new `updated` date in its frontmatter.

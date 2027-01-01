@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
 import { MarkdownLite } from '@/features/programs/MarkdownLite';
+import { AppConfig } from '@/utils/AppConfig';
 import { getLocalizedPathname } from '@/utils/seo';
 import { formatPostDate, REDDIT_COMMUNITY_URL } from './blogFormat';
 
@@ -32,7 +33,20 @@ export function BlogList({ posts, locale }: { posts: BlogPostMeta[]; locale: str
 
       <section className="mx-auto max-w-3xl px-5">
         {posts.length === 0
-          ? <p className="rounded-2xl border border-border bg-[var(--mk-surface)] p-6 text-muted-foreground">{t('empty')}</p>
+          ? (
+              <div className="rounded-2xl border border-border bg-[var(--mk-surface)] p-6 text-muted-foreground">
+                <p>{t('empty')}</p>
+                {locale !== AppConfig.defaultLocale && (
+                  // Not next/link, which would keep the page's language.
+                  <p className="mt-4">
+                    <a href="/blog" hrefLang={AppConfig.defaultLocale} className="font-medium text-primary hover:opacity-80">
+                      {t('english_blog')}
+                      {' →'}
+                    </a>
+                  </p>
+                )}
+              </div>
+            )
           : (
               <ul className="space-y-4">
                 {posts.map(post => (
@@ -66,26 +80,36 @@ export function BlogPostView({ post, locale }: { post: BlogPost; locale: string 
   const t = useTranslations('BlogPage');
 
   return (
-    <article className="mx-auto max-w-2xl px-5 pt-10 md:pt-16">
+    <div className="mx-auto max-w-2xl px-5 pt-10 md:pt-16">
       <Link href={getLocalizedPathname(locale, '/blog')} className="text-sm font-medium text-primary hover:opacity-80">
         {'← '}
         {t('back')}
       </Link>
 
-      <header className="mt-6">
-        <time dateTime={post.date} className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {formatPostDate(post.date, locale)}
-        </time>
-        <h1 className="font-display mt-2 text-[34px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[44px]">
-          {post.title}
-        </h1>
-        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{post.description}</p>
-      </header>
+      <article lang={post.lang === locale ? undefined : post.lang}>
+        <header className="mt-6">
+          <h1 className="font-display text-[34px] font-semibold leading-[1.1] tracking-tight text-foreground sm:text-[44px]">
+            {post.title}
+          </h1>
+          <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{post.description}</p>
+          <p lang={locale} className="mt-5 text-sm font-medium text-foreground">{t('by_author', { author: post.author })}</p>
+          <dl lang={locale} className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
+            <div className="flex gap-1.5">
+              <dt>{t('published')}</dt>
+              <dd><time dateTime={post.date}>{formatPostDate(post.date, locale)}</time></dd>
+            </div>
+            <div className="flex gap-1.5">
+              <dt>{t('updated')}</dt>
+              <dd><time dateTime={post.updated}>{formatPostDate(post.updated, locale)}</time></dd>
+            </div>
+          </dl>
+        </header>
 
-      <MarkdownLite
-        source={post.body}
-        className="mt-8 space-y-4 text-base leading-relaxed text-foreground/90 [&_h3]:mt-8 [&_h3]:text-xl [&_h4]:mt-6 [&_h4]:text-lg"
-      />
+        <MarkdownLite
+          source={post.body}
+          className="mt-8 space-y-4 text-base leading-relaxed text-foreground/90 [&_h3]:mt-8 [&_h3]:text-xl [&_h4]:mt-6 [&_h4]:text-lg"
+        />
+      </article>
 
       <p className="mt-10 rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
         {t('disclaimer')}
@@ -101,10 +125,15 @@ export function BlogPostView({ post, locale }: { post: BlogPost; locale: string 
       <aside className="shadow-soft mt-10 rounded-2xl border border-border bg-[var(--mk-surface)] p-6">
         <h2 className="font-display text-xl font-semibold text-foreground">{t('cta_title')}</h2>
         <p className="mt-2 text-muted-foreground">{t('cta_body')}</p>
-        <Link href="/sign-up" className="mk-pill mk-pill-primary mt-4">
-          {t('cta_button')}
-        </Link>
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Link href="/sign-up" className="mk-pill mk-pill-primary">
+            {t('cta_button')}
+          </Link>
+          <Link href="/tour" className="mk-link">
+            {t('cta_tour')}
+          </Link>
+        </div>
       </aside>
-    </article>
+    </div>
   );
 }

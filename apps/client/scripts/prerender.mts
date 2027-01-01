@@ -110,6 +110,20 @@ async function main() {
     }
   }
 
+  // The 404 page (spa/NotFoundView.tsx), for any URL no page matches.
+  heads['*'] = {};
+  for (const locale of LOCALES) {
+    const { messages } = await localeState.loadLocale(locale);
+    heads['*'][locale] = renderToStaticMarkup(createElement(
+      Fragment,
+      null,
+      createElement('meta', { charSet: 'utf-8' }),
+      createElement('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
+      createElement('meta', { name: 'robots', content: 'noindex' }),
+      createElement('title', null, messages.NotFound.meta_title),
+    ));
+  }
+
   const robots = (await load(path.join(appDir, 'robots.ts'))).default();
   const sitemap = (await load(path.join(appDir, 'sitemap.ts'))).default();
   writeFileSync(path.join(dist, 'heads.json'), `${JSON.stringify(heads, null, 2)}\n`);

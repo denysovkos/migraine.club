@@ -191,7 +191,7 @@
     "schema_app_description": "O Migraine Club é um diário de enxaqueca baseado em evidências, com análises cautelosas e compartilhamento pronto para o médico."
   },
   "InstallPage": {
-    "meta_title": "Instale o app de diário de enxaqueca no iPhone, Android ou computador",
+    "meta_title": "Instale o app de diário de enxaqueca | Migraine Club",
     "meta_description": "Adicione o Migraine Club à tela inicial em menos de um minuto. Guia passo a passo para iPhone (Safari), Android (Chrome) e navegadores de computador.",
     "meta_og_alt": "Instale o Migraine Club no celular ou no computador",
     "hero_title": "Instale o Migraine Club em menos de um minuto.",
@@ -255,7 +255,8 @@
     "product_heading": "O app",
     "community_heading": "Comunidade",
     "legal_heading": "Legal",
-    "community": "Reddit"
+    "community": "Reddit",
+    "languages": "Idiomas"
   },
   "ProductPage": {
     "meta_title": "Recursos do diário de enxaqueca e relatórios médicos | Migraine Club",
@@ -390,7 +391,7 @@
     "privacy_eyebrow": "Privacidade e segurança"
   },
   "HelpInstallNotifications": {
-    "meta_title": "Instalação e notificações - Migraine Club",
+    "meta_title": "Instalação e notificações | Migraine Club",
     "meta_description": "Instale o Migraine Club para abrir mais rápido e receber notificações mais confiáveis, com dicas passo a passo para iPhone/iPad, Android e computador.",
     "title": "Instalação e notificações",
     "intro": "O Migraine Club funciona no navegador, mas instalado ele abre mais rápido e as notificações funcionam melhor. No iPhone e no iPad, a instalação também é necessária para receber notificações.",
@@ -1563,10 +1564,10 @@
     "create_error": "Não foi possível criar o link. Tente novamente."
   },
   "Legal": {
-    "terms_meta_title": "Termos de uso – Migraine Club",
+    "terms_meta_title": "Termos de uso | Migraine Club",
     "terms_meta_description": "Os termos de uso do Migraine Club (migraine.club): um diário de enxaqueca gratuito, de código aberto e sem fins comerciais, mantido por uma pessoa. Não é orientação médica. Use por sua conta e risco.",
     "terms_meta_og_alt": "Termos de uso do Migraine Club",
-    "privacy_meta_title": "Política de privacidade – Migraine Club",
+    "privacy_meta_title": "Política de privacidade | Migraine Club",
     "privacy_meta_description": "Como o Migraine Club (migraine.club) trata seus dados pessoais e de saúde de acordo com o RGPD: o que coletamos, por quê, quem trata os dados, por quanto tempo os guardamos e quais são seus direitos.",
     "privacy_meta_og_alt": "Política de privacidade do Migraine Club",
     "last_updated": "Última atualização",
@@ -1737,7 +1738,7 @@
     "terms_law_p3": "Se alguma parte destes termos for inválida, o restante continua em vigor.",
     "terms_contact_title": "Contato",
     "terms_contact_p1": "Dúvidas sobre estes termos? Escreva para <email>support@migraine.club</email>.",
-    "impressum_meta_title": "Aviso legal (Impressum) – Migraine Club",
+    "impressum_meta_title": "Aviso legal (Impressum) | Migraine Club",
     "impressum_meta_description": "Como entrar em contato com quem mantém o Migraine Club (migraine.club): endereço postal e e-mail.",
     "impressum_meta_og_alt": "Aviso legal do Migraine Club",
     "impressum_title": "Aviso legal (Impressum)",
@@ -2872,7 +2873,7 @@
     "self_reported_baseline": "Antes de começar a registrar, você nos disse: {band}. Informado por você, não medido."
   },
   "HelpAiConnector": {
-    "meta_title": "Servidor MCP de enxaqueca: conecte o Claude ao seu diário",
+    "meta_title": "Servidor MCP de enxaqueca: conecte o Claude | Migraine Club",
     "meta_description": "Conecte o Claude ou qualquer assistente compatível com MCP ao seu diário do Migraine Club. Pergunte sobre seu histórico com suas palavras e registre crises pelo chat.",
     "title": "Conecte seu assistente de IA",
     "intro": "Você pode conectar o Claude, ou qualquer outro assistente que suporte conectores MCP, à sua conta do Migraine.Club. Depois de conectado, você pode perguntar sobre seu próprio histórico de enxaqueca com suas palavras e registrar uma crise enquanto ela acontece, sem abrir o app.",
@@ -2953,11 +2954,11 @@
     "later": "Depois"
   },
   "BlogPage": {
-    "meta_title": "Blog do Migraine Club – notas semanais sobre viver com enxaqueca",
+    "meta_title": "Blog de enxaqueca: notas semanais | Migraine Club",
     "meta_description": "Um post novo toda semana: notas baseadas em evidências sobre registro da enxaqueca, gatilhos, tratamentos e o dia a dia com enxaqueca.",
-    "title": "Blog",
+    "title": "Blog de enxaqueca: notas baseadas em evidências sobre viver com enxaqueca",
     "subtitle": "Um post novo toda semana sobre registro, gatilhos, tratamentos e o dia a dia com enxaqueca. Evidências primeiro, sem exageros.",
-    "empty": "O primeiro post está a caminho. Volte em breve.",
+    "empty": "Ainda não há posts em português. Por enquanto, publicamos em inglês.",
     "read_more": "Ler post",
     "back": "Todos os posts",
     "rss": "Feed RSS",
@@ -2966,7 +2967,12 @@
     "cta_title": "Registre o que importa para você",
     "cta_body": "O Migraine Club ajuda você a registrar crises, identificar padrões e levar um resumo claro ao seu médico.",
     "cta_button": "Comece grátis",
-    "meta_og_alt": "Blog do Migraine Club: notas semanais sobre viver com enxaqueca"
+    "meta_og_alt": "Blog do Migraine Club: notas semanais sobre viver com enxaqueca",
+    "english_blog": "Ler o blog em inglês",
+    "by_author": "Por {author}",
+    "published": "Publicado",
+    "updated": "Atualizado",
+    "cta_tour": "Ver o app primeiro"
   },
   "DoseCheckIn": {
     "title": "Como funcionou?",
@@ -3955,7 +3961,7 @@
     "label": "Idioma: {language} ({code})"
   },
   "Tour": {
-    "meta_title": "Ver o app Migraine Club: tour com capturas de tela",
+    "meta_title": "Tour pelo app de enxaqueca | Migraine Club",
     "meta_description": "Cinco telas reais do diário: registrar uma crise, completar depois, acompanhar remédios, ler as análises e criar um resumo para o médico.",
     "eyebrow": "Uma olhada por dentro",
     "title": "Veja o app antes de criar uma conta.",
@@ -3990,5 +3996,14 @@
     "text": "Seu diário não pode ser carregado aqui até a conexão voltar. Mesmo assim, você pode registrar uma crise. Sem conexão, ela fica neste dispositivo e é sincronizada depois.",
     "attack_mode": "Abrir o modo crise",
     "retry": "Tentar novamente"
+  },
+  "NotFound": {
+    "meta_title": "Página não encontrada | Migraine Club",
+    "title": "Esta página não existe.",
+    "text": "O link pode ser antigo ou ter um erro. Você pode continuar por aqui.",
+    "home": "Página inicial",
+    "product": "O que o app faz",
+    "tour": "O app em capturas de tela",
+    "blog": "Ler o blog"
   }
 }

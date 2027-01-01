@@ -49,11 +49,13 @@ func TestList(t *testing.T) {
 	h := newServer(t, "")
 	res, body := get(t, h, "/api/blog/posts", nil)
 	require.Equal(t, 200, res.StatusCode)
-	require.JSONEq(t, `{"posts":[{"slug":"live","title":"Live","date":"2026-11-30","description":"Live post"}]}`, body)
+	require.JSONEq(t, `{"posts":[{"slug":"live","title":"Live","date":"2026-11-30","updated":"2026-11-30","author":"`+blog.AuthorName+`","lang":"en","description":"Live post"}]}`, body)
 
 	_, body = get(t, h, "/api/blog/posts?locale=fr", nil)
 	require.Contains(t, body, `"title":"En ligne"`)
 	_, body = get(t, h, "/api/blog/posts?locale=de", nil)
+	require.JSONEq(t, `{"posts":[]}`, body, "nothing is written in German")
+	_, body = get(t, h, "/api/blog/posts?locale=xx", nil)
 	require.Contains(t, body, `"title":"Live"`, "unknown locale falls back to English")
 }
 
@@ -96,9 +98,9 @@ func TestPostPageAndSitemapHooks(t *testing.T) {
 	hook := blogapi.PostPage(d, store)
 	head, status := hook(r, "/blog/live", "uk", "<title>Blog</title>")
 	require.Equal(t, 200, status)
-	require.Contains(t, head, "<title>Live – Migraine Club</title>")
-	require.Contains(t, head, `<link rel="canonical" href="https://migraine.club/uk/blog/live"/>`)
-	require.Contains(t, head, `<meta name="robots" content="noindex, follow"/>`, "the English text under /uk is not indexed")
+	require.Contains(t, head, "<title>Live | Migraine Club</title>")
+	require.Contains(t, head, `<link rel="canonical" href="https://migraine.club/blog/live"/>`, "the English text under /uk belongs to the English URL")
+	require.NotContains(t, head, "noindex")
 	for _, path := range []string{"/blog/later", "/blog/nope"} {
 		_, status = hook(r, path, "en", "")
 		require.Equal(t, 404, status, path)
@@ -108,29 +110,21 @@ func TestPostPageAndSitemapHooks(t *testing.T) {
 	require.Contains(t, body, "<h1>Live</h1>")
 	require.Contains(t, body, "<p>Body</p>")
 	require.Empty(t, blogapi.PostBody(d, store)(r, "/blog/later", "en"), "a future post has no body")
-	index := blogapi.IndexBody(d, store)(r, "/blog", "fr")
-	require.Contains(t, index, `<a href="/fr/blog/live">Live</a>`)
+	require.Contains(t, body, `window.__blogPage={"data":{"slug":"live"`, "the client starts from the data in the page")
+	index := blogapi.IndexBody(d, store)(r, "/blog", "en")
+	require.Contains(t, index, `<a href="/blog/live">Live</a>`)
 	require.NotContains(t, index, "Later")
+	require.Contains(t, index, `window.__blogPage={"data":{"posts":[{"slug":"live"`)
+	require.NotContains(t, blogapi.IndexBody(d, store)(r, "/blog", "fr"), "/blog/live", "no French posts yet")
+
+	indexHead, status := blogapi.IndexPage(d, store)(r, "/blog", "en", "<title>Blog</title>")
+	require.Equal(t, 200, status)
+	require.Contains(t, indexHead, `hrefLang="en" href="https://migraine.club/blog"`)
+	indexHead, _ = blogapi.IndexPage(d, store)(r, "/blog", "uk", "<title>Blog</title>")
+	require.Contains(t, indexHead, "noindex, follow")
 
 	out := blogapi.Sitemap(d, store)("<urlset>\n</urlset>\n", r)
 	require.Contains(t, out, "<loc>https://migraine.club/blog/live</loc>")
 	require.NotContains(t, out, "/fr/blog/live", "untranslated locales stay out of the sitemap")
 	require.NotContains(t, out, "later")
-}
-
-func TestPageLocales(t *testing.T) {
-	store, err := blog.New(fstest.MapFS{
-		"live.md":    {Data: []byte("---\ntitle: Live\ndate: 2026-11-30\ndescription: Live post\n---\nBody")},
-		"live.fr.md": {Data: []byte("---\ntitle: En ligne\ndescription: Article\n---\nCorps")},
-		"plain.md":   {Data: []byte("---\ntitle: Plain\ndate: 2026-11-30\ndescription: English only\n---\nBody")},
-		"later.md":   {Data: []byte("---\ntitle: Later\ndate: 2026-12-07\ndescription: Not yet\n---\nBody")},
-	})
-	require.NoError(t, err)
-	d := &app.Deps{Cfg: &config.Config{}, Now: func() time.Time { return time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC) }}
-	locales := blogapi.PageLocales(d, store)
-	require.Equal(t, []string{"en", "fr"}, locales("/blog/live"))
-	require.Equal(t, []string{"en"}, locales("/blog/plain"))
-	for _, p := range []string{"/", "/tour", "/blog", "/blog/", "/blog/later", "/blog/missing"} {
-		require.Nil(t, locales(p), p)
-	}
 }

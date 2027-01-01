@@ -191,7 +191,7 @@
     "schema_app_description": "Migraine Club is an evidence-first migraine diary with conservative insights and doctor-ready sharing."
   },
   "InstallPage": {
-    "meta_title": "Install the Migraine Diary App on iPhone, Android or Desktop",
+    "meta_title": "Install the Migraine Diary App on Any Device | Migraine Club",
     "meta_description": "Add Migraine Club to your home screen in under a minute. Step-by-step guide for iPhone (Safari), Android (Chrome) and desktop browsers.",
     "meta_og_alt": "Install Migraine Club on your phone or computer",
     "hero_title": "Install Migraine Club in under a minute.",
@@ -255,7 +255,8 @@
     "product_heading": "The app",
     "community_heading": "Community",
     "legal_heading": "Legal",
-    "community": "Reddit"
+    "community": "Reddit",
+    "languages": "Languages"
   },
   "ProductPage": {
     "meta_title": "Migraine Tracker Features and Doctor Reports | Migraine Club",
@@ -390,7 +391,7 @@
     "privacy_eyebrow": "Privacy & security"
   },
   "HelpInstallNotifications": {
-    "meta_title": "Install & Notifications - Migraine Club",
+    "meta_title": "Install & Notifications | Migraine Club",
     "meta_description": "Install Migraine Club for faster access and more reliable notifications, plus step-by-step setup tips for iPhone/iPad, Android, and desktop.",
     "title": "Install & Notifications",
     "intro": "Migraine Club works in the browser, but installing it makes it faster to open and lets notifications work more reliably. On iPhone and iPad this is also required for notifications.",
@@ -1563,10 +1564,10 @@
     "create_error": "The link could not be created. Please try again."
   },
   "Legal": {
-    "terms_meta_title": "Terms of Use – Migraine Club",
+    "terms_meta_title": "Terms of Use | Migraine Club",
     "terms_meta_description": "The Terms of Use for Migraine Club (migraine.club): a free, open-source, non-commercial migraine diary run by one person. Not medical advice. Use at your own risk.",
     "terms_meta_og_alt": "Migraine Club terms of use",
-    "privacy_meta_title": "Privacy Policy – Migraine Club",
+    "privacy_meta_title": "Privacy Policy | Migraine Club",
     "privacy_meta_description": "How Migraine Club (migraine.club) handles your personal and health data under the GDPR: what we collect, why, who processes it, how long we keep it and your rights.",
     "privacy_meta_og_alt": "Migraine Club privacy policy",
     "last_updated": "Last updated",
@@ -1737,7 +1738,7 @@
     "terms_law_p3": "If any part of these Terms is invalid, the rest stays in force.",
     "terms_contact_title": "Contact",
     "terms_contact_p1": "Questions about these Terms? Email <email>support@migraine.club</email>.",
-    "impressum_meta_title": "Legal notice (Impressum) – Migraine Club",
+    "impressum_meta_title": "Legal notice (Impressum) | Migraine Club",
     "impressum_meta_description": "How to reach the person who runs Migraine Club (migraine.club): postal address and email.",
     "impressum_meta_og_alt": "Migraine Club legal notice",
     "impressum_title": "Legal notice (Impressum)",
@@ -2872,7 +2873,7 @@
     "self_reported_baseline": "Before tracking, you told us: {band}. Self-reported, not measured."
   },
   "HelpAiConnector": {
-    "meta_title": "Migraine MCP Server: Connect Claude to Your Diary",
+    "meta_title": "Migraine MCP Server: Connect Claude | Migraine Club",
     "meta_description": "Connect Claude or any MCP-compatible assistant to your Migraine Club diary. Ask about your history in plain language and log attacks by chat.",
     "title": "Connect your AI assistant",
     "intro": "You can connect Claude, or any other assistant that supports MCP connectors, to your Migraine.Club account. Once connected, you can ask about your own migraine history in plain language and log an attack while it is happening, without opening the app.",
@@ -2953,9 +2954,9 @@
     "later": "Later"
   },
   "BlogPage": {
-    "meta_title": "Migraine Club Blog – weekly notes on living with migraine",
+    "meta_title": "Migraine Blog: Evidence-First Weekly Notes | Migraine Club",
     "meta_description": "A new post every week: evidence-first notes on migraine tracking, triggers, treatments and everyday life with migraine.",
-    "title": "Blog",
+    "title": "Migraine blog: evidence-first notes on living with migraine",
     "subtitle": "A new post every week on tracking, triggers, treatments and everyday life with migraine. Evidence first, no hype.",
     "empty": "The first post is on its way. Check back soon.",
     "read_more": "Read post",
@@ -2966,7 +2967,12 @@
     "cta_title": "Track what matters to you",
     "cta_body": "Migraine Club helps you log attacks, spot patterns and bring a clear summary to your doctor.",
     "cta_button": "Start free",
-    "meta_og_alt": "Migraine Club blog: weekly notes on living with migraine"
+    "meta_og_alt": "Migraine Club blog: weekly notes on living with migraine",
+    "english_blog": "Read the blog in English",
+    "by_author": "By {author}",
+    "published": "Published",
+    "updated": "Updated",
+    "cta_tour": "See the app first"
   },
   "DoseCheckIn": {
     "title": "How did it work?",
@@ -3955,7 +3961,7 @@
     "label": "Language: {language} ({code})"
   },
   "Tour": {
-    "meta_title": "See the Migraine Club App: Screenshot Tour",
+    "meta_title": "Migraine Diary App Screenshot Tour | Migraine Club",
     "meta_description": "Five real screens from the Migraine Club diary: log an attack, add details later, track medication, read insights and make a summary for your doctor.",
     "eyebrow": "A look inside",
     "title": "See the app before you sign up.",
@@ -3990,5 +3996,14 @@
     "text": "Your diary can’t load here until the connection is back. You can still log an attack. Without a connection it stays on this device and syncs later.",
     "attack_mode": "Open attack mode",
     "retry": "Try again"
+  },
+  "NotFound": {
+    "meta_title": "Page not found | Migraine Club",
+    "title": "This page doesn’t exist.",
+    "text": "The link may be old or mistyped. These pages are a good place to continue.",
+    "home": "Home page",
+    "product": "What the app does",
+    "tour": "See the app in screenshots",
+    "blog": "Read the blog"
   }
 }

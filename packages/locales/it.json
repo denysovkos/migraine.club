@@ -191,7 +191,7 @@
     "schema_app_description": "Migraine Club è un diario dell'emicrania basato sulle evidenze, con analisi prudenti e condivisione pronta per il medico."
   },
   "InstallPage": {
-    "meta_title": "Installa l'app diario dell'emicrania su iPhone, Android o computer",
+    "meta_title": "Installa l’app diario dell’emicrania | Migraine Club",
     "meta_description": "Aggiungi Migraine Club alla schermata Home in meno di un minuto. Guida passo passo per iPhone (Safari), Android (Chrome) e browser desktop.",
     "meta_og_alt": "Installa Migraine Club sul telefono o sul computer",
     "hero_title": "Installa Migraine Club in meno di un minuto.",
@@ -255,7 +255,8 @@
     "product_heading": "L’app",
     "community_heading": "Comunità",
     "legal_heading": "Note legali",
-    "community": "Reddit"
+    "community": "Reddit",
+    "languages": "Lingue"
   },
   "ProductPage": {
     "meta_title": "Funzioni del diario dell'emicrania e resoconti per il medico | Migraine Club",
@@ -390,7 +391,7 @@
     "privacy_eyebrow": "Privacy e sicurezza"
   },
   "HelpInstallNotifications": {
-    "meta_title": "Installazione e notifiche - Migraine Club",
+    "meta_title": "Installazione e notifiche | Migraine Club",
     "meta_description": "Installa Migraine Club per aprirlo più velocemente e ricevere notifiche più affidabili, con consigli passo passo per iPhone/iPad, Android e computer.",
     "title": "Installazione e notifiche",
     "intro": "Migraine Club funziona nel browser, ma se lo installi si apre più velocemente e le notifiche funzionano meglio. Su iPhone e iPad l'installazione è anche necessaria per ricevere le notifiche.",
@@ -1563,10 +1564,10 @@
     "create_error": "Impossibile creare il link. Riprova."
   },
   "Legal": {
-    "terms_meta_title": "Condizioni d'uso – Migraine Club",
+    "terms_meta_title": "Condizioni d'uso | Migraine Club",
     "terms_meta_description": "Le condizioni d'uso di Migraine Club (migraine.club): un diario dell'emicrania gratuito, open source e senza scopo di lucro, gestito da una sola persona. Non è un consiglio medico. Uso a tuo rischio.",
     "terms_meta_og_alt": "Condizioni d'uso di Migraine Club",
-    "privacy_meta_title": "Informativa sulla privacy – Migraine Club",
+    "privacy_meta_title": "Informativa sulla privacy | Migraine Club",
     "privacy_meta_description": "Come Migraine Club (migraine.club) tratta i tuoi dati personali e sanitari secondo il GDPR: cosa raccogliamo, perché, chi li tratta, per quanto tempo li conserviamo e quali sono i tuoi diritti.",
     "privacy_meta_og_alt": "Informativa sulla privacy di Migraine Club",
     "last_updated": "Ultimo aggiornamento",
@@ -1737,7 +1738,7 @@
     "terms_law_p3": "Se una parte di queste condizioni non è valida, il resto rimane in vigore.",
     "terms_contact_title": "Contatti",
     "terms_contact_p1": "Domande su queste condizioni? Scrivi a <email>support@migraine.club</email>.",
-    "impressum_meta_title": "Note legali (Impressum) – Migraine Club",
+    "impressum_meta_title": "Note legali (Impressum) | Migraine Club",
     "impressum_meta_description": "Come contattare chi gestisce Migraine Club (migraine.club): indirizzo postale ed email.",
     "impressum_meta_og_alt": "Note legali di Migraine Club",
     "impressum_title": "Note legali (Impressum)",
@@ -2872,7 +2873,7 @@
     "self_reported_baseline": "Prima di iniziare a registrare ci hai detto: {band}. Dato dichiarato da te, non misurato."
   },
   "HelpAiConnector": {
-    "meta_title": "Server MCP per l'emicrania: collega Claude al tuo diario",
+    "meta_title": "Server MCP emicrania: collega Claude | Migraine Club",
     "meta_description": "Collega Claude o qualsiasi assistente compatibile con MCP al tuo diario di Migraine Club. Chiedi della tua storia con parole tue e registra gli attacchi in chat.",
     "title": "Collega il tuo assistente IA",
     "intro": "Puoi collegare Claude, o qualsiasi altro assistente che supporta i connettori MCP, al tuo account Migraine.Club. Una volta collegato, puoi chiedere della tua storia di emicrania con parole tue e registrare un attacco mentre è in corso, senza aprire l'app.",
@@ -2953,11 +2954,11 @@
     "later": "Più tardi"
   },
   "BlogPage": {
-    "meta_title": "Blog di Migraine Club – note settimanali sulla vita con l'emicrania",
+    "meta_title": "Blog sull’emicrania: note settimanali | Migraine Club",
     "meta_description": "Un nuovo articolo ogni settimana: note basate sulle evidenze su diario dell'emicrania, fattori scatenanti, terapie e vita quotidiana con l'emicrania.",
-    "title": "Blog",
+    "title": "Blog sull’emicrania: note basate sulle evidenze sulla vita con l’emicrania",
     "subtitle": "Un nuovo articolo ogni settimana su registrazione, fattori scatenanti, terapie e vita quotidiana con l'emicrania. Prima le evidenze, niente esagerazioni.",
-    "empty": "Il primo articolo è in arrivo. Torna a trovarci presto.",
+    "empty": "Non ci sono ancora articoli in italiano. Per ora pubblichiamo in inglese.",
     "read_more": "Leggi l'articolo",
     "back": "Tutti gli articoli",
     "rss": "Feed RSS",
@@ -2966,7 +2967,12 @@
     "cta_title": "Registra ciò che conta per te",
     "cta_body": "Migraine Club ti aiuta a registrare gli attacchi, individuare schemi e portare al medico un riepilogo chiaro.",
     "cta_button": "Inizia gratis",
-    "meta_og_alt": "Blog di Migraine Club: note settimanali sulla vita con l'emicrania"
+    "meta_og_alt": "Blog di Migraine Club: note settimanali sulla vita con l'emicrania",
+    "english_blog": "Leggi il blog in inglese",
+    "by_author": "Di {author}",
+    "published": "Pubblicato",
+    "updated": "Aggiornato",
+    "cta_tour": "Guarda prima l’app"
   },
   "DoseCheckIn": {
     "title": "Come ha funzionato?",
@@ -3955,7 +3961,7 @@
     "label": "Lingua: {language} ({code})"
   },
   "Tour": {
-    "meta_title": "Guarda l’app Migraine Club: tour con schermate",
+    "meta_title": "Tour dell’app per l’emicrania | Migraine Club",
     "meta_description": "Cinque schermate reali del diario: registrare un attacco, completare dopo, seguire i farmaci, leggere le analisi e creare un riepilogo per il medico.",
     "eyebrow": "Uno sguardo dentro",
     "title": "Guarda l’app prima di registrarti.",
@@ -3990,5 +3996,14 @@
     "text": "Il diario non può caricarsi qui finché non torna la connessione. Puoi comunque registrare un attacco. Senza connessione resta su questo dispositivo e si sincronizza dopo.",
     "attack_mode": "Apri la modalità attacco",
     "retry": "Riprova"
+  },
+  "NotFound": {
+    "meta_title": "Pagina non trovata | Migraine Club",
+    "title": "Questa pagina non esiste.",
+    "text": "Il link potrebbe essere vecchio o contenere un errore. Puoi continuare da qui.",
+    "home": "Pagina iniziale",
+    "product": "Cosa fa l’app",
+    "tour": "L’app in immagini",
+    "blog": "Leggi il blog"
   }
 }

@@ -1,6 +1,7 @@
 ---
 title: Can the weather really trigger a migraine?
 date: 2026-12-13
+updated: 2027-01-01
 description: What four studies found about air pressure, humidity and temperature in people with migraine, and why the results disagree.
 ---
 
@@ -40,7 +41,7 @@ People also differ. Denney and colleagues wrote that responses to weather vary b
 
 ## What can the reader take to a doctor?
 
-Decisions about migraine and weather belong to the reader and their doctor. These studies describe groups, not any one person. They can't tell a reader whether weather plays a part in their own attacks.
+Decisions about migraine and weather belong to the reader and their doctor. These studies describe groups, not any one person. They can't tell a reader whether weather plays a part in their own attacks. [Migraine Club](/product) can show local weather next to diary entries. Our post on [reading your own diary](/blog/reading-your-headache-diary) explains how to compare the two.
 
 Some questions a person could bring to an appointment:
 

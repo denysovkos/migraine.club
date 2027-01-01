@@ -59,12 +59,16 @@ func locale(r *http.Request) string {
 }
 
 func (h handlers) list(w http.ResponseWriter, r *http.Request) {
-	posts := h.store.Published(locale(r), h.d.Clock())
+	httpx.JSON(w, http.StatusOK, listing(h.store.Published(locale(r), h.d.Clock())))
+}
+
+// listing is the response of /api/blog/posts.
+func listing(posts []blog.Post) map[string]any {
 	out := make([]blog.Post, len(posts))
 	for i, p := range posts {
 		out[i] = p.Meta()
 	}
-	httpx.JSON(w, http.StatusOK, map[string]any{"posts": out})
+	return map[string]any{"posts": out}
 }
 
 func (h handlers) get(w http.ResponseWriter, r *http.Request) {
@@ -109,30 +113,23 @@ func PostBody(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, lo
 		if !ok {
 			return ""
 		}
-		return blog.PostBodyHTML(p, locale)
+		return blog.PostBodyHTML(p, locale) + blog.DataScript(p.Slug, locale, p)
 	}
 }
 
-// indexHeadings are the blog index headings (BlogPage in packages/locales).
-var indexHeadings = map[string]string{
-	"en": "Migraine Club blog",
-	"de": "Migraine Club Blog",
-	"es": "Blog de Migraine Club",
-	"fr": "Blog Migraine Club",
-	"it": "Blog di Migraine Club",
-	"pl": "Blog Migraine Club",
-	"pt": "Blog do Migraine Club",
-	"uk": "Блог Migraine Club",
+// IndexPage is the SPA head hook of /blog: language links between the locales
+// that have posts, and noindex for those that have none.
+func IndexPage(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, locale, head string) (string, int) {
+	return func(r *http.Request, _, locale, head string) (string, int) {
+		return blog.IndexHead(head, locale, SiteURL(d.Cfg.AppURL, r), store.IndexLocales(d.Clock())), http.StatusOK
+	}
 }
 
 // IndexBody is the SPA body hook of /blog: the live posts as links.
 func IndexBody(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, locale string) string {
-	return func(r *http.Request, pathname, locale string) string {
-		heading, ok := indexHeadings[locale]
-		if !ok {
-			heading = indexHeadings["en"]
-		}
-		return blog.IndexBodyHTML(store.Published(locale, d.Clock()), locale, heading)
+	return func(_ *http.Request, _, locale string) string {
+		posts := store.Published(locale, d.Clock())
+		return blog.IndexBodyHTML(posts, locale) + blog.DataScript("", locale, listing(posts))
 	}
 }
 
@@ -140,20 +137,5 @@ func IndexBody(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, l
 func Sitemap(d *app.Deps, store *blog.Store) func(body string, r *http.Request) string {
 	return func(body string, r *http.Request) string {
 		return store.WithSitemapEntries(body, SiteURL(d.Cfg.AppURL, r), d.Clock())
-	}
-}
-
-// PageLocales is the SPA page-locales hook: the locales a live post is
-// written in, and nil (every locale) for any other page.
-func PageLocales(d *app.Deps, store *blog.Store) func(pathname string) []string {
-	return func(pathname string) []string {
-		slug, ok := strings.CutPrefix(pathname, "/blog/")
-		if !ok {
-			return nil
-		}
-		if _, live := store.Get(slug, "en", d.Clock()); !live {
-			return nil
-		}
-		return store.Locales(slug)
 	}
 }

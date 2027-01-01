@@ -1,9 +1,12 @@
 package blog
 
 import (
+	"encoding/json"
 	"html"
 	"regexp"
 	"strings"
+
+	"github.com/denysovkos/migraine.club/internal/i18n"
 )
 
 // The <body> HTML the server sends with blog pages, for crawlers and link
@@ -114,30 +117,95 @@ func BodyHTML(md string) string {
 	return b.String()
 }
 
-func blogIndexPath(locale string) string {
-	if locale == defaultLocale {
-		return "/blog"
+func blogIndexPath(locale string) string { return localizedPath(locale, "/blog") }
+
+// siteNav links a blog page to the site's main pages, as the client's
+// navigation bar does, in the page's language.
+func siteNav(locale string) string {
+	t := text(locale, "Navbar")
+	var b strings.Builder
+	b.WriteString(`<nav><ul><li><a href="` + localizedPath(locale, "/") + `">Migraine Club</a></li>`)
+	for _, l := range [][2]string{{"/tour", "see_app"}, {"/product", "product"}, {"/install", "install"}, {"/mcp", "mcp"}, {"/blog", "blog"}} {
+		b.WriteString(`<li><a href="` + localizedPath(locale, l[0]) + `">` + html.EscapeString(t(l[1])) + `</a></li>`)
 	}
-	return "/" + locale + "/blog"
+	b.WriteString(`</ul></nav>`)
+	return b.String()
 }
 
-// PostBodyHTML is the body of a post page: title, date, text and a link back
-// to the blog.
+func localizedPath(locale, path string) string {
+	if locale == defaultLocale {
+		return path
+	}
+	return "/" + locale + strings.TrimSuffix(path, "/")
+}
+
+// text is the locale's messages in namespace, the ones the client renders
+// (packages/locales).
+func text(locale, namespace string) i18n.Translator {
+	t, err := i18n.New(locale, namespace)
+	if err != nil {
+		panic(err) // every locale in Locales has an embedded file
+	}
+	return t
+}
+
+func timeTag(date string) string {
+	return `<time datetime="` + html.EscapeString(date) + `">` + html.EscapeString(date) + `</time>`
+}
+
+// PostBodyHTML is the body of a post page: title, byline, dates, text, the
+// not-medical-advice note and the closing link into the app.
 func PostBodyHTML(p Post, locale string) string {
 	esc := html.EscapeString
-	return `<main><article><h1>` + esc(p.Title) + `</h1><p><time datetime="` + esc(p.Date) + `">` + esc(p.Date) + `</time></p>` +
-		BodyHTML(p.Body) + `</article><nav><a href="` + blogIndexPath(locale) + `">Migraine Club blog</a></nav></main>`
+	t := text(locale, "BlogPage")
+	article := `<article>`
+	if p.Lang != locale {
+		article = `<article lang="` + esc(p.Lang) + `">`
+	}
+	return siteNav(locale) + `<main>` + article + `<h1>` + esc(p.Title) + `</h1>` +
+		`<p>` + esc(t("by_author", "author", p.Author)) + `</p>` +
+		`<p>` + esc(t("published")) + ` ` + timeTag(p.Date) + `, ` + esc(t("updated")) + ` ` + timeTag(p.Updated) + `</p>` +
+		BodyHTML(p.Body) + `</article>` +
+		`<p>` + esc(t("disclaimer")) + `</p>` +
+		`<aside><h2>` + esc(t("cta_title")) + `</h2><p>` + esc(t("cta_body")) + `</p><p><a href="/sign-up">` + esc(t("cta_button")) + `</a> <a href="` + localizedPath(locale, "/tour") + `">` + esc(t("cta_tour")) + `</a></p></aside>` +
+		`<nav><a href="` + blogIndexPath(locale) + `">` + esc(t("back")) + `</a></nav></main>`
 }
 
 // IndexBodyHTML is the body of the blog index: its heading and a link and
-// description per live post.
-func IndexBodyHTML(posts []Post, locale, heading string) string {
+// description per live post, or the way to the English blog when nothing is
+// written in locale yet.
+func IndexBodyHTML(posts []Post, locale string) string {
 	esc := html.EscapeString
+	t := text(locale, "BlogPage")
 	var b strings.Builder
-	b.WriteString(`<main><h1>` + esc(heading) + `</h1><ul>`)
+	b.WriteString(siteNav(locale) + `<main><h1>` + esc(t("title")) + `</h1><p>` + esc(t("subtitle")) + `</p>`)
+	if len(posts) == 0 {
+		b.WriteString(`<p>` + esc(t("empty")) + `</p>`)
+		if locale != defaultLocale {
+			b.WriteString(`<p><a href="/blog" hreflang="en">` + esc(t("english_blog")) + `</a></p>`)
+		}
+		return b.String() + `</main>`
+	}
+	b.WriteString(`<ul>`)
 	for _, p := range posts {
-		b.WriteString(`<li><a href="` + esc(LocalizedPath(locale, p.Slug)) + `">` + esc(p.Title) + `</a> <time datetime="` + esc(p.Date) + `">` + esc(p.Date) + `</time><p>` + esc(p.Description) + `</p></li>`)
+		b.WriteString(`<li><h2><a href="` + esc(LocalizedPath(locale, p.Slug)) + `">` + esc(p.Title) + `</a></h2>` + timeTag(p.Date) + `<p>` + esc(p.Description) + `</p></li>`)
 	}
 	b.WriteString(`</ul></main>`)
 	return b.String()
+}
+
+// PageDataVar is the variable DataScript sets on window.
+const PageDataVar = "__blogPage"
+
+// DataScript embeds what the page's API request would return. The client
+// takes it from there on the first load (blogApi.ts) instead of asking
+// /api/blog/posts again: a crawler that renders the page may not fetch /api/
+// (robots.txt), and a failed request must not cost the page its content.
+// It is a script that assigns the data, not an element the client reads text
+// from, so nothing else in the document can stand in for it.
+func DataScript(slug, locale string, data any) string {
+	// json.Marshal escapes <, > and & so the script cannot be closed early,
+	// and U+2028 and U+2029, which JSON allows and older JavaScript does not.
+	b, _ := json.Marshal(map[string]any{"slug": slug, "locale": locale, "data": data})
+	return `<script>window.` + PageDataVar + `=` + string(b) + `</script>`
 }

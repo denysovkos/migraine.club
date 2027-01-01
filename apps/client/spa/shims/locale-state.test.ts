@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { localeOfPath, middlewareHref, setLocaleCookie } from './locale-state';
+import { localeOfPath, localizedHref, middlewareHref, PUBLIC_PAGES, setLocaleCookie } from './locale-state';
 
 function clearCookies() {
   for (const c of document.cookie.split('; ').filter(Boolean)) {
@@ -46,10 +49,28 @@ describe('middlewareHref', () => {
     expect(middlewareHref('/dashboard/insights/report?x=1#top')).toBe('/fr/dashboard/insights/report?x=1#top');
   });
 
-  it('prefixes the root without a trailing slash', () => {
+  it('never moves a visitor of a public page to another language', () => {
+    document.cookie = 'NEXT_LOCALE=uk; path=/';
+    languages(['de-DE']);
+
+    for (const href of ['/', '/product', '/tour?x=1', '/blog/caffeine-and-migraine', '/help/install-notifications']) {
+      expect(middlewareHref(href, '/')).toBe(href);
+    }
+  });
+
+  it('keeps the language of the page a public link is on', () => {
     document.cookie = 'NEXT_LOCALE=uk; path=/';
 
-    expect(middlewareHref('/')).toBe('/uk');
+    expect(middlewareHref('/', '/de/tour')).toBe('/de');
+    expect(middlewareHref('/blog/x#y', '/de')).toBe('/de/blog/x#y');
+  });
+
+  it('follows an explicit locale to a public page', () => {
+    document.cookie = 'NEXT_LOCALE=uk; path=/';
+
+    expect(middlewareHref('/en/product', '/de/product')).toBe('/product');
+    expect(middlewareHref('/en', '/de')).toBe('/');
+    expect(middlewareHref('/fr/product', '/de/product')).toBe('/fr/product');
   });
 
   it('falls back to Accept-Language when there is no cookie', () => {
@@ -126,5 +147,19 @@ describe('middlewareHref outside the browser', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('public pages', () => {
+  it('are the ones the Go server treats as public', () => {
+    const go = readFileSync(path.resolve(import.meta.dirname, '../../../server/internal/spa/spa.go'), 'utf8');
+    const list = /var publicPages = map\[string\]bool\{([^}]*)\}/.exec(go)![1]!;
+
+    expect([...list.matchAll(/"([^"]+)"/g)].map(m => m[1]).sort()).toEqual([...PUBLIC_PAGES].sort());
+  });
+
+  it('leave protocol-relative and external links alone', () => {
+    expect(localizedHref('//evil.test/tour', '/de')).toBe('//evil.test/tour');
+    expect(localizedHref('https://example.com/tour', '/de')).toBe('https://example.com/tour');
   });
 });

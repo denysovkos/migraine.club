@@ -47,24 +47,40 @@ func (s *Store) RSS(siteURL string, now time.Time) string {
 	return b.String()
 }
 
-// WithSitemapEntries adds a <url> per live post and written locale to a sitemap.xml
-// (the client build's, which lists the static pages) before </urlset>.
+// WithSitemapEntries adds the blog to a sitemap.xml (the client build's, which
+// lists the static pages) before </urlset>: the index and every live post, in
+// the locales they are written in. lastmod is the day a post was last
+// revised, and for the index the newest of those.
 func (s *Store) WithSitemapEntries(sitemap, siteURL string, now time.Time) string {
+	i := strings.LastIndex(sitemap, "</urlset>")
+	if len(s.Published(defaultLocale, now)) == 0 || i < 0 {
+		return sitemap
+	}
 	siteURL = strings.TrimRight(siteURL, "/")
 	var b strings.Builder
-	for _, p := range s.Published(defaultLocale, now) {
-		// Untranslated locales are noindex (PostHead), so they stay out.
-		for _, locale := range s.Locales(p.Slug) {
-			fmt.Fprintf(&b, "<url>\n<loc>%s</loc>\n<lastmod>%s</lastmod>\n<changefreq>monthly</changefreq>\n<priority>0.7</priority>\n</url>\n",
-				xmlEscape(siteURL+LocalizedPath(locale, p.Slug)), p.Date)
+	entry := func(locales []string, path func(locale string) string, lastmod func(locale string) string, freq, priority string) {
+		alternates := ""
+		for _, l := range append(slices.Clone(locales), "x-default") {
+			target := l
+			if l == "x-default" {
+				target = defaultLocale
+			}
+			alternates += `<xhtml:link rel="alternate" hreflang="` + l + `" href="` + xmlEscape(siteURL+path(target)) + `" />` + "\n"
+		}
+		for _, l := range locales {
+			fmt.Fprintf(&b, "<url>\n<loc>%s</loc>\n%s<lastmod>%s</lastmod>\n<changefreq>%s</changefreq>\n<priority>%s</priority>\n</url>\n",
+				xmlEscape(siteURL+path(l)), alternates, lastmod(l), freq, priority)
 		}
 	}
-	if b.Len() == 0 {
-		return sitemap
-	}
-	i := strings.LastIndex(sitemap, "</urlset>")
-	if i < 0 {
-		return sitemap
+	entry(s.IndexLocales(now), blogIndexPath, func(l string) string {
+		newest := ""
+		for _, p := range s.Published(l, now) {
+			newest = max(newest, p.Updated)
+		}
+		return newest
+	}, "weekly", "0.6")
+	for _, p := range s.Published(defaultLocale, now) {
+		entry(s.Locales(p.Slug), func(l string) string { return LocalizedPath(l, p.Slug) }, func(string) string { return p.Updated }, "monthly", "0.7")
 	}
 	return sitemap[:i] + b.String() + sitemap[i:]
 }
@@ -92,51 +108,76 @@ func replaceOrAppend(head string, re *regexp.Regexp, tag string) string {
 	return head + tag
 }
 
+// languageLinks replaces head's hreflang links with one per locale plus
+// x-default, the English page.
+func languageLinks(head, siteURL string, locales []string, path func(locale string) string) string {
+	head = alternateTag.ReplaceAllLiteralString(head, "")
+	for _, l := range locales {
+		head += `<link rel="alternate" hrefLang="` + l + `" href="` + html.EscapeString(siteURL+path(l)) + `"/>`
+	}
+	return head + `<link rel="alternate" hrefLang="x-default" href="` + html.EscapeString(siteURL+path(defaultLocale)) + `"/>`
+}
+
+// IndexHead is the prerendered head of the blog index with language links
+// only between the locales that have posts (Store.IndexLocales). An index
+// without posts is a stub that points to the English blog, so it is noindex.
+func IndexHead(base, locale, siteURL string, locales []string) string {
+	if !slices.Contains(locales, locale) {
+		return alternateTag.ReplaceAllLiteralString(base, "") + `<meta name="robots" content="noindex, follow"/>`
+	}
+	return languageLinks(base, strings.TrimRight(siteURL, "/"), locales, blogIndexPath)
+}
+
 // PostHead turns the prerendered head of the /blog/:slug pattern (generic,
 // since the build cannot know the posts) into the post's own: title,
 // description, canonical and language links, Open Graph and Twitter tags,
 // and BlogPosting JSON-LD (the server stamps its CSP nonce on the script).
-// locales are the locales the post is written in (Store.Locales).
+// locales are the locales the post is written in (Store.Locales). Where the
+// page shows the English text for want of a translation, the canonical is the
+// English URL and the page joins no language cluster.
 func PostHead(base string, p Post, locale, siteURL string, locales []string) string {
 	siteURL = strings.TrimRight(siteURL, "/")
 	attr := html.EscapeString
-	url := siteURL + LocalizedPath(locale, p.Slug)
-	title := p.Title + " – Migraine Club"
+	url := siteURL + LocalizedPath(p.Lang, p.Slug)
+	title := p.Title + " | Migraine Club"
 
 	head := replaceOrAppend(base, titleTag, "<title>"+attr(title)+"</title>")
 	head = replaceOrAppend(head, descriptionTag, `<meta name="description" content="`+attr(p.Description)+`"/>`)
 	head = replaceOrAppend(head, canonicalTag, `<link rel="canonical" href="`+attr(url)+`"/>`)
-	// Language links only between the locales the post is written in; a
-	// locale that shows the English text is noindex and joins no cluster.
-	head = alternateTag.ReplaceAllLiteralString(head, "")
-	if slices.Contains(locales, locale) {
-		for _, l := range locales {
-			head += `<link rel="alternate" hrefLang="` + l + `" href="` + attr(siteURL+LocalizedPath(l, p.Slug)) + `"/>`
-		}
-		head += `<link rel="alternate" hrefLang="x-default" href="` + attr(siteURL+LocalizedPath(defaultLocale, p.Slug)) + `"/>`
-	} else {
-		head += `<meta name="robots" content="noindex, follow"/>`
-	}
 	head = replaceOrAppend(head, ogTitleTag, `<meta property="og:title" content="`+attr(p.Title)+`"/>`)
 	head = replaceOrAppend(head, ogDescriptionTag, `<meta property="og:description" content="`+attr(p.Description)+`"/>`)
 	head = replaceOrAppend(head, ogURLTag, `<meta property="og:url" content="`+attr(url)+`"/>`)
 	head = replaceOrAppend(head, ogTypeTag, `<meta property="og:type" content="article"/>`)
 	head = replaceOrAppend(head, twTitleTag, `<meta name="twitter:title" content="`+attr(p.Title)+`"/>`)
 	head = replaceOrAppend(head, twDescriptionTag, `<meta name="twitter:description" content="`+attr(p.Description)+`"/>`)
-	head += `<meta property="article:published_time" content="` + p.Date + `"/>`
+	head += `<meta property="article:published_time" content="` + p.Date + `"/><meta property="article:modified_time" content="` + p.Updated + `"/>`
 
+	organization := map[string]any{
+		"@type": "Organization", "name": "Migraine Club", "url": siteURL,
+		"logo": map[string]string{"@type": "ImageObject", "url": siteURL + "/android-chrome-512x512.png"},
+	}
+	author := map[string]any{"@type": "Organization", "name": p.Author, "url": siteURL}
+	if AuthorIsPerson {
+		author = map[string]any{"@type": "Person", "name": p.Author}
+	}
 	ld, _ := json.Marshal(map[string]any{
 		"@context":         "https://schema.org",
 		"@type":            "BlogPosting",
 		"headline":         p.Title,
 		"description":      p.Description,
 		"datePublished":    p.Date,
-		"inLanguage":       locale,
+		"dateModified":     p.Updated,
+		"author":           author,
+		"image":            siteURL + "/og/blog-" + p.Lang + ".png",
+		"inLanguage":       p.Lang,
 		"url":              url,
 		"mainEntityOfPage": url,
-		"publisher":        map[string]string{"@type": "Organization", "name": "Migraine Club", "url": siteURL},
+		"publisher":        organization,
 	})
 	// json.Marshal escapes <, > and & so the script cannot be closed early.
 	head += `<script type="application/ld+json">` + string(ld) + `</script>`
-	return head
+	if p.Lang != locale {
+		return alternateTag.ReplaceAllLiteralString(head, "")
+	}
+	return languageLinks(head, siteURL, locales, func(l string) string { return LocalizedPath(l, p.Slug) })
 }
