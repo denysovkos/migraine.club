@@ -28,7 +28,7 @@ test.describe('feature highlights on the marketing site', () => {
       await expect(section.getByRole('heading', { level: 3, name: title })).toBeVisible();
     }
 
-    await expect(section.getByRole('link', { name: 'Try it free' })).toHaveAttribute('href', '/sign-up');
+    await expect(section.getByRole('link', { name: 'Start free' })).toHaveAttribute('href', '/sign-up');
 
     await section.getByRole('link', { name: 'See every feature' }).click();
 

@@ -19,13 +19,15 @@ export function HealthDataConsentModal({ onConsent, isLoading }: HealthDataConse
   // (GDPR Art. 7(2)).
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [healthConsent, setHealthConsent] = useState(false);
+  const [failed, setFailed] = useState(false);
   const complete = termsAccepted && healthConsent;
 
   const handleSubmit = async () => {
     if (!complete) {
       return;
     }
-    await onConsent();
+    setFailed(false);
+    setFailed(await onConsent() === false);
   };
 
   return (
@@ -130,6 +132,10 @@ export function HealthDataConsentModal({ onConsent, isLoading }: HealthDataConse
             .
           </p>
         </div>
+
+        {failed && (
+          <p role="alert" className="px-6 pb-4 text-sm text-destructive">{t('submit_failed')}</p>
+        )}
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t bg-muted/30 px-6 py-4">
           <Link href="/dashboard/settings/privacy" className="text-sm text-muted-foreground underline hover:text-foreground">

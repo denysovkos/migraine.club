@@ -1,3 +1,5 @@
+import { rememberConsent } from '@/features/consent/consentMemory';
+
 const LAST_USER_KEY = 'mc-offline-user';
 
 export function readLastUser(): string | null {
@@ -44,6 +46,23 @@ export async function clearPreviousUser(): Promise<void> {
 }
 
 /**
+ * Has the service worker save the dashboard and the reads that open it. The
+ * first page loads before the worker controls it, and signing in wipes what
+ * was saved, so without this the app could not open offline until a later
+ * visit. Costs nothing when they are saved already.
+ */
+export async function saveAppForOffline(): Promise<void> {
+  if (!('serviceWorker' in navigator)) {
+    return;
+  }
+  try {
+    (await navigator.serviceWorker.ready).active?.postMessage({ type: 'SAVE_APP' });
+  } catch {
+    // No worker: the app then needs a connection, as in any browser without one.
+  }
+}
+
+/**
  * Records the confirmed user and clears the previous user's data on a
  * sign-out or account switch. Returns the user the outbox should use.
  */
@@ -55,6 +74,7 @@ export function syncConfirmedUser(isLoaded: boolean, userId: string | null | und
   }
   const current = userId ?? null;
   if (last && last !== current) {
+    rememberConsent(null);
     void clearPreviousUser();
   }
   writeLastUser(current);

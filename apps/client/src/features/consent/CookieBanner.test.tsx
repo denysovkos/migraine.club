@@ -39,6 +39,17 @@ describe('CookieBanner', () => {
     expect(screen.getByRole('dialog')).toHaveClass('print:hidden');
   });
 
+  it('keeps the long explanation and the policy link behind Details, and the choice outside it', async () => {
+    await renderAndWait();
+    const details = screen.getByText('details').closest('details')!;
+
+    expect(details).not.toHaveAttribute('open');
+    expect(details).toHaveTextContent('analytics_description');
+    expect(details.querySelector('a')).toHaveAttribute('href', '/privacy');
+    expect(details).not.toContainElement(screen.getByText('description'));
+    expect(details).not.toContainElement(screen.getByRole('button', { name: 'essential_only' }));
+  });
+
   it('stays hidden once a choice is stored', async () => {
     localStorage.setItem('migrennity_cookie_prefs', JSON.stringify({ essential: true, analytics: false, timestamp: 1 }));
     await renderAndWait();

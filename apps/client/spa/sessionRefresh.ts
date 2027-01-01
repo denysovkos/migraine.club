@@ -67,7 +67,8 @@ function waitForClerk(timeoutMs: number): Promise<ClerkLike | undefined> {
     const started = Date.now();
     const poll = () => {
       const clerk = loadedClerk();
-      if (clerk || Date.now() - started >= timeoutMs) {
+      // clerk-js comes from the network: offline it will not arrive.
+      if (clerk || navigator.onLine === false || Date.now() - started >= timeoutMs) {
         resolve(clerk);
         return;
       }

@@ -48,7 +48,7 @@ describe('FeatureHighlights', () => {
   it('links the call to action to sign-up', () => {
     renderWith(<FeatureHighlights />);
 
-    expect(screen.getByRole('link', { name: 'Try it free' })).toHaveAttribute('href', '/sign-up');
+    expect(screen.getByRole('link', { name: 'Start free' })).toHaveAttribute('href', '/sign-up');
   });
 
   it('only links to the full product tour when asked', () => {

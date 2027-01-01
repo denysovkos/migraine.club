@@ -39,4 +39,15 @@ describe('AiConnectorGuide', () => {
     expect(within(trouble).getByText(t.trouble_client_id_title)).toBeInTheDocument();
     expect(within(trouble).getByText('LlUMuWLF7MHotG0V')).toBeInTheDocument();
   });
+
+  it('is called the AI connector and explains MCP right below its title', () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={en}>
+        <AiConnectorGuide />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByText('AI connector')).toBeInTheDocument();
+    expect(screen.getByText(/^It works over MCP \(Model Context Protocol\): an open standard/)).toBeInTheDocument();
+  });
 });
