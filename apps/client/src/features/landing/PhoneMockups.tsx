@@ -2,7 +2,8 @@
 
 import type { SampleDay } from './sampleDates';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+
+import { useToday } from '@/hooks/useToday';
 
 import { sampleAttackDate, sampleMonth, sampleToday } from './sampleDates';
 
@@ -66,7 +67,7 @@ function PhoneMockup({ screen, children }: { screen: string; children: React.Rea
 export function DashboardScreen() {
   const m = useTranslations('Mockup');
   const locale = useLocale();
-  const [now] = useState(() => new Date());
+  const now = useToday();
   return (
     <PhoneMockup screen={m('dashboard')}>
       <div className="space-y-3 text-foreground">
@@ -202,7 +203,7 @@ export function AttackLogScreen() {
 export function DiaryScreen() {
   const m = useTranslations('Mockup');
   const days = m('weekdays').split(' ');
-  const [now] = useState(() => new Date());
+  const now = useToday();
   const month = sampleMonth(useLocale(), now);
 
   const cellClass: Record<SampleDay, string> = {
@@ -272,7 +273,7 @@ export function DiaryScreen() {
 export function AttacksScreen() {
   const m = useTranslations('Mockup');
   const locale = useLocale();
-  const [now] = useState(() => new Date());
+  const now = useToday();
   const hours = (h: number, min?: number) => [[h, 'hour'], [min, 'minute']]
     .filter(([n]) => n !== undefined)
     .map(([n, unit]) => new Intl.NumberFormat(locale, { style: 'unit', unit: unit as string, unitDisplay: 'narrow' }).format(n as number))

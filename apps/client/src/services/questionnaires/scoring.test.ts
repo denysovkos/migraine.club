@@ -3,26 +3,24 @@ import { describe, expect, it } from 'vitest';
 import { mibs4Severity, midasGrade, scoreHit6, scoreMibs4, scoreMidas, scoreMsq21 } from './scoring';
 
 describe('HIT-6 scoring', () => {
-  it('maps answers to points and sums correctly', () => {
-    const res = scoreHit6({
-      q1: 'NEVER',
-      q2: 'RARELY',
-      q3: 'SOMETIMES',
-      q4: 'VERY_OFTEN',
-      q5: 'ALWAYS',
-      q6: 'NEVER',
-    });
+  it('takes the total from the official form', () => {
+    expect(scoreHit6({ score: 54 })).toEqual({ answers: { score: 54 }, scoreTotal: 54 });
+    expect([36, 78].map(score => scoreHit6({ score }).scoreTotal)).toEqual([36, 78]);
+  });
 
-    // 6 + 8 + 10 + 11 + 13 + 6 = 54
-    expect(res.scoreTotal).toBe(54);
+  it.each([{ score: 35 }, { score: 79 }, { score: 54.5 }, { score: '54' }, {}])('rejects %j', (answers) => {
+    expect(() => scoreHit6(answers)).toThrow();
   });
 });
 
 describe('MIDAS scoring', () => {
-  it('sums q1..q5', () => {
-    const res = scoreMidas({ q1: 1, q2: 2, q3: 3, q4: 4, q5: 5 });
+  it('takes the total and adds its grade', () => {
+    expect(scoreMidas({ score: 15 })).toEqual({ answers: { score: 15 }, scoreTotal: 15, scoreDetails: { grade: 'Grade III' } });
+    expect([0, 450].map(score => scoreMidas({ score }).scoreTotal)).toEqual([0, 450]);
+  });
 
-    expect(res.scoreTotal).toBe(15);
+  it.each([{ score: -1 }, { score: 451 }, { score: 1.5 }, {}])('rejects %j', (answers) => {
+    expect(() => scoreMidas(answers)).toThrow();
   });
 
   it('assigns grade boundaries correctly', () => {

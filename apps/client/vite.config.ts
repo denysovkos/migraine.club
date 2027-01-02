@@ -16,6 +16,7 @@ const goProxy = { '^/(api|\\.well-known|monitoring|umami)(/|$|\\?)': 'http://loc
 
 export default defineConfig(({ mode }) => {
   const env = { ...loadEnv(mode, repo, ''), ...process.env };
+  const now = new Date();
   const mockAuth = env.E2E_MOCK_AUTH === 'true';
   const publicEnv = Object.fromEntries(Object.entries(env)
     .filter(([k]) => k.startsWith('NEXT_PUBLIC_'))
@@ -30,6 +31,8 @@ export default defineConfig(({ mode }) => {
       ...publicEnv,
       'process.env.NODE_ENV': JSON.stringify(mode === 'production' ? 'production' : 'development'),
       'import.meta.env.VITE_E2E_MOCK_USER_ID': JSON.stringify(env.E2E_MOCK_USER_ID ?? ''),
+      // The marketing pages' HTML is dated with it, see useToday.
+      'import.meta.env.VITE_BUILD_DAY': JSON.stringify(`${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`),
     },
     resolve: {
       alias: spaAliases(mockAuth),

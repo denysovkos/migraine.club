@@ -9,53 +9,24 @@ export const QuestionnaireType = {
 export type QuestionnaireTypeType = (typeof QuestionnaireType)[keyof typeof QuestionnaireType];
 
 // --------------------
-// HIT-6
+// HIT-6 and MIDAS
 // --------------------
 
-export const Hit6Answer = {
-  NEVER: 'NEVER',
-  RARELY: 'RARELY',
-  SOMETIMES: 'SOMETIMES',
-  VERY_OFTEN: 'VERY_OFTEN',
-  ALWAYS: 'ALWAYS',
+// Both are licensed: people enter the total from the official form, and the
+// app holds neither the questions nor how their answers are scored.
+export const SCORE_RANGE = {
+  HIT6: { min: 36, max: 78 },
+  MIDAS: { min: 0, max: 450 },
 } as const;
-export type Hit6AnswerType = (typeof Hit6Answer)[keyof typeof Hit6Answer];
 
-const Hit6AnswersSchema = z.object({
-  q1: z.nativeEnum(Hit6Answer),
-  q2: z.nativeEnum(Hit6Answer),
-  q3: z.nativeEnum(Hit6Answer),
-  q4: z.nativeEnum(Hit6Answer),
-  q5: z.nativeEnum(Hit6Answer),
-  q6: z.nativeEnum(Hit6Answer),
-});
-
-const HIT6_POINTS: Record<Hit6AnswerType, number> = {
-  NEVER: 6,
-  RARELY: 8,
-  SOMETIMES: 10,
-  VERY_OFTEN: 11,
-  ALWAYS: 13,
-};
+const scoreSchema = ({ min, max }: { min: number; max: number }) => z.object({ score: z.number().int().min(min).max(max) });
+const Hit6Schema = scoreSchema(SCORE_RANGE.HIT6);
+const MidasSchema = scoreSchema(SCORE_RANGE.MIDAS);
 
 export function scoreHit6(answers: unknown): { answers: any; scoreTotal: number } {
-  const a = Hit6AnswersSchema.parse(answers);
-  const scoreTotal = (Object.values(a) as Hit6AnswerType[])
-    .reduce((sum, v) => sum + HIT6_POINTS[v], 0);
-  return { answers: a, scoreTotal };
+  const a = Hit6Schema.parse(answers);
+  return { answers: a, scoreTotal: a.score };
 }
-
-// --------------------
-// MIDAS
-// --------------------
-
-const MidasAnswersSchema = z.object({
-  q1: z.number().int().min(0).max(180),
-  q2: z.number().int().min(0).max(180),
-  q3: z.number().int().min(0).max(180),
-  q4: z.number().int().min(0).max(180),
-  q5: z.number().int().min(0).max(180),
-});
 
 export type MidasGrade = 'Grade I' | 'Grade II' | 'Grade III' | 'Grade IV';
 
@@ -77,9 +48,8 @@ export function scoreMidas(answers: unknown): {
   scoreTotal: number;
   scoreDetails: { grade: MidasGrade };
 } {
-  const a = MidasAnswersSchema.parse(answers);
-  const scoreTotal = a.q1 + a.q2 + a.q3 + a.q4 + a.q5;
-  return { answers: a, scoreTotal, scoreDetails: { grade: midasGrade(scoreTotal) } };
+  const a = MidasSchema.parse(answers);
+  return { answers: a, scoreTotal: a.score, scoreDetails: { grade: midasGrade(a.score) } };
 }
 
 // --------------------

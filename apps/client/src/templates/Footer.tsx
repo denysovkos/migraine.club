@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { LocaleLink } from '@/components/LocaleLink';
 import { TrustBar } from '@/components/TrustBar';
 import { LEGAL_LINKS } from '@/features/legal/operator';
+import { useToday } from '@/hooks/useToday';
 import { AppConfig } from '@/utils/AppConfig';
 
 import { MarketingLogo } from './MarketingLogo';
@@ -16,6 +17,7 @@ import { MarketingLogo } from './MarketingLogo';
 export const Footer = ({ languages = true }: { languages?: boolean }) => {
   const t = useTranslations('Footer');
   const locale = useLocale();
+  const today = useToday();
 
   const groups = [
     {
@@ -91,7 +93,7 @@ export const Footer = ({ languages = true }: { languages?: boolean }) => {
         <p className="mt-6 text-[13px] text-[var(--mk-band-mute)]">{t('privacy_note')}</p>
 
         <div className="mt-10 border-t border-[var(--mk-band-line)] pt-6 text-[13px] text-[var(--mk-band-mute)]">
-          {`© ${new Date().getFullYear()} ${AppConfig.name}. `}
+          {`© ${today.getFullYear()} ${AppConfig.name}. `}
           {t('rights')}
         </div>
       </div>
