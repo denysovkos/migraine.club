@@ -1,3 +1,13 @@
+# [1.57.0](https://github.com/denysovkos/migraine.club/compare/v1.56.1...v1.57.0) (2027-01-02)
+
+### Bug Fixes
+
+* **seo:** declare the charset of sitemap.xml and pin crawler file types ([#192](https://github.com/denysovkos/migraine.club/issues/192)) ([c0445b3](https://github.com/denysovkos/migraine.club/commit/c0445b378a3bec8fed47fb26c527134b5beb69fa))
+
+### Features
+
+* **blog:** write the three posts for March ([#191](https://github.com/denysovkos/migraine.club/issues/191)) ([5349768](https://github.com/denysovkos/migraine.club/commit/53497681a9b43c0d30907a5302eaae5bedec970b))
+
 ## [1.56.1](https://github.com/denysovkos/migraine.club/compare/v1.56.0...v1.56.1) (2027-01-02)
 
 ### Bug Fixes
