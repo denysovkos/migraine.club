@@ -1,3 +1,9 @@
+## [1.56.1](https://github.com/denysovkos/migraine.club/compare/v1.56.0...v1.56.1) (2027-01-02)
+
+### Bug Fixes
+
+* correct the iPhone install note, the Ukrainian menu and a claim about other apps ([#190](https://github.com/denysovkos/migraine.club/issues/190)) ([e3a667b](https://github.com/denysovkos/migraine.club/commit/e3a667bc3af06e305d3d1e8449c0e90f329f722a))
+
 # [1.56.0](https://github.com/denysovkos/migraine.club/compare/v1.55.3...v1.56.0) (2027-01-02)
 
 ### Features
