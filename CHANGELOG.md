@@ -1,3 +1,9 @@
+## [1.57.1](https://github.com/denysovkos/migraine.club/compare/v1.57.0...v1.57.1) (2027-01-02)
+
+### Bug Fixes
+
+* **seo:** give untranslated posts one URL and finish the re-check items ([#193](https://github.com/denysovkos/migraine.club/issues/193)) ([c2bd4ca](https://github.com/denysovkos/migraine.club/commit/c2bd4cabc49d17d93656b8ae4d1acaa1b2e14954))
+
 # [1.57.0](https://github.com/denysovkos/migraine.club/compare/v1.56.1...v1.57.0) (2027-01-02)
 
 ### Bug Fixes
