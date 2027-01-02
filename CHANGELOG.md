@@ -1,3 +1,9 @@
+## [1.57.2](https://github.com/denysovkos/migraine.club/compare/v1.57.1...v1.57.2) (2027-01-02)
+
+### Bug Fixes
+
+* **questionnaires:** hide the MIBS-4 questions until their use is cleared ([#194](https://github.com/denysovkos/migraine.club/issues/194)) ([e15db3e](https://github.com/denysovkos/migraine.club/commit/e15db3e846b322eb5e1fb856d6966d3e36a52002))
+
 ## [1.57.1](https://github.com/denysovkos/migraine.club/compare/v1.57.0...v1.57.1) (2027-01-02)
 
 ### Bug Fixes
