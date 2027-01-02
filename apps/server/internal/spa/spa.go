@@ -207,7 +207,7 @@ var contentTypes = map[string]string{
 	".pdf":         "application/pdf",
 	".woff2":       "font/woff2",
 	".ttf":         "font/ttf",
-	".xml":         "application/xml",
+	".xml":         "application/xml; charset=utf-8",
 	".txt":         "text/plain; charset=UTF-8",
 	".html":        "text/html; charset=UTF-8",
 }

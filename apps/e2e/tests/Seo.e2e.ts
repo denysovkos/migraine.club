@@ -339,8 +339,44 @@ test.describe('404 page', () => {
   });
 });
 
+test('sitemap.xml is sent as well-formed XML', async ({ page, request }) => {
+  const res = await request.get('/sitemap.xml');
+
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toBe('application/xml; charset=utf-8');
+
+  // From the raw bytes: nothing, a BOM included, comes before the declaration.
+  const body = await res.body();
+  const declaration = '<?xml version="1.0" encoding="UTF-8"?>';
+
+  expect(body.subarray(0, declaration.length).toString('latin1')).toBe(declaration);
+
+  // The browser's XML parser is strict: any error becomes a <parsererror>.
+  await page.goto('/');
+  const parsed = await page.evaluate((xml) => {
+    const doc = new DOMParser().parseFromString(xml, 'application/xml');
+
+    return {
+      errors: doc.getElementsByTagName('parsererror').length,
+      root: doc.documentElement.localName,
+      namespace: doc.documentElement.namespaceURI,
+      urls: doc.getElementsByTagNameNS('http://www.sitemaps.org/schemas/sitemap/0.9', 'url').length,
+      alternates: doc.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link').length,
+    };
+  }, body.toString('utf8'));
+
+  expect(parsed).toMatchObject({ errors: 0, root: 'urlset', namespace: 'http://www.sitemaps.org/schemas/sitemap/0.9' });
+  expect(parsed.urls).toBeGreaterThan(0);
+  expect(parsed.alternates).toBeGreaterThan(0);
+});
+
 test('robots.txt and llms.txt state the crawler policy and the site’s facts', async ({ request }) => {
-  const robots = await (await request.get('/robots.txt')).text();
+  const robotsResponse = await request.get('/robots.txt');
+
+  expect(robotsResponse.status()).toBe(200);
+  expect(robotsResponse.headers()['content-type']).toContain('text/plain');
+
+  const robots = await robotsResponse.text();
 
   for (const bot of ['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'OAI-SearchBot', 'Google-Extended', 'CCBot']) {
     expect(robots).toContain(`User-Agent: ${bot}\n`);
