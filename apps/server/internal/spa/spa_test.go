@@ -21,6 +21,7 @@ func newHandler(t *testing.T) *Handler {
 		"favicon.ico":          {Data: []byte("ico")},
 		"sw.js":                {Data: []byte("sw")},
 		"robots.txt":           {Data: []byte("User-Agent: *")},
+		"llms.txt":             {Data: []byte("# Migraine Club")},
 		"downloads/diary.pdf":  {Data: []byte("%PDF-1.3")},
 		"manifest.webmanifest": {Data: []byte("{}")},
 		"heads.json": {Data: []byte(`{
@@ -214,6 +215,7 @@ func TestStaticFiles(t *testing.T) {
 		"/sw.js":                {"application/javascript; charset=UTF-8", "public, max-age=0"},
 		"/manifest.webmanifest": {"application/manifest+json", "public, max-age=0"},
 		"/robots.txt":           {"text/plain; charset=UTF-8", "public, max-age=0, must-revalidate"},
+		"/llms.txt":             {"text/plain; charset=UTF-8", "public, max-age=0"},
 	} {
 		w := get(h, target)
 		require.Equal(t, 200, w.Code, target)
@@ -292,7 +294,9 @@ func TestPageHooks(t *testing.T) {
 func TestSitemapHook(t *testing.T) {
 	h := newHandler(t)
 	h.files["sitemap.xml"] = []byte("<urlset></urlset>")
-	require.Equal(t, "<urlset></urlset>", get(h, "/sitemap.xml").Body.String(), "served as built without a hook")
+	built := get(h, "/sitemap.xml")
+	require.Equal(t, "<urlset></urlset>", built.Body.String(), "served as built without a hook")
+	require.Equal(t, "application/xml; charset=utf-8", built.Header().Get("Content-Type"))
 
 	h.SetSitemap(func(body string, _ *http.Request) string {
 		return strings.Replace(body, "</urlset>", "<url>x</url></urlset>", 1)
@@ -300,7 +304,7 @@ func TestSitemapHook(t *testing.T) {
 	w := get(h, "/sitemap.xml")
 	require.Equal(t, 200, w.Code)
 	require.Equal(t, "<urlset><url>x</url></urlset>", w.Body.String())
-	require.Equal(t, "application/xml", w.Header().Get("Content-Type"))
+	require.Equal(t, "application/xml; charset=utf-8", w.Header().Get("Content-Type"))
 }
 
 func TestTestersPageIsPublic(t *testing.T) {
