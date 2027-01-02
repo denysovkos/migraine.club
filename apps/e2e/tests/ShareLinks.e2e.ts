@@ -6,6 +6,10 @@ import { nextApiJson } from './_net';
 const SHARE_PATH = '/en/dashboard/share';
 const OTHER_USER_ID = 'e2e_share_other_user';
 
+// nextApiJson reads responses with page.route, which is not reliable once a
+// service worker controls the page; Playwright's docs say to block it here.
+test.use({ serviceWorkers: 'block' });
+
 async function createViaUi(page: Page, label: string, withPin = false) {
   await page.goto(SHARE_PATH);
   await page.getByRole('button', { name: 'Create New Link' }).click();
