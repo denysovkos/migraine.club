@@ -8,16 +8,23 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { Button } from '@/components/ui/button';
 import { Mibs4Answer, mibs4Severity } from '@/services/questionnaires/scoring';
 
+/**
+ * Off until the rights holder of the MIBS-4 allows showing its questions.
+ * Saved scores stay visible. Set to true to bring the form back.
+ */
+const QUESTIONS_ENABLED: boolean = false;
+
 const ITEMS = ['q1', 'q2', 'q3', 'q4'] as const;
 const CHOICES = Object.values(Mibs4Answer);
 
 export type Mibs4Result = { date: string; score: number };
 
 /** MIBS-4: how much migraine weighs on the days between attacks. */
-export function Mibs4Card({ results, onSaved }: {
+export function Mibs4Card({ results, onSaved, questionsEnabled = QUESTIONS_ENABLED }: {
   /** Newest first, with dates ready to show. */
   results: Mibs4Result[];
   onSaved: () => Promise<void>;
+  questionsEnabled?: boolean;
 }) {
   const t = useTranslations('Questionnaires');
   const [open, setOpen] = useState(false);
@@ -26,6 +33,10 @@ export function Mibs4Card({ results, onSaved }: {
   const [error, setError] = useState<'mibs4_answer_all' | 'submit_error' | null>(null);
   const latest = results[0];
   const severity: Mibs4Severity | null = latest ? mibs4Severity(latest.score) : null;
+
+  if (!questionsEnabled && !latest) {
+    return null;
+  }
 
   const save = async () => {
     if (ITEMS.some(q => !answers[q])) {
@@ -60,9 +71,11 @@ export function Mibs4Card({ results, onSaved }: {
       <div className="mt-3 text-xs text-muted-foreground">
         {latest ? t('last_taken', { date: latest.date, score: latest.score }) : t('not_taken_yet')}
       </div>
-      <div className="mt-3">
-        <Button size="sm" aria-expanded={open} onClick={() => setOpen(v => !v)}>{t('take_now')}</Button>
-      </div>
+      {questionsEnabled && (
+        <div className="mt-3">
+          <Button size="sm" aria-expanded={open} onClick={() => setOpen(v => !v)}>{t('take_now')}</Button>
+        </div>
+      )}
 
       {results.length >= 2 && (
         <div className="mt-4 h-40">
@@ -84,7 +97,7 @@ export function Mibs4Card({ results, onSaved }: {
           : t('mibs4_summary_empty')}
       </div>
 
-      {open && (
+      {questionsEnabled && open && (
         <div className="mt-4 space-y-5">
           <p className="text-xs text-muted-foreground">{t('mibs4_intro')}</p>
           {ITEMS.map((q, i) => (

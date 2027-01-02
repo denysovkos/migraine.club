@@ -10,10 +10,10 @@ import { Mibs4Card } from './Mibs4Card';
 const onSaved = vi.fn(async () => {});
 let fetchMock: ReturnType<typeof vi.fn>;
 
-function renderCard(results: Mibs4Result[] = []) {
+function renderCard(results: Mibs4Result[] = [], questionsEnabled: boolean | undefined = true) {
   render(
     <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
-      <Mibs4Card results={results} onSaved={onSaved} />
+      <Mibs4Card results={results} onSaved={onSaved} questionsEnabled={questionsEnabled} />
     </NextIntlClientProvider>,
   );
 }
@@ -73,5 +73,23 @@ describe('Mibs4Card', () => {
     renderCard([{ date: 'Dec 1, 2026', score: 4 }]);
 
     expect(screen.getByTestId('mibs4-summary')).toHaveTextContent('Latest MIBS-4: 4 of 12 • moderate');
+  });
+
+  it('is hidden by default when there is no saved score', () => {
+    render(
+      <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+        <Mibs4Card results={[]} onSaved={onSaved} />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.queryByRole('region', { name: 'MIBS-4' })).not.toBeInTheDocument();
+  });
+
+  it('keeps saved scores but offers no questions while they are hidden', () => {
+    renderCard([{ date: 'Dec 1, 2026', score: 4 }], false);
+
+    expect(screen.getByTestId('mibs4-summary')).toHaveTextContent('Latest MIBS-4: 4 of 12 • moderate');
+    expect(screen.queryByRole('button', { name: 'Take now' })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('group')).toHaveLength(0);
   });
 });
