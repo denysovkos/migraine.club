@@ -6,6 +6,8 @@ import type { Page, Request } from '@playwright/test';
  * Cache-Control: no-store (they carry health data), and Chromium drops such
  * a body once the page has moved on, so reading it later from
  * page.waitForResponse can hang.
+ * Specs that use this need `test.use({ serviceWorkers: 'block' })`: page.route
+ * can miss requests once a service worker controls the page.
  */
 export function nextApiJson(page: Page, match: (request: Request) => boolean): Promise<{ status: number; body: unknown }> {
   return new Promise((resolve, reject) => {

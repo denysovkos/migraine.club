@@ -5,6 +5,10 @@ import { nextApiJson } from './_net';
 const PRIVACY_PATH = '/en/dashboard/settings/privacy';
 const OTHER_USER_ID = 'e2e_delete_other_user';
 
+// nextApiJson reads responses with page.route, which is not reliable once a
+// service worker controls the page; Playwright's docs say to block it here.
+test.use({ serviceWorkers: 'block' });
+
 async function count(sql: string, userId: string): Promise<number> {
   const [row] = await query<{ n: string }>(sql, [userId]);
   return Number(row!.n);
