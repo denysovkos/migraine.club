@@ -337,3 +337,49 @@
     text-decoration-thickness: 1px;
   }
 }
+
+/* A printed checklist: only the list, in black on white, on one A4 page. */
+@media print {
+  .mk:has([data-print-sheet]) {
+    --foreground: 0 0% 0%;
+    --mk-stone: #333;
+    background: #fff;
+  }
+
+  .mk:has([data-print-sheet]) > :not(main),
+  .mk [data-print-hide] {
+    display: none !important;
+  }
+
+  .mk [data-print-sheet] :is(section, h1, h2, ul) {
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .mk [data-print-sheet] h1 {
+    margin: 4pt 0 14pt;
+    font-size: 22pt;
+  }
+
+  .mk [data-print-sheet] h2 {
+    margin: 0 0 6pt;
+    font-size: 14pt;
+  }
+
+  .mk [data-print-sheet] > div {
+    display: block;
+    padding: 0;
+  }
+
+  .mk [data-checklist] {
+    margin-bottom: 14pt !important;
+    break-inside: avoid;
+  }
+
+  .mk [data-checklist] li {
+    margin: 0 0 5pt;
+    font-size: 11pt;
+    line-height: 1.35;
+  }
+}

@@ -8,6 +8,10 @@ import { PUBLIC_PAGES } from '../../spa/shims/locale-state';
 const text = readFileSync(path.resolve(import.meta.dirname, '../../public/llms.txt'), 'utf8');
 
 describe('llms.txt', () => {
+  it('promises no posting rhythm', () => {
+    expect(text).not.toMatch(/weekly/i);
+  });
+
   it('starts with the name and a summary, as the format asks', () => {
     expect(text).toMatch(/^# Migraine Club\n\n> .+\n/);
   });
@@ -29,6 +33,6 @@ describe('llms.txt', () => {
       expect([...PUBLIC_PAGES, ...files]).toContain(link.pathname);
     }
 
-    expect(links.map(l => l.pathname)).toEqual(expect.arrayContaining(['/', '/product', '/tour', '/install', '/mcp', '/blog', '/privacy']));
+    expect(links.map(l => l.pathname)).toEqual(expect.arrayContaining(['/', '/product', '/tour', '/install', '/mcp', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/blog', '/privacy']));
   });
 });

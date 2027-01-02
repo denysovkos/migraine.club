@@ -192,7 +192,7 @@ describe('routes', () => {
     expect(top?.children?.map(c => c.path)).toContain(':token');
   });
 
-  it.each(['/', '/tour', '/product', '/install'])('leaves no async component for React to run on %s', async (path) => {
+  it.each(['/', '/tour', '/product', '/install', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template'])('leaves no async component for React to run on %s', async (path) => {
     const router = createMemoryRouter(routes(), { initialEntries: [path] });
     await vi.waitFor(() => expect(router.state.initialized).toBe(true), 20_000);
     const page = Object.values(router.state.loaderData).at(-1) as { element: React.ReactNode };

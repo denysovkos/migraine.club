@@ -9,7 +9,7 @@ import { expect, test } from './_fixtures';
  */
 
 const LOCALES = ['en', 'de', 'es', 'fr', 'it', 'pl', 'pt', 'uk'];
-const PAGES = ['/', '/product', '/tour', '/install', '/mcp', '/blog', '/help/install-notifications', '/privacy', '/terms'];
+const PAGES = ['/', '/product', '/tour', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/install', '/mcp', '/blog', '/help/install-notifications', '/privacy', '/terms'];
 const POST = '/blog/caffeine-and-migraine';
 
 function localized(locale: string, pathname: string): string {

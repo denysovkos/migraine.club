@@ -18,11 +18,14 @@ async function getHorizontalOverflow(page: Page) {
 test.describe('Mobile-first layout', () => {
   // Long words differ by language: German, Polish and Italian each broke a page.
   const translated = ['de', 'es', 'fr', 'it', 'pl', 'pt', 'uk'].flatMap(locale =>
-    ['', '/tour', '/product', '/install', '/mcp', '/privacy', '/terms', '/impressum'].map(route => `/${locale}${route}`));
+    ['', '/tour', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/product', '/install', '/mcp', '/privacy', '/terms', '/impressum'].map(route => `/${locale}${route}`));
   const routes = [
     ...translated,
     '/',
     '/tour',
+    '/free-migraine-tracker',
+    '/neurology-appointment-checklist',
+    '/migraine-diary-template',
     '/product',
     '/install',
     '/mcp',

@@ -27,6 +27,9 @@ export const Footer = ({ languages = true }: { languages?: boolean }) => {
         { href: '/product', label: t('product') },
         { href: '/install', label: t('install') },
         { href: '/mcp', label: t('ai_connector') },
+        { href: '/free-migraine-tracker', label: t('free_tracker') },
+        { href: '/neurology-appointment-checklist', label: t('appointment_checklist') },
+        { href: '/migraine-diary-template', label: t('diary_template') },
       ],
     },
     {

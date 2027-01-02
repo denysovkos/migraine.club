@@ -15,7 +15,8 @@ var internalLink = regexp.MustCompile(`\[[^\]]+\]\((/[^)\s]*)\)`)
 // (docs/blog-style-guide.md, section 7), and no link leads to a page that
 // does not exist or a post that is not live yet when readers see the link.
 func TestPostsLinkIntoTheSite(t *testing.T) {
-	pages := map[string]bool{"/product": true, "/tour": true, "/install": true, "/mcp": true}
+	pages := map[string]bool{"/product": true, "/tour": true, "/install": true, "/mcp": true,
+		"/free-migraine-tracker": true, "/neurology-appointment-checklist": true, "/migraine-diary-template": true}
 	s := Default()
 	dates := map[string]string{}
 	for _, p := range s.posts {

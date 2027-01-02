@@ -58,7 +58,7 @@ test('a footer link opens its page at the top, and the site carries no placehold
   await expect(page).toHaveURL(/\/impressum$/);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 
-  for (const path of ['/', '/tour', '/product', '/install']) {
+  for (const path of ['/', '/tour', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/product', '/install']) {
     await page.goto(path);
 
     await expect(page.getByRole('contentinfo')).toBeVisible();

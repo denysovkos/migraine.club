@@ -24,7 +24,7 @@ beforeEach(() => {
 });
 
 describe('isPublicPage', () => {
-  it.each(['/', '/de', '/uk/', '/product', '/tour', '/de/tour', '/fr/blog', '/blog/some-post', '/de/blog/some-post', '/impressum'])('%s is public', async (path) => {
+  it.each(['/', '/de', '/uk/', '/product', '/tour', '/de/tour', '/free-migraine-tracker', '/uk/neurology-appointment-checklist', '/de/migraine-diary-template', '/fr/blog', '/blog/some-post', '/de/blog/some-post', '/impressum'])('%s is public', async (path) => {
     const { isPublicPage } = await load('/');
 
     expect(isPublicPage(path)).toBe(true);

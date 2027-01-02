@@ -34,7 +34,7 @@ const LOCALES = AllLocales;
 const DEFAULT_LOCALE = 'en';
 
 /** The marketing pages rendered at build time (route patterns, routes.json). */
-export const PRERENDERED_PAGES = ['/', '/tour', '/product', '/mcp', '/install', '/testers', '/help/install-notifications', '/privacy', '/terms', '/impressum'];
+export const PRERENDERED_PAGES = ['/', '/tour', '/product', '/mcp', '/install', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/testers', '/help/install-notifications', '/privacy', '/terms', '/impressum'];
 
 /** '*' is the 404 page, which the server sends for any URL no page matches. */
 const BODIES = [...PRERENDERED_PAGES, '*'];
