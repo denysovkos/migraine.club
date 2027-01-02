@@ -121,6 +121,21 @@ describe('claims on the public pages', () => {
       .toMatch(/\bsells?\b|\bsold\b|verkauf|vend|sprzeda|прода/i);
   });
 
+  it.each(files)('%s does not say what other apps do with missing entries', (file) => {
+    expect(page(file).HomePage.attacks_text)
+      .not
+      .toMatch(/\bapps?\b|\bapplis?\b|aplikacj|застосунк/i);
+  });
+
+  // Since iOS 16.4 other browsers can offer "Add to Home Screen" too: https://webkit.org/blog/13878/
+  it.each(files)('%s does not say that only Safari can install the app on an iPhone', (file) => {
+    const { trouble_2_a: answer } = page(file).InstallPage;
+
+    expect(answer).toContain('Safari');
+    expect(answer).toContain('iOS 16.4');
+    expect(answer).not.toMatch(/Chrome|Firefox|Apple/);
+  });
+
   it.each(files)('%s promises nothing about what a recipient keeps', (file) => {
     expect(page(file).ProductPage.sharing_4_desc)
       .not

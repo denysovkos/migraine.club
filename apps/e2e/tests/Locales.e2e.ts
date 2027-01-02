@@ -134,6 +134,30 @@ test('another user’s language is left alone when the e2e user changes theirs',
   }
 });
 
+test('the top menu stays on one line in every language on the narrowest desktop width', async ({ page }) => {
+  test.slow();
+
+  await page.setViewportSize({ width: 1024, height: 800 });
+
+  for (const locale of ['', '/de', '/es', '/fr', '/it', '/pl', '/pt', '/uk']) {
+    await page.goto(`${locale}/product`);
+
+    const menu = page.locator('#site-menu');
+
+    await expect(menu).toBeVisible();
+    // The language button and the app link sit to the right of the menu, not below it.
+    await expect(page.locator('#site-menu + div .mk-pill')).toBeVisible();
+
+    const offset = await menu.evaluate((nav) => {
+      const middle = (el: Element) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+      const middles = [...nav.parentElement!.children].filter(el => el.getBoundingClientRect().height > 0).map(middle);
+      return Math.max(...middles) - Math.min(...middles);
+    });
+
+    expect(offset, `menu rows on ${locale}/product`).toBeLessThan(12);
+  }
+});
+
 test('the new logo is the favicon and the installed app’s icon', async ({ page, request }) => {
   await page.goto('/');
 
