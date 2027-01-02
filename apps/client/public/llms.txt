@@ -16,11 +16,14 @@ Facts:
 - [Features](https://www.migraine.club/product): attack log, medication days, questionnaires, weather context and doctor reports
 - [Tour](https://www.migraine.club/tour): the app in screenshots
 - [Install](https://www.migraine.club/install): how to add it to iPhone, Android or a desktop
+- [Free migraine tracker](https://www.migraine.club/free-migraine-tracker): what the free app gives you, who pays for it and what it does not do
+- [Neurology appointment checklist](https://www.migraine.club/neurology-appointment-checklist): what to bring, on one printable page
+- [Printable migraine diary](https://www.migraine.club/migraine-diary-template): a free 2-page PDF in eight languages
 - [AI connector](https://www.migraine.club/mcp): the MCP server that lets a user connect Claude to their own diary
 
 ## Blog
 
-- [Blog](https://www.migraine.club/blog): weekly notes on migraine research, each claim linked to its source
+- [Blog](https://www.migraine.club/blog): notes on migraine research, each claim linked to its source
 - [RSS feed](https://www.migraine.club/blog/feed.xml)
 
 ## Policies

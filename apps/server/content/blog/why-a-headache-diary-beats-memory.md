@@ -1,6 +1,7 @@
 ---
 title: Why a headache diary beats memory
 date: 2026-11-30
+updated: 2027-01-02
 description: Recall of past attacks is surprisingly unreliable. Here's what a simple diary captures that memory doesn't, and what your doctor actually wants to see.
 ---
 
@@ -27,6 +28,6 @@ The best diary is the one you'll still be filling in three months from now. You 
 
 ## What to bring to your appointment
 
-A one-page summary beats a phone full of notes: headache days and medication days per month, how long attacks last, and anything that changed since the last visit. That's exactly what [the Migraine Club diary and doctor report](/product) produce from your diary. It's free, and you choose what to share. If you use an AI assistant, you can also [connect Claude to your diary](/mcp) and ask questions about your own records in plain language.
+A one-page summary beats a phone full of notes: headache days and medication days per month, how long attacks last, and anything that changed since the last visit. That's exactly what [the Migraine Club diary and doctor report](/product) produce from your diary. It's free, and you choose what to share. If you prefer paper, there is a [free printable migraine diary](/migraine-diary-template) with the same counts.
 
 Have a tracking habit that works for you? Tell us on [r/MigraineClub](https://www.reddit.com/r/MigraineClub/).

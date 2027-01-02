@@ -108,3 +108,34 @@ describe('claims about security', () => {
     expect(Legal.privacy_processors_li10).toContain('TC Medien GmbH');
   });
 });
+
+/** What the public pages say about this app and about others has to be something we can stand behind. */
+describe('claims on the public pages', () => {
+  const page = (file: string) => JSON.parse(readFileSync(path.join(dir, file), 'utf8'));
+
+  it.each(files)('%s says nothing about others that we cannot know', (file) => {
+    const { ProductPage, HomePage } = page(file);
+
+    expect([ProductPage.compare_row2_col1, HomePage.others_4].join(' '))
+      .not
+      .toMatch(/\bsells?\b|\bsold\b|verkauf|vend|sprzeda|прода/i);
+  });
+
+  it.each(files)('%s promises nothing about what a recipient keeps', (file) => {
+    expect(page(file).ProductPage.sharing_4_desc)
+      .not
+      .toMatch(/retain|recipient|Empfänger|destinat|odbiorca|отримувач/i);
+  });
+
+  it('describes no research programme, which the privacy policy does not have', () => {
+    expect(page('en.json').HomePage.privacy_text).not.toMatch(/opt in|project by project/);
+  });
+
+  it.each(files)('%s has a free-tracker page that states the limits', (file) => {
+    const { FreeTracker } = page(file);
+
+    for (const key of ['not_1', 'not_2', 'not_3', 'not_4', 'pays_text', 'data_1', 'data_2', 'data_3']) {
+      expect(FreeTracker[key].length).toBeGreaterThan(15);
+    }
+  });
+});

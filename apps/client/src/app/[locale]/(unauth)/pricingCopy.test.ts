@@ -9,8 +9,6 @@ import { AllLocales } from '@/utils/AppConfig';
 // or a later price, in any language.
 const LOCALES_DIR = path.join(__dirname, '../../../../../../packages/locales');
 const HINTS = /migraine club plus|premium|upgrade (?!to migraine)|paywall|credit card|free trial|paid later|grandfather|free forever|kreditkarte|carte bancaire|carta di credito|cartão de crédito|преміум/i;
-// What other trackers do is fair to name in the comparison table.
-const ABOUT_OTHERS = new Set(['ProductPage.compare_row5_col1']);
 
 function strings(node: unknown, at = ''): [string, string][] {
   return typeof node === 'string'
@@ -22,7 +20,7 @@ describe.each(AllLocales)('pricing copy in %s', (locale) => {
   const messages = JSON.parse(readFileSync(path.join(LOCALES_DIR, `${locale}.json`), 'utf8'));
 
   it('never hints at a cost', () => {
-    const hits = strings(messages).filter(([key, text]) => !ABOUT_OTHERS.has(key) && HINTS.test(text));
+    const hits = strings(messages).filter(([, text]) => HINTS.test(text));
 
     expect(hits).toEqual([]);
   });

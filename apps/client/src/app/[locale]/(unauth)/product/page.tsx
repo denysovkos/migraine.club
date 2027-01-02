@@ -52,6 +52,7 @@ const ProductPage = async (props: { params: Promise<{ locale: string }> }) => {
 async function ProductContent({ locale }: { locale: string }) {
   const t = await getTranslations('ProductPage');
   const mk = await getTranslations('Marketing');
+  const checklist = await getTranslations('AppointmentChecklist');
 
   const faqItems = [
     { question: t('faq_q1_question'), answer: t('faq_q1_answer') },
@@ -525,6 +526,7 @@ async function ProductContent({ locale }: { locale: string }) {
                 {t('sharing_text')}
               </p>
               <p className="text-[15px] text-muted-foreground">{t('sharing_note')}</p>
+              <Link href="/neurology-appointment-checklist" className="mk-link">{checklist('title')}</Link>
             </div>
 
             <ul className="space-y-3 text-[15px]">

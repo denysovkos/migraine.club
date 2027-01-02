@@ -12,6 +12,7 @@
     "clean": "rimraf dist coverage",
     "brand-icons": "tsx scripts/brand-icons.mts",
     "og-images": "tsx scripts/og-images.mts",
+    "diary-template": "tsx scripts/diary-template.mts",
     "sitemap:lastmod": "tsx scripts/sitemap-lastmod.mts"
   },
   "dependencies": {

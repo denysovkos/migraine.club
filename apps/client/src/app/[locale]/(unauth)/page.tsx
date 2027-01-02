@@ -57,6 +57,7 @@ const IndexPage = async (props: { params: Promise<{ locale: string }> }) => {
 async function HomeContent({ locale }: { locale: string }) {
   const t = await getTranslations('HomePage');
   const mk = await getTranslations('Marketing');
+  const free = await getTranslations('FreeTracker');
   const hl = (chunks: React.ReactNode) => <span className="text-[var(--mk-highlight)]">{chunks}</span>;
 
   const faqItems = ([1, 2, 3, 4, 5] as const).map(n => ({ question: t(`faq_${n}_q`), answer: t(`faq_${n}_a`) }));
@@ -112,6 +113,9 @@ async function HomeContent({ locale }: { locale: string }) {
 
             <div className="space-y-1 text-base text-[var(--mk-stone)]">
               <p className="font-semibold">{mk('free_line')}</p>
+              <p>
+                <Link href="/free-migraine-tracker" className="mk-link">{free('pays_title')}</Link>
+              </p>
               <p>{t('hero_note')}</p>
             </div>
           </div>

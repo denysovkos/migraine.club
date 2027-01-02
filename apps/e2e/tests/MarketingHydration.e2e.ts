@@ -4,7 +4,7 @@ import { expect, test } from './_fixtures';
  * Marketing pages are rendered at build time and read for weeks after. A
  * client render that differs from that HTML makes React redraw the whole page.
  */
-for (const path of ['/', '/product', '/tour', '/de']) {
+for (const path of ['/', '/product', '/tour', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/de']) {
   test(`${path} hydrates the build's HTML on a later day, and dates its samples from today`, async ({ page }) => {
     const warnings: string[] = [];
     page.on('console', (msg) => {

@@ -68,6 +68,8 @@ We use the writing rules of [ASD-STE100 Simplified Technical English](https://ww
 - Systematic reviews and meta-analyses, for example Cochrane Reviews.
 - Official classifications and clinical guidelines: [ICHD-3](https://ichd-3.org/) (International Headache Society), American Headache Society consensus statements, European Headache Federation guidelines, NICE, American Academy of Neurology.
 - Public health bodies: WHO, NHS, NIH/NINDS.
+- For posts about privacy: EU law on [EUR-Lex](https://eur-lex.europa.eu/), and the guidance of the European Data Protection Board and national data protection authorities.
+- For posts about web apps: [W3C](https://www.w3.org/) specifications and [MDN](https://developer.mozilla.org/).
 
 **Not allowed:** news articles, blogs, forums, Wikipedia, company or product pages, press releases, preprints that aren't peer-reviewed, and AI-generated summaries.
 
@@ -96,7 +98,7 @@ Section 0 applies in full. In addition:
 - **Title:** sentence case, 70 characters maximum, a clear promise ("Why a headache diary beats memory").
 - **Description:** one sentence, 160 characters maximum. It's used in search results, the RSS feed and the post list.
 - **Headings:** sentence case, no numbering, no colons in `##` headings.
-- **Links to us:** 2 or 3 links to other pages of this site, in sentences where they help the reader, at least one of them to `/product`, `/tour` or `/install`. The others usually lead to related posts. Link only to posts that are live on the day the reader sees the link. Plus one link to [r/MigraineClub](https://www.reddit.com/r/MigraineClub/). A test checks the count and the targets.
+- **Links to us:** 2 or 3 links to other pages of this site, in sentences where they help the reader, at least one of them to `/product`, `/tour` or `/install`. The others usually lead to related posts, or to `/neurology-appointment-checklist`, `/migraine-diary-template` or `/free-migraine-tracker`. Link only to posts that are live on the day the reader sees the link. Plus one link to [r/MigraineClub](https://www.reddit.com/r/MigraineClub/). A test checks the count and the targets.
 - **The page adds the rest:** the byline, both dates, the not-medical-advice note and the closing invitation to try the app. Don't write them into the post.
 
 ## 8. Before you submit: checklist

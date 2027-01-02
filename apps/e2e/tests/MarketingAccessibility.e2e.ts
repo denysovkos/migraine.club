@@ -3,7 +3,7 @@ import { expect, test } from './_fixtures';
 
 /** Keyboard, screen reader, zoom and motion on the marketing pages. */
 
-const PAGES = ['/', '/tour', '/product', '/install'];
+const PAGES = ['/', '/tour', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/product', '/install'];
 
 // The cookie banner has its own specs; here it would sit on top of everything.
 test.beforeEach(async ({ page }) => {

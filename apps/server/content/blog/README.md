@@ -1,6 +1,6 @@
 # Blog content
 
-One post per week. Each post is a Markdown file named after its URL slug:
+The schedule is in `docs/blog-calendar.md`. Each post is a Markdown file named after its URL slug:
 
 - `apps/server/content/blog/<slug>.md`: English, canonical. Required.
 - `apps/server/content/blog/<slug>.fr.md`, `apps/server/content/blog/<slug>.uk.md`: optional translations, one per locale.

@@ -60,7 +60,7 @@ const SKIPS = /^\/(?:.+\.\w+$|_next|monitoring|share|\.well-known|sw\.js|manifes
  * (locale-state.test.ts compares the two). Their URL alone decides the
  * language: a stored choice or the browser's language never moves a visitor.
  */
-export const PUBLIC_PAGES = ['/', '/tour', '/product', '/mcp', '/install', '/start', '/testers', '/blog', '/blog/:slug', '/help/install-notifications', '/privacy', '/terms', '/impressum'];
+export const PUBLIC_PAGES = ['/', '/tour', '/product', '/mcp', '/install', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/start', '/testers', '/blog', '/blog/:slug', '/help/install-notifications', '/privacy', '/terms', '/impressum'];
 const PUBLIC = new RegExp(`^(?:${PUBLIC_PAGES.map(p => p.replace(/:\w+/g, '[^/]+')).join('|')})$`);
 
 function readCookie(): string | undefined {

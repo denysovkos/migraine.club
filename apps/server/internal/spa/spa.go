@@ -102,6 +102,7 @@ const nextVary = "rsc, next-router-state-tree, next-router-prefetch, next-router
 // same for every signed-out visitor: no auth redirect, no user data.
 var publicPages = map[string]bool{
 	"/": true, "/tour": true, "/product": true, "/mcp": true, "/install": true, "/start": true, "/testers": true,
+	"/free-migraine-tracker": true, "/neurology-appointment-checklist": true, "/migraine-diary-template": true,
 	"/blog": true, "/blog/:slug": true, "/help/install-notifications": true,
 	"/privacy": true, "/terms": true, "/impressum": true,
 }
@@ -175,6 +176,7 @@ var contentTypes = map[string]string{
 	".svg":         "image/svg+xml",
 	".jpg":         "image/jpeg",
 	".webp":        "image/webp",
+	".pdf":         "application/pdf",
 	".woff2":       "font/woff2",
 	".ttf":         "font/ttf",
 	".xml":         "application/xml",

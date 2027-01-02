@@ -21,6 +21,7 @@ func newHandler(t *testing.T) *Handler {
 		"favicon.ico":          {Data: []byte("ico")},
 		"sw.js":                {Data: []byte("sw")},
 		"robots.txt":           {Data: []byte("User-Agent: *")},
+		"downloads/diary.pdf":  {Data: []byte("%PDF-1.3")},
 		"manifest.webmanifest": {Data: []byte("{}")},
 		"heads.json": {Data: []byte(`{
 			"/": {"en": "<title>Home</title>", "fr": "<title>Accueil</title>", "uk": "<title>Головна</title>"},
@@ -51,6 +52,13 @@ func get(h http.Handler, target string, headers ...string) *httptest.ResponseRec
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
 	return w
+}
+
+func TestPDFIsServedAsPDF(t *testing.T) {
+	w := get(newHandler(t), "/downloads/diary.pdf")
+	require.Equal(t, 200, w.Code)
+	require.Equal(t, "application/pdf", w.Header().Get("Content-Type"))
+	require.Equal(t, "%PDF-1.3", w.Body.String())
 }
 
 func TestLocaleRouting(t *testing.T) {

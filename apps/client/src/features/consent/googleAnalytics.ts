@@ -21,7 +21,7 @@ const CONNECTIONS = [
 ].join('; ');
 
 /** The pages Google Analytics may count. Everything else (diary, sign-up, /start, share links) is private. */
-const PUBLIC_PAGES = new Set(['/', '/tour', '/product', '/mcp', '/install', '/blog', '/help/install-notifications', '/privacy', '/terms', '/impressum']);
+const PUBLIC_PAGES = new Set(['/', '/tour', '/product', '/mcp', '/install', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/blog', '/help/install-notifications', '/privacy', '/terms', '/impressum']);
 
 /** Cookies of Google Analytics, set by its own script or by Cloudflare Zaraz. */
 const GOOGLE_COOKIES = /^(?:_ga|_gid|_gcl|cfzs?_google|cfz_zaraz|cf_zaraz)/;
