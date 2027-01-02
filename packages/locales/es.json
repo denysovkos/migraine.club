@@ -22,7 +22,7 @@
   "TrustBar": {
     "evidence_first": "Basado en evidencia",
     "privacy_first": "Privacidad primero",
-    "secured_by_clerk": "Protegido por Clerk",
+    "secured_by_clerk": "Inicio de sesión protegido por Clerk",
     "stored_in_eu": "Datos de salud almacenados en la UE"
   },
   "StickyCta": {
@@ -122,9 +122,9 @@
     "hero_cta": "Registra tu primera crisis",
     "hero_note": "Veinte segundos hoy. Una conversación muy distinta dentro de tres meses.",
     "problem_eyebrow": "La parte honesta",
-    "problem_title": "La mayoría de las apps de migraña piden ocho cosas de entrada.",
+    "problem_title": "No deberías tener que rellenar ocho cosas de entrada.",
     "problem_text": "Para cuando marcas desencadenantes, deslizas la intensidad, anotas aura, localización y medicamentos, todavía no te has tomado el rizatriptán. La app pensada para ese momento se convierte en el obstáculo.",
-    "others_title": "Otros diarios",
+    "others_title": "Lo que evitamos",
     "others_1": "Ocho campos antes de poder registrar nada",
     "others_2": "Cajas negras del tipo «tu desencadenante es el chocolate»",
     "others_3": "Gráficos que el médico nunca lee",
@@ -135,7 +135,7 @@
     "ours_4": "Datos de salud almacenados en la UE. Nunca los vendemos.",
     "diary_eyebrow": "Diario",
     "diary_title": "Los días sin dolor de cabeza también son datos.",
-    "diary_text": "En la mayoría de las apps, un día en blanco significa «no me molesté». En la nuestra lo marcas de forma explícita. Así es como métricas como los días de migraña al mes se vuelven realmente fiables.",
+    "diary_text": "Un día en blanco puede significar «sin dolor de cabeza» o «sin registro». Por eso aquí marcas los días sin dolor de forma explícita. Así es como métricas como los días de migraña al mes se vuelven realmente fiables.",
     "attacks_eyebrow": "Registro de crisis",
     "attacks_title": "Toca una vez. Añade el resto cuando vuelvas a ver.",
     "attacks_text": "El primer toque registra la intensidad y la hora de inicio. Lo demás, síntomas, desencadenantes, qué tomaste y cómo funcionó, espera hasta que tengas energía. Para nosotros no son datos que faltan, sino una vida real con una crisis real.",
@@ -2975,7 +2975,8 @@
     "by_author": "Por {author}",
     "published": "Publicado",
     "updated": "Actualizado",
-    "cta_tour": "Ver primero la app"
+    "cta_tour": "Ver primero la app",
+    "reviewed_by": "Revisado por {reviewer}"
   },
   "DoseCheckIn": {
     "title": "¿Cómo funcionó?",
@@ -3956,7 +3957,7 @@
   "Glossary": {
     "hit6": "Headache Impact Test: seis preguntas sobre cuánto afecta el dolor de cabeza a tu día a día.",
     "midas": "Migraine Disability Assessment: cuenta los días que la migraña te quitó en el trabajo, en casa y en tu vida social en tres meses.",
-    "msq21": "Migraine-Specific Quality of Life Questionnaire, versión 2.1: 14 preguntas sobre cómo te limita la migraña y cómo te sientes.",
+    "msq21": "Migraine-Specific Quality of Life Questionnaire. El 21 indica la versión 2.1, no el número de preguntas: son 14, sobre cómo te limita la migraña y cómo te sientes.",
     "ichd3": "International Classification of Headache Disorders, 3.ª edición: las definiciones que usan los médicos para distinguir los tipos de cefalea.",
     "amf": "American Migraine Foundation: una organización de pacientes que publica consejos para llevar un diario de cefaleas."
   },

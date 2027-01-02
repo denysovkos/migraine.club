@@ -31,6 +31,8 @@ type Post struct {
 	Date    string `json:"date"`    // YYYY-MM-DD
 	Updated string `json:"updated"` // YYYY-MM-DD, the publishing date until the post is revised
 	Author  string `json:"author"`
+	// Reviewer checked the text; empty until someone has.
+	Reviewer string `json:"reviewer,omitempty"`
 	// Lang is the locale the text is written in, which is not the page's
 	// locale when a post has no translation.
 	Lang        string `json:"lang"`
@@ -93,7 +95,7 @@ func parsePost(slug, raw, file string) (Post, error) {
 	if err != nil {
 		return Post{}, fmt.Errorf("%s: %w", file, err)
 	}
-	p := Post{Slug: slug, Title: data["title"], Date: data["date"], Updated: data["updated"], Author: AuthorName, Lang: defaultLocale, Description: data["description"], Body: body}
+	p := Post{Slug: slug, Title: data["title"], Date: data["date"], Updated: data["updated"], Author: AuthorName, Reviewer: ReviewerName, Lang: defaultLocale, Description: data["description"], Body: body}
 	if p.Title == "" || p.Date == "" || p.Description == "" {
 		return Post{}, fmt.Errorf("%s: frontmatter needs title, date and description", file)
 	}
@@ -173,7 +175,7 @@ func New(fsys fs.FS) (*Store, error) {
 		if err != nil {
 			return nil, fmt.Errorf("content/blog/%s: %w", t.file, err)
 		}
-		p := Post{Slug: t.slug, Title: data["title"], Date: base.Date, Updated: base.Updated, Author: base.Author, Lang: t.locale, Description: data["description"], Body: body}
+		p := Post{Slug: t.slug, Title: data["title"], Date: base.Date, Updated: base.Updated, Author: base.Author, Reviewer: base.Reviewer, Lang: t.locale, Description: data["description"], Body: body}
 		if p.Title == "" || p.Description == "" {
 			return nil, fmt.Errorf("content/blog/%s: frontmatter needs title and description", t.file)
 		}
@@ -248,9 +250,8 @@ func (s *Store) Get(slug, locale string, now time.Time) (Post, bool) {
 }
 
 // Locales are the locales a post is written in: English, then its
-// translations in Locales order. Only these are indexable: in the other
-// locales the post's URL shows the English text, with the English URL as its
-// canonical.
+// translations in Locales order. In the other locales the post's URL
+// redirects to the English one (PostRedirect in internal/api/blog).
 func (s *Store) Locales(slug string) []string {
 	out := []string{defaultLocale}
 	for _, l := range Locales {

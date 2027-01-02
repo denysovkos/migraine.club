@@ -128,3 +128,22 @@ func TestPostPageAndSitemapHooks(t *testing.T) {
 	require.NotContains(t, out, "/fr/blog/live", "untranslated locales stay out of the sitemap")
 	require.NotContains(t, out, "later")
 }
+
+func TestUntranslatedPostsRedirectToEnglish(t *testing.T) {
+	store, err := blog.New(fstest.MapFS{
+		"live.md":    {Data: []byte("---\ntitle: Live\ndate: 2026-11-30\ndescription: d\n---\nBody")},
+		"live.fr.md": {Data: []byte("---\ntitle: En ligne\ndescription: d\n---\nCorps")},
+		"later.md":   {Data: []byte("---\ntitle: Later\ndate: 2026-12-07\ndescription: d\n---\nBody")},
+	})
+	require.NoError(t, err)
+	d := &app.Deps{Cfg: &config.Config{}, Now: func() time.Time { return time.Date(2026, 12, 1, 9, 0, 0, 0, time.UTC) }}
+	hook := blogapi.PostRedirect(d, store)
+	r := httptest.NewRequest(http.MethodGet, "/", nil)
+	for _, l := range []string{"de", "es", "it", "pl", "pt", "uk"} {
+		require.Equal(t, "/blog/live", hook(r, "/blog/live", l), l)
+	}
+	require.Empty(t, hook(r, "/blog/live", "en"))
+	require.Empty(t, hook(r, "/blog/live", "fr"), "a translation has its own page")
+	require.Empty(t, hook(r, "/blog/later", "de"), "an unpublished post is a 404, not a hint")
+	require.Empty(t, hook(r, "/blog/nope", "de"))
+}

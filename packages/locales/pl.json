@@ -22,7 +22,7 @@
   "TrustBar": {
     "evidence_first": "Oparte na dowodach",
     "privacy_first": "Prywatność przede wszystkim",
-    "secured_by_clerk": "Zabezpieczone przez Clerk",
+    "secured_by_clerk": "Logowanie zabezpieczone przez Clerk",
     "stored_in_eu": "Dane o zdrowiu przechowywane w UE"
   },
   "StickyCta": {
@@ -122,9 +122,9 @@
     "hero_cta": "Zapisz pierwszy atak",
     "hero_note": "Dwadzieścia sekund dziś. Zupełnie inna rozmowa za trzy miesiące.",
     "problem_eyebrow": "Szczera część",
-    "problem_title": "Większość aplikacji do migreny od razu chce ośmiu informacji.",
+    "problem_title": "Na start nie trzeba podawać ośmiu informacji.",
     "problem_text": "Zanim zaznaczysz czynniki wyzwalające, ustawisz suwaki natężenia, aurę, lokalizację i leki, ryzatryptan wciąż nie jest przyjęty. Aplikacja na ten moment staje się przeszkodą.",
-    "others_title": "Inne dzienniki",
+    "others_title": "Czego unikamy",
     "others_1": "Osiem pól, zanim cokolwiek zapiszesz",
     "others_2": "Czarna skrzynka w stylu „Twoim wyzwalaczem jest czekolada”",
     "others_3": "Wykresy, których lekarz nigdy nie czyta",
@@ -135,7 +135,7 @@
     "ours_4": "Dane o zdrowiu przechowywane w UE. Nigdy ich nie sprzedajemy.",
     "diary_eyebrow": "Dziennik",
     "diary_title": "Dni bez bólu głowy to też dane.",
-    "diary_text": "W większości aplikacji pusty dzień oznacza „nie chciało mi się”. U nas zaznaczasz go wprost. Dopiero wtedy wskaźniki takie jak dni z migreną w miesiącu stają się naprawdę wiarygodne.",
+    "diary_text": "Pusty dzień może oznaczać „bez bólu głowy” albo „brak wpisu”. Dlatego tutaj dni bez bólu głowy zaznaczasz wprost. Dopiero wtedy wskaźniki takie jak dni z migreną w miesiącu stają się naprawdę wiarygodne.",
     "attacks_eyebrow": "Dziennik ataków",
     "attacks_title": "Stuknij raz. Resztę dodaj, gdy znów będziesz widzieć.",
     "attacks_text": "Pierwsze stuknięcie zapisuje natężenie bólu i godzinę początku. Dalsze kroki, czyli objawy, wyzwalacze, co przyjęto i jak pomogło, czekają, aż będziesz mieć siłę. Dla nas to nie są brakujące dane, tylko prawdziwe życie z prawdziwym atakiem.",
@@ -2975,7 +2975,8 @@
     "by_author": "Autor: {author}",
     "published": "Opublikowano",
     "updated": "Zaktualizowano",
-    "cta_tour": "Najpierw zobacz aplikację"
+    "cta_tour": "Najpierw zobacz aplikację",
+    "reviewed_by": "Sprawdzenie treści: {reviewer}"
   },
   "DoseCheckIn": {
     "title": "Jak zadziałało?",
@@ -3956,7 +3957,7 @@
   "Glossary": {
     "hit6": "Headache Impact Test: sześć pytań o to, jak bóle głowy wpływają na Twoje codzienne życie.",
     "midas": "Migraine Disability Assessment: liczy dni, które migrena zabrała Ci w pracy, w domu i w życiu towarzyskim w ciągu trzech miesięcy.",
-    "msq21": "Migraine-Specific Quality of Life Questionnaire, wersja 2.1: 14 pytań o to, jak migrena Cię ogranicza i jak się z tym czujesz.",
+    "msq21": "Migraine-Specific Quality of Life Questionnaire. 21 oznacza wersję 2.1, a nie liczbę pytań: jest ich 14, o to, jak migrena Cię ogranicza i jak się z tym czujesz.",
     "ichd3": "International Classification of Headache Disorders, 3. wydanie: definicje, według których lekarze rozróżniają rodzaje bólu głowy.",
     "amf": "American Migraine Foundation: organizacja pacjentów, która publikuje porady o prowadzeniu dziennika bólu głowy."
   },

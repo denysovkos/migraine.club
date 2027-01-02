@@ -11,8 +11,9 @@
  *
  * The Go server puts that HTML inside <body> (internal/spa). The client then
  * renders over it (spa/main.tsx). Blog pages read their posts from the API,
- * which does not exist at build time; the server renders those bodies itself
- * (internal/service/blog).
+ * which does not exist at build time: of those only the header and footer are
+ * rendered here, and the server puts the posts into <main> where it finds
+ * PAGE_MARKER (internal/service/blog).
  *
  * Run after `vite build` and scripts/prerender.mts (npm run build does all).
  */
@@ -37,7 +38,30 @@ const DEFAULT_LOCALE = 'en';
 export const PRERENDERED_PAGES = ['/', '/tour', '/product', '/mcp', '/install', '/free-migraine-tracker', '/neurology-appointment-checklist', '/migraine-diary-template', '/testers', '/help/install-notifications', '/privacy', '/terms', '/impressum'];
 
 /** '*' is the 404 page, which the server sends for any URL no page matches. */
-const BODIES = [...PRERENDERED_PAGES, '*'];
+const BODIES = [...PRERENDERED_PAGES, '/blog', '/blog/:slug', '*'];
+
+const PAGE_MARKER = '<!--page-->';
+
+/** The blog API while the build renders the blog's frame: no posts, and any post asked for by its page's locale. */
+function blogApi(input: string | URL | Request): Promise<Response> {
+  const url = new URL(String(input), 'https://www.migraine.club');
+  if (url.pathname === '/api/blog/posts') {
+    return Promise.resolve(Response.json({ posts: [] }));
+  }
+  if (url.pathname.startsWith('/api/blog/posts/')) {
+    return Promise.resolve(Response.json({ slug: 'frame', title: '', date: '2026-01-01', updated: '2026-01-01', author: '', lang: url.searchParams.get('locale'), description: '', body: '' }));
+  }
+  return Promise.reject(new Error(`the build asked for ${url.href}`));
+}
+
+/** A blog page with the marker in place of what is in <main>. */
+function frameOf(html: string): string {
+  const frame = html.replace(/(<main[^>]*>)[\s\S]*(<\/main>)/, `$1${PAGE_MARKER}$2`);
+  if (!frame.includes(PAGE_MARKER)) {
+    throw new Error('the blog page has no <main>');
+  }
+  return frame;
+}
 
 function pathname(locale: string, route: string): string {
   if (locale === DEFAULT_LOCALE) {
@@ -50,6 +74,7 @@ async function main() {
   const vite = await createServer({ configFile: path.join(client, 'vite.config.ts'), server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' });
   const { renderBody } = await vite.ssrLoadModule(path.join(client, 'spa/prerender-entry.tsx'));
 
+  globalThis.fetch = blogApi as typeof fetch;
   const bodies: Record<string, Record<string, string>> = {};
   const failures: string[] = [];
   // next-intl logs a missing text and renders its key instead. That must not
@@ -66,13 +91,13 @@ async function main() {
   for (const route of BODIES) {
     bodies[route] = {};
     for (const locale of LOCALES) {
-      const url = `https://www.migraine.club${pathname(locale, route === '*' ? '/404' : route)}`;
+      const url = `https://www.migraine.club${pathname(locale, route === '*' ? '/404' : route.replace(':slug', 'frame'))}`;
       try {
         const result = await renderBody(url);
         if ('error' in result) {
           failures.push(`${url}: ${result.error}`);
         } else {
-          bodies[route]![locale] = result.html;
+          bodies[route]![locale] = route.startsWith('/blog') ? frameOf(result.html) : result.html;
         }
       } catch (error) {
         failures.push(`${url}: ${(error as Error).stack ?? String(error)}`);

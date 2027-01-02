@@ -24,23 +24,25 @@ func TestBodyHTML(t *testing.T) {
 func TestPostAndIndexBodies(t *testing.T) {
 	p := Post{Slug: "diary", Title: `Diary <vs> memory`, Date: "2026-11-30", Updated: "2026-12-05", Author: "A & B", Lang: "en", Description: "d", Body: "Text."}
 	post := PostBodyHTML(p, "en")
-	require.Contains(t, post, "<main><article>")
+	require.NotContains(t, post, "<main", "the page frame has it")
 	require.Contains(t, post, `<h1>Diary &lt;vs&gt; memory</h1>`)
 	require.Contains(t, post, `<time datetime="2026-11-30">2026-11-30</time>`)
 	require.Contains(t, post, "<p>Text.</p>")
 	require.Contains(t, post, `<a href="/blog">`)
 
 	require.Contains(t, post, "By A &amp; B")
+	require.NotContains(t, post, "Reviewed by", "nobody is named as a reviewer until someone is")
+	p.Reviewer = "Dr. <C>"
+	require.Contains(t, PostBodyHTML(p, "en"), "Reviewed by Dr. &lt;C&gt;")
 	require.Contains(t, post, `Updated <time datetime="2026-12-05">2026-12-05</time>`)
 	require.Contains(t, post, `<article><h1>`)
-	for _, href := range []string{"/", "/tour", "/product", "/install", "/mcp", "/blog", "/sign-up"} {
+	for _, href := range []string{"/tour", "/blog", "/sign-up"} {
 		require.Contains(t, post, `<a href="`+href+`">`)
 	}
 
 	untranslated := PostBodyHTML(p, "uk")
 	require.Contains(t, untranslated, `<article lang="en">`)
-	require.Contains(t, untranslated, `<a href="/uk/product">`, "navigation stays in the page's language")
-	require.Contains(t, untranslated, `<a href="/uk">Migraine Club</a>`)
+	require.Contains(t, untranslated, `<a href="/uk/tour">`, "links stay in the page's language")
 	require.Contains(t, untranslated, "Опубліковано")
 
 	index := IndexBodyHTML([]Post{p}, "fr")

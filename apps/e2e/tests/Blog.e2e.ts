@@ -38,15 +38,16 @@ test.describe('blog', () => {
     });
     const refetched: string[] = [];
     page.on('request', r => r.url().includes('/api/blog/') && refetched.push(r.url()));
-    const res = await page.goto(`/fr/blog/${SLUG}`);
+    const res = await page.goto(`/blog/${SLUG}`);
     const html = await res!.text();
 
     expect(res!.status()).toBe(200);
     expect(html).toContain(`<title>${TITLE} | Migraine Club</title>`);
-    // No French translation: the text belongs to the English URL.
     expect(html).toMatch(new RegExp(`<link rel="canonical" href="https?://[^/"]+/blog/${SLUG}"/>`));
-    expect(html).not.toContain('hrefLang');
-    expect(res!.headers().link).toBeUndefined();
+    // The language menu in the body links every language's blog; the head lists
+    // only the languages this post exists in.
+    expect(html).toMatch(/<link rel="alternate" hrefLang="en"/);
+    expect(html).not.toMatch(/<link rel="alternate" hrefLang="fr"/);
     expect(html).toMatch(/<script nonce="[^"]+" type="application\/ld\+json">\{[^<]*"@type":"BlogPosting"/);
 
     await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible();
@@ -101,9 +102,67 @@ test.describe('blog', () => {
     const sitemap = await (await request.get('/sitemap.xml')).text();
 
     expect(sitemap).toMatch(new RegExp(`<loc>[^<]+/blog/${SLUG}</loc>`));
-    // The post has no Ukrainian translation: /uk/blog/{slug} shows the English
-    // text, names the English URL as canonical and stays out of the sitemap.
+    // The post has no Ukrainian translation: /uk/blog/{slug} redirects to the
+    // English post and stays out of the sitemap.
     expect(sitemap).not.toMatch(new RegExp(`<loc>[^<]+/uk/blog/${SLUG}</loc>`));
     expect(sitemap).toMatch(/<loc>[^<]+\/blog<\/loc>/);
+  });
+
+  test('a post that is not translated has one URL, the English one', async ({ page, request }) => {
+    const { posts } = await (await request.get('/api/blog/posts')).json() as { posts: { slug: string }[] };
+
+    for (const { slug } of posts) {
+      for (const locale of ['de', 'es', 'fr', 'it', 'pl', 'pt', 'uk']) {
+        const res = await request.get(`/${locale}/blog/${slug}?ref=x`, { maxRedirects: 0 });
+
+        expect(res.status(), `/${locale}/blog/${slug}`).toBe(301);
+        expect(res.headers().location).toBe(`/blog/${slug}?ref=x`);
+        expect(await res.text()).toBe('');
+      }
+    }
+
+    expect((await request.get('/de/blog/no-such-post', { maxRedirects: 0 })).status()).toBe(404);
+
+    await page.goto(`/de/blog/${SLUG}`);
+
+    await expect(page).toHaveURL(`/blog/${SLUG}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+
+  test('the language menu on a post leads to the blog of that language', async ({ page }) => {
+    await page.goto(`/blog/${SLUG}`);
+    await page.getByRole('button', { name: 'Language: English (EN)' }).click();
+    await page.getByRole('menuitemradio', { name: 'Deutsch' }).click();
+
+    await expect(page).toHaveURL('/de/blog');
+    await expect(page.getByRole('link', { name: 'Zum englischen Blog' })).toHaveAttribute('href', '/blog');
+  });
+
+  test('the blog has the header and footer of the other pages before any script runs', async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 390, height: 844 } });
+    const page = await context.newPage();
+    const frame = async (path: string) => {
+      await page.goto(path);
+
+      await expect(page.getByRole('link', { name: 'Skip to content' })).toHaveAttribute('href', '#content');
+      await expect(page.locator('#content')).toHaveCount(1);
+      await expect(page.getByRole('button', { name: 'Open menu' })).toBeVisible();
+      await expect(page.locator('button[aria-label="Language: English (EN)"]')).toHaveCount(1);
+      await expect(page.getByRole('main')).toHaveCount(1);
+
+      return {
+        menu: await page.locator('#site-menu a').evaluateAll(els => els.map(el => el.getAttribute('href'))),
+        footer: await page.locator('footer div a, footer div h2').evaluateAll(els => els.map(el => el.textContent)),
+      };
+    };
+    const main = await frame('/product');
+
+    expect(main.menu.length).toBeGreaterThan(3);
+    expect(await frame('/blog')).toEqual(main);
+    await expect(page.getByRole('main').getByRole('link', { name: TITLE })).toBeVisible();
+    expect(await frame(`/blog/${SLUG}`)).toEqual(main);
+    await expect(page.getByRole('heading', { level: 1, name: TITLE })).toBeVisible();
+
+    await context.close();
   });
 });

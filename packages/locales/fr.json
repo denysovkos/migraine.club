@@ -22,7 +22,7 @@
   "TrustBar": {
     "evidence_first": "Fondé sur les preuves",
     "privacy_first": "Confidentialité d'abord",
-    "secured_by_clerk": "Sécurisé par Clerk",
+    "secured_by_clerk": "Connexion sécurisée par Clerk",
     "stored_in_eu": "Données de santé stockées dans l’UE"
   },
   "StickyCta": {
@@ -122,9 +122,9 @@
     "hero_cta": "Notez votre première crise",
     "hero_note": "Vingt secondes aujourd’hui. Une tout autre conversation dans trois mois.",
     "problem_eyebrow": "La partie honnête",
-    "problem_title": "La plupart des applis migraine demandent huit choses d’emblée.",
+    "problem_title": "Vous ne devriez pas avoir huit choses à remplir d’emblée.",
     "problem_text": "Le temps de cocher les déclencheurs, régler l’intensité, noter l’aura, la localisation et les médicaments, vous n’avez toujours pas pris votre rizatriptan. L’appli censée vous aider devient l’obstacle.",
-    "others_title": "Les autres journaux",
+    "others_title": "Ce que nous évitons",
     "others_1": "Huit champs avant de pouvoir noter quoi que ce soit",
     "others_2": "Une boîte noire du genre « votre déclencheur, c’est le chocolat »",
     "others_3": "Des graphiques que le médecin ne lit jamais",
@@ -135,7 +135,7 @@
     "ours_4": "Données de santé stockées dans l’UE. Nous ne les vendons jamais.",
     "diary_eyebrow": "Journal quotidien",
     "diary_title": "Les jours sans mal de tête sont aussi des données.",
-    "diary_text": "Dans la plupart des applis, un jour vide veut dire « pas pris la peine ». Chez nous, vous le marquez explicitement. C’est ainsi que des indicateurs comme les jours de migraine par mois deviennent vraiment fiables.",
+    "diary_text": "Un jour vide peut vouloir dire « pas de mal de tête » ou « rien de noté ». Ici, vous marquez donc explicitement les jours sans mal de tête. C’est ainsi que des indicateurs comme les jours de migraine par mois deviennent vraiment fiables.",
     "attacks_eyebrow": "Journal des crises",
     "attacks_title": "Un appui. Le reste quand vous y voyez de nouveau.",
     "attacks_text": "Le premier appui enregistre l’intensité et l’heure de début. La suite, symptômes, déclencheurs, traitement pris et son effet, attend que vous en ayez la force. Pour nous, ce ne sont pas des données manquantes, mais une vraie vie avec une vraie crise.",
@@ -2975,7 +2975,8 @@
     "by_author": "Par {author}",
     "published": "Publié le",
     "updated": "Mis à jour le",
-    "cta_tour": "Voir d’abord l’appli"
+    "cta_tour": "Voir d’abord l’appli",
+    "reviewed_by": "Relu par {reviewer}"
   },
   "DoseCheckIn": {
     "title": "Quel a été l'effet ?",
@@ -3956,7 +3957,7 @@
   "Glossary": {
     "hit6": "Headache Impact Test : six questions sur l’effet des maux de tête sur votre quotidien.",
     "midas": "Migraine Disability Assessment : compte les jours perdus à cause de la migraine au travail, à la maison et dans la vie sociale sur trois mois.",
-    "msq21": "Migraine-Specific Quality of Life Questionnaire, version 2.1 : 14 questions sur les limites qu’impose la migraine et sur votre ressenti.",
+    "msq21": "Migraine-Specific Quality of Life Questionnaire. Le 21 désigne la version 2.1, pas le nombre de questions : il y en a 14, sur les limites qu’impose la migraine et sur votre ressenti.",
     "ichd3": "International Classification of Headache Disorders, 3e édition : les définitions qu’utilisent les médecins pour distinguer les types de maux de tête.",
     "amf": "American Migraine Foundation : une organisation de patients qui publie des conseils pour tenir un journal des maux de tête."
   },

@@ -104,6 +104,19 @@ func PostPage(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, lo
 	}
 }
 
+// PostRedirect is the SPA redirect hook of /blog/:slug: a live post that is
+// not translated into locale has one URL, the English one. Serving the English
+// text under /de/blog/… too would duplicate it.
+func PostRedirect(d *app.Deps, store *blog.Store) func(r *http.Request, pathname, locale string) string {
+	return func(_ *http.Request, pathname, locale string) string {
+		p, ok := store.Get(strings.TrimPrefix(pathname, "/blog/"), locale, d.Clock())
+		if !ok || p.Lang == locale {
+			return ""
+		}
+		return blog.LocalizedPath(p.Lang, p.Slug)
+	}
+}
+
 // PostBody is the SPA body hook of /blog/:slug: the post's text as plain
 // HTML for crawlers that do not run scripts (empty for an unknown slug,
 // which PostPage already answers with a 404).

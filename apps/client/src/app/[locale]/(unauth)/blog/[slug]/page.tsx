@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 
 import { fetchBlogPost } from '@/features/blog/blogApi';
 import { blogDisplayFont } from '@/features/blog/blogFont';
@@ -49,6 +49,12 @@ export default async function BlogPostPage(props: Params) {
   if (!post) {
     notFound();
   }
+  if (post.lang !== locale) {
+    // Not translated: the post has one URL, the English one, as on the server
+    // (PostRedirect, internal/api/blog). /en keeps the link from following
+    // the language of the page it is on.
+    permanentRedirect(`/en/blog/${post.slug}`);
+  }
 
   return (
     <>
@@ -56,7 +62,7 @@ export default async function BlogPostPage(props: Params) {
       <main className={`pb-24 md:pb-16 ${blogDisplayFont.variable}`}>
         <BlogPostView post={post} locale={locale} />
       </main>
-      <Footer languages={false} />
+      <Footer />
     </>
   );
 }

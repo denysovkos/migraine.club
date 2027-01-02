@@ -3,16 +3,16 @@
 import type { ComponentPropsWithRef, MouseEvent } from 'react';
 
 import { usePathname, useRouter } from '@/libs/i18nNavigation';
-import { getLocalizedPathname } from '@/utils/seo';
+import { getLocalizedPathname, languagePathname } from '@/utils/seo';
 
 /**
- * A link to the current page in another language. The href is the page's real
+ * A link to the current page in another language (a blog post: languagePathname). The href is the page's real
  * URL, for crawlers, new tabs and copied links; a plain click switches on the
  * client and remembers the choice.
  */
 export function LocaleLink({ locale, onSwitch, onClick, children, ...rest }: Omit<ComponentPropsWithRef<'a'>, 'href' | 'hrefLang' | 'lang'> & { locale: string; onSwitch?: () => void }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = languagePathname(locale, usePathname());
 
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(e);

@@ -107,7 +107,7 @@ async function HomeContent({ locale }: { locale: string }) {
                 {mk('see_app')}
               </Link>
               <Link href="/install" className="mk-link">
-                {mk('install')}
+                {mk('install_pwa')}
               </Link>
             </div>
 
@@ -117,6 +117,7 @@ async function HomeContent({ locale }: { locale: string }) {
                 <Link href="/free-migraine-tracker" className="mk-link">{free('pays_title')}</Link>
               </p>
               <p>{t('hero_note')}</p>
+              <p>{mk('pwa_note')}</p>
             </div>
           </div>
 
@@ -382,8 +383,6 @@ async function HomeContent({ locale }: { locale: string }) {
           </div>
           <p className="mx-auto mt-8 max-w-xl text-[15px] text-[var(--mk-ash)]">
             {mk('trust_line')}
-            {' '}
-            {mk('pwa_note')}
           </p>
         </div>
       </section>

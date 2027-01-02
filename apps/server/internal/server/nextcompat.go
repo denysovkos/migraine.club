@@ -18,13 +18,18 @@ import (
 // What the Next server did before any route: its URL normalisation, the
 // redirects and rewrites of next.config.mjs and @sentry/nextjs's tunnel.
 
-// nextRedirect answers like Next's redirects: 308, Location and Refresh
-// headers, and the target as the body.
+// nextRedirect answers like Next's redirects, with Location and Refresh
+// headers and the target as the body: a 301, or a 308 for a method a 301 may
+// turn into a GET.
 func nextRedirect(w http.ResponseWriter, r *http.Request, location string) {
 	w.Header()["Content-Type"] = nil // no sniffed type: Next sent none
 	w.Header().Set("Location", location)
 	w.Header().Set("Refresh", "0;url="+location)
-	w.WriteHeader(http.StatusPermanentRedirect)
+	status := http.StatusPermanentRedirect
+	if r.Method == http.MethodGet || r.Method == http.MethodHead {
+		status = http.StatusMovedPermanently
+	}
+	w.WriteHeader(status)
 	if r.Method != http.MethodHead {
 		_, _ = w.Write([]byte(location))
 	}

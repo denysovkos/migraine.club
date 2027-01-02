@@ -2,10 +2,14 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
 
+import { Byline } from '@/components/Byline';
 import { diaryTemplatePath } from '@/features/diaryTemplate/diaryTemplatePath';
+import { CONTENT_AUTHOR, PAGE_DATES } from '@/features/landing/contentInfo';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
+import { jsonLdHtml } from '@/utils/jsonLd';
 import { marketingMetadata } from '@/utils/seo';
+import { articleJsonLd } from '@/utils/siteJsonLd';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -31,14 +35,18 @@ export default async function DiaryTemplatePage(props: Props) {
   const mk = await getTranslations({ locale, namespace: 'Marketing' });
   const footer = await getTranslations({ locale, namespace: 'Footer' });
 
+  const jsonLd = articleJsonLd({ locale, pathname: '/migraine-diary-template', page: 'diary-template', headline: t('title'), description: t('meta_description') });
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <Navbar />
       <main>
         <section className="mx-auto max-w-6xl px-5 pb-12 pt-10 md:pb-16 md:pt-16">
           <div className="mk-eyebrow">{t('eyebrow')}</div>
           <h1 className="font-display mt-5 max-w-4xl text-[40px] leading-[1.08] text-foreground sm:text-[52px] md:text-[64px]">{t('title')}</h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--mk-stone)] md:text-xl">{t('text')}</p>
+          <Byline author={CONTENT_AUTHOR.name} reviewer={CONTENT_AUTHOR.reviewer} {...PAGE_DATES['/migraine-diary-template']} locale={locale} />
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <a href={diaryTemplatePath(locale)} download className="mk-pill mk-pill-primary">{t('download')}</a>
             <span className="text-[15px] text-[var(--mk-stone)]">{t('download_note')}</span>

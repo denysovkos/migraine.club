@@ -82,9 +82,12 @@ func TestLocaleRouting(t *testing.T) {
 		{"/dashboard/episodes/new", "Cookie", "NEXT_LOCALE=uk", 307, "/uk/dashboard/episodes/new", ""},
 		{"/dashboard/episodes/new", "Accept-Language", "uk", 307, "/uk/dashboard/episodes/new", ""},
 		{"/en/dashboard/episodes/new", "", "", 307, "/dashboard/episodes/new", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
-		{"/en", "", "", 307, "/", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
+		{"/en", "", "", 301, "/", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
 		{"/fr", "Cookie", "NEXT_LOCALE=uk", 200, "", "NEXT_LOCALE=fr; Path=/; SameSite=Lax"},
-		{"/en/terms?x=1", "", "", 307, "/terms?x=1", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
+		{"/en/terms?x=1", "", "", 301, "/terms?x=1", "NEXT_LOCALE=en; Path=/; SameSite=Lax"},
+		// A public page has one URL per language, for good; where an app page
+		// leads can still depend on the visitor.
+		{"/FR/product", "", "", 301, "/fr/product", "NEXT_LOCALE=fr; Path=/; SameSite=Lax"},
 		{"/FR/dashboard/episodes/new", "", "", 307, "/fr/dashboard/episodes/new", "NEXT_LOCALE=fr; Path=/; SameSite=Lax"},
 		{"/ja/dashboard", "", "", 404, "", ""},
 		{"/no-such-page", "Accept-Language", "fr", 404, "", ""},
@@ -377,7 +380,7 @@ func TestPrerenderedBodies(t *testing.T) {
 	h.ServeHTTP(w, r)
 	require.Contains(t, w.Body.String(), `<script nonce="n0nce" type="application/ld+json">`, "body scripts carry the nonce too")
 
-	require.Contains(t, get(h, "/blog/hello", "Cookie", "NEXT_LOCALE=en").Body.String(), "<body><article><h1>hello</h1></article></body>", "a hook's body is not marked for hydration")
+	require.Contains(t, get(h, "/blog/hello", "Cookie", "NEXT_LOCALE=en").Body.String(), "<body><main><article><h1>hello</h1></article></main></body>", "a hook's body is not marked for hydration")
 	require.Contains(t, get(h, "/dashboard", "Cookie", "NEXT_LOCALE=en").Body.String(), "<body></body>", "pages without a prerendered body stay empty")
 	nf := get(h, "/no-such-page")
 	require.Equal(t, 404, nf.Code)
@@ -389,4 +392,49 @@ func TestPrerenderedBodies(t *testing.T) {
 
 func TestTourIsAPublicPage(t *testing.T) {
 	require.True(t, publicPages["/tour"], "the app tour is the same for every signed-out visitor")
+}
+
+// A page whose content the server writes still has the site's own header and
+// footer, which the build renders around a marker.
+func TestBodyHookIsPutIntoTheBuildsPageFrame(t *testing.T) {
+	dist := fstest.MapFS{
+		"index.html":  {Data: []byte("<!doctype html><html><head><!--app-head--></head><body></body></html>")},
+		"heads.json":  {Data: []byte(`{"/blog/:slug": {"en": "<title>Post</title>"}}`)},
+		"routes.json": {Data: []byte(`[{"pattern":"/blog/:slug","localized":true}]`)},
+		"bodies.json": {Data: []byte(`{"/blog/:slug": {"en": "<a href=\"#content\">Skip</a><main class=\"x\"><!--page--></main><footer>F</footer>"}}`)},
+	}
+	h, err := New(dist, Config{})
+	require.NoError(t, err)
+	h.HandleBody("/blog/:slug", func(*http.Request, string, string) string { return "<h1>$1 post</h1>" })
+	require.Contains(t, get(h, "/blog/a").Body.String(), `<body><a href="#content">Skip</a><main class="x"><h1>$1 post</h1></main><footer>F</footer></body>`)
+}
+
+func TestRedirectHook(t *testing.T) {
+	h := newHandler(t)
+	h.HandleRedirect("/blog/:slug", func(_ *http.Request, pathname, locale string) string {
+		if locale == "en" {
+			return ""
+		}
+		return pathname
+	})
+	w := get(h, "/de/blog/hello?utm_source=x")
+	require.Equal(t, 301, w.Code)
+	require.Equal(t, "/blog/hello?utm_source=x", w.Header().Get("Location"))
+	require.Empty(t, w.Body.String())
+	require.Equal(t, 200, get(h, "/blog/hello").Code)
+}
+
+// Cloudflare replaces addresses in HTML with "[email protected]" and a script
+// that puts them back, unless the page says not to.
+func TestContactAddressesAreKeptFromEmailObfuscation(t *testing.T) {
+	dist := fstest.MapFS{
+		"index.html":  {Data: []byte("<!doctype html><html><head><!--app-head--></head><body></body></html>")},
+		"heads.json":  {Data: []byte(`{"/privacy": {"en": ""}, "/": {"en": ""}}`)},
+		"routes.json": {Data: []byte(`[{"pattern":"/","localized":true},{"pattern":"/privacy","localized":true}]`)},
+		"bodies.json": {Data: []byte(`{"/": {"en": "<main>Hi</main>"}, "/privacy": {"en": "<a href=\"mailto:a@b.test\">a@b.test</a>"}}`)},
+	}
+	h, err := New(dist, Config{})
+	require.NoError(t, err)
+	require.Contains(t, get(h, "/privacy").Body.String(), `<body data-prerendered=""><!--email_off--><a href="mailto:a@b.test">a@b.test</a><!--/email_off--></body>`)
+	require.NotContains(t, get(h, "/").Body.String(), "email_off")
 }

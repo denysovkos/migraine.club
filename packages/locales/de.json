@@ -22,7 +22,7 @@
   "TrustBar": {
     "evidence_first": "Evidenzbasiert",
     "privacy_first": "Datenschutz zuerst",
-    "secured_by_clerk": "Gesichert durch Clerk",
+    "secured_by_clerk": "Anmeldung gesichert durch Clerk",
     "stored_in_eu": "Gesundheitsdaten in der EU gespeichert"
   },
   "StickyCta": {
@@ -122,9 +122,9 @@
     "hero_cta": "Trag deine erste Attacke ein",
     "hero_note": "Zwanzig Sekunden heute. Ein ganz anderes Gespräch in drei Monaten.",
     "problem_eyebrow": "Der ehrliche Teil",
-    "problem_title": "Die meisten Migräne-Apps wollen vorab acht Dinge wissen.",
+    "problem_title": "Du solltest nicht vorab acht Dinge ausfüllen müssen.",
     "problem_text": "Bis du Auslöser-Checkboxen, Intensitätsregler, Aura, Ort und Medikamente eingetragen hast, hast du dein Rizatriptan noch nicht genommen. Die App für den Moment wird zum Hindernis.",
-    "others_title": "Andere Tagebücher",
+    "others_title": "Was wir vermeiden",
     "others_1": "Acht Felder, bevor du etwas eintragen kannst",
     "others_2": "Blackbox à la „dein Auslöser ist Schokolade“",
     "others_3": "Diagramme, die die Ärztin nie liest",
@@ -135,7 +135,7 @@
     "ours_4": "Gesundheitsdaten in der EU gespeichert. Wir verkaufen sie niemals.",
     "diary_eyebrow": "Tagebuch",
     "diary_title": "Kopfschmerzfreie Tage sind auch Daten.",
-    "diary_text": "Ein leerer Tag bedeutet in den meisten Apps „nicht eingetragen“. Bei uns markierst du ihn ausdrücklich. Nur so werden Kennzahlen wie Migränetage pro Monat wirklich verlässlich.",
+    "diary_text": "Ein leerer Tag kann „keine Kopfschmerzen“ oder „kein Eintrag“ bedeuten. Deshalb markierst du kopfschmerzfreie Tage hier ausdrücklich. Nur so werden Kennzahlen wie Migränetage pro Monat wirklich verlässlich.",
     "attacks_eyebrow": "Attacken-Log",
     "attacks_title": "Einmal tippen. Den Rest ergänzen, wenn du wieder sehen kannst.",
     "attacks_text": "Das erste Tippen erfasst Schmerzstärke und Startzeit. Alles Weitere, also Symptome, Auslöser, Medikamente und ihre Wirkung, wartet, bis du die Kraft dafür hast. Für uns sind das keine fehlenden Daten, sondern ein echtes Leben mit einer echten Attacke.",
@@ -2975,7 +2975,8 @@
     "by_author": "Von {author}",
     "published": "Veröffentlicht",
     "updated": "Aktualisiert",
-    "cta_tour": "Erst die App ansehen"
+    "cta_tour": "Erst die App ansehen",
+    "reviewed_by": "Geprüft von {reviewer}"
   },
   "DoseCheckIn": {
     "title": "Wie hat es gewirkt?",
@@ -3956,7 +3957,7 @@
   "Glossary": {
     "hit6": "Headache Impact Test: sechs Fragen dazu, wie stark Kopfschmerzen deinen Alltag beeinträchtigen.",
     "midas": "Migraine Disability Assessment: zählt die Tage, die dich Migräne in drei Monaten bei der Arbeit, zu Hause und in der Freizeit gekostet hat.",
-    "msq21": "Migraine-Specific Quality of Life Questionnaire, Version 2.1: 14 Fragen dazu, wie Migräne dich einschränkt und wie es dir damit geht.",
+    "msq21": "Migraine-Specific Quality of Life Questionnaire. Die 21 steht für Version 2.1, nicht für die Zahl der Fragen: Es sind 14 dazu, wie Migräne dich einschränkt und wie es dir damit geht.",
     "ichd3": "International Classification of Headache Disorders, 3. Auflage: die Definitionen, mit denen Ärztinnen und Ärzte Kopfschmerzarten unterscheiden.",
     "amf": "American Migraine Foundation: eine Patientenorganisation, die Hinweise zum Führen eines Kopfschmerztagebuchs veröffentlicht."
   },
