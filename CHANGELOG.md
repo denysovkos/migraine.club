@@ -1,3 +1,9 @@
+## [1.55.3](https://github.com/denysovkos/migraine.club/compare/v1.55.2...v1.55.3) (2027-01-02)
+
+### Bug Fixes
+
+* **questionnaires:** take HIT-6 and MIDAS totals instead of showing the questions ([#186](https://github.com/denysovkos/migraine.club/issues/186)) ([fa01ca1](https://github.com/denysovkos/migraine.club/commit/fa01ca12b1f34739e9a84062e05c14dad0ffcba5))
+
 ## [1.55.2](https://github.com/denysovkos/migraine.club/compare/v1.55.1...v1.55.2) (2027-01-01)
 
 ### Bug Fixes
