@@ -1,3 +1,9 @@
+# [1.56.0](https://github.com/denysovkos/migraine.club/compare/v1.55.3...v1.56.0) (2027-01-02)
+
+### Features
+
+* free tracker, appointment checklist and printable diary pages ([#188](https://github.com/denysovkos/migraine.club/issues/188)) ([ee5e1be](https://github.com/denysovkos/migraine.club/commit/ee5e1be4a837bb033cbd0f613d5193c2a18bf1b9))
+
 ## [1.55.3](https://github.com/denysovkos/migraine.club/compare/v1.55.2...v1.55.3) (2027-01-02)
 
 ### Bug Fixes
