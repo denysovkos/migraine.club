@@ -36,6 +36,7 @@ type Head = {
   footer: string[];
   main: string[];
   article: { links: string[]; times: string[] };
+  times: string[];
 };
 
 /** What the server sends for a path, parsed by the browser without running its scripts. */
@@ -54,6 +55,7 @@ async function head(page: Page, request: APIRequestContext, pathname: string): P
       jsonLd,
       footer: attrs('footer a[href]', 'href'),
       main: attrs('main a[href]', 'href'),
+      times: attrs('main time', 'datetime'),
       article: { links: attrs('article a[href^="/"]', 'href'), times: attrs('article time', 'datetime') },
     };
     doc.querySelectorAll('script').forEach(el => el.remove());
@@ -76,7 +78,7 @@ async function crawl(page: Page, pathname: string, refuse: RegExp) {
 }
 
 test.describe('crawler rendering', () => {
-  const pages = [...PAGES, POST, '/de', '/de/blog', `/de${POST}`];
+  const pages = [...PAGES, POST, '/de', '/de/blog'];
 
   for (const pathname of pages) {
     test(`${pathname} keeps its title and content when a crawler blocks /api/ or the page bundles`, async ({ page, request }) => {
@@ -208,6 +210,36 @@ test('every sitemap URL is indexable, canonical, dated, and in a language cluste
     const page = [...heads.values()].find(h => pathOf(h.canonical) === pathname)!;
 
     expect(Object.keys(page.languages).sort()).toEqual([...LOCALES, 'x-default'].sort());
+  }
+});
+
+test('each public page has one address: every other spelling is a 301 to it', async ({ request }) => {
+  for (const [from, to] of [
+    ['/en', '/'],
+    ['/en/product?a=1', '/product?a=1'],
+    ['/DE/product', '/de/product'],
+    ['/product/', '/product'],
+    ['/de/', '/de'],
+    ['/blog/', '/blog'],
+    ['/help/ai-connector', '/mcp'],
+  ] as const) {
+    const res = await request.get(from, { maxRedirects: 0 });
+
+    expect(res.status(), from).toBe(301);
+    expect(res.headers().location, from).toBe(to);
+  }
+});
+
+test('the guides are articles with the dates and author their byline shows', async ({ page, request }) => {
+  for (const pathname of ['/neurology-appointment-checklist', '/migraine-diary-template']) {
+    for (const locale of LOCALES) {
+      const sent = await head(page, request, localized(locale, pathname));
+      const article = sent.jsonLd.find(n => n['@type'] === 'Article')!;
+
+      expect(article).toMatchObject({ headline: sent.h1, author: { '@type': 'Organization', 'name': 'Migraine Club' }, inLanguage: locale, url: sent.canonical });
+      expect(sent.times).toEqual([article.datePublished, article.dateModified]);
+      expect((await request.get(pathOf(article.image))).status()).toBe(200);
+    }
   }
 });
 
@@ -346,7 +378,7 @@ test('robots.txt and llms.txt state the crawler policy and the site’s facts', 
 
   const robots = await robotsResponse.text();
 
-  for (const bot of ['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'OAI-SearchBot', 'Google-Extended']) {
+  for (const bot of ['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'OAI-SearchBot', 'Google-Extended', 'CCBot']) {
     expect(robots).toContain(`User-Agent: ${bot}\n`);
   }
 

@@ -2,11 +2,15 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import Link from 'next/link';
 
+import { Byline } from '@/components/Byline';
+import { CONTENT_AUTHOR, PAGE_DATES } from '@/features/landing/contentInfo';
 import { PrintButton } from '@/features/landing/PrintButton';
 import { TOUR_SHOT, tourShotPath } from '@/features/landing/tourSteps';
 import { Footer } from '@/templates/Footer';
 import { Navbar } from '@/templates/Navbar';
+import { jsonLdHtml } from '@/utils/jsonLd';
 import { marketingMetadata } from '@/utils/seo';
+import { articleJsonLd } from '@/utils/siteJsonLd';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -40,8 +44,11 @@ export default async function AppointmentChecklistPage(props: Props) {
     { id: 'questions', title: t('questions_title'), items: [t('questions_1'), t('questions_2'), t('questions_3'), t('questions_4')] },
   ];
 
+  const jsonLd = articleJsonLd({ locale, pathname: '/neurology-appointment-checklist', page: 'appointment-checklist', headline: t('title'), description: t('meta_description') });
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(jsonLd) }} />
       <Navbar />
       <main>
         <div data-print-sheet>
@@ -50,6 +57,7 @@ export default async function AppointmentChecklistPage(props: Props) {
             <h1 className="font-display mt-5 max-w-4xl text-[40px] leading-[1.08] text-foreground sm:text-[52px] md:text-[64px]">{t('title')}</h1>
             <div data-print-hide>
               <p className="mt-6 max-w-2xl text-lg leading-relaxed text-[var(--mk-stone)] md:text-xl">{t('text')}</p>
+              <Byline author={CONTENT_AUTHOR.name} reviewer={CONTENT_AUTHOR.reviewer} {...PAGE_DATES['/neurology-appointment-checklist']} locale={locale} />
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <PrintButton>{t('print')}</PrintButton>
                 <Link href="/migraine-diary-template" className="mk-link">{footer('diary_template')}</Link>

@@ -11,8 +11,8 @@ import { MarketingLogo } from './MarketingLogo';
 
 /**
  * The dark footer band: soft, not pure black, with muted text. `languages`
- * links the page's other language versions; pages without any (a blog post in
- * one language, the 404 page) turn it off.
+ * links the page's other language versions; a page without any (the 404 page)
+ * turns it off.
  */
 export const Footer = ({ languages = true }: { languages?: boolean }) => {
   const t = useTranslations('Footer');

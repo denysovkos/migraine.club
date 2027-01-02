@@ -43,16 +43,16 @@ func TestNextNormalize(t *testing.T) {
 		"/fr/dashboard/community":     "/fr/dashboard",
 	} {
 		w := serveRaw(h, http.MethodGet, target)
-		require.Equal(t, http.StatusPermanentRedirect, w.Code, target)
+		require.Equal(t, http.StatusMovedPermanently, w.Code, target)
 		require.Equal(t, want, w.Header().Get("Location"), target)
 		require.Equal(t, "0;url="+want, w.Header().Get("Refresh"), target)
 		require.Equal(t, want, w.Body.String(), target)
 		require.Empty(t, w.Header().Get("Content-Type"), target)
 	}
-	// Any method; HEAD without a body.
+	// Any method, which a 308 keeps; HEAD without a body.
 	require.Equal(t, http.StatusPermanentRedirect, serveRaw(h, http.MethodPost, "/api/episodes/").Code)
 	head := serveRaw(h, http.MethodHead, "/dashboard/")
-	require.Equal(t, http.StatusPermanentRedirect, head.Code)
+	require.Equal(t, http.StatusMovedPermanently, head.Code)
 	require.Empty(t, head.Body.String())
 
 	for _, target := range []string{"/", "/dashboard", "/fr/mcp", "/help/ai-connector/more", "/a/b/help/ai-connector", "/blog/community", "/communityx", "/api/community/posts"} {

@@ -122,9 +122,19 @@ describe('claims on the public pages', () => {
   });
 
   it.each(files)('%s does not say what other apps do with missing entries', (file) => {
-    expect(page(file).HomePage.attacks_text)
+    const { attacks_text, problem_title, diary_text, others_title } = page(file).HomePage;
+
+    expect([attacks_text, problem_title, diary_text, others_title].join(' '))
       .not
-      .toMatch(/\bapps?\b|\bapplis?\b|aplikacj|застосунк/i);
+      .toMatch(/\bapps?\b|\bapplis?\b|aplikacj|застосунк|\bother\b|\bandere\b|\botros\b|\bautres\b|\baltri\b|\binne\b|\boutros\b|інші/i);
+  });
+
+  it.each(files)('%s says what Clerk does, and that the 21 in MSQ-21 is a version', (file) => {
+    const { Glossary, TrustBar } = page(file);
+
+    // "Secured by Clerk" alone explains nothing.
+    expect(TrustBar.secured_by_clerk).toMatch(/Sign-in|Anmeldung|Inicio de sesión|Connexion|Accesso|Logowanie|Login|Вхід/);
+    expect(Glossary.msq21.match(/\d+(?:\.\d+)?/g)).toEqual(['21', '2.1', '14']);
   });
 
   // Since iOS 16.4 other browsers can offer "Add to Home Screen" too: https://webkit.org/blog/13878/

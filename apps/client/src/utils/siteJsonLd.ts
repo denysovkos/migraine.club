@@ -1,4 +1,8 @@
-import { getAbsoluteUrl } from './seo';
+import type { OgPage } from './ogPages';
+
+import { CONTENT_AUTHOR, PAGE_DATES } from '@/features/landing/contentInfo';
+
+import { getAbsoluteUrl, getOgImage, getPageAlternates } from './seo';
 
 /** JSON-LD nodes that more than one page describes, so they cannot disagree. */
 
@@ -40,5 +44,32 @@ export function softwareApplicationJsonLd(description: string, locale: string) {
     'inLanguage': locale,
     'isAccessibleForFree': true,
     'offers': { '@type': 'Offer', 'price': '0', 'priceCurrency': 'USD' },
+  };
+}
+
+/** A guide with a byline (contentInfo.ts). */
+export function articleJsonLd(options: { locale: string; pathname: keyof typeof PAGE_DATES; page: OgPage; headline: string; description: string }) {
+  const { locale, pathname, page, headline, description } = options;
+  const url = getPageAlternates(locale, pathname).canonical;
+  const publisher = {
+    '@type': 'Organization',
+    '@id': ORGANIZATION_ID,
+    'name': 'Migraine Club',
+    'url': getAbsoluteUrl('/'),
+    'logo': { '@type': 'ImageObject', 'url': getAbsoluteUrl('/android-chrome-512x512.png') },
+  };
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline,
+    description,
+    'datePublished': PAGE_DATES[pathname].published,
+    'dateModified': PAGE_DATES[pathname].updated,
+    'author': CONTENT_AUTHOR.isPerson ? { '@type': 'Person', 'name': CONTENT_AUTHOR.name } : { '@type': 'Organization', 'name': CONTENT_AUTHOR.name, 'url': getAbsoluteUrl('/') },
+    publisher,
+    'image': getOgImage(page, locale, '').url,
+    'inLanguage': locale,
+    url,
+    'mainEntityOfPage': url,
   };
 }

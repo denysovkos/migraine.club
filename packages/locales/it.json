@@ -22,7 +22,7 @@
   "TrustBar": {
     "evidence_first": "Basato sulle evidenze",
     "privacy_first": "Privacy al primo posto",
-    "secured_by_clerk": "Protetto da Clerk",
+    "secured_by_clerk": "Accesso protetto da Clerk",
     "stored_in_eu": "Dati sanitari conservati nell’UE"
   },
   "StickyCta": {
@@ -122,9 +122,9 @@
     "hero_cta": "Registra il tuo primo attacco",
     "hero_note": "Venti secondi oggi. Una conversazione completamente diversa tra tre mesi.",
     "problem_eyebrow": "La parte onesta",
-    "problem_title": "La maggior parte delle app per l’emicrania chiede otto cose subito.",
+    "problem_title": "Non dovresti dover compilare otto cose subito.",
     "problem_text": "Tra caselle dei fattori scatenanti, cursori dell’intensità, aura, sede e farmaci, il rizatriptan non l’hai ancora preso. L’app pensata per quel momento diventa l’ostacolo.",
-    "others_title": "Altri diari",
+    "others_title": "Ciò che evitiamo",
     "others_1": "Otto campi prima di poter registrare",
     "others_2": "Scatole nere tipo «il tuo fattore scatenante è il cioccolato»",
     "others_3": "Grafici che il medico non legge mai",
@@ -135,7 +135,7 @@
     "ours_4": "Dati sanitari conservati nell’UE. Non li vendiamo mai.",
     "diary_eyebrow": "Diario quotidiano",
     "diary_title": "Anche i giorni senza mal di testa sono dati.",
-    "diary_text": "Nella maggior parte delle app un giorno vuoto significa «non ci ho pensato». Da noi lo segni esplicitamente. È così che metriche come i giorni di emicrania al mese diventano davvero affidabili.",
+    "diary_text": "Un giorno vuoto può significare «nessun mal di testa» o «nessuna annotazione». Per questo qui segni esplicitamente i giorni senza mal di testa. È così che metriche come i giorni di emicrania al mese diventano davvero affidabili.",
     "attacks_eyebrow": "Registro attacchi",
     "attacks_title": "Un tocco. Il resto quando torni a vederci.",
     "attacks_text": "Il primo tocco registra intensità e ora di inizio. Il seguito, sintomi, fattori scatenanti, cosa hai preso e come ha funzionato, aspetta che tu abbia le forze. Per noi non sono dati mancanti, ma una vita vera con un attacco vero.",
@@ -2975,7 +2975,8 @@
     "by_author": "Di {author}",
     "published": "Pubblicato",
     "updated": "Aggiornato",
-    "cta_tour": "Guarda prima l’app"
+    "cta_tour": "Guarda prima l’app",
+    "reviewed_by": "Revisione di {reviewer}"
   },
   "DoseCheckIn": {
     "title": "Come ha funzionato?",
@@ -3956,7 +3957,7 @@
   "Glossary": {
     "hit6": "Headache Impact Test: sei domande su quanto il mal di testa pesa sulla vita quotidiana.",
     "midas": "Migraine Disability Assessment: conta i giorni che l’emicrania ti ha tolto al lavoro, a casa e nella vita sociale in tre mesi.",
-    "msq21": "Migraine-Specific Quality of Life Questionnaire, versione 2.1: 14 domande su quanto l’emicrania ti limita e su come ti senti.",
+    "msq21": "Migraine-Specific Quality of Life Questionnaire. Il 21 indica la versione 2.1, non il numero di domande: sono 14, su quanto l’emicrania ti limita e su come ti senti.",
     "ichd3": "International Classification of Headache Disorders, 3ª edizione: le definizioni che i medici usano per distinguere i tipi di mal di testa.",
     "amf": "American Migraine Foundation: un’organizzazione di pazienti che pubblica consigli su come tenere un diario del mal di testa."
   },

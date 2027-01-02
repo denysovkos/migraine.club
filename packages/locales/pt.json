@@ -22,7 +22,7 @@
   "TrustBar": {
     "evidence_first": "Baseado em evidências",
     "privacy_first": "Privacidade em primeiro lugar",
-    "secured_by_clerk": "Protegido pela Clerk",
+    "secured_by_clerk": "Login protegido pela Clerk",
     "stored_in_eu": "Dados de saúde armazenados na UE"
   },
   "StickyCta": {
@@ -122,9 +122,9 @@
     "hero_cta": "Registre sua primeira crise",
     "hero_note": "Vinte segundos hoje. Uma conversa bem diferente daqui a três meses.",
     "problem_eyebrow": "A parte honesta",
-    "problem_title": "A maioria dos apps de enxaqueca pede oito coisas logo de cara.",
+    "problem_title": "Você não deveria ter que preencher oito coisas logo de cara.",
     "problem_text": "Até você marcar gatilhos, ajustar a intensidade, registrar aura, local e remédios, ainda não tomou o rizatriptano. O app que deveria ajudar naquele momento vira o obstáculo.",
-    "others_title": "Outros diários",
+    "others_title": "O que evitamos",
     "others_1": "Oito campos antes de conseguir registrar",
     "others_2": "Caixa-preta do tipo “seu gatilho é chocolate”",
     "others_3": "Gráficos que o médico nunca lê",
@@ -135,7 +135,7 @@
     "ours_4": "Dados de saúde armazenados na UE. Nunca os vendemos.",
     "diary_eyebrow": "Diário",
     "diary_title": "Dias sem dor de cabeça também são dados.",
-    "diary_text": "Na maioria dos apps, um dia em branco significa “não registrei”. No nosso, você marca explicitamente. É assim que métricas como dias de enxaqueca por mês ficam realmente confiáveis.",
+    "diary_text": "Um dia em branco pode significar “sem dor de cabeça” ou “sem registro”. Por isso, aqui você marca explicitamente os dias sem dor de cabeça. É assim que métricas como dias de enxaqueca por mês ficam realmente confiáveis.",
     "attacks_eyebrow": "Registro de crises",
     "attacks_title": "Toque uma vez. Complete o resto quando conseguir enxergar.",
     "attacks_text": "O primeiro toque registra intensidade e hora de início. O resto, sintomas, gatilhos, o que você tomou e como ajudou, espera até você ter energia. Para nós, isso não é dado faltante, é uma vida real com uma crise real.",
@@ -2975,7 +2975,8 @@
     "by_author": "Por {author}",
     "published": "Publicado",
     "updated": "Atualizado",
-    "cta_tour": "Ver o app primeiro"
+    "cta_tour": "Ver o app primeiro",
+    "reviewed_by": "Revisado por {reviewer}"
   },
   "DoseCheckIn": {
     "title": "Como funcionou?",
@@ -3956,7 +3957,7 @@
   "Glossary": {
     "hit6": "Headache Impact Test: seis perguntas sobre quanto a dor de cabeça afeta o seu dia a dia.",
     "midas": "Migraine Disability Assessment: conta os dias que a enxaqueca tirou de você no trabalho, em casa e na vida social em três meses.",
-    "msq21": "Migraine-Specific Quality of Life Questionnaire, versão 2.1: 14 perguntas sobre como a enxaqueca limita você e como você se sente.",
+    "msq21": "Migraine-Specific Quality of Life Questionnaire. O 21 indica a versão 2.1, não o número de perguntas: são 14, sobre como a enxaqueca limita você e como você se sente.",
     "ichd3": "International Classification of Headache Disorders, 3ª edição: as definições que os médicos usam para diferenciar os tipos de dor de cabeça.",
     "amf": "American Migraine Foundation: uma organização de pacientes que publica orientações para manter um diário de dor de cabeça."
   },

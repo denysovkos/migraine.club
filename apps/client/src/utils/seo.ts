@@ -36,6 +36,15 @@ export function getLocalizedPathname(locale: string, pathname: string): string {
   return `/${locale}${clean}`;
 }
 
+/**
+ * Where the language menu leads from a page (both without a locale prefix).
+ * Posts are written in English and seldom translated, so another language
+ * gets its blog index, which lists what there is.
+ */
+export function languagePathname(locale: string, pathname: string): string {
+  return locale !== AppConfig.defaultLocale && /^\/blog\/[^/]+$/.test(pathname) ? '/blog' : pathname;
+}
+
 export function getAbsoluteUrl(pathname: string): string {
   const base = getBaseUrl();
   const clean = normalizePathname(pathname);

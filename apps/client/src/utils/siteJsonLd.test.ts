@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { organizationJsonLd, softwareApplicationJsonLd, webSiteJsonLd } from './siteJsonLd';
+import { articleJsonLd, organizationJsonLd, softwareApplicationJsonLd, webSiteJsonLd } from './siteJsonLd';
 
 describe('site JSON-LD', () => {
   it('describes a free web app and what it runs on', () => {
@@ -21,5 +21,13 @@ describe('site JSON-LD', () => {
 
     expect(organization.logo.url).toMatch(/\/android-chrome-512x512\.png$/);
     expect(webSiteJsonLd('en').publisher['@id']).toBe(organization['@id']);
+  });
+
+  it('describes a guide as an article with its dates and an honest author', () => {
+    const article = articleJsonLd({ locale: 'de', pathname: '/migraine-diary-template', page: 'diary-template', headline: 'H', description: 'D' });
+
+    expect(article).toMatchObject({ '@type': 'Article', 'headline': 'H', 'inLanguage': 'de', 'datePublished': '2027-01-02', 'author': { '@type': 'Organization', 'name': 'Migraine Club' } });
+    expect(article.mainEntityOfPage).toMatch(/\/de\/migraine-diary-template$/);
+    expect(article.image).toMatch(/\/og\/diary-template-de\.png$/);
   });
 });

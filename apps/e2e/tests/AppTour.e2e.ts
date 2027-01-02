@@ -25,7 +25,7 @@ for (const from of ['/', '/product', '/install']) {
 test('install stays a separate, secondary action on the home page', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('main').getByRole('link', { name: 'Install', exact: true })).toHaveAttribute('href', '/install');
+  await expect(page.getByRole('main').getByRole('link', { name: 'Install the app (PWA)' }).first()).toHaveAttribute('href', '/install');
 });
 
 for (const locale of ALL) {

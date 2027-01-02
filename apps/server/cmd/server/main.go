@@ -162,6 +162,7 @@ func run() error {
 			return err
 		}
 		// The blog's posts are known at runtime, not at build time.
+		pages.HandleRedirect("/blog/:slug", blogapi.PostRedirect(deps, blog.Default()))
 		pages.HandlePage("/blog/:slug", blogapi.PostPage(deps, blog.Default()))
 		pages.HandleBody("/blog/:slug", blogapi.PostBody(deps, blog.Default()))
 		pages.HandlePage("/blog", blogapi.IndexPage(deps, blog.Default()))

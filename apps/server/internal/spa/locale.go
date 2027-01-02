@@ -153,8 +153,11 @@ func decodePathname(p string) (string, bool) {
 
 // localeResult is what the next-intl middleware decided for a page request.
 type localeResult struct {
-	redirect string // set when the response is a 307 to this location
-	locale   string
+	redirect string // set when the response is a redirect to this location
+	// permanent marks a redirect to the one URL of a public page (a 301). An
+	// app page's can change with the visitor's language, so it is a 307.
+	permanent bool
+	locale    string
 	// internal is the unprefixed pathname the page tree renders.
 	internal string
 	cookie   *http.Cookie
@@ -215,7 +218,7 @@ func nextIntl(r *http.Request, negotiates func(pathname string) bool) (localeRes
 		locale = DefaultLocale
 	}
 	isDefault := locale == DefaultLocale
-	res := localeResult{locale: locale, internal: unprefixed}
+	res := localeResult{locale: locale, internal: unprefixed, permanent: !negotiates(unprefixed)}
 	// Redirect targets are built from normalised pathnames, which carry no
 	// trailing slash (normalizeTrailingSlash).
 	redirectTo := func(p string) { res.redirect = p }

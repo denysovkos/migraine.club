@@ -3,6 +3,7 @@ import { Rss } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 
+import { Byline } from '@/components/Byline';
 import { MarkdownLite } from '@/features/programs/MarkdownLite';
 import { AppConfig } from '@/utils/AppConfig';
 import { getLocalizedPathname } from '@/utils/seo';
@@ -92,17 +93,7 @@ export function BlogPostView({ post, locale }: { post: BlogPost; locale: string 
             {post.title}
           </h1>
           <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{post.description}</p>
-          <p lang={locale} className="mt-5 text-sm font-medium text-foreground">{t('by_author', { author: post.author })}</p>
-          <dl lang={locale} className="mt-1 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted-foreground">
-            <div className="flex gap-1.5">
-              <dt>{t('published')}</dt>
-              <dd><time dateTime={post.date}>{formatPostDate(post.date, locale)}</time></dd>
-            </div>
-            <div className="flex gap-1.5">
-              <dt>{t('updated')}</dt>
-              <dd><time dateTime={post.updated}>{formatPostDate(post.updated, locale)}</time></dd>
-            </div>
-          </dl>
+          <Byline author={post.author} reviewer={post.reviewer} published={post.date} updated={post.updated} locale={locale} />
         </header>
 
         <MarkdownLite

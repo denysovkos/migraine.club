@@ -32,6 +32,17 @@ test.describe('Impressum', () => {
     }
   });
 
+  test('the contact address is plain text in the HTML, out of reach of email obfuscation', async ({ request }) => {
+    for (const path of ['/privacy', '/terms', '/impressum', '/de/privacy', '/de/impressum']) {
+      const html = await (await request.get(path)).text();
+      const body = /<!--email_off-->([\s\S]*)<!--\/email_off-->/.exec(html)![1]!;
+
+      expect(body, path).toMatch(/<a href="mailto:support@migraine\.club"[^>]*>support@migraine\.club<\/a>/);
+      // Every address on the page is inside the part left alone.
+      expect(html.split('mailto:'), path).toHaveLength(body.split('mailto:').length);
+    }
+  });
+
   test('the privacy policy shows the same address', async ({ page }) => {
     await page.goto('/privacy');
 

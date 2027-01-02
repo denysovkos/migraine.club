@@ -7,6 +7,8 @@ export type BlogPostMeta = {
   /** YYYY-MM-DD, the publishing date until the post is revised. */
   updated: string;
   author: string;
+  /** Who checked the text, once someone has. */
+  reviewer?: string;
   /** The language the text is written in: English when the page's locale has no translation. */
   lang: string;
   description: string;

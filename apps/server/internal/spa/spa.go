@@ -58,12 +58,15 @@ type Handler struct {
 	// sitemap.xml (SetSitemap). Both are set before serving.
 	pages   map[string]PageHook
 	sitemap func(body string, r *http.Request) string
-	// bodyHooks render the <body> of pages the build cannot (BodyHook).
+	// bodyHooks render the content of pages the build cannot (BodyHook).
 	bodyHooks map[string]BodyHook
+	// redirects send some URLs of a pattern elsewhere for good (RedirectHook).
+	redirects map[string]RedirectHook
 }
 
-// BodyHook renders a page's <body> HTML at request time for crawlers that
-// do not run scripts (the blog, whose posts the build cannot see). The
+// BodyHook renders the HTML inside a page's <main> at request time for
+// crawlers that do not run scripts (the blog, whose posts the build cannot
+// see). The site's header and footer around it come from the build. The
 // client renders over it.
 type BodyHook func(r *http.Request, pathname, locale string) string
 
@@ -73,6 +76,31 @@ func (h *Handler) HandleBody(pattern string, hook BodyHook) {
 		h.bodyHooks = map[string]BodyHook{}
 	}
 	h.bodyHooks[pattern] = hook
+}
+
+// pageMarker is where a BodyHook's HTML goes in the build's body of the page
+// (apps/client/scripts/prerender-bodies.mts).
+const pageMarker = "<!--page-->"
+
+// pageFrame puts content into the build's body for its page: the same skip
+// link, menu, language control and footer as on every other page.
+func pageFrame(frame, content string) string {
+	if !strings.Contains(frame, pageMarker) {
+		return "<main>" + content + "</main>"
+	}
+	return strings.Replace(frame, pageMarker, content, 1)
+}
+
+// RedirectHook returns the path a URL has moved to for good (a 301 that keeps
+// the query), or "" to serve the page.
+type RedirectHook func(r *http.Request, pathname, locale string) string
+
+// HandleRedirect installs hook for pattern (as in routes.json).
+func (h *Handler) HandleRedirect(pattern string, hook RedirectHook) {
+	if h.redirects == nil {
+		h.redirects = map[string]RedirectHook{}
+	}
+	h.redirects[pattern] = hook
 }
 
 // PageHook gives a page pattern a head built at request time: it gets the
@@ -364,6 +392,17 @@ func (h *Handler) serveRoute(w http.ResponseWriter, r *http.Request, rt Route, p
 		w.WriteHeader(http.StatusMethodNotAllowed)
 		return
 	}
+	if hook, ok := h.redirects[rt.Pattern]; ok {
+		if moved := hook(r, pathname, locale); moved != "" {
+			w.Header().Set("Vary", nextVary)
+			// Checked every time: the page gets its own URL back once it has
+			// a text of its own.
+			w.Header().Set("Cache-Control", "no-cache")
+			w.Header().Set("Location", withSearch(moved, r))
+			w.WriteHeader(permanentStatus(r))
+			return
+		}
+	}
 	target := rt.Redirect
 	if target == "" && rt.SignedInRedirect != "" && auth.UserID(r.Context()) != "" {
 		target = rt.SignedInRedirect
@@ -393,9 +432,17 @@ func (h *Handler) serveRoute(w http.ResponseWriter, r *http.Request, rt Route, p
 	// body is plain HTML the client renders over.
 	body, hydratable := h.bodies[rt.Pattern][locale], true
 	if hook, ok := h.bodyHooks[rt.Pattern]; ok {
-		body, hydratable = hook(r, pathname, locale), false
+		body, hydratable = pageFrame(body, hook(r, pathname, locale)), false
 	}
 	h.render(w, r, status, locale, head, body, hydratable, pageCacheControl(w, r, rt, status))
+}
+
+// permanentStatus is 301, or 308 for a method a 301 may turn into a GET.
+func permanentStatus(r *http.Request) int {
+	if r.Method == http.MethodGet || r.Method == http.MethodHead {
+		return http.StatusMovedPermanently
+	}
+	return http.StatusPermanentRedirect
 }
 
 // signInPath is getSignInPath (src/libs/AuthGuard.ts).
@@ -415,6 +462,11 @@ func (h *Handler) render(w http.ResponseWriter, r *http.Request, status int, loc
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", cacheControl)
 	w.WriteHeader(status)
+	if strings.Contains(body, `href="mailto:`) {
+		// Cloudflare's email obfuscation would replace the address with
+		// "[email protected]" and need a script to put it back.
+		body = "<!--email_off-->" + body + "<!--/email_off-->"
+	}
 	html := strings.Replace(h.shell, "<!--app-head-->", head+`<script>window.__APP_CONFIG__=`+h.config+`</script>`, 1)
 	html = strings.Replace(html, "<html>", `<html lang="`+locale+`">`, 1)
 	switch {
@@ -514,7 +566,11 @@ func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if res.redirect != "" {
 		w.Header().Set("Location", res.redirect)
-		w.WriteHeader(http.StatusTemporaryRedirect)
+		if res.permanent {
+			w.WriteHeader(permanentStatus(r))
+		} else {
+			w.WriteHeader(http.StatusTemporaryRedirect)
+		}
 		return
 	}
 	rt, ok := h.match(res.internal, true)

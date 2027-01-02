@@ -116,3 +116,23 @@ test('the print button opens the print dialog', async ({ page }) => {
 
   await expect(page.locator('html')).toHaveAttribute('data-printed', 'yes');
 });
+
+test('every language has the whole page: the same headings and list items as in English', async ({ page, request }) => {
+  for (const { path: href } of PAGES) {
+    const shape = async (locale: string) => {
+      const html = await (await request.get(localized(locale, href))).text();
+      return page.evaluate((text) => {
+        const main = new DOMParser().parseFromString(text, 'text/html').querySelector('main')!;
+        return { outline: Array.from(main.querySelectorAll('h1, h2, li, p, dt'), el => el.tagName), words: main.textContent!.length };
+      }, html);
+    };
+    const en = await shape('en');
+
+    for (const locale of ['de', 'es', 'fr', 'it', 'pl', 'pt', 'uk']) {
+      const translated = await shape(locale);
+
+      expect(translated.outline, `${href} in ${locale}`).toEqual(en.outline);
+      expect(translated.words, `${href} in ${locale}`).toBeGreaterThan(en.words * 0.8);
+    }
+  }
+});

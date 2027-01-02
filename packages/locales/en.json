@@ -22,7 +22,7 @@
   "TrustBar": {
     "evidence_first": "Evidence-first",
     "privacy_first": "Privacy-first",
-    "secured_by_clerk": "Secured by Clerk",
+    "secured_by_clerk": "Sign-in secured by Clerk",
     "stored_in_eu": "Health data stored in the EU"
   },
   "StickyCta": {
@@ -122,9 +122,9 @@
     "hero_cta": "Log your first attack",
     "hero_note": "Twenty seconds today. A different conversation in three months.",
     "problem_eyebrow": "The honest part",
-    "problem_title": "Most migraine apps ask for eight things up front.",
+    "problem_title": "You shouldn’t have to fill in eight things up front.",
     "problem_text": "By the time you've logged trigger checkboxes, intensity sliders, aura, location, and meds, you haven't taken your rizatriptan. The app for the moment becomes the obstacle to it.",
-    "others_title": "Other diaries",
+    "others_title": "What we avoid",
     "others_1": "Eight fields before you can log",
     "others_2": "Black-box \"your trigger is chocolate\"",
     "others_3": "Charts the doctor never reads",
@@ -135,7 +135,7 @@
     "ours_4": "Health data stored in the EU. We never sell it.",
     "diary_eyebrow": "Daily diary",
     "diary_title": "Headache-free days are data too.",
-    "diary_text": "A blank day in most apps means \"didn't bother.\" In ours, you mark it explicitly. That's how outcome metrics like Monthly Migraine Days actually become trustworthy.",
+    "diary_text": "A blank day could mean \"no headache\" or \"no entry.\" So here you mark a headache-free day explicitly. That's how outcome metrics like Monthly Migraine Days actually become trustworthy.",
     "attacks_eyebrow": "Attack log",
     "attacks_title": "Tap once. Add the rest when you can see again.",
     "attacks_text": "The first tap captures pain level and start time. The follow-ups — symptoms, triggers, what you took, how it helped — wait until you have the energy. To us that isn't missing data. It's a real life with a real attack.",
@@ -2975,7 +2975,8 @@
     "by_author": "By {author}",
     "published": "Published",
     "updated": "Updated",
-    "cta_tour": "See the app first"
+    "cta_tour": "See the app first",
+    "reviewed_by": "Reviewed by {reviewer}"
   },
   "DoseCheckIn": {
     "title": "How did it work?",
@@ -3956,7 +3957,7 @@
   "Glossary": {
     "hit6": "Headache Impact Test: six questions about how much headaches affect your daily life.",
     "midas": "Migraine Disability Assessment: counts the days migraine cost you at work, at home and socially over three months.",
-    "msq21": "Migraine-Specific Quality of Life Questionnaire, version 2.1: 14 questions about how migraine limits you and how you feel.",
+    "msq21": "Migraine-Specific Quality of Life Questionnaire. The 21 is short for version 2.1, not a number of questions: it has 14, about how migraine limits you and how you feel.",
     "ichd3": "International Classification of Headache Disorders, 3rd edition: the definitions doctors use to tell headache types apart.",
     "amf": "American Migraine Foundation: a patient organisation that publishes advice on keeping a headache diary."
   },

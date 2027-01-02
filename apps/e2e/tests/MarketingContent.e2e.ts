@@ -34,6 +34,23 @@ for (const path of ['/', '/product']) {
   });
 }
 
+test('the home page explains PWA at its first use, next to the install link', async ({ page }) => {
+  await page.goto('/');
+  const main = page.getByRole('main');
+  const hero = main.locator('section').first();
+
+  await expect(hero.getByRole('link', { name: 'Install the app (PWA)' })).toBeVisible();
+  await expect(hero.getByText(/^PWA means Progressive Web App/)).toBeVisible();
+  // Nothing before the hero's link uses the word.
+  expect((await page.locator('body').textContent())!.indexOf('PWA')).toBe((await page.locator('body').textContent())!.indexOf('(PWA)') + 1);
+});
+
+test('the footer says what Clerk does', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Sign-in secured by Clerk' })).toBeVisible();
+});
+
 test('the install page says what PWA means, and the connector page what MCP means', async ({ page }) => {
   await page.goto('/install');
 

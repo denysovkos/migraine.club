@@ -9,7 +9,7 @@ import (
 	"github.com/denysovkos/migraine.club/internal/i18n"
 )
 
-// The <body> HTML the server sends with blog pages, for crawlers and link
+// The HTML the server sends in <main> of the blog pages, for crawlers and link
 // previews that do not run scripts. The client renders the real page over it
 // (apps/client/src/features/blog/BlogViews.tsx), so this is plain semantic
 // markup: the same text and links, no styling.
@@ -119,19 +119,6 @@ func BodyHTML(md string) string {
 
 func blogIndexPath(locale string) string { return localizedPath(locale, "/blog") }
 
-// siteNav links a blog page to the site's main pages, as the client's
-// navigation bar does, in the page's language.
-func siteNav(locale string) string {
-	t := text(locale, "Navbar")
-	var b strings.Builder
-	b.WriteString(`<nav><ul><li><a href="` + localizedPath(locale, "/") + `">Migraine Club</a></li>`)
-	for _, l := range [][2]string{{"/tour", "see_app"}, {"/product", "product"}, {"/install", "install"}, {"/mcp", "mcp"}, {"/blog", "blog"}} {
-		b.WriteString(`<li><a href="` + localizedPath(locale, l[0]) + `">` + html.EscapeString(t(l[1])) + `</a></li>`)
-	}
-	b.WriteString(`</ul></nav>`)
-	return b.String()
-}
-
 func localizedPath(locale, path string) string {
 	if locale == defaultLocale {
 		return path
@@ -153,7 +140,7 @@ func timeTag(date string) string {
 	return `<time datetime="` + html.EscapeString(date) + `">` + html.EscapeString(date) + `</time>`
 }
 
-// PostBodyHTML is the body of a post page: title, byline, dates, text, the
+// PostBodyHTML is the content of a post page: title, byline, dates, text, the
 // not-medical-advice note and the closing link into the app.
 func PostBodyHTML(p Post, locale string) string {
 	esc := html.EscapeString
@@ -162,35 +149,39 @@ func PostBodyHTML(p Post, locale string) string {
 	if p.Lang != locale {
 		article = `<article lang="` + esc(p.Lang) + `">`
 	}
-	return siteNav(locale) + `<main>` + article + `<h1>` + esc(p.Title) + `</h1>` +
-		`<p>` + esc(t("by_author", "author", p.Author)) + `</p>` +
+	reviewed := ""
+	if p.Reviewer != "" {
+		reviewed = `<p>` + esc(t("reviewed_by", "reviewer", p.Reviewer)) + `</p>`
+	}
+	return article + `<h1>` + esc(p.Title) + `</h1>` +
+		`<p>` + esc(t("by_author", "author", p.Author)) + `</p>` + reviewed +
 		`<p>` + esc(t("published")) + ` ` + timeTag(p.Date) + `, ` + esc(t("updated")) + ` ` + timeTag(p.Updated) + `</p>` +
 		BodyHTML(p.Body) + `</article>` +
 		`<p>` + esc(t("disclaimer")) + `</p>` +
 		`<aside><h2>` + esc(t("cta_title")) + `</h2><p>` + esc(t("cta_body")) + `</p><p><a href="/sign-up">` + esc(t("cta_button")) + `</a> <a href="` + localizedPath(locale, "/tour") + `">` + esc(t("cta_tour")) + `</a></p></aside>` +
-		`<nav><a href="` + blogIndexPath(locale) + `">` + esc(t("back")) + `</a></nav></main>`
+		`<nav><a href="` + blogIndexPath(locale) + `">` + esc(t("back")) + `</a></nav>`
 }
 
-// IndexBodyHTML is the body of the blog index: its heading and a link and
+// IndexBodyHTML is the content of the blog index: its heading and a link and
 // description per live post, or the way to the English blog when nothing is
 // written in locale yet.
 func IndexBodyHTML(posts []Post, locale string) string {
 	esc := html.EscapeString
 	t := text(locale, "BlogPage")
 	var b strings.Builder
-	b.WriteString(siteNav(locale) + `<main><h1>` + esc(t("title")) + `</h1><p>` + esc(t("subtitle")) + `</p>`)
+	b.WriteString(`<h1>` + esc(t("title")) + `</h1><p>` + esc(t("subtitle")) + `</p>`)
 	if len(posts) == 0 {
 		b.WriteString(`<p>` + esc(t("empty")) + `</p>`)
 		if locale != defaultLocale {
 			b.WriteString(`<p><a href="/blog" hreflang="en">` + esc(t("english_blog")) + `</a></p>`)
 		}
-		return b.String() + `</main>`
+		return b.String()
 	}
 	b.WriteString(`<ul>`)
 	for _, p := range posts {
 		b.WriteString(`<li><h2><a href="` + esc(LocalizedPath(locale, p.Slug)) + `">` + esc(p.Title) + `</a></h2>` + timeTag(p.Date) + `<p>` + esc(p.Description) + `</p></li>`)
 	}
-	b.WriteString(`</ul></main>`)
+	b.WriteString(`</ul>`)
 	return b.String()
 }
 
